@@ -1,0 +1,15 @@
+# Local secrets
+config.php
+.env
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# Logs & scratch
+*.log
+error_log
+/tmp/
+/docs/screenshots/*.tmp.png
+__pycache__/
+*.pyc
