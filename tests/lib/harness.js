@@ -6,7 +6,8 @@ const CDP = process.env.CDP || 'http://127.0.0.1:9222';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.wav': 'audio/wav' };
 
 function staticServer(DIR, PREFIX) {
   return http.createServer((req, res) => {

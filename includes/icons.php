@@ -1,6 +1,7 @@
 <?php
 // One authored icon set: 24px grid, 1.75 stroke, round caps. Decorative by default (aria-hidden).
 declare(strict_types=1);
+require_once __DIR__ . '/photos.php';
 
 /** Every icon's path data, keyed by name. */
 function icon_paths(): array
@@ -170,9 +171,13 @@ function dish_art_file(array $r): string
     return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . preg_replace('/(<svg[^>]*>)/', '$1' . art_file_style(), $svg, 1);
 }
 
-/** Card plate: a lazy <img> of the recipe's own .svg in the static web app (no DOM cost), inline SVG elsewhere. */
+/** Card image: the recipe's photo when it has one (lazy, srcset), else its plate: a lazy <img> of the recipe's own
+ *  .svg in the static web app (no DOM cost), inline SVG elsewhere. */
 function card_art(array $r): string
 {
+    if (!empty($r['slug']) && ($p = recipe_photo((string)$r['slug']))) {
+        return photo_img($p, (string)($r['title'] ?? ''), 'card');
+    }
     if (is_static_site() && !empty($r['slug'])) {
         return '<img src="' . e(url('assets/art/' . $r['slug'] . '.svg')) . '" width="320" height="240" alt="" loading="lazy" decoding="async">';
     }

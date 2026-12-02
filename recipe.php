@@ -23,6 +23,7 @@ $visitor = visitor_hash((string)($_SERVER['REMOTE_ADDR'] ?? ''), app_secret());
 $token = review_token(app_secret(), (int)$r['id'], $visitor, time());
 $notice = is_string($_GET['review'] ?? null) ? $_GET['review'] : '';
 $canonical = recipe_url($r['slug']);
+$photo = recipe_photo($r['slug']);
 
 // ---- schema.org Recipe (JSON-LD) for rich results
 $ld = [
@@ -32,7 +33,7 @@ $ld = [
     'alternateName' => $r['title_hi'] ?: null,
     'description' => $r['description'],
     'url' => absolute_url($canonical),
-    'image' => [absolute_url(url('assets/img/og-card.png'))],
+    'image' => $photo ? photo_absolute_urls($r['slug']) : [absolute_url(url('assets/img/og-card.png'))],
     'author' => ['@type' => 'Organization', 'name' => app_name()],
     'recipeCuisine' => trim('Indian' . (!empty($r['cuisine']) ? ', ' . $r['cuisine'] : '')),
     'recipeCategory' => CATEGORIES[$r['category']] ?? $r['category'],
@@ -63,6 +64,8 @@ render_header($r['title'], [
     'scripts' => ['recipe.js'],
     'canonical' => $canonical,
     'og_type' => 'article',
+    'og_image' => $photo ? photo_absolute_urls($r['slug'])[0] : null,
+    'og_image_alt' => $photo ? 'Photo of ' . $r['title'] : null,
     'jsonld' => $jsonld,
     'i18n' => ['day.', 'meal.', 'r.', 'toast.', 'save.'],
 ]);
@@ -79,7 +82,14 @@ $notices = [
 
   <article class="recipe-card">
     <header class="recipe-head">
+      <?php if ($photo): ?>
+      <figure class="recipe-art has-photo">
+        <div class="art-frame"><?= photo_img($photo, $r['title'], 'hero') ?></div>
+        <figcaption class="photo-credit"><?= photo_credit($photo) ?></figcaption>
+      </figure>
+      <?php else: ?>
       <div class="recipe-art"><?= dish_art($r, 'hero') ?></div>
+      <?php endif; ?>
       <div class="recipe-intro">
         <p class="recipe-tags">
           <?= diet_mark($r['diet']) ?>

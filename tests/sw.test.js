@@ -64,5 +64,37 @@ function harness(initial = {}, fetchImpl) {
     assert.ok(pages[1].has('https://x.test/rasoi-/recipe/chole/'), 'recipe page cached');
     assert.ok(![...pages[1].keys()].some(k => k.includes('evil.test')), 'only same-origin pages in scope');
   });
+  await t('photos are not precached', async () => {
+    const h = harness({});
+    await h.fire('install', {});
+    const all = [...h.stores.values()].flatMap(m => [...m.keys()]);
+    assert.ok(all.length > 5, 'something precached');
+    assert.ok(!all.some(k => k.includes('/assets/photos/')), 'no photo in the precache');
+  });
+  await t('a photo is cached when first shown, in its own capped cache', async () => {
+    const h = harness({});
+    const req = { url: 'https://x.test/rasoi-/assets/photos/chole-400.webp?v=abc', method: 'GET', mode: 'no-cors' };
+    const res = await h.fire('fetch', { request: req });
+    assert.ok(res && res.ok, 'served');
+    await new Promise(r => setTimeout(r, 10));
+    assert.ok(h.stores.get('rasoi-photos') && h.stores.get('rasoi-photos').has(req.url), 'kept in rasoi-photos');
+    const big = {}; for (let i = 0; i < 160; i++) big['https://x.test/rasoi-/assets/photos/p' + i + '-400.webp'] = { ok: true };
+    const h2 = harness({ 'rasoi-photos': big });
+    await h2.fire('activate', {});
+    assert.ok(h2.stores.get('rasoi-photos').size <= 150, 'capped at MAX_PHOTOS: ' + h2.stores.get('rasoi-photos').size);
+    assert.ok(!h2.stores.get('rasoi-photos').has('https://x.test/rasoi-/assets/photos/p0-400.webp'), 'oldest dropped first');
+  });
+  await t('deploys keep the photo cache and never touch the AI model cache', async () => {
+    const h = harness({ 'rasoi-photos': { 'https://x.test/rasoi-/assets/photos/a-400.webp': { ok: true } },
+                        'cactus-models-4.0.0': { 'https://huggingface.co/Cactus-Compute/mirage/resolve/x/mirage.cact': { ok: true } } });
+    await h.fire('activate', {});
+    assert.ok(h.stores.has('rasoi-photos') && h.stores.get('rasoi-photos').size === 1, 'photos survive');
+    assert.ok(h.stores.has('cactus-models-4.0.0') && h.stores.get('cactus-models-4.0.0').size === 1, 'models survive');
+  });
+  await t('the cross-origin model download is not intercepted', async () => {
+    const h = harness({});
+    const r = await h.fire('fetch', { request: { url: 'https://huggingface.co/Cactus-Compute/whistle/resolve/x/whistle.cact', method: 'GET', mode: 'cors' } });
+    assert.strictEqual(r, undefined);
+  });
   console.log(passed + ' passed' + (process.exitCode ? ', some FAILED' : ', 0 failed'));
 })();

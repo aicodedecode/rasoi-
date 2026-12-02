@@ -20,6 +20,7 @@ function i18n_dict(): array
         'lang.switch' => ['हिंदी', 'English'],
         'lang.switch.label' => ['Switch to Hindi', 'अंग्रेज़ी में देखें'],
         'footer.about' => ['home-style recipes from across India. Grocery links open store searches; prices and stock are theirs. Nutrition figures are approximate.', 'पूरे भारत के घर जैसे व्यंजन। किराना लिंक दुकानों की खोज खोलते हैं; दाम और स्टॉक उन्हीं के हैं। पोषण के आंकड़े अनुमानित हैं।'],
+        'footer.credits' => ['Photo credits', 'फ़ोटो श्रेय'],
         'footer.admin' => ['Kitchen office', 'रसोई दफ़्तर'],
         'footer.static' => ['Static edition; full version with reviews & admin runs on PHP hosting.', 'स्टैटिक संस्करण; समीक्षाओं और एडमिन वाला पूरा संस्करण PHP होस्टिंग पर चलता है।'],
         // catalogue

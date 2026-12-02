@@ -47,7 +47,7 @@ define('RASOI_CONFIG_OVERRIDE', [
 // ---------------------------------------------------------------- child mode: render one page to STDOUT
 if (isset($opts['render'])) {
     $page = (string)$opts['render'];
-    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'planner.php', 'list.php', 'offline.php', '404'];
+    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'planner.php', 'list.php', 'offline.php', 'credits.php', '404'];
     if (!in_array($page, $allowed, true)) {
         fwrite(STDERR, "unknown page $page\n");
         exit(2);
@@ -219,6 +219,11 @@ foreach ($all as $r) {
         'nutrition_per_serving' => recipe_nutrition($r['ingredients'], (int)$r['servings']),
         'similar' => array_map(static fn($s) => $s['slug'], $similar),
         'svg' => dish_art($r, 'hero', true),
+        'photo' => ($ph = recipe_photo($r['slug'])) ? [
+            'url' => absolute_url(photo_url($r['slug'], '800')), 'url_small' => absolute_url(photo_url($r['slug'], '400')), 'url_jpeg' => absolute_url(photo_url($r['slug'], 'og')),
+            'width' => 800, 'height' => 600, 'author' => $ph['author'], 'author_url' => $ph['author_url'] ?? '', 'license' => $ph['license'],
+            'license_url' => $ph['license_url'] ?? '', 'source' => $ph['page'], 'file' => $ph['file'],
+        ] : null,
     ];
 }
 put($out, 'data/recipes.json', json_encode(['generated' => gmdate('c'), 'count' => count($export), 'recipes' => $export],
@@ -232,6 +237,7 @@ $jobs = [
     ['planner.php', [], 'planner/index.html'],
     ['list.php', [], 'list/index.html'],
     ['offline.php', [], 'offline/index.html'],
+    ['credits.php', [], 'credits/index.html'],
     ['404', [], '404.html'],
 ];
 foreach ($all as $r) {
@@ -288,7 +294,7 @@ put($out, 'sw.js', $sw);
 
 // ---- sitemap + robots
 $sm = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-$urls = [[url(''), null, '1.0'], [url('pantry.php'), null, '0.6'], [url('planner.php'), null, '0.5']];
+$urls = [[url(''), null, '1.0'], [url('pantry.php'), null, '0.6'], [url('planner.php'), null, '0.5'], [url('credits.php'), null, '0.2']];
 foreach ($byIdOrder as $row) {
     $urls[] = [recipe_url($row['slug']), $updated[$row['slug']] ?? null, '0.8'];
 }

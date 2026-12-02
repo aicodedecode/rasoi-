@@ -23,7 +23,7 @@ RedirectMatch 404 ^/(.*/)?(includes|tools|tests|\.git)(/|$)
 
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
-  <FilesMatch "\.(css|js|woff2|svg|png)$">
+  <FilesMatch "\.(css|js|woff2|svg|png|webp|jpg|wasm)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
   # The service worker must always be re-checked so updates reach installed apps.
@@ -37,5 +37,7 @@ RedirectMatch 404 ^/(.*/)?(includes|tools|tests|\.git)(/|$)
 </IfModule>
 
 AddType font/woff2 .woff2
+AddType image/webp .webp
+AddType application/wasm .wasm
 AddType image/svg+xml .svg
 AddType application/manifest+json .webmanifest

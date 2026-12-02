@@ -30,7 +30,6 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
     <p class="visually-hidden" data-timer-live aria-live="assertive" aria-atomic="true"></p>
   </header>
   <div class="cook-progress" role="progressbar" <?= t_attr('aria-label', 'c.progress') ?> aria-valuemin="0" aria-valuemax="<?= $count ?>" aria-valuenow="0" data-progress><span data-progress-fill></span></div>
-
   <main id="main" class="cook-stage">
     <section class="cook-screen" data-screen="0" aria-labelledby="s0-title">
       <h1 id="s0-title" class="cook-heading"><?= t('c.readyh') ?></h1>
@@ -62,7 +61,7 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
     <?php endforeach; ?>
 
     <section class="cook-screen cook-finish" data-screen="<?= $count + 1 ?>" aria-labelledby="fin-title">
-      <div class="finish-art"><?= dish_art($r, 'hero') ?></div>
+      <div class="finish-art"><?= ($fp = recipe_photo($r['slug'])) ? photo_img($fp, $r['title'], 'finish') : dish_art($r, 'hero') ?></div>
       <h2 id="fin-title" class="cook-heading"><?= bi(str_replace('{1}', $r['title'], tr('c.done')), str_replace('{1}', (string)($r['title_hi'] ?: $r['title']), tr('c.done', 'hi'))) ?></h2>
       <?php if (!empty($r['serving_tips'])): ?>
         <div class="serve"><h3><?= t('c.plating') ?></h3><p lang="en"><?= e($r['serving_tips']) ?></p></div>

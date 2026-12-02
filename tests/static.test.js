@@ -16,7 +16,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 // ---------------------------------------------------------------- a GitHub-Pages-like static server
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
+  '.webp': 'image/webp', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.wav': 'audio/wav' };
 function serve(req, res) {
   const u = new URL(req.url, 'http://x');
   let p = decodeURIComponent(u.pathname);
@@ -89,7 +90,7 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
 
   // ---- files, without a browser
   const sitemap = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
-  ok('sitemap lists home, pantry, planner + 90 recipes', (sitemap.match(/<url>/g) || []).length === 93);
+  ok('sitemap lists home, pantry, planner, credits + 90 recipes', (sitemap.match(/<url>/g) || []).length === 94 && sitemap.includes('/rasoi-/credits/'));
   ok('sitemap uses the GitHub Pages base', sitemap.includes('<loc>https://aicodedecode.github.io/rasoi-/recipe/butter-chicken/</loc>'));
   const recipesDirs = fs.readdirSync(path.join(DIR, 'recipe')).filter(d => fs.existsSync(path.join(DIR, 'recipe', d, 'index.html')));
   ok('90 pre-rendered recipe pages', recipesDirs.length === 90, recipesDirs.length);
@@ -204,9 +205,9 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   ok('no horizontal scroll on recipe (390px)', await p.eval(noScroll), await p.eval('document.documentElement.scrollWidth'));
   const ld = await p.eval('JSON.parse(document.querySelector(\'script[type="application/ld+json"]\').textContent)');
   ok('JSON-LD Recipe with absolute Pages URL', ld['@type'] === 'Recipe' && ld.url === 'https://aicodedecode.github.io/rasoi-/recipe/pav-bhaji/' && ld.recipeIngredient.length > 5 && /kcal/.test(ld.nutrition.calories) && !ld.aggregateRating);
-  ok('OpenGraph + canonical', await p.eval('document.querySelector(\'meta[property="og:url"]\').content === "https://aicodedecode.github.io/rasoi-/recipe/pav-bhaji/" && document.querySelector(\'meta[property="og:image"]\').content === "https://aicodedecode.github.io/rasoi-/assets/img/og-card.png" && document.querySelector("link[rel=canonical]").href.endsWith("/rasoi-/recipe/pav-bhaji/")'));
+  ok('OpenGraph + canonical', await p.eval('document.querySelector(\'meta[property="og:url"]\').content === "https://aicodedecode.github.io/rasoi-/recipe/pav-bhaji/" && document.querySelector(\'meta[property="og:image"]\').content.startsWith("https://aicodedecode.github.io/rasoi-/assets/photos/pav-bhaji-og.jpg?v=") && document.querySelector("link[rel=canonical]").href.endsWith("/rasoi-/recipe/pav-bhaji/")'));
   ok('Hindi name, nutrition, swaps, similar', await p.eval('document.querySelector(".title-alt").innerText.includes("पाव भाजी") && /Approximate/.test(document.querySelector("[data-nutrition]").innerText) && document.querySelectorAll(".similar .rcard").length === 4 && document.querySelector(".similar .rcard-desc").textContent.length > 10'));
-  ok('SVG plate', await p.eval('!!document.querySelector(".recipe-art svg")'));
+  ok('dish photo (SVG plate is the fallback)', await p.eval('!!document.querySelector(".recipe-art img.dish-photo") && !!document.querySelector(".recipe-art .photo-credit")'));
   ok('reviews section hidden, no review form', await p.eval('document.querySelector("#reviews").hidden && !document.querySelector("[data-review-form]")'));
   const firstQty = () => p.eval('document.querySelector("[data-qty-for]").textContent');
   ok('base qty 3', (await firstQty()) === '3', await firstQty());

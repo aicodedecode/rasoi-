@@ -46,7 +46,15 @@ function render_header(string $title, array $o = []): void
 <meta property="og:description" content="<?= e($desc) ?>">
 <meta property="og:type" content="<?= e($o['og_type'] ?? 'website') ?>">
 <meta property="og:locale" content="en_IN">
+<?php if (!empty($o['og_image'])): ?>
+<meta property="og:image" content="<?= e($o['og_image']) ?>">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="800">
+<meta property="og:image:height" content="600">
+<?php if (!empty($o['og_image_alt'])): ?><meta property="og:image:alt" content="<?= e($o['og_image_alt']) ?>"><?php endif; ?>
+<?php else: ?>
 <meta property="og:image" content="<?= e(absolute_url(url('assets/img/og-card.png'))) ?>">
+<?php endif; ?>
 <?php if ($canonical): ?><meta property="og:url" content="<?= e($canonical) ?>"><?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
 <?php endif; ?>
@@ -104,6 +112,7 @@ function render_footer(): void
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p><?= e(app_name()) ?> — <?= t('footer.about') ?></p>
+    <p class="footer-links"><a href="<?= e(url('credits.php')) ?>"><?= t('footer.credits') ?></a></p>
     <?php if (is_static_site()): ?>
     <p class="static-note"><?= t('footer.static') ?></p>
     <?php else: ?>

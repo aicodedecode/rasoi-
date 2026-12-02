@@ -5,10 +5,12 @@
    - The pages cache does NOT change name with VERSION, so a new deploy never wipes what you saved for offline
      reading; caches from older versions are folded into it on activate.
    - Assets: versioned URLs, cache first; offline falls back to any cached copy.
+   - Recipe photos (assets/photos/) are NOT precached: each one is cached the first time it is shown, in its own
+     cache (PHOTOS, at most MAX_PHOTOS files, oldest dropped first) that also survives deploys.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-v2.2.0';
-var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, NET_TIMEOUT = 4000;
+var VERSION = 'rasoi-v2.3.0';
+var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, PHOTOS = 'rasoi-photos', MAX_PHOTOS = 150, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
 var PRECACHE = ['', 'offline.php', 'list.php', 'planner.php', 'pantry.php', 'api.php?v=recipes', 'manifest.webmanifest',
   'assets/css/app.css', 'assets/js/lang.js', 'assets/js/core.js', 'assets/js/app.js', 'assets/js/recipe.js', 'assets/js/list.js',
@@ -39,18 +41,22 @@ function migrate(oldName) {
 
 self.addEventListener('activate', function (ev) {
   ev.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return isOurs(k) && k !== SHELL && k !== PAGES; }).map(function (k) {
+    return Promise.all(keys.filter(function (k) { return isOurs(k) && k !== SHELL && k !== PAGES && k !== PHOTOS; }).map(function (k) {
       return /-pages$/.test(k) ? migrate(k) : caches.delete(k);
     }));
-  }).then(function () { return trim(PAGES); }).then(function () { return self.clients.claim(); }));
+  }).then(function () { return trim(PAGES); }).then(function () { return trim(PHOTOS, MAX_PHOTOS); }).then(function () { return self.clients.claim(); }));
 });
 
 function cacheable(res) {
   return res && res.ok && res.type !== 'opaqueredirect' && !/no-store/.test((res.headers && res.headers.get('Cache-Control')) || '');
 }
-function trim(cacheName) {
+function trim(cacheName, max) {
+  max = max || MAX_PAGES;
   return caches.open(cacheName).then(function (c) {
-    return c.keys().then(function (keys) { if (keys.length > MAX_PAGES) return c.delete(keys[0]).then(function () { return trim(cacheName); }); });
+    return c.keys().then(function (keys) {
+      if (keys.length <= max) return;
+      return Promise.all(keys.slice(0, keys.length - max).map(function (k) { return c.delete(k); }));
+    });
   });
 }
 function inScope(url) {
@@ -115,6 +121,20 @@ self.addEventListener('fetch', function (ev) {
       if (cacheable(res)) { var copy = res.clone(); caches.open(SHELL).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () { return caches.match(req); }));
+    return;
+  }
+
+  // Recipe photos: cache on view (never precached), capped; offline → any cached copy of that photo.
+  if (url.pathname.indexOf(SCOPE + 'assets/photos/') === 0) {
+    ev.respondWith(caches.open(PHOTOS).then(function (c) {
+      return c.match(req).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (cacheable(res)) { var copy = res.clone(); c.put(req, copy).then(function () { return trim(PHOTOS, MAX_PHOTOS); }); }
+          return res;
+        }).catch(function () { return c.match(req, { ignoreSearch: true }); });
+      });
+    }));
     return;
   }
 

@@ -19,6 +19,8 @@ run php tests/features.php
 run node tests/core.test.js
 run node tests/v2.test.js
 run node tests/sw.test.js
+run node tests/photos.test.js
+run python3 tools/fetch_photos.py --check
 run python3 tests/seed_check.test.py
 # static web app (needs headless Chromium on :9222, no PHP server)
 run php tools/build_static.php
