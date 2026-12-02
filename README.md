@@ -1,10 +1,29 @@
 # Rasoi: Indian Recipe App
 
-Home-style Indian recipes from every region, with a servings scaler, one-tap grocery links, a "What can I cook?" pantry matcher, a weekly meal planner, approximate nutrition, an English/Hindi switch, visitor reviews and a step-by-step cook mode. It installs on Android as an app and keeps the recipes you open for offline cooking. Plain PHP 8 + MySQL, no Composer, no build step. Made to drop onto Hostinger shared hosting.
+Home-style Indian recipes from every region, with a servings scaler, one-tap grocery links, a "What can I cook?" pantry matcher, a weekly meal planner, approximate nutrition, an English/Hindi switch, visitor reviews and a step-by-step cook mode. It installs on Android as an app and keeps the recipes you open for offline cooking.
+
+**Rasoi is a static web app.** It is plain HTML, CSS and JS served from GitHub Pages, with no server, database or account. The recipes live in one data file, `tools/recipes.json`, and one command rebuilds the whole site from it. A packaged Android app is planned on top of the same static build. Until then, "Install app" from Chrome gives you the PWA.
+
+**Live app: <https://aicodedecode.github.io/rasoi-/>**
 
 Repository: <https://github.com/aicodedecode/rasoi->
 
-**Live demo: <https://aicodedecode.github.io/rasoi-/>** (the static edition on GitHub Pages; see [Static edition](#static-edition-github-pages)).
+The repository also keeps the original **PHP + MySQL edition** (`*.php`, `admin/`, `database.sql`). It adds visitor reviews and an admin area. It is optional and legacy: it is still tested, but it is not how Rasoi is deployed. See [PHP edition (legacy, optional)](#php-edition-legacy-optional).
+
+## Quick start (static web app)
+
+You need PHP 8.1+ on the command line to render the templates (no web server and no MySQL), Python 3 to edit recipes, and Node 18+ with Chromium for the browser tests.
+
+```bash
+git clone https://github.com/aicodedecode/rasoi-.git rasoi && cd rasoi
+php tools/build_static.php                 # tools/recipes.json -> ./static (base /rasoi-)
+
+# preview: the site lives under the /rasoi-/ sub-path, as on GitHub Pages
+mkdir -p /tmp/site && ln -sfn "$PWD/static" /tmp/site/rasoi-
+(cd /tmp/site && python3 -m http.server 8100)  # open http://127.0.0.1:8100/rasoi-/
+```
+
+To serve it from a domain root instead, build with `--base=/` and serve `static/` directly.
 
 ## Features
 
@@ -31,12 +50,12 @@ Repository: <https://github.com/aicodedecode/rasoi->
 - **Approximate nutrition per serving** (kcal, protein, carbs, fat), worked out from a small per-ingredient table (averages from IFCT 2017 and USDA FoodData Central) with unit-to-gram conversions. Deep-frying oil is counted as roughly what the food absorbs. The panel says "Approximate", shows how many ingredients were counted (at least 85% for every seeded recipe), and is not medical advice.
 - **Similar recipes:** four suggestions on each recipe page, ranked by shared ingredients, course, region and diet.
 - **Search and filters:** free-text search over English and Hindi names, cuisine, description and ingredients. Region chips, diet and festival chips, and filters for cuisine, veg/non-veg, course, tag, maximum spice and total time.
-- **Ratings and reviews:** visitors leave 1–5 stars and a few words. Reviews stay hidden until an admin publishes them. The form needs no account or cookie, and it is CSRF-protected, rate-limited and filtered for spam (see [SECURITY.md](SECURITY.md)).
+- **Ratings and reviews** *(PHP edition only)*: visitors leave 1–5 stars and a few words. Reviews stay hidden until an admin publishes them. The form needs no account or cookie, and it is CSRF-protected, rate-limited and filtered for spam (see [SECURITY.md](SECURITY.md)).
 
 ### Language and install
 
 - **English / हिंदी switch** in the header. It changes the labels and recipe names and is remembered on the device. Every page carries both languages and CSS shows one, so there is no flash and it also works offline. The Hind Devanagari font is self-hosted and only loads when Hindi text is shown.
-- **Installable PWA:** it has a web app manifest, maskable icons and app shortcuts (pantry, planner, list), so Android offers "Install app". A service worker precaches the app shell and keeps the last 80 recipes you opened, so they open **offline**, as do the list, planner and pantry. A page you have never opened shows a friendly offline screen. The service worker respects the strict CSP.
+- **Installable PWA:** it has a web app manifest, maskable icons and app shortcuts (pantry, planner, list), so Android offers "Install app". A service worker precaches the app shell and keeps the last 120 recipes you opened, so they open **offline**, as do the list, planner and pantry. A page you have never opened shows a friendly offline screen. The service worker respects the strict CSP.
 
 ### SEO
 
@@ -44,7 +63,7 @@ Repository: <https://github.com/aicodedecode/rasoi->
 - **Meta, OpenGraph and Twitter tags** with a share card image, plus **JSON-LD `Recipe`** data on every recipe: ingredients, steps, times, yield, nutrition, suitable diets and, once reviews are published, `aggregateRating`.
 - **`/sitemap.xml`** (home, pantry, planner and every recipe) and **`/robots.txt`** (which keeps out the admin area).
 
-### Admin (`/admin/`)
+### Admin (`/admin/`, PHP edition only)
 
 - **Dashboard:** recipe and review counts, reviews waiting, average rating, reviews this week, bars by region, course, tag and cuisine, top-rated dishes and the latest reviews.
 - **Recipes:** add, edit and delete recipes with their ingredients and steps, including the Hindi name, cuisine, spice level, tags and swaps & tips.
@@ -76,13 +95,63 @@ The design uses a warm "masala dabba" palette (turmeric, chilli, cardamom, jagge
 
 To regenerate the screenshots, start the app and headless Chromium, then run `node tools/screenshots.js http://127.0.0.1:8000`. For the admin shots, also set `ADMIN_COOKIE=rasoi_admin=<session id>`.
 
-## Requirements
+## The static web app (GitHub Pages)
+
+`tools/build_static.php` renders the app's own templates once, with the same CSS, JS, fonts and SVG plates, and writes plain files under `static/`:
+
+| Path | What |
+|---|---|
+| `index.html`, `saved/` | catalogue with all 90 cards. Search, region chips, diet/festival chips and filters run in the browser (`assets/js/static.js`), with `?q=&region=…` URLs you can share |
+| `recipe/<slug>/index.html` | one pre-rendered page per recipe (for SEO): canonical URL, OpenGraph/Twitter tags and JSON-LD `Recipe` |
+| `cook/<slug>/index.html` | cook mode; `?servings=` rescales the checklist and steps in the browser |
+| `pantry/`, `planner/`, `list/`, `offline/`, `404.html` | pantry matcher, weekly planner, shopping list, offline screen, not-found page |
+| `api/recipes.json` | the recipe index the pantry and planner read |
+| `data/recipes.json` | full export of every recipe: ingredients with buy links and Hindi names, steps and timers, nutrition, tags, swaps, similar recipes and the SVG plate. It is also the data source for the planned Android app |
+| `assets/art/<slug>.svg` | the card plates as small cacheable files, loaded lazily by the catalogue |
+| `manifest.webmanifest`, `sw.js` | PWA, with the service worker scoped to the base path (`/rasoi-/`) |
+| `sitemap.xml`, `robots.txt`, `.nojekyll` | sitemap with `https://aicodedecode.github.io/rasoi-/` URLs |
+
+Everything works under the `/rasoi-/` sub-path: the English/हिंदी switch, favourites, the scaler, buy links, the shopping list (merge, WhatsApp, print), pantry, planner → list, cook mode with timers, and offline reading of pages you have opened. Visitor reviews and the admin area need a server, so they are not part of the static app.
+
+### Change recipes, rebuild and publish
+
+`tools/recipes.json` is the canonical dataset. It is generated from the Python sources, which are easier to edit, and the build needs no database:
+
+```bash
+# 1. edit tools/recipes_data.py (the original 29) or tools/recipes_more.py (the rest), then:
+python3 tools/build_seed.py                # checks tags vs ingredients, timers, units, missing ingredients;
+                                           # writes tools/recipes.json (+ database.sql and tests/fixtures/seed.json)
+# 2. render the site (no MySQL; PHP CLI only)
+php tools/build_static.php                 # -> ./static (git-ignored), base /rasoi-
+#   --out=DIR  --base=/my-path  --origin=https://example.org   for another host or path ("--base=/" for a domain root)
+#   --data=FILE   build from another JSON file   |   --from-db   build from the MySQL database in config.php (PHP edition)
+
+# 3. check it in headless Chromium (serves ./static like GitHub Pages and goes offline half-way)
+chromium --headless --remote-debugging-port=9222 about:blank &
+node tests/static.test.js static /rasoi-
+node tests/regress.test.js static /rasoi-
+
+# 4. publish: the build output is the root of the gh-pages branch
+git worktree add ../rasoi-gh-pages gh-pages
+rsync -a --delete --exclude .git static/ ../rasoi-gh-pages/
+cd ../rasoi-gh-pages && git add -A && git commit -m "Static build" && git push origin gh-pages
+```
+
+`build_seed.py` refuses to write anything if a recipe breaks a data rule (for example "vegan" with ghee, a step timer that does not match its text, or a step that uses an ingredient that is not in the list).
+
+GitHub Pages serves the `gh-pages` branch from its root (*Settings → Pages → Deploy from a branch → gh-pages / (root)*). The build derives the service worker's cache version from the files it precaches, so every deploy that changes them refreshes installed apps by itself, and the pages saved for offline reading survive the update.
+
+## PHP edition (legacy, optional)
+
+The original server edition is kept in the repository and covered by the test suites, but Rasoi is not deployed this way. Use it only if you want visitor reviews and the admin area (dashboard, recipe editing, review moderation, CSV import/export) on PHP hosting such as Hostinger. It reads the same recipes, imported from `database.sql`.
+
+### Requirements
 
 - PHP **8.1+** with `pdo_mysql` and `mbstring` (Hostinger's default PHP versions work)
 - MySQL 5.7+ / MariaDB 10.3+
 - Apache or LiteSpeed for the `.htaccess` rules (Hostinger uses LiteSpeed). Clean URLs need `mod_rewrite`. If your host lacks it, set `'pretty_urls' => false` in `config.php`.
 
-## Local setup
+### Local setup
 
 ```bash
 git clone https://github.com/aicodedecode/rasoi-.git rasoi && cd rasoi
@@ -105,11 +174,11 @@ You can also import `database.sql` yourself (`mysql -u rasoi -p rasoi < database
 php tools/create_admin.php chef          # prompts for the password (hidden)
 ```
 
-### Upgrading from v1 (29 recipes)
+#### Upgrading from v1 (29 recipes)
 
 Back up first. Then import the new `database.sql` in phpMyAdmin (or with `mysql … < database.sql`). It replaces the recipe, ingredient, step and review tables with the v2 schema and the 90 recipes, and it keeps your `admins` table, so your login still works. Recipes you added yourself in v1 are replaced too, so export them first or re-enter them. Finally, add `pretty_urls` and `app_secret` to your `config.php` (see `config.sample.php`).
 
-## Deploying to Hostinger (shared hosting)
+### Deploying to Hostinger (shared hosting)
 
 1. **Create the database:** hPanel → *Websites → Manage → Databases → MySQL Databases*. Create a database and user, and note the full names (they look like `u123456789_rasoi`). The host is `localhost`.
 2. **Upload the files:** hPanel → *Files → File Manager* → `public_html/` (or a sub-folder such as `public_html/recipes/`). Upload a zip of the repository and extract it. You can also connect via *Git* in hPanel and deploy from `https://github.com/aicodedecode/rasoi-`.
@@ -124,54 +193,21 @@ Back up first. Then import the new `database.sql` in phpMyAdmin (or with `mysql 
 
 **Forgot the admin password?** Use hPanel → *Advanced → SSH Access*, then run `php tools/create_admin.php <username>` in the site folder. Or import a fresh admin row from phpMyAdmin with a hash made by `php -r "echo password_hash('new-password', PASSWORD_DEFAULT);"`.
 
-## Static edition (GitHub Pages)
-
-GitHub Pages cannot run PHP or MySQL, so the live demo is a **static export** of the app, built by `tools/build_static.php`. It renders the real PHP templates once, with the same CSS, JS, fonts and SVG plates, and writes plain files under `static/`:
-
-| Path | What |
-|---|---|
-| `index.html`, `saved/` | catalogue with all 90 cards. Search, region chips, diet/festival chips and filters run in the browser (`assets/js/static.js`) with the same rules and `?q=&region=…` URLs as the PHP version |
-| `recipe/<slug>/index.html` | one pre-rendered page per recipe (for SEO): canonical URL, OpenGraph/Twitter tags and JSON-LD `Recipe` |
-| `cook/<slug>/index.html` | cook mode; `?servings=` rescales the checklist in the browser |
-| `pantry/`, `planner/`, `list/`, `offline/`, `404.html` | pantry matcher, weekly planner, shopping list, offline screen, not-found page |
-| `api/recipes.json` | the recipe index the pantry and planner read (same as `api.php`) |
-| `data/recipes.json` | full export of every recipe: ingredients with buy links and Hindi names, steps and timers, nutrition, tags, swaps, similar recipes and the SVG plate |
-| `manifest.webmanifest`, `sw.js` | PWA, with the service worker scoped to the base path (`/rasoi-/`) |
-| `sitemap.xml`, `robots.txt`, `.nojekyll` | sitemap with `https://aicodedecode.github.io/rasoi-/` URLs |
-
-Everything works under the `/rasoi-/` sub-path: English/हिंदी switch, favourites, scaler, buy links, shopping list (merge, WhatsApp, print), pantry, planner → list, cook mode with timers, and offline reading of pages you have opened.
-
-**Left out of the static edition:** visitor ratings and reviews (the section is in the page but hidden), the admin area (dashboard, recipe editing, review moderation, CSV import/export) and `install.php`. The footer says so: "Static edition; full version with reviews & admin runs on PHP hosting". To change recipes, use the PHP version (or `tools/recipes_*.py` + `build_seed.py`), then rebuild.
-
-### Rebuild and publish
-
-The build reads the recipes from the database in `config.php`, so import `database.sql` (or use your live data) first. It needs PHP 8.1+ with `pdo_mysql`; no web server.
-
-```bash
-php tools/build_static.php                                 # -> ./static (git-ignored), base /rasoi-
-#   --out=DIR  --base=/my-path  --origin=https://example.org   for another host or path ("--base=/" for a domain root)
-
-# check it in headless Chromium (serves ./static like GitHub Pages and goes offline half-way):
-chromium --headless --remote-debugging-port=9222 about:blank &
-node tests/static.test.js static /rasoi-
-# optional: also compare search/filter results with a running PHP instance
-PHP_BASE=http://127.0.0.1:8000 node tests/static.test.js static /rasoi-
-
-# publish: the build output is the root of the gh-pages branch
-git worktree add ../rasoi-gh-pages gh-pages
-rsync -a --delete --exclude .git static/ ../rasoi-gh-pages/
-cd ../rasoi-gh-pages && git add -A && git commit -m "Static build" && git push origin gh-pages
-```
-
-GitHub Pages serves the `gh-pages` branch from its root (*Settings → Pages → Deploy from a branch → gh-pages / (root)*). After changing `sw.js` or the assets, the build gives the service worker a new cache version by itself.
-
-## Admin credentials
+### Admin credentials
 
 There is **no default admin account or password**. You create the first admin during install (a password of at least 10 characters, stored only as an Argon2id or bcrypt hash). `database.sql` does not seed any user. `config.php` (database credentials and app secret) is git-ignored and blocked from the web by `.htaccess`.
 
 ## Project layout
 
 ```
+tools/           recipes.json (canonical data) <- recipes_data.py + recipes_more.py via build_seed.py;
+                 build_static.php (the static web app); create_admin.php, dev-router.php, screenshots.js
+static/          build output (git-ignored), published to the gh-pages branch
+assets/          css/app.css, js/ (lang, core, app, static, catalogue, recipe, list, cook, pantry, planner, admin), fonts/, img/
+tests/           unit.php, form.php, features.php, core.test.js, v2.test.js, regress.test.js, sw.test.js,
+                 seed_check.test.py, static.test.js, smoke.sh, browser.test.js, run-all.sh
+
+PHP templates (rendered by build_static.php; served directly only by the PHP edition):
 index.php        catalogue: search, region + diet/festival chips, filters, saved view
 recipe.php       recipe: scaler, buy links, nutrition, swaps, similar, planner, reviews, JSON-LD
 cook.php         step-by-step cook mode with timers and Finished screen
@@ -185,15 +221,10 @@ install.php      one-time installer (delete after use)
 admin/           login, dashboard, recipes (edit, delete), reviews, CSV import/export, password, logout
 includes/        bootstrap, helpers, ingredients (catalogue + nutrition), reviews, csv, i18n,
                  repo (queries), layout, icons/SVG art, recipe_form, admin
-assets/          css/app.css, js/ (lang, core, app, catalogue, recipe, list, cook, pantry, planner, admin), fonts/, img/
-database.sql     schema + seed (generated; do not edit by hand)
-tools/           recipes_data.py + recipes_more.py + build_seed.py, build_static.php (GitHub Pages export),
-                 create_admin.php, dev-router.php, screenshots.js
-tests/           unit.php, form.php, features.php, core.test.js, v2.test.js, smoke.sh, browser.test.js,
-                 static.test.js (static edition), run-all.sh
+database.sql     schema + seed for the PHP edition (generated; do not edit by hand)
 ```
 
-To change the seed recipes, edit `tools/recipes_data.py` (the original 29) or `tools/recipes_more.py` (the v2 additions), then run `python3 tools/build_seed.py`. It checks the tags against the ingredients, prints counts by region, cuisine, course and tag, and writes `database.sql` and `tests/fixtures/seed.json`.
+To change the seed recipes, edit `tools/recipes_data.py` (the original 29) or `tools/recipes_more.py` (the v2 additions), then run `python3 tools/build_seed.py`. It checks the data, prints counts by region, cuisine, course and tag, and writes `tools/recipes.json`, `database.sql` and `tests/fixtures/seed.json`.
 
 ## Tests
 
@@ -203,17 +234,19 @@ php tests/form.php                 # admin form validation
 php tests/features.php             # v2: tags, ingredient keys, nutrition (whole seed), similar, reviews, CSV, i18n
 node tests/core.test.js            # browser logic: scaling, list merge, WhatsApp text, store URLs
 node tests/v2.test.js              # pantry ranking, key matching, planner store, plan -> list
-# with the app running and freshly installed:
+node tests/sw.test.js              # service worker caches: deploys keep offline pages, cook mode warm-up
+python3 tests/seed_check.test.py   # build_seed.py rejects the known classes of data error
+# static web app: build, then test it under /rasoi-/ in headless Chromium
+# (start: chromium --headless --remote-debugging-port=9222 about:blank)
+php tools/build_static.php && node tests/static.test.js static /rasoi- && node tests/regress.test.js static /rasoi-
+# PHP edition, with the app running and freshly installed:
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/smoke.sh http://127.0.0.1:8000
-# end-to-end in headless Chromium (start: chromium --headless --remote-debugging-port=9222 about:blank)
 node tests/browser.test.js http://127.0.0.1:8000
-# static edition: build, then test it under /rasoi-/
-php tools/build_static.php && node tests/static.test.js static /rasoi-
-# or everything at once
+# or everything at once (without ADMIN_USER it skips only the two PHP-server suites)
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/run-all.sh http://127.0.0.1:8000
 ```
 
-The latest run was against PHP 8.4, MariaDB 11.8 and headless Chromium 156. It passed unit 42, form 17, features 150, core 7, v2 9, smoke 175, browser 90 and static 103, for **593 checks**. (Without internet access the Bootstrap CDN cannot load; the browser suite then reports that one console error and passes 89.) The browser suite runs in a throw-away browser context and really takes the service worker offline to test offline reading; the static suite stops its own web server to do the same.
+The latest run (2026-12-02) was against PHP 8.4, MariaDB 11.8 and headless Chromium 156. It passed unit 75, form 17, features 224, core 65, v2 14, sw 3, seed_check 20, static 103, regress 77, smoke 175 and browser 90, for **863 checks**, 0 failures. The browser and static suites run in a throw-away browser context and really take the service worker offline to test offline reading; the static and regression suites serve `static/` themselves under `/rasoi-/`.
 
 ## Notes
 
@@ -223,8 +256,8 @@ The latest run was against PHP 8.4, MariaDB 11.8 and headless Chromium 156. It p
 - **Gluten-free** assumes gluten-free asafoetida (most Indian hing is cut with wheat flour). Recipes that use hing say so in their tips.
 - **Jain** means no onion, garlic or root vegetables (potato, carrot, ginger and similar). Some families also avoid fermented or yeasted foods, honey or eating after sunset; check against your own practice.
 - Hindi covers the interface labels and recipe names. The descriptions, ingredients and steps are still in English.
-- Bootstrap 5.3.3 CSS loads from jsDelivr with Subresource Integrity, and the service worker caches it for offline use. The app's own CSS includes a minimal reset, so pages stay usable if the CDN is blocked.
-- After changing `sw.js` or adding precached files, bump `VERSION` in `sw.js` so installed apps refresh their cache.
+- No CDN or third-party requests: the CSS (including the few Bootstrap Reboot rules the app relied on), JS, fonts and images are all self-hosted, so the CSP is `'self'` only.
+- The static build sets the service worker's cache version by itself. For the PHP edition, bump `VERSION` in `sw.js` after changing `sw.js` or any precached file.
 
 ## Credits & licence
 
