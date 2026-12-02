@@ -3,19 +3,39 @@ Options -Indexes
 DirectoryIndex index.php
 
 # Never serve config, SQL dumps, scripts or dotfiles
-<FilesMatch "^(config\.php|config\.sample\.php|database\.sql)$|\.(py|sql|sh|log|ini|bak)$|^\.">
+<FilesMatch "^(config\.php|config\.sample\.php|database\.sql)$|\.(py|sql|sh|log|ini|bak|csv)$|^\.">
   Require all denied
 </FilesMatch>
 
 # Block private folders (each also carries its own deny rule)
 RedirectMatch 404 ^/(.*/)?(includes|tools|tests|\.git)(/|$)
 
+# Clean URLs: /recipe/paneer-butter-masala, /cook/paneer-butter-masala, /sitemap.xml, /robots.txt
+# If the app lives in a sub-folder and links 404, add:  RewriteBase /your-folder/
+# Without mod_rewrite, set 'pretty_urls' => false in config.php.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^recipe/([a-z0-9-]{1,120})/?$ recipe.php?r=$1 [L,QSA]
+  RewriteRule ^cook/([a-z0-9-]{1,120})/?$ cook.php?r=$1 [L,QSA]
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  RewriteRule ^robots\.txt$ robots.php [L]
+</IfModule>
+
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
-  <FilesMatch "\.(css|js|woff2|svg)$">
+  <FilesMatch "\.(css|js|woff2|svg|png)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
+  # The service worker must always be re-checked so updates reach installed apps.
+  <FilesMatch "^sw\.js$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json application/xml image/svg+xml application/manifest+json
 </IfModule>
 
 AddType font/woff2 .woff2
 AddType image/svg+xml .svg
+AddType application/manifest+json .webmanifest
