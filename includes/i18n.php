@@ -102,7 +102,7 @@ function i18n_dict(): array
         'p.addph' => ['Type: paneer, rice, curd…', 'लिखें: पनीर, चावल, दही…'],
         'p.addbtn' => ['Add', 'जोड़ें'],
         'p.common' => ['Common in Indian kitchens', 'भारतीय रसोई में आम'],
-        'p.basics' => ['I have the basics (salt, sugar, oil, water, turmeric, chilli powder, cumin, mustard seeds, hing)', 'बुनियादी चीज़ें हैं (नमक, चीनी, तेल, पानी, हल्दी, मिर्च, जीरा, राई, हींग)'],
+        'p.basics' => ['I have the basics (salt, sugar, oil, ghee, water, turmeric, chilli powder, cumin, mustard seeds, hing, coriander powder, garam masala, ginger-garlic paste, green chillies)', 'बुनियादी चीज़ें हैं (नमक, चीनी, तेल, घी, पानी, हल्दी, मिर्च पाउडर, जीरा, राई, हींग, धनिया पाउडर, गरम मसाला, अदरक-लहसुन पेस्ट, हरी मिर्च)'],
         'p.have' => ['You have', 'आपके पास'],
         'p.clear' => ['Clear', 'हटाएँ'],
         'p.veg' => ['Vegetarian only', 'केवल शाकाहारी'],

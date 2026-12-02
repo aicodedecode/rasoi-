@@ -188,7 +188,7 @@ async function swOffline(on) {
   ok('picks become chips', await p.eval('document.querySelectorAll("[data-pantry-have] .chip").length') === 2);
   ok('pick buttons pressed', await p.eval('document.querySelector(\'[data-pick="paneer"]\').getAttribute("aria-pressed")') === 'true');
   const firstPct = await p.eval('parseInt(document.querySelector(".match-pct").textContent, 10)');
-  ok('results ranked best first', firstPct > 0 && await p.eval('(() => { const v = [...document.querySelectorAll(".match-pct")].map(e => parseInt(e.textContent, 10)); return v.every((x, i) => !i || v[i - 1] >= x); })()'), firstPct);
+  ok('results ranked best first', firstPct > 0 && await p.eval('(() => { const v = [...document.querySelectorAll(".match")].map(e => parseFloat(e.dataset.score)); return v.every((x, i) => !i || v[i - 1] >= x); })()'), firstPct);
   ok('paneer dish near the top', await p.eval('[...document.querySelectorAll(".match-title")].slice(0, 5).some(a => /Paneer/.test(a.textContent))'));
   await p.eval('document.querySelector("#pantry-input").value = "दही"; document.querySelector("[data-pantry-add] button").click()');
   ok('Hindi ingredient typed -> curd', await p.eval('JSON.parse(localStorage.getItem("rasoi.pantry.v1")).have.includes("curd")'));

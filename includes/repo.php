@@ -273,7 +273,8 @@ function recipe_index_json(array $index): string
             'id' => $r['id'], 'slug' => $r['slug'], 'url' => recipe_url($r['slug']), 'title' => $r['title'], 'hi' => $r['title_hi'],
             'region' => $r['region'], 'category' => $r['category'], 'diet' => $r['diet'], 'spice' => (int)$r['spice'],
             'tags' => parse_tags($r['tags']), 'servings' => (int)$r['servings'], 'time' => (int)$r['prep_minutes'] + (int)$r['cook_minutes'],
-            'ing' => array_map(static fn($i) => [$i['id'], $i['name'], $i['qty'], $i['unit'], $i['search'], $i['key']], $r['ing']),
+            'ing' => array_map(static fn($i) => [$i['id'], $i['name'], $i['qty'], $i['unit'], $i['search'], $i['key'],
+                                                ingredient_weight($i['name'], $i['search'], $i['qty'], (string)$i['unit'])], $r['ing']),
         ];
         foreach ($r['ing'] as $i) {
             $keys[$i['key']] = ($keys[$i['key']] ?? 0) + 1;
@@ -281,6 +282,7 @@ function recipe_index_json(array $index): string
     }
     arsort($keys);
     $out['keys'] = $keys;                       // ingredient key => number of recipes using it
+    $out['alias'] = array_filter(ingredient_aliases(), static fn($k) => isset($keys[$k]));   // Hinglish → key
     foreach (array_keys($keys) as $k) {
         if ($h = ingredient_hi($k)) {
             $out['hi'][$k] = $h;

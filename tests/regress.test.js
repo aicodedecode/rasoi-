@@ -30,6 +30,35 @@ test('quantities', async (p) => {
   ok('B18 cook checklist for 8', await p.eval('document.querySelector("[data-cook-servings]").textContent === "8"'));
 });
 
+// ------------------------------------------------------------------ B3 / B4 / B13 / U4 pantry
+const pantry = async (p, have, basics = true) => {
+  await p.eval(`localStorage.setItem("rasoi.pantry.v1", JSON.stringify({have: ${JSON.stringify(have)}, basics: ${basics}}))`);
+  await p.go(PREFIX + '/pantry/');
+  for (let i = 0; i < 30 && !(await p.eval('document.querySelectorAll(".match").length')); i++) await sleep(100);
+};
+const matchOf = (title) => `([...document.querySelectorAll(".match")].find(m => m.querySelector(".match-title").textContent.includes(${JSON.stringify(title)})) || {innerText: ""}).innerText`;
+test('pantry', async (p) => {
+  await p.go(PREFIX + '/pantry/');
+  await pantry(p, ['chicken']);
+  const xa = await p.eval(matchOf('Xacuti'));
+  ok('B3 xacuti lists star anise AND nutmeg as missing', /Star anise/.test(xa) && /Nutmeg/.test(xa), xa.slice(0, 200));
+  await pantry(p, ['besan']);
+  const dh = await p.eval(matchOf('Dhokla'));
+  ok('B4 Eno shows as missing for khaman dhokla (basics on)', /Eno/.test(dh), dh.slice(0, 200));
+  await pantry(p, ['cooked rice']);
+  const lr = await p.eval(matchOf('Lemon Rice'));
+  ok('B4 lemon rice: peanuts missing, oil is a basic (not peanuts)', /Peanuts/.test(lr) && !/\bOil\b/.test(lr), lr.slice(0, 200));
+  await pantry(p, ['chicken', 'onion', 'tomato', 'curd']);
+  const order = await p.eval('[...document.querySelectorAll(".match-title")].map(a => a.textContent)');
+  ok('U4 butter chicken ranks above mishti doi', order.findIndex(t => /Butter Chicken/.test(t)) < order.findIndex(t => /Mishti Doi/.test(t)) || order.findIndex(t => /Mishti Doi/.test(t)) === -1, order.slice(0, 6));
+  ok('U4 a chicken dish comes first', /Chicken|Murgh/.test(order[0]), order.slice(0, 3));
+  await pantry(p, []);
+  for (const [typed, key] of [['aloo', 'potato'], ['dahi', 'curd'], ['haldi', 'turmeric'], ['jeera', 'cumin'], ['mirch', 'green chilli'], ['chillies', 'green chilli'], ['dhaniya', 'coriander leaves'], ['tamatr', 'tomato']]) {
+    await p.eval(`document.querySelector("#pantry-input").value = ${JSON.stringify(typed)}; document.querySelector("[data-pantry-add] button").click()`);
+    ok('B13 pantry understands "' + typed + '"', await p.eval(`JSON.parse(localStorage.getItem("rasoi.pantry.v1")).have.includes(${JSON.stringify(key)})`));
+  }
+});
+
 (async () => {
   const server = staticServer(DIR, PREFIX);
   await new Promise(r => server.listen(0, '127.0.0.1', r));

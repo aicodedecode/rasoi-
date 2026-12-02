@@ -67,6 +67,37 @@ t('matchKey: exact, plural, Hindi and partial', () => {
   assert.strictEqual(C.matchKey('<script>', counts, hi), null);
   assert.strictEqual(C.matchKey('', counts, hi), null);
 });
+// B13: Hinglish + fuzzy typing in the pantry
+t('matchKey: Hinglish aliases, plurals and typos', () => {
+  const counts = { onion: 40, 'green chilli': 30, 'red chilli powder': 35, paneer: 6, potato: 20, tomato: 30, curd: 20, cumin: 50 };
+  const alias = { aloo: 'potato', alu: 'potato', dahi: 'curd', jeera: 'cumin', pyaz: 'onion', mirch: 'green chilli', chillies: 'green chilli' };
+  assert.strictEqual(C.matchKey('aloo', counts, {}, alias), 'potato');
+  assert.strictEqual(C.matchKey('Dahi', counts, {}, alias), 'curd');
+  assert.strictEqual(C.matchKey('jeera', counts, {}, alias), 'cumin');
+  assert.strictEqual(C.matchKey('chillies', counts, {}, alias), 'green chilli', 'chillies is not "chilly"');
+  assert.strictEqual(C.matchKey('tamatr', counts, {}, alias), 'tomato', 'one typo');
+  assert.strictEqual(C.matchKey('panir', counts, {}, alias), 'paneer');
+  assert.strictEqual(C.matchKey('onoin', counts, {}, alias), 'onion');
+  assert.strictEqual(C.matchKey('xyzzy', counts, {}, alias), null);
+});
+// B3 + U4: distinct keys each show as missing; rank weights the main ingredients
+t('pantryMatch lists each distinct missing spice', () => {
+  const r = [{ id: 7, title: 'Xacuti', diet: 'non-veg', ing: [[1, 'Chicken', 500, 'g', 'chicken', 'chicken', 3], [2, 'Star anise', 1, '', 'star anise', 'star anise', 1], [3, 'Nutmeg', 0.25, 'tsp', 'nutmeg', 'nutmeg', 1]] }];
+  const m = C.pantryMatch(r, ['chicken'], {});
+  assert.deepStrictEqual(m[0].missing.map(x => x[1]), ['Star anise', 'Nutmeg']);
+});
+t('pantryMatch prefers the dish that uses your main ingredients over a tiny recipe', () => {
+  const rs = [
+    { id: 1, title: 'Mishti Doi', diet: 'veg', time: 30, ing: [[1, 'Milk', 1, 'l', 'milk', 'milk', 3], [2, 'Curd', 2, 'tbsp', 'curd', 'curd', 1], [3, 'Sugar', 0.5, 'cup', 'sugar', 'sugar', 2]] },
+    { id: 2, title: 'Butter Chicken', diet: 'non-veg', time: 60, ing: [[1, 'Chicken', 500, 'g', 'chicken', 'chicken', 3], [2, 'Curd', 0.5, 'cup', 'curd', 'curd', 2],
+      [3, 'Tomatoes', 4, '', 'tomato', 'tomato', 3], [4, 'Cashews', 12, '', 'cashews', 'cashews', 1], [5, 'Butter', 3, 'tbsp', 'butter', 'butter', 1],
+      [6, 'Cream', 0.5, 'cup', 'cream', 'cream', 2], [7, 'Kasuri methi', 1, 'tbsp', 'kasuri methi', 'kasuri methi', 1], [8, 'Sugar', 1, 'tsp', 'sugar', 'sugar', 1]] },
+  ];
+  const m = C.pantryMatch(rs, ['chicken', 'onion', 'tomato', 'curd'], { basics: true, staples: ['sugar'] });
+  assert.strictEqual(m[0].recipe.id, 2);
+  assert.ok(m[0].score > m[1].score);
+});
+
 t('Plan store: add, servings clamp, remove, count, bad input', () => {
   assert.strictEqual(C.Plan.count(), 0);
   assert.strictEqual(C.Plan.add(0, 'dinner', 1, 4), true);

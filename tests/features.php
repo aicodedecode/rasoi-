@@ -35,13 +35,13 @@ $keys = [
     ['Thick curd (dahi)', 'curd', 'curd'], ['Full-fat milk', 'full cream milk', 'milk'], ['Fresh cream', null, 'cream'],
     ['Thin coconut milk', null, 'thin coconut milk'], ['Coconut milk', null, 'coconut milk'], ['Fresh grated coconut', null, 'coconut'],
     ['Ginger-garlic paste', null, 'ginger-garlic paste'], ['Dry ginger powder (sonth)', null, 'dry ginger'], ['Ginger', null, 'ginger'],
-    ['Kashmiri red chilli powder', null, 'red chilli powder'], ['Green chillies', null, 'green chilli'],
+    ['Kashmiri red chilli powder', null, 'kashmiri chilli powder'], ['Red chilli powder', null, 'red chilli powder'], ['Green chillies', null, 'green chilli'],
     ['Dried red chillies', null, 'dried red chilli'], ['Bay leaf', 'tej patta', 'bay leaf'], ['Whole wheat flour (atta)', 'atta', 'atta'],
     ['Makki ka atta (maize flour)', null, 'maize flour'], ['Kuttu atta (buckwheat flour)', null, 'buckwheat flour'],
     ['Buttermilk (chaas)', null, 'buttermilk'], ['Butter', null, 'butter'], ['Ghee or oil', null, 'ghee'], ['Mustard oil', null, 'mustard oil'],
     ['Oil', 'refined oil', 'oil'], ['Kudampuli (Malabar tamarind)', null, 'kokum'], ['Tamarind', null, 'tamarind'],
     ['Chole masala', null, 'chole masala'], ['Sambar powder', null, 'sambar powder'], ['Garam masala', null, 'garam masala'],
-    ['Amchur (dry mango powder)', 'amchur powder', 'amchur'], ['Ripe mango pulp', null, 'mango'], ['Rose water', null, 'spice blend'],
+    ['Amchur (dry mango powder)', 'amchur powder', 'amchur'], ['Ripe mango pulp', null, 'mango'], ['Rose water', null, 'rose water'],
     ['Ice cubes', null, 'water'], ['Rohu or katla fish', null, 'fish'], ['Chicken stock', null, 'stock'], ['Egg noodles', null, 'noodles'],
     ['Eggs', null, 'egg'], ['Pav (bread rolls)', null, 'bread'], ['Pav bhaji masala', null, 'pav bhaji masala'], ['Coconut vinegar', null, 'vinegar'],
     ['Basmati rice', null, 'rice'], ['Cooked rice', null, 'cooked rice'], ['Rice flour', null, 'rice flour'], ['Toor dal', null, 'toor dal'],
@@ -50,6 +50,51 @@ $keys = [
 foreach ($keys as [$name, $search, $want]) {
     check("key: $name", $want, ingredient_key($name, $search));
 }
+// B3/B4/D7: distinct things get distinct keys; no catch-all "spice blend"; salts and oils are not mixed up.
+$distinct = [
+    ['Baking soda', null, 'baking soda'], ['Instant yeast', null, 'yeast'], ['Dry yeast', 'yeast', 'yeast'], ['Soy sauce', null, 'soy sauce'],
+    ['Rose water', 'rose water', 'rose water'], ['Kewra water', null, 'kewra water'], ['Nutmeg', 'jaiphal', 'nutmeg'], ['Star anise', null, 'star anise'],
+    ['Nigella seeds (kalonji)', 'kalonji', 'nigella'], ['Panch phoron', null, 'panch phoron'], ['Eno fruit salt', 'eno', 'eno'],
+    ['Black salt (kala namak)', null, 'black salt'], ['Sendha namak (rock salt)', null, 'sendha namak'], ['Salt', 'non iodised salt', 'salt'],
+    ['Oil', 'groundnut oil', 'oil'], ['Groundnut oil', null, 'oil'], ['Peanuts', null, 'peanut'], ['Green chutney', 'green chutney', 'green chutney'],
+    ['Dry garlic chutney', null, 'dry garlic chutney'], ['Mint leaves', 'pudina', 'mint'], ['Chilli flakes', null, 'chilli flakes'],
+    ['Kashmiri chilli powder', null, 'kashmiri chilli powder'], ['Mace (javitri)', null, 'mace'],
+];
+foreach ($distinct as [$name, $search, $want]) {
+    check("distinct key: $name", $want, ingredient_key($name, $search));
+}
+$seed = json_decode((string)file_get_contents(__DIR__ . '/fixtures/seed.json'), true);
+$blend = [];
+$collide = [];
+foreach ($seed as $r) {
+    $seen = [];
+    foreach ($r['ingredients'] as $i) {
+        $k = ingredient_key($i['name'], $i['search_term']);
+        if ($k === 'spice blend') { $blend[] = $r['slug'] . ': ' . $i['name']; }
+        $seen[$k][] = $i['name'];
+    }
+    foreach ($seen as $k => $names) {
+        if (count($names) > 1 && !ingredient_same_thing($names, $k)) { $collide[] = $r['slug'] . ' ' . $k . ' = ' . implode(' + ', $names); }
+    }
+}
+ok('no ingredient falls into a catch-all key', !$blend, implode('; ', array_slice($blend, 0, 6)));
+ok('two different ingredients in one recipe never share a key', !$collide, implode('; ', array_slice($collide, 0, 6)));
+$lemonRice = array_values(array_filter($seed, static fn($r) => $r['slug'] === 'lemon-rice'))[0];
+ok('D7 lemon-rice oil counts as oil (≈360 kcal from 3 tbsp), not peanuts', recipe_nutrition($lemonRice['ingredients'], (int)$lemonRice['servings'])['fat'] >= 12);
+foreach (['ghee', 'garam masala', 'coriander seeds', 'green chilli', 'ginger-garlic paste'] as $k) {
+    ok("U4 staple: $k", is_staple($k));
+}
+ok('Eno / black salt / sendha namak are not staples (so they show as missing)', !is_staple('eno') && !is_staple('black salt') && !is_staple('sendha namak'));
+// B13: Hinglish names for the pantry
+$alias = ingredient_aliases();
+foreach (['aloo' => 'potato', 'alu' => 'potato', 'dahi' => 'curd', 'jeera' => 'cumin', 'pyaz' => 'onion', 'tamatar' => 'tomato', 'adrak' => 'ginger',
+          'lehsun' => 'garlic', 'haldi' => 'turmeric', 'mirch' => 'green chilli', 'chawal' => 'rice', 'atta' => 'atta', 'besan' => 'besan', 'paneer' => 'paneer',
+          'dhaniya' => 'coriander leaves', 'gobi' => 'cauliflower', 'palak' => 'spinach', 'matar' => 'green peas', 'chillies' => 'green chilli'] as $hinglish => $key) {
+    check("alias $hinglish", $key, $alias[$hinglish] ?? null);
+}
+$cat = ingredient_catalogue();
+ok('every alias points at a catalogue key', !array_diff(array_unique(array_values($alias)), array_keys($cat)));
+
 ok('staples include salt/oil/turmeric', count(array_intersect(['salt', 'oil', 'turmeric', 'water'], staple_keys())) === 4);
 ok('onion is not a staple', !is_staple('onion'));
 check('hindi label', 'प्याज़', ingredient_hi('onion'));

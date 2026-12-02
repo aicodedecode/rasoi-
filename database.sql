@@ -1008,7 +1008,7 @@ INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search
   (44, 1, 'Idli rice', 2.0, 'cup', 'or parboiled rice, soaked 6 hours', 'idli rice'),
   (44, 2, 'Urad dal', 0.5, 'cup', 'whole white, soaked 6 hours', 'urad dal'),
   (44, 3, 'Fenugreek seeds (methi)', 0.25, 'tsp', 'soaked with the dal', 'methi seeds'),
-  (44, 4, 'Salt', 1.5, 'tsp', 'non-iodised if possible', 'rock salt'),
+  (44, 4, 'Salt', 1.5, 'tsp', 'non-iodised if possible', 'non iodised salt'),
   (44, 5, 'Oil', 1.0, 'tsp', 'to grease the moulds', NULL);
 INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (44, 1, 'Grind the urad dal and fenugreek with ice-cold water to a light, fluffy batter.', 600),

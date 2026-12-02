@@ -47,6 +47,7 @@
     count.textContent = m.length ? m.length + (m.length === 1 ? ' recipe uses' : ' recipes use') + ' what you have' : 'No recipe uses those yet. Add a few more ingredients.';
     m.slice(0, 30).forEach(function (x) {
       var r = x.recipe, li = h('li', 'match' + (x.pct === 100 ? ' is-full' : ''));
+      li.setAttribute('data-score', x.score);
       var head = h('div', 'match-head');
       var a = h('a', 'match-title', title(r)); a.href = r.url;
       var pct = h('span', 'match-pct', x.pct + '%');
@@ -96,7 +97,7 @@
   root.querySelector('[data-pantry-add]').addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (!data) return;
-    var k = R.matchKey(input.value, data.keys, data.hi);
+    var k = R.matchKey(input.value, data.keys, data.hi, data.alias);
     if (k) { addKey(k); input.value = ''; } else { R.toast('No recipe uses "' + input.value.trim() + '" yet'); }
   });
   root.querySelectorAll('[data-pick]').forEach(function (b) {

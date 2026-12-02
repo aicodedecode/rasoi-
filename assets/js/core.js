@@ -203,27 +203,55 @@
   // ---------- pantry matcher ----------
   function normKey(s) { return norm(s).replace(/[^a-z\u0900-\u097f -]/g, '').trim(); }
 
-  /** Map typed text to a known ingredient key: exact, Hindi name, then best partial match (most used first). */
-  function matchKey(typed, keyCounts, hiMap) {
+  function lev(a, b) {
+    if (a === b) return 0;
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  /** Typos allowed for a word of this length: none under 4 letters, 1 for 4, 2 from 5. */
+  function slack(n) { return n < 4 ? 0 : (n < 5 ? 1 : 2); }
+
+  /**
+   * Map typed text to a known ingredient key: exact, plural, Hindi, Hinglish alias, partial (most used first),
+   * then the closest spelling within a couple of typos ("tamatr" → tomato).
+   */
+  function matchKey(typed, keyCounts, hiMap, alias) {
     var t = normKey(typed);
     if (!t) return null;
-    var keys = Object.keys(keyCounts || {});
-    if (keys.indexOf(t) !== -1) return t;
-    var sing = t.replace(/ies$/, 'y').replace(/(?:es|s)$/, '');
-    if (keys.indexOf(sing) !== -1) return sing;
-    for (var k in (hiMap || {})) { if (norm(hiMap[k]) === t) return k; }
-    var best = null, bestN = -1;
+    keyCounts = keyCounts || {}; alias = alias || {};
+    var keys = Object.keys(keyCounts);
+    var forms = [t, t.replace(/ies$/, 'y'), t.replace(/ies$/, 'i'), t.replace(/es$/, ''), t.replace(/s$/, '')];
+    var i, k;
+    for (i = 0; i < forms.length; i++) if (keys.indexOf(forms[i]) !== -1) return forms[i];
+    for (k in (hiMap || {})) { if (norm(hiMap[k]) === t) return k; }
+    for (i = 0; i < forms.length; i++) if (alias[forms[i]]) return alias[forms[i]];
+    var sing = forms[4], best = null, bestN = -1;
     keys.forEach(function (k) {
       if ((k.indexOf(t) !== -1 || (sing.length > 2 && k.indexOf(sing) !== -1)) && keyCounts[k] > bestN) { best = k; bestN = keyCounts[k]; }
+    });
+    if (best) return best;
+    var bestD = slack(t.length) + 1;
+    keys.concat(Object.keys(alias)).forEach(function (k) {
+      if (Math.abs(k.length - t.length) > 2) return;
+      var d = lev(t, k), key = keyCounts[k] !== undefined ? k : alias[k];
+      if (d < bestD || (d === bestD && best && (keyCounts[key] || 0) > (keyCounts[best] || 0))) { if (d <= slack(t.length)) { bestD = d; best = key; } }
     });
     return best;
   }
 
   /**
-   * Rank recipes by the share of their (non-staple) ingredients the cook already has.
-   * recipes: [{id, diet, time, ing: [[id, name, qty, unit, search, key], ...]}]
+   * Rank recipes for what the cook has. Each ingredient row may carry a weight (row[6]: 3 main, 2 supporting,
+   * 1 seasoning; default 1), so a dish built on your chicken and tomatoes beats a three-item recipe that
+   * happens to use your curd. pct = weighted share you have; score = weight you have × (½ + ½ share).
+   * recipes: [{id, diet, time, ing: [[id, name, qty, unit, search, key, weight], ...]}]
    * opts: {basics: bool, staples: [keys], vegOnly: bool}
-   * Returns [{recipe, pct, have: [keys], missing: [ing rows]}] best first; recipes with no match are left out.
+   * Returns [{recipe, pct, score, have: [keys], missing: [ing rows]}] best first; recipes with no match are left out.
    */
   function pantryMatch(recipes, have, opts) {
     opts = opts || {};
@@ -233,20 +261,25 @@
     var out = [];
     (recipes || []).forEach(function (r) {
       if (opts.vegOnly && r.diet !== 'veg') return;
-      var seen = {}, need = [], got = [], missing = [];
+      var seen = {}, needW = 0, gotW = 0, got = [], missing = [];
       r.ing.forEach(function (row) {
-        var k = row[5];
-        if (seen[k]) return;
-        seen[k] = 1;
-        if (k === 'water' || (opts.basics && staple[k])) return;
-        need.push(k);
-        if (haveSet[k]) got.push(k); else missing.push(row);
+        var k = row[5], w = row[6] || 1;
+        if (seen[k]) { seen[k].w = Math.max(seen[k].w, w); return; }
+        if (k === 'water' || (opts.basics && staple[k])) { seen[k] = { w: 0 }; return; }
+        seen[k] = { w: w, row: row };
       });
-      if (!got.length || !need.length) return;
-      out.push({ recipe: r, pct: Math.round(got.length * 100 / need.length), have: got, missing: missing });
+      Object.keys(seen).forEach(function (k) {
+        var x = seen[k];
+        if (!x.row) return;
+        needW += x.w;
+        if (haveSet[k]) { gotW += x.w; got.push(k); } else missing.push(x.row);
+      });
+      if (!got.length || !needW) return;
+      var share = gotW / needW;
+      out.push({ recipe: r, pct: Math.round(share * 100), score: Math.round(gotW * (0.5 + 0.5 * share) * 100) / 100, have: got, missing: missing });
     });
     out.sort(function (a, b) {
-      return b.pct - a.pct || a.missing.length - b.missing.length || (a.recipe.time || 0) - (b.recipe.time || 0) || a.recipe.id - b.recipe.id;
+      return b.score - a.score || b.pct - a.pct || a.missing.length - b.missing.length || (a.recipe.time || 0) - (b.recipe.time || 0) || a.recipe.id - b.recipe.id;
     });
     return out;
   }

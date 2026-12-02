@@ -23,6 +23,17 @@ function ingredient_catalogue(): array
     $c = [
         // ---- named masala blends: the key is the blend's own name (chole masala, sambar powder…)
         'blend:*'          => ['/\b(chole|pav bhaji|sambar|rasam|biryani|misal|chaat|pickle|goda|kolhapuri) masala|\b(sambar|rasam|bisi bele bath) powder|citric acid/', null, 'spice', [], false],
+        // ---- chutneys are their own thing (green chutney is not mint, dry garlic chutney is not garlic)
+        'chutney:*'        => ['/chutney/', null, [120, 2, 25, 2], ['tbsp' => 15, 'cup' => 240], false],
+        // ---- leavening, sauces, flavourings: each one is a separate thing to buy
+        'eno'              => ['/\beno\b|fruit salt/', 'ईनो', [0, 0, 0, 0], [], false],
+        'baking soda'      => ['/baking soda|soda bicarb|meetha soda/', 'खाने का सोडा', [0, 0, 0, 0], [], false],
+        'yeast'            => ['/yeast/', 'खमीर', [325, 40, 41, 7.6], ['tsp' => 3], false],
+        'soy sauce'        => ['/soy sauce/', 'सोया सॉस', [53, 8, 5, 0.6], ['tbsp' => 16, 'tsp' => 5], false],
+        'rose water'       => ['/rose water|gulab jal/', 'गुलाब जल', [0, 0, 0, 0], [], false],
+        'kewra water'      => ['/kewra|kewda/', 'केवड़ा जल', [0, 0, 0, 0], [], false],
+        'black salt'       => ['/black salt|kala namak/', 'काला नमक', [0, 0, 0, 0], ['tsp' => 6, 'pinch' => 0.4], false],
+        'sendha namak'     => ['/sendha|rock salt/', 'सेंधा नमक', [0, 0, 0, 0], ['tsp' => 6, 'pinch' => 0.4], false],
         'amchur'           => ['/amchur|dry mango/', 'अमचूर', 'spice', [], false],
         'vinegar'          => ['/vinegar/', 'सिरका', [20, 0, 1, 0], ['cup' => 240, 'tbsp' => 15], false],
         // ---- water & basics
@@ -35,11 +46,12 @@ function ingredient_catalogue(): array
         'coconut milk'     => ['/coconut milk/', 'नारियल का दूध', [197, 2, 2.8, 21], ['cup' => 240], false],
         'coconut oil'      => ['/coconut oil/', 'नारियल तेल', [884, 0, 0, 100], ['tbsp' => 13.5, 'tsp' => 4.5, 'cup' => 218], false],
         'mustard oil'      => ['/mustard oil/', 'सरसों का तेल', [884, 0, 0, 100], ['tbsp' => 13.5, 'tsp' => 4.5, 'cup' => 218], false],
-        'ghee'             => ['/\bghee\b/', 'घी', [900, 0, 0, 100], ['tbsp' => 13, 'tsp' => 4.3, 'cup' => 205], false],
+        'ghee'             => ['/\bghee\b/', 'घी', [900, 0, 0, 100], ['tbsp' => 13, 'tsp' => 4.3, 'cup' => 205], true],
         'buttermilk'       => ['/buttermilk|chaas/', 'छाछ', [40, 3.3, 4.8, 0.9], ['cup' => 245], false],
+        // Cooking oil before peanuts: "Oil (groundnut)" is oil, not peanuts.
+        'oil'              => ['/\boil\b/', 'तेल', [884, 0, 0, 100], ['tbsp' => 13.5, 'tsp' => 4.5, 'cup' => 218], true],
         'peanut'           => ['/peanut|groundnut|moongphali/', 'मूंगफली', [567, 26, 16, 49], ['tbsp' => 9, 'cup' => 146], false],
         'butter'           => ['/butter|makkhan/', 'मक्खन', [717, 0.9, 0.1, 81], ['tbsp' => 14, 'tsp' => 4.7], false],
-        'oil'              => ['/\boil\b/', 'तेल', [884, 0, 0, 100], ['tbsp' => 13.5, 'tsp' => 4.5, 'cup' => 218], true],
         // ---- dairy
         'paneer'           => ['/paneer/', 'पनीर', [265, 18, 1.2, 21], ['cup' => 150], false],
         'khoya'            => ['/khoya|mawa/', 'खोया', [420, 15, 25, 31], [], false],
@@ -93,7 +105,7 @@ function ingredient_catalogue(): array
         'dry coconut'      => ['/desiccated|dry coconut/', 'सूखा नारियल', [660, 6.9, 24, 65], ['cup' => 80, 'tbsp' => 5], false],
         'coconut'          => ['/coconut/', 'नारियल', [354, 3.3, 15, 33], ['cup' => 80, 'tbsp' => 6], false],
         // ---- aromatics
-        'ginger-garlic paste' => ['/ginger-garlic|ginger garlic/', 'अदरक-लहसुन पेस्ट', [100, 2.5, 22, 0.5], ['tbsp' => 16, 'tsp' => 5], false],
+        'ginger-garlic paste' => ['/ginger-garlic|ginger garlic/', 'अदरक-लहसुन पेस्ट', [100, 2.5, 22, 0.5], ['tbsp' => 16, 'tsp' => 5], true],
         'ginger-chilli paste' => ['/ginger-green chilli/', 'अदरक-मिर्च पेस्ट', [80, 2, 17, 0.6], ['tsp' => 5], false],
         'dry ginger'       => ['/dry ginger|sonth/', 'सोंठ', 'spice', [], false],
         'ginger'           => ['/ginger|adrak/', 'अदरक', [80, 1.8, 18, 0.8], ['inch' => 6, 'tsp' => 3, 'tbsp' => 8], false],
@@ -101,11 +113,11 @@ function ingredient_catalogue(): array
         'spring onion'     => ['/spring onion/', 'हरा प्याज़', [32, 1.8, 7, 0.2], ['tbsp' => 6], false],
         'onion'            => ['/onion|shallot|birista|kanda|pyaz/', 'प्याज़', [40, 1.1, 9.3, 0.1], ['' => 110, 'cup' => 110], false],
         'tomato'           => ['/tomato|tamatar/', 'टमाटर', [18, 0.9, 3.9, 0.2], ['' => 100, 'cup' => 250], false],
-        'green chilli'     => ['/green chill|bhavnagri|long green/', 'हरी मिर्च', [40, 2, 9, 0.2], ['' => 6], false],
+        'green chilli'     => ['/green chill|bhavnagri|long green/', 'हरी मिर्च', [40, 2, 9, 0.2], ['' => 6], true],
         'dried red chilli' => ['/dried red chill|dry red chill|kashmiri dried|mathania|raja mircha|king chilli|kashmiri chilli whole/', 'सूखी लाल मिर्च', 'spice', ['' => 0.8], false],
         'lemon'            => ['/lemon|lime|nimbu/', 'नींबू', [22, 0.4, 7, 0.2], ['' => 30, 'tbsp' => 15, 'tsp' => 5], false],
         'coriander leaves' => ['/coriander leaves|dhaniya patta|cilantro/', 'हरा धनिया', [23, 2, 3.7, 0.5], ['tbsp' => 2, 'cup' => 20], false],
-        'mint'             => ['/mint|pudina|green chutney/', 'पुदीना', [44, 3.3, 8, 0.7], ['tbsp' => 2, 'cup' => 20, '' => 0.1], false],
+        'mint'             => ['/mint|pudina/', 'पुदीना', [44, 3.3, 8, 0.7], ['tbsp' => 2, 'cup' => 20, '' => 0.1], false],
         'curry leaves'     => ['/curry leaves|kadi patta/', 'करी पत्ता', [0, 0, 0, 0], [], false],
         'kokum'            => ['/kokum|kudampuli|malabar tamarind/', 'कोकम', [60, 1, 14, 0.5], ['' => 2, 'pcs' => 5], false],
         'tamarind'         => ['/tamarind|imli/', 'इमली', [239, 2.8, 62, 0.6], ['tbsp' => 15, 'lemon-size' => 15, 'small ball' => 15], false],
@@ -130,16 +142,21 @@ function ingredient_catalogue(): array
         'dates'            => ['/\bdates?\b|khajur/', 'खजूर', [282, 2.5, 75, 0.4], ['' => 8], false],
         // ---- whole spices and powders (tiny amounts; generic nutrition)
         'turmeric'         => ['/turmeric|haldi/', 'हल्दी', 'spice', [], true],
-        'red chilli powder'=> ['/chilli powder|chilli flakes|red chilli/', 'लाल मिर्च पाउडर', 'spice', [], true],
+        'chilli flakes'    => ['/chilli flakes/', 'चिली फ्लेक्स', 'spice', [], false],
+        'kashmiri chilli powder' => ['/kashmiri (red )?chilli powder|kashmiri mirch/', 'कश्मीरी लाल मिर्च', 'spice', [], false],
+        'red chilli powder'=> ['/chilli powder|red chilli/', 'लाल मिर्च पाउडर', 'spice', [], true],
+        'shahi jeera'      => ['/shahi jeera|caraway/', 'शाही जीरा', 'spice', [], false],
         'cumin'            => ['/cumin|jeera/', 'जीरा', 'spice', [], true],
+        'yellow mustard seeds' => ['/yellow mustard/', 'पीली सरसों', 'spice', [], false],
         'mustard seeds'    => ['/mustard seed/', 'राई', 'spice', [], true],
         'asafoetida'       => ['/asafoetida|\bhing\b/', 'हींग', 'spice', [], true],
-        'coriander seeds'  => ['/coriander powder|coriander seed|dhania/', 'धनिया', 'spice', [], false],
-        'garam masala'     => ['/garam masala/', 'गरम मसाला', 'spice', [], false],
+        'coriander seeds'  => ['/coriander powder|coriander seed|dhania/', 'धनिया', 'spice', [], true],
+        'garam masala'     => ['/garam masala/', 'गरम मसाला', 'spice', [], true],
         'kasuri methi'     => ['/kasuri methi/', 'कसूरी मेथी', 'spice', [], false],
         'fenugreek seeds'  => ['/fenugreek|methi seed/', 'मेथी दाना', 'spice', [], false],
         'fennel'           => ['/fennel|saunf/', 'सौंफ', 'spice', [], false],
         'ajwain'           => ['/ajwain|carom/', 'अजवाइन', 'spice', [], false],
+        'black cardamom'   => ['/black cardamom|badi elaichi/', 'बड़ी इलायची', 'spice', ['' => 3], false],
         'cardamom'         => ['/cardamom|elaichi/', 'इलायची', 'spice', ['' => 0.2], false],
         'cloves'           => ['/\bcloves?\b|laung/', 'लौंग', 'spice', ['' => 0.1], false],
         'cinnamon'         => ['/cinnamon|dalchini/', 'दालचीनी', 'spice', ['inch' => 1], false],
@@ -148,7 +165,14 @@ function ingredient_catalogue(): array
         'saffron'          => ['/saffron|kesar/', 'केसर', 'spice', [], false],
         'tea'              => ['/\btea\b|tea leaves|tea bag/', 'चायपत्ती', [0, 0, 0, 0], ['' => 2], false],
         'coffee'           => ['/coffee/', 'कॉफ़ी', [0, 0, 0, 0], [], false],
-        'spice blend'      => ['/masala|powder|panch phoron|nigella|kalonji|star anise|nutmeg|kalpasi|black salt|chaat|citric|eno|baking soda|rose water|yeast|soy sauce|vinegar|pickle/', 'मसाला', 'spice', [], false],
+        'nutmeg'           => ['/nutmeg|jaiphal/', 'जायफल', 'spice', [], false],
+        'mace'             => ['/\bmace\b|javitri/', 'जावित्री', 'spice', [], false],
+        'star anise'       => ['/star anise|chakri phool/', 'चक्र फूल', 'spice', ['' => 0.5], false],
+        'nigella'          => ['/nigella|kalonji/', 'कलौंजी', 'spice', [], false],
+        'panch phoron'     => ['/panch phoron/', 'पंच फोरन', 'spice', [], false],
+        'kalpasi'          => ['/kalpasi|stone flower/', 'कल्पासी', 'spice', [], false],
+        // Anything else sold as a masala or powder keeps its own name as its key (never one shared "spice blend").
+        'spice:*'          => ['/masala|powder|chaat|pickle/', null, 'spice', [], false],
     ];
     return $c;
 }
@@ -177,7 +201,7 @@ function ingredient_match(string $name, ?string $search = null): array
     $text = ingredient_text($name, $search);
     foreach (ingredient_catalogue() as $key => $row) {
         if (preg_match($row[0], $text)) {
-            return [$key === 'blend:*' ? ingredient_tidy($name) : $key, $row];
+            return [str_ends_with($key, ':*') ? ingredient_tidy($name) : $key, $row];
         }
     }
     return [ingredient_tidy($name), null];
@@ -187,6 +211,60 @@ function ingredient_match(string $name, ?string $search = null): array
 function ingredient_key(string $name, ?string $search = null): string
 {
     return ingredient_match($name, $search)[0];
+}
+
+/**
+ * True when the names in one recipe that share a key are really one ingredient used twice
+ * ("Salt" + "Salt", "Ghee" + "Ghee or oil", "Chilled water" + "Ice cubes"), not two things collapsed into one.
+ */
+function ingredient_same_thing(array $names, string $key = ''): bool
+{
+    if ($key === 'water') {
+        return true;
+    }
+    $norm = array_unique(array_map(static function (string $n): string {
+        $n = mb_strtolower($n);
+        $n = preg_replace('/\(.*?\)|\bor\b.*$/', '', $n) ?? $n;
+        return trim(preg_replace('/\s+/', ' ', $n) ?? $n);
+    }, $names));
+    return count($norm) === 1;
+}
+
+/** Hinglish / everyday names typed into the pantry → catalogue key. */
+function ingredient_aliases(): array
+{
+    return [
+        'aloo' => 'potato', 'alu' => 'potato', 'batata' => 'potato', 'dahi' => 'curd', 'yogurt' => 'curd', 'yoghurt' => 'curd',
+        'jeera' => 'cumin', 'zeera' => 'cumin', 'pyaz' => 'onion', 'pyaaz' => 'onion', 'kanda' => 'onion', 'tamatar' => 'tomato', 'tamater' => 'tomato',
+        'adrak' => 'ginger', 'lehsun' => 'garlic', 'lahsun' => 'garlic', 'lasun' => 'garlic', 'haldi' => 'turmeric', 'mirch' => 'green chilli',
+        'hari mirch' => 'green chilli', 'chilli' => 'green chilli', 'chillies' => 'green chilli', 'chilies' => 'green chilli', 'chili' => 'green chilli',
+        'lal mirch' => 'red chilli powder', 'mirchi' => 'green chilli', 'chawal' => 'rice', 'chaawal' => 'rice', 'atta' => 'atta', 'aata' => 'atta',
+        'gehun' => 'atta', 'besan' => 'besan', 'paneer' => 'paneer', 'panir' => 'paneer', 'dhaniya' => 'coriander leaves', 'dhania' => 'coriander leaves',
+        'hara dhaniya' => 'coriander leaves', 'cilantro' => 'coriander leaves', 'gobi' => 'cauliflower', 'phool gobi' => 'cauliflower',
+        'patta gobi' => 'cabbage', 'band gobi' => 'cabbage', 'palak' => 'spinach', 'matar' => 'green peas', 'mattar' => 'green peas', 'peas' => 'green peas',
+        'gajar' => 'carrot', 'baingan' => 'brinjal', 'methi' => 'methi leaves', 'nimbu' => 'lemon', 'neembu' => 'lemon',
+        'imli' => 'tamarind', 'chana' => 'chickpeas', 'chole' => 'chickpeas', 'kabuli chana' => 'chickpeas', 'arhar' => 'toor dal', 'toor' => 'toor dal',
+        'tuvar' => 'toor dal', 'moong' => 'moong dal', 'urad' => 'urad dal', 'doodh' => 'milk', 'dudh' => 'milk', 'malai' => 'cream',
+        'makhan' => 'butter', 'makkhan' => 'butter', 'cheeni' => 'sugar', 'chini' => 'sugar', 'shakkar' => 'sugar', 'namak' => 'salt', 'tel' => 'oil',
+        'gud' => 'jaggery', 'gur' => 'jaggery', 'nariyal' => 'coconut', 'kaju' => 'cashews', 'badam' => 'almonds', 'kishmish' => 'raisins',
+        'elaichi' => 'cardamom', 'laung' => 'cloves', 'dalchini' => 'cinnamon', 'kali mirch' => 'black pepper', 'rai' => 'mustard seeds',
+        'sarson' => 'mustard seeds', 'hing' => 'asafoetida', 'heeng' => 'asafoetida', 'ajwain' => 'ajwain', 'saunf' => 'fennel', 'kesar' => 'saffron',
+        'sooji' => 'sooji', 'suji' => 'sooji', 'rava' => 'sooji', 'semolina' => 'sooji', 'maida' => 'maida', 'poha' => 'poha', 'sabudana' => 'sabudana',
+        'murgh' => 'chicken', 'murga' => 'chicken', 'gosht' => 'mutton', 'machli' => 'fish', 'machhi' => 'fish', 'anda' => 'egg', 'ande' => 'egg',
+        'jhinga' => 'prawns', 'pudina' => 'mint', 'kadi patta' => 'curry leaves', 'curry patta' => 'curry leaves', 'shimla mirch' => 'capsicum',
+        'kasoori methi' => 'kasuri methi', 'garam masala' => 'garam masala', 'tej patta' => 'bay leaf', 'khoya' => 'khoya', 'mawa' => 'khoya',
+    ];
+}
+
+/** How much an ingredient carries the dish, for pantry ranking: 3 main (≥150 g), 2 supporting (≥40 g), 1 seasoning. */
+function ingredient_weight(string $name, ?string $search, ?float $qty, string $unit): int
+{
+    [, $row] = ingredient_match($name, $search);
+    if (!$row || $row[2] === 'spice' || $qty === null) {
+        return 1;
+    }
+    $g = ingredient_grams($row, $qty, $unit);
+    return $g === null ? 1 : ($g >= 150 ? 3 : ($g >= 40 ? 2 : 1));
 }
 
 function ingredient_hi(string $key): ?string
