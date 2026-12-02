@@ -591,7 +591,7 @@ a.tag:hover { background: var(--elaichi); color: var(--on-dark); }
 .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .star-field { border: 0; padding: 0; margin: 0; }
 .star-field legend { font-weight: 600; font-size: .95rem; float: none; width: auto; margin-bottom: .2rem; }
-.star-input { display: inline-flex; flex-direction: row-reverse; gap: .15rem; }
+.star-input { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; align-self: flex-start; gap: .15rem; }
 .star-input input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .star-input label { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); cursor: pointer; color: var(--line-strong); }
 .star-input label .icon { width: 1.9rem; height: 1.9rem; }
