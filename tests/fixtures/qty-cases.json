@@ -1,0 +1,38 @@
+{
+  "_doc": "Shared by tests/unit.php (PHP) and tests/core.test.js (JS) so the server and the browser scale the same way. [qty, unit, name, from, to, expected text]",
+  "scale": [
+    [0.33, "cup", "Sugar", 4, 4, "⅓ cup"],
+    [0.67, "cup", "Sugar", 6, 6, "⅔ cup"],
+    [0.33, "cup", "Sugar", 3, 6, "⅔ cup"],
+    [0.67, "cup", "Milk", 4, 2, "⅓ cup"],
+    [0.75, "cup", "Water", 4, 4, "¾ cup"],
+    [1.5, "tsp", "Cumin", 4, 4, "1½ tsp"],
+    [2.5, "tbsp", "Pav bhaji masala", 4, 6, "3¾ tbsp"],
+    [0.25, "tsp", "Asafoetida (hing)", 4, 1, "1 pinch"],
+    [0.5, "tsp", "Turmeric powder", 4, 1, "2 pinches"],
+    [1, "tbsp", "Ghee", 8, 1, "⅓ tsp"],
+    [0.25, "cup", "Fresh cream", 4, 1, "1 tbsp"],
+    [1, "", "Green cardamom", 4, 1, "1"],
+    [4, "", "Green cardamom", 4, 5, "5"],
+    [1, "", "Bay leaf", 4, 2, "1"],
+    [2, "", "Cloves", 4, 3, "2"],
+    [1, "pinch", "Saffron", 4, 5, "1 pinch"],
+    [2, "pinch", "Saffron", 4, 10, "5 pinches"],
+    [2, "cloves", "Garlic", 4, 3, "2 cloves"],
+    [1, "", "Onion", 4, 2, "½"],
+    [3, "", "Tomatoes", 4, 5, "3¾"],
+    [250, "g", "Paneer", 4, 6, "375 g"],
+    [11, "g", "Jaggery", 4, 6, "17 g"],
+    [null, "", "Salt", 4, 8, "to taste"]
+  ],
+  "text": [
+    ["Mix curd, 1 tsp chilli powder, ½ tsp garam masala and salt.", 4, 8, "Mix curd, 2 tsp chilli powder, 1 tsp garam masala and salt."],
+    ["Add the mashed vegetables and ½–1 cup water.", 4, 8, "Add the mashed vegetables and 1–2 cups water."],
+    ["Sear in 1 tbsp oil for 8 minutes.", 4, 2, "Sear in ½ tbsp oil for 8 minutes."],
+    ["Pressure cook for 5–6 whistles with 3 cups water.", 4, 2, "Pressure cook for 5–6 whistles with 1½ cups water."],
+    ["Add 500 g chicken and 1 l milk.", 4, 6, "Add 750 g chicken and 1½ l milk."],
+    ["Shape into 14 balls and rest 10 minutes.", 4, 8, "Shape into 14 balls and rest 10 minutes."],
+    ["Melt 3 tbsp butter.", 4, 4, "Melt 3 tbsp butter."],
+    ["Add 2 large onions.", 4, 8, "Add 2 large onions."]
+  ]
+}

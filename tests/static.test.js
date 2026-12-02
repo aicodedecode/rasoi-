@@ -222,7 +222,7 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
 
   // ---- cook mode
   await p.go(cookHref.slice(PREFIX.length));
-  ok('cook mode: checklist for 8', await p.eval('document.querySelector(".cook-sub").textContent.startsWith("For 8 servings")'));
+  ok('cook mode: checklist for 8', await p.eval('document.querySelector(".cook-sub").innerText.startsWith("For 8 servings")'));
   ok('cook mode: quantities scaled', await p.eval('[...document.querySelectorAll(".mise li")].some(li => /^\\s*6\\s+Potatoes/.test(li.textContent))'), await p.eval('document.querySelector(".mise li").textContent'));
   ok('no horizontal scroll in cook mode (390px)', await p.eval(noScroll));
   const nSteps = await p.eval('document.querySelectorAll("[data-screen]").length - 2');

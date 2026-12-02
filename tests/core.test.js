@@ -80,4 +80,14 @@ t('listText for WhatsApp', () => {
   assert.ok(C.whatsappUrl('a b&c') === 'https://wa.me/?text=a%20b%26c');
 });
 
+// B1/B17/B18 (same cases as tests/unit.php)
+const QC = require('./fixtures/qty-cases.json');
+t('formatQty(0) is not a quarter', () => assert.strictEqual(C.formatQty(0), '0'));
+t('scaleQty at the same servings is exact', () => assert.strictEqual(C.scaleQty(0.33, 4, 4), 0.33));
+QC.scale.forEach(([q, u, name, from, to, want]) => t(`scaleIngredient ${q} ${u} ${name} ${from}->${to}`, () => {
+  const s = C.scaleIngredient(q, u, name, from, to);
+  assert.strictEqual(C.qtyText(s.qty, s.unit), want);
+}));
+QC.text.forEach(([text, from, to, want]) => t(`scaleText ${from}->${to}: ${text}`, () => assert.strictEqual(C.scaleText(text, from, to), want)));
+
 console.log(passed + ' passed' + (process.exitCode ? ', some FAILED' : ', 0 failed'));

@@ -1,7 +1,7 @@
 /* Static edition only (GitHub Pages, built by tools/build_static.php): there is no PHP at runtime, so
    - the catalogue's search, region/diet/festival chips and filters run here, over the pre-rendered cards,
      with the same rules as find_recipes() in includes/repo.php and the same ?q=&region=… URLs;
-   - cook mode rescales its "Get ready" checklist from ?servings= (the PHP version does this on the server). */
+   (cook mode rescales itself from ?servings= in assets/js/cook.js, in both editions). */
 (function () {
   'use strict';
   var R = window.Rasoi;
@@ -140,20 +140,4 @@
     apply(cur);
   });
 
-  // ------------------------------------------------------------------ cook mode: ?servings=
-  var cook = document.querySelector('[data-cook]'), recipeEl = cook && document.getElementById('recipe-data');
-  if (recipeEl) {
-    var recipe;
-    try { recipe = JSON.parse(recipeEl.textContent); } catch (e) { recipe = null; }
-    var s = parseInt(new URLSearchParams(location.search).get('servings'), 10);
-    if (recipe && s >= 1 && s <= 50 && s !== recipe.servings) {
-      var rows = cook.querySelectorAll('.mise li');
-      recipe.ingredients.forEach(function (ing, i) {
-        var q = rows[i] && rows[i].querySelector('.ing-qty');
-        if (q) q.textContent = R.qtyText(R.scaleQty(ing.qty, recipe.servings, s), ing.unit);
-      });
-      var sub = cook.querySelector('.cook-sub');
-      if (sub) sub.textContent = sub.textContent.replace(/^For \d+ servings?/, 'For ' + s + ' ' + (s === 1 ? 'serving' : 'servings'));
-    }
-  }
 })();

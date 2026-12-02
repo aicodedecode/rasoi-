@@ -74,5 +74,17 @@ check('unit half cup', 'cup', unit_label('cup', 0.5));
 check('unit g unchanged', 'g', unit_label('g', 250.0));
 check('unit null qty', 'sprig', unit_label('sprig', null));
 
+// B1/B17/B18: scaling keeps thirds, has no ¼ floor for spoons, keeps whole things whole; step text follows servings.
+check('fmt zero is not a quarter', '0', format_qty(0.0));
+check('scale same servings is exact', 0.33, scale_qty(0.33, 4, 4));
+$cases = json_decode((string)file_get_contents(__DIR__ . '/fixtures/qty-cases.json'), true);
+foreach ($cases['scale'] as [$q, $u, $name, $from, $to, $want]) {
+    [$sq, $su] = scale_ingredient($q === null ? null : (float)$q, $u, $name, $from, $to);
+    check("scale_ingredient $q $u $name $from->$to", $want, qty_text($sq, $su));
+}
+foreach ($cases['text'] as [$text, $from, $to, $want]) {
+    check("scale_text $from->$to: $text", $want, scale_text($text, $from, $to));
+}
+
 echo "$pass passed, $fail failed\n";
 exit($fail === 0 ? 0 : 1);

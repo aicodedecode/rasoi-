@@ -182,7 +182,7 @@ $notices = [
         <ol class="steps">
           <?php foreach ($r['steps'] as $n => $s): ?>
             <li>
-              <p><?= e($s['instruction']) ?></p>
+              <p data-step-text="<?= (int)$n ?>"><?= e($s['instruction']) ?></p>
               <?php if ($s['timer_seconds']): ?><p class="step-timer"><?= icon('timer') ?>About <?= e(format_minutes(max(1, intdiv((int)$s['timer_seconds'], 60)))) ?></p><?php endif; ?>
             </li>
           <?php endforeach; ?>

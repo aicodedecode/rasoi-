@@ -12,10 +12,11 @@
   if (s >= MIN && s <= MAX) servings = s;
 
   function itemId(ing) { return recipe.id + ':' + ing.id; }
-  function scaled(ing) { return R.scaleQty(ing.qty, base, servings); }
+  function scaled(ing) { return R.scaleIngredient(ing.qty, ing.unit, ing.name, base, servings); }
   function toItem(ing) {
+    var sc = scaled(ing);
     return { id: itemId(ing), recipeId: recipe.id, recipeTitle: recipe.title, recipeSlug: recipe.slug, recipeUrl: recipe.url,
-             name: ing.name, qty: scaled(ing), unit: ing.unit, search: ing.search, servings: servings };
+             name: ing.name, key: ing.key, qty: sc.qty, unit: sc.unit, search: ing.search, servings: servings };
   }
 
   function paint() {
@@ -24,9 +25,13 @@
     if (lbl) lbl.textContent = servings;
     recipe.ingredients.forEach(function (ing) {
       var q = document.querySelector('[data-qty-for="' + ing.id + '"]');
-      if (q) q.textContent = R.qtyText(scaled(ing), ing.unit);
+      if (q) { var sc = scaled(ing); q.textContent = R.qtyText(sc.qty, sc.unit); }
       var box = document.querySelector('[data-list-toggle="' + ing.id + '"]');
       if (box) box.checked = R.List.has(itemId(ing));
+    });
+    document.querySelectorAll('[data-step-text]').forEach(function (p) {
+      var st = recipe.steps[parseInt(p.getAttribute('data-step-text'), 10)];
+      if (st) p.textContent = R.scaleText(st.text, base, servings);
     });
     document.querySelectorAll('[data-cook-link]').forEach(function (a) {
       var u = new URL(a.href, location.href);

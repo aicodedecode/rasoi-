@@ -11,6 +11,7 @@
   function formatQty(q) {
     if (q === null || q === undefined || isNaN(q)) return '';
     q = Number(q);
+    if (q === 0) return '0';
     if (q >= 20) return String(Math.round(q));
     var whole = Math.floor(q), frac = q - whole, best = '0', bestDist = 2;
     FRACTIONS.forEach(function (f) {
@@ -22,14 +23,59 @@
     return (whole > 0 ? String(whole) : '') + best;
   }
 
+  // Snap to what a cook measures: whole numbers, or a whole plus ¼ ⅓ ½ ⅔ ¾ (never a ¼ that should be ⅓).
+  var SNAPS = [0, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1];
+  function snap(v) {
+    if (v >= 100) return Math.round(v / 5) * 5;
+    if (v >= 10) return Math.round(v);
+    var whole = Math.floor(v), frac = v - whole, best = 0, d = 2;
+    SNAPS.forEach(function (f) { var x = Math.abs(frac - f); if (x < d - 1e-9) { d = x; best = f; } });
+    return whole + best;
+  }
+
   // PHP round() rounds half away from zero; Math.round rounds half up. Same for positive numbers.
   function scaleQty(q, from, to) {
     if (q === null || q === undefined) return null;
-    if (!(from > 0) || !(to > 0)) return q;
+    if (!(from > 0) || !(to > 0) || from === to) return q;
+    return Math.max(snap(q * to / from), 0.25);
+  }
+
+  // Things you count, not measure: never "¼ cardamom" or "1¼ pinches".
+  var WHOLE_UNITS = /^(pinch|pinches|sprigs?|cloves?|pcs|pieces?|sticks?|slices?)$/;
+  var WHOLE_NAMES = /cardamom|elaichi|\bcloves?\b|laung|bay lea|tej patta|star anise|dried red chill|whole red chill|peppercorn|\beggs?\b|tea bag|green chill|kokum|cinnamon stick|bread slice|\bpav\b/i;
+  function isWhole(unit, name) { return WHOLE_UNITS.test(unit || '') || (!unit && WHOLE_NAMES.test(name || '')); }
+
+  /** Scale one ingredient: {qty, unit}. Small spoon amounts step down (cup → tbsp → tsp → pinch) instead of sticking at ¼. */
+  function scaleIngredient(q, unit, name, from, to) {
+    unit = unit || '';
+    if (q === null || q === undefined) return { qty: null, unit: unit };
+    if (!(from > 0) || !(to > 0) || from === to) return { qty: q, unit: unit };
     var v = q * to / from;
-    if (v >= 100) return Math.round(v / 5) * 5;
-    if (v >= 10) return Math.round(v);
-    return Math.max(Math.round(v * 4) / 4, 0.25);
+    if (isWhole(unit, name)) return { qty: Math.max(1, Math.round(v)), unit: unit };
+    if (unit === 'cup' && v < 0.25) { v *= 16; unit = 'tbsp'; }
+    if (unit === 'tbsp' && v < 0.25) { v *= 3; unit = 'tsp'; }
+    if (unit === 'tsp' && v < 0.2) return { qty: Math.max(1, Math.round(v * 16)), unit: 'pinch' };
+    return { qty: Math.max(snap(v), 0.25), unit: unit };
+  }
+
+  /** Scale measured amounts written in step text ("1 tsp chilli", "½–1 cup water"); times and counts stay. */
+  var GLYPH = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
+  var NUM = '(?:\\d+(?:\\.\\d+)?\\s?[¼½¾⅓⅔]?|[¼½¾⅓⅔])';
+  var TEXT_RE = new RegExp('(' + NUM + ')(?:(\\s?(?:–|-|to)\\s?)(' + NUM + '))?(\\s)(tsp|tbsp|cups?|g|kg|ml|l|litres?|liters?)(?![A-Za-z])', 'g');
+  function parseNum(s) {
+    s = s.replace(/\s/g, '');
+    var m = /^(\d+(?:\.\d+)?)?([¼½¾⅓⅔])?$/.exec(s);
+    return (m[1] ? parseFloat(m[1]) : 0) + (m[2] ? GLYPH[m[2]] : 0);
+  }
+  function scaleText(text, from, to) {
+    text = String(text || '');
+    if (!(from > 0) || !(to > 0) || from === to) return text;
+    return text.replace(TEXT_RE, function (all, a, sep, b, sp, unit) {
+      var x = scaleQty(parseNum(a), from, to), y = b ? scaleQty(parseNum(b), from, to) : null;
+      var top = y === null ? x : y;
+      if (/^cups?$/.test(unit)) unit = top > 1 ? 'cups' : 'cup';
+      return formatQty(x) + (b ? sep + formatQty(y) : '') + sp + unit;
+    });
   }
 
   var PLURAL = { cup: 'cups', bunch: 'bunches', sprig: 'sprigs', pinch: 'pinches', inch: 'inches' };
@@ -241,15 +287,16 @@
         if (!r) return;
         r.ing.forEach(function (row) {
           if (row[5] === 'water') return;
+          var sc = scaleIngredient(row[2], row[3], row[1], r.servings, entry.servings);
           items.push({ id: 'p:' + slot + ':' + n + ':' + row[0], recipeId: r.id, recipeTitle: r.title, recipeSlug: r.slug, recipeUrl: r.url,
-                       name: row[1], qty: scaleQty(row[2], r.servings, entry.servings), unit: row[3], search: row[4], servings: entry.servings });
+                       name: row[1], key: row[5], qty: sc.qty, unit: sc.unit, search: row[4], servings: entry.servings, entry: slot + ':' + n });
         });
       });
     });
     return items;
   }
 
-  return { formatQty: formatQty, scaleQty: scaleQty, unitLabel: unitLabel, qtyText: qtyText,
+  return { formatQty: formatQty, scaleQty: scaleQty, scaleIngredient: scaleIngredient, scaleText: scaleText, isWhole: isWhole, unitLabel: unitLabel, qtyText: qtyText,
            storeLinks: storeLinks, mergeList: mergeList, listText: listText, whatsappUrl: whatsappUrl,
            matchKey: matchKey, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
            Saved: Saved, List: List, Plan: Plan };

@@ -19,9 +19,7 @@ $back = recipe_url($r['slug']);
 render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js'], 'noindex' => true]);
 ?>
 <div class="cook" data-cook data-total="<?= $count + 2 ?>">
-<?php if (is_static_site()): // Static edition: assets/js/static.js rescales the checklist from ?servings= ?>
   <script type="application/json" id="recipe-data"><?= recipe_client_json($r) ?></script>
-<?php endif; ?>
   <header class="cook-bar">
     <a class="icon-btn" href="<?= e($back) ?>" aria-label="Leave cook mode"><?= icon('close') ?></a>
     <div class="cook-bar-title">
@@ -35,13 +33,12 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
   <main id="main" class="cook-stage">
     <section class="cook-screen" data-screen="0" aria-labelledby="s0-title">
       <h1 id="s0-title" class="cook-heading">Get everything ready</h1>
-      <p class="cook-sub">For <?= (int)$servings ?> <?= $servings === 1 ? 'serving' : 'servings' ?>. Tick things off as you lay them out.</p>
+      <p class="cook-sub"><?= bi('For ', 'इतने लोगों के लिए: ') ?><span data-cook-servings><?= (int)$servings ?></span><?= bi(' servings. Tick things off as you lay them out.', '। जो चीज़ें रख लें, उन पर टिक करें।') ?></p>
       <?php if (!empty($r['advance_prep'])): ?><p class="callout"><?= icon('clock') ?><span><strong>Plan ahead.</strong> <?= e($r['advance_prep']) ?></span></p><?php endif; ?>
       <ul class="mise">
         <?php foreach ($r['ingredients'] as $i):
-            $q = scale_qty($i['quantity'], $base, $servings);
-            $qt = trim(format_qty($q) . ' ' . unit_label($i['unit'], $q)); ?>
-          <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty"><?= $qt === '' ? 'to taste' : e($qt) ?></span> <span><?= e($i['name']) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= e($i['note']) ?></span><?php endif; ?></span></label></li>
+            [$q, $u] = scale_ingredient($i['quantity'], $i['unit'], $i['name'], $base, $servings); ?>
+          <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty><?= e(qty_text($q, $u)) ?></span> <span><?= e($i['name']) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= e($i['note']) ?></span><?php endif; ?></span></label></li>
         <?php endforeach; ?>
       </ul>
     </section>
@@ -49,7 +46,7 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
     <?php foreach ($steps as $n => $s): $num = $n + 1; ?>
       <section class="cook-screen" data-screen="<?= $num ?>" aria-labelledby="s<?= $num ?>-title">
         <h2 id="s<?= $num ?>-title" class="cook-step-num">Step <?= $num ?> <span>of <?= $count ?></span></h2>
-        <p class="cook-text"><?= e($s['instruction']) ?></p>
+        <p class="cook-text" data-step-text="<?= (int)$n ?>"><?= e(scale_text($s['instruction'], $base, $servings)) ?></p>
         <?php if ($s['timer_seconds']): $sec = (int)$s['timer_seconds']; ?>
           <div class="timer" data-timer="<?= $sec ?>" data-step="<?= $num ?>">
             <p class="timer-face"><?= icon('timer') ?><span class="timer-read" data-timer-read><?= sprintf('%d:%02d', intdiv($sec, 60), $sec % 60) ?></span></p>

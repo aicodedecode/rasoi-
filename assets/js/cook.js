@@ -5,6 +5,24 @@
   var root = document.querySelector('[data-cook]');
   if (!root) return;
   root.classList.add('is-stepped');
+
+  // Quantities follow ?servings= in the browser too, so a cached copy of this page is right offline.
+  var R = window.Rasoi, recipe = null;
+  try { recipe = JSON.parse(document.getElementById('recipe-data').textContent); } catch (e) { recipe = null; }
+  var servings = parseInt(new URLSearchParams(location.search).get('servings'), 10);
+  if (!(servings >= 1 && servings <= 50)) servings = recipe ? recipe.servings : 0;
+  if (R && recipe) {
+    var qs = root.querySelectorAll('[data-mise-qty]');
+    recipe.ingredients.forEach(function (ing, i) {
+      var sc = R.scaleIngredient(ing.qty, ing.unit, ing.name, recipe.servings, servings);
+      if (qs[i]) qs[i].textContent = R.qtyText(sc.qty, sc.unit);
+    });
+    root.querySelectorAll('[data-step-text]').forEach(function (p) {
+      var st = recipe.steps[parseInt(p.getAttribute('data-step-text'), 10)];
+      if (st) p.textContent = R.scaleText(st.text, recipe.servings, servings);
+    });
+    root.querySelectorAll('[data-cook-servings]').forEach(function (n) { n.textContent = servings; });
+  }
   var screens = Array.prototype.slice.call(root.querySelectorAll('[data-screen]'));
   var last = screens.length - 1, steps = last - 1, cur = 0;
   var prev = root.querySelector('[data-cook-prev]'), next = root.querySelector('[data-cook-next]');

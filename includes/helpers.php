@@ -20,6 +20,9 @@ function format_qty(?float $q): string
     if ($q === null) {
         return '';
     }
+    if ($q == 0.0) {
+        return '0';
+    }
     if ($q >= 20) {
         return (string)(int)round($q);
     }
@@ -44,24 +47,102 @@ function format_qty(?float $q): string
     return ($whole > 0 ? (string)$whole : '') . $best;
 }
 
-/** Scale a quantity from one serving count to another, rounded the way a cook would. */
-function scale_qty(?float $q, int $from, int $to): ?float
+/** Snap to what a cook measures: whole numbers, or a whole plus ¼ ⅓ ½ ⅔ ¾. Mirrors snap() in assets/js/core.js. */
+function snap_qty(float $v): float
 {
-    if ($q === null) {
-        return null;
-    }
-    if ($from <= 0 || $to <= 0) {
-        return $q;
-    }
-    $v = $q * $to / $from;
     if ($v >= 100) {
         return (float)(round($v / 5) * 5);
     }
     if ($v >= 10) {
         return (float)round($v);
     }
-    $r = round($v * 4) / 4;
-    return (float)max($r, 0.25);
+    $whole = floor($v);
+    $frac = $v - $whole;
+    $best = 0.0;
+    $d = 2.0;
+    foreach ([0, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1] as $f) {
+        $x = abs($frac - $f);
+        if ($x < $d - 1e-9) {
+            $d = $x;
+            $best = (float)$f;
+        }
+    }
+    return $whole + $best;
+}
+
+/** Scale a quantity from one serving count to another, rounded the way a cook would. */
+function scale_qty(?float $q, int $from, int $to): ?float
+{
+    if ($q === null) {
+        return null;
+    }
+    if ($from <= 0 || $to <= 0 || $from === $to) {
+        return $q;
+    }
+    return max(snap_qty($q * $to / $from), 0.25);
+}
+
+/** Counted things (cardamom, bay leaf, pinches, cloves of garlic) stay whole. */
+function qty_is_whole(string $unit, string $name): bool
+{
+    return (bool)preg_match('/^(pinch|pinches|sprigs?|cloves?|pcs|pieces?|sticks?|slices?)$/', $unit)
+        || ($unit === '' && preg_match('/cardamom|elaichi|\bcloves?\b|laung|bay lea|tej patta|star anise|dried red chill|whole red chill|peppercorn|\beggs?\b|tea bag|green chill|kokum|cinnamon stick|bread slice|\bpav\b/i', $name));
+}
+
+/** Scale one ingredient: [qty, unit]. Small spoon amounts step down cup → tbsp → tsp → pinch. Mirrors scaleIngredient(). */
+function scale_ingredient(?float $q, string $unit, string $name, int $from, int $to): array
+{
+    if ($q === null || $from <= 0 || $to <= 0 || $from === $to) {
+        return [$q, $unit];
+    }
+    $v = $q * $to / $from;
+    if (qty_is_whole($unit, $name)) {
+        return [(float)max(1, round($v)), $unit];
+    }
+    if ($unit === 'cup' && $v < 0.25) {
+        $v *= 16;
+        $unit = 'tbsp';
+    }
+    if ($unit === 'tbsp' && $v < 0.25) {
+        $v *= 3;
+        $unit = 'tsp';
+    }
+    if ($unit === 'tsp' && $v < 0.2) {
+        return [(float)max(1, round($v * 16)), 'pinch'];
+    }
+    return [max(snap_qty($v), 0.25), $unit];
+}
+
+/** "1½ cups", "2 pinches", "to taste". */
+function qty_text(?float $q, string $unit): string
+{
+    $s = trim(format_qty($q) . ' ' . unit_label($unit, $q));
+    return $s === '' ? 'to taste' : $s;
+}
+
+/** Scale measured amounts in step text ("1 tsp chilli", "½–1 cup water"); times and counts stay. Mirrors scaleText(). */
+function scale_text(string $text, int $from, int $to): string
+{
+    if ($from <= 0 || $to <= 0 || $from === $to) {
+        return $text;
+    }
+    $num = '(?:\d+(?:\.\d+)?\s?[¼½¾⅓⅔]?|[¼½¾⅓⅔])';
+    $parse = static function (string $s): float {
+        $s = preg_replace('/\s/u', '', $s) ?? $s;
+        preg_match('/^(\d+(?:\.\d+)?)?([¼½¾⅓⅔])?$/u', $s, $m);
+        $g = ['¼' => 0.25, '½' => 0.5, '¾' => 0.75, '⅓' => 1 / 3, '⅔' => 2 / 3];
+        return (isset($m[1]) && $m[1] !== '' ? (float)$m[1] : 0.0) + (isset($m[2]) ? $g[$m[2]] : 0.0);
+    };
+    return preg_replace_callback('/(' . $num . ')(?:(\s?(?:–|-|to)\s?)(' . $num . '))?(\s)(tsp|tbsp|cups?|g|kg|ml|l|litres?|liters?)(?![A-Za-z])/u',
+        static function (array $m) use ($parse, $from, $to): string {
+            $x = scale_qty($parse($m[1]), $from, $to);
+            $y = isset($m[3]) && $m[3] !== '' ? scale_qty($parse($m[3]), $from, $to) : null;
+            $unit = $m[5];
+            if (preg_match('/^cups?$/', $unit)) {
+                $unit = ($y ?? $x) > 1 ? 'cups' : 'cup';
+            }
+            return format_qty($x) . ($y !== null ? $m[2] . format_qty($y) : '') . $m[4] . $unit;
+        }, $text) ?? $text;
 }
 
 /** Catalogue search: does $q match $text? (Refined in the search commit; mirrors searchMatch() in core.js.) */
