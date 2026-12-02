@@ -64,6 +64,8 @@ function i18n_dict(): array
         'r.cook' => ['Cook', 'पकाना'],
         'r.total' => ['Total', 'कुल'],
         'r.nocook' => ['No cooking', 'पकाना नहीं'],
+        'r.passive' => ['Soak / rest', 'भिगोना / रखना'],
+        'r.planahead' => ['Plan ahead', 'पहले से तैयारी'],
         'r.about' => ['About {1}', 'लगभग {1}'],
         'r.day' => ['Day', 'दिन'],
         'r.meal' => ['Meal', 'भोजन'],

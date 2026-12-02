@@ -10,7 +10,8 @@ $r = preg_match('/^[a-z0-9-]{1,120}$/', $slug) ? find_recipe_by_slug($pdo, $slug
 if (!$r) {
     fail_page(404, 'Recipe not found', 'That recipe may have been renamed or removed. Have a look through the full collection instead.');
 }
-$total = (int)$r['prep_minutes'] + (int)$r['cook_minutes'];
+$total = recipe_total_minutes($r);   // prep + cook + soak/ferment/marinate (U1)
+$passive = (int)($r['passive_minutes'] ?? 0);
 $servings = (int)$r['servings'];
 $tags = parse_tags($r['tags'] ?? '');
 $nutri = recipe_nutrition($r['ingredients'], $servings);
@@ -98,6 +99,7 @@ $notices = [
         <dl class="facts">
           <div><dt><?= t('r.prep') ?></dt><dd><?= bi(format_minutes((int)$r['prep_minutes']), format_minutes_hi((int)$r['prep_minutes'])) ?></dd></div>
           <div><dt><?= t('r.cook') ?></dt><dd><?= (int)$r['cook_minutes'] ? bi(format_minutes((int)$r['cook_minutes']), format_minutes_hi((int)$r['cook_minutes'])) : t('r.nocook') ?></dd></div>
+          <?php if ($passive): ?><div><dt><?= t('r.passive') ?></dt><dd><?= bi(format_minutes($passive), format_minutes_hi($passive)) ?></dd></div><?php endif; ?>
           <div><dt><?= t('r.total') ?></dt><dd><?= bi(format_minutes($total), format_minutes_hi($total)) ?></dd></div>
           <div><dt><?= t('serves') ?></dt><dd data-serves-label><?= $servings ?></dd></div>
         </dl>

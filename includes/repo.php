@@ -30,12 +30,6 @@ function recipe_search_text(array $r, array $ingredientNames): string
         $ingredientNames, $tags));
 }
 
-/** Total time the cook waits for or works on: prep + cook + passive (soak, ferment, marinate). */
-function recipe_total_minutes(array $r): int
-{
-    return (int)$r['prep_minutes'] + (int)$r['cook_minutes'] + (int)($r['passive_minutes'] ?? 0);
-}
-
 /** The catalogue filters for one recipe row (store edition; the SQL in find_recipes() applies the same rules). */
 function recipe_passes_filters(array $r, array $f, array $ingredients): bool
 {
@@ -79,7 +73,7 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
         $args[':category'] = $f['category'];
     }
     if ($f['time'] !== '') {
-        $where[] = '(r.prep_minutes + r.cook_minutes) <= :maxtime';
+        $where[] = '(r.prep_minutes + r.cook_minutes + r.passive_minutes) <= :maxtime';
         $args[':maxtime'] = (int)$f['time'];
     }
     if (($f['tag'] ?? '') !== '') {
@@ -94,7 +88,7 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
         $where[] = 'r.cuisine = :cuisine';
         $args[':cuisine'] = $f['cuisine'];
     }
-    $sql = 'SELECT r.id, r.slug, r.title, r.title_hi, r.region, r.cuisine, r.category, r.diet, r.spice, r.tags, r.prep_minutes, r.cook_minutes, r.servings, r.accent, r.description,
+    $sql = 'SELECT r.id, r.slug, r.title, r.title_hi, r.region, r.cuisine, r.category, r.diet, r.spice, r.tags, r.prep_minutes, r.cook_minutes, r.passive_minutes, r.servings, r.accent, r.description,
                    rs.avg_rating, COALESCE(rs.review_count, 0) AS review_count
             FROM recipes r
             LEFT JOIN (SELECT recipe_id, AVG(rating) AS avg_rating, COUNT(*) AS review_count FROM reviews WHERE status = \'approved\' GROUP BY recipe_id) rs ON rs.recipe_id = r.id'
@@ -243,7 +237,7 @@ function recipe_index(PDO|RecipeStore $pdo): array
         }
         return $recipes;
     }
-    foreach ($pdo->query('SELECT id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, servings, accent, prep_minutes, cook_minutes, description FROM recipes ORDER BY title') as $r) {
+    foreach ($pdo->query('SELECT id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, servings, accent, prep_minutes, cook_minutes, passive_minutes, description FROM recipes ORDER BY title') as $r) {
         $r['id'] = (int)$r['id'];
         $r['ing'] = [];
         $recipes[$r['id']] = $r;
@@ -271,7 +265,7 @@ function recipe_index_json(array $index): string
         $out['recipes'][] = [
             'id' => $r['id'], 'slug' => $r['slug'], 'url' => recipe_url($r['slug']), 'title' => $r['title'], 'hi' => $r['title_hi'],
             'region' => $r['region'], 'category' => $r['category'], 'diet' => $r['diet'], 'spice' => (int)$r['spice'],
-            'tags' => parse_tags($r['tags']), 'servings' => (int)$r['servings'], 'time' => (int)$r['prep_minutes'] + (int)$r['cook_minutes'],
+            'tags' => parse_tags($r['tags']), 'servings' => (int)$r['servings'], 'time' => recipe_total_minutes($r),
             'ing' => array_map(static fn($i) => [$i['id'], $i['name'], $i['qty'], $i['unit'], $i['search'], $i['key'],
                                                 ingredient_weight($i['name'], $i['search'], $i['qty'], (string)$i['unit'])], $r['ing']),
         ];
@@ -360,7 +354,7 @@ function catalogue_static_json(PDO|RecipeStore $pdo, array $recipes): string
         $id = (int)$r['id'];
         $out['recipes'][] = [
             'id' => $id, 'region' => $r['region'], 'cuisine' => $r['cuisine'], 'category' => $r['category'], 'diet' => $r['diet'],
-            'spice' => (int)$r['spice'], 'time' => (int)$r['prep_minutes'] + (int)$r['cook_minutes'], 'tags' => parse_tags($r['tags'] ?? ''),
+            'spice' => (int)$r['spice'], 'time' => recipe_total_minutes($r), 'tags' => parse_tags($r['tags'] ?? ''),
             'text' => recipe_search_text($r, $names[$id] ?? []),
         ];
     }

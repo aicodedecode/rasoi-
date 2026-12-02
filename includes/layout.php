@@ -166,7 +166,7 @@ function tag_chips(array $tags, bool $dietOnly = false, int $max = 99): string
 /** Recipe card used on the catalogue and in "similar recipes". */
 function recipe_card(array $r, string $tag = 'li'): string
 {
-    $total = (int)$r['prep_minutes'] + (int)$r['cook_minutes'];
+    $total = recipe_total_minutes($r);
     $href = recipe_url($r['slug']);
     $tags = parse_tags($r['tags'] ?? '');
     $hi = $r['title_hi'] ?? null;
@@ -186,7 +186,8 @@ function recipe_card(array $r, string $tag = 'li'): string
       </p>
       <p class="rcard-desc" lang="en"><?= e($r['description']) ?></p>
       <p class="rcard-time"><?= icon('clock') ?><span><?= bi(format_minutes($total), format_minutes_hi($total)) ?></span><?= icon('people') ?><span><?= bi(str_replace('{1}', (string)(int)$r['servings'], tr('serves.n')), str_replace('{1}', (string)(int)$r['servings'], tr('serves.n', 'hi'))) ?></span><?= rating_mark(isset($r['avg_rating']) ? (float)$r['avg_rating'] : null, (int)($r['review_count'] ?? 0)) ?></p>
-      <?php if ($chips = tag_chips($tags, true, 2)): ?><p class="rcard-tags"><?= $chips ?></p><?php endif; ?>
+      <?php $ahead = (int)($r['passive_minutes'] ?? 0) >= 60; $chips = tag_chips($tags, true, $ahead ? 1 : 2); ?>
+      <?php if ($chips || $ahead): ?><p class="rcard-tags"><?php if ($ahead): ?><span class="tag tag-ahead"><?= icon('clock') ?><?= t('r.planahead') ?></span><?php endif; ?><?= $chips ?></p><?php endif; ?>
     </div>
   </a>
   <button type="button" class="save-btn" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e($href . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false" aria-label="Save <?= e($r['title']) ?>"><?= icon('heart') ?></button>

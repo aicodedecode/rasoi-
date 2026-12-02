@@ -41,6 +41,7 @@ CREATE TABLE recipes (
   tags          VARCHAR(255) NOT NULL DEFAULT '',
   prep_minutes  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   cook_minutes  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  passive_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   servings      TINYINT UNSIGNED NOT NULL DEFAULT 4,
   accent        CHAR(7) NOT NULL DEFAULT '#B45309',
   description   TEXT NOT NULL,
@@ -165,8 +166,87 @@ def check_tags(r, slug):
         assert not bad, (slug, "veg with", bad)
 
 
+# ---------------------------------------------------------------- data checks (fail the build)
+HING = re.compile(r"\b(hing|asafoetida)\b")
+WHEAT_HINT = re.compile(r"bread ?crumbs|\bwheat\b|\bmaida\b|(?<!makki ka )(?<!makki )(?<!kuttu )\batta\b|semolina|\bsooji\b|\brava\b")
+DURATION = re.compile(r"(\d+(?:\.\d+)?)(?:\s*(?:–|-|to)\s*(\d+(?:\.\d+)?))?\s*(?:minutes?|mins?)\b")
+STEP_TERMS = {   # things a step may ask for that must then be on the ingredient list
+    "coriander leaves": r"coriander leaves", "curry leaves": r"curry leaves", "mint": r"\bmint\b(?! chutney)",
+    "ghee": r"\bghee\b", "cream": r"\bcream\b", "jaggery": r"\bjaggery\b", "lemon": r"\blemon\b(?!-size)",
+}
+WATER_IN_STEP = re.compile(r"(\d+[¼½¾⅓⅔]|\d+(?:\.\d+)?|[¼½¾⅓⅔])(?:\s*(?:–|-)\s*(?:\d+|[¼½¾⅓⅔]))?\s*(?:more )?cups? (?:of )?(?:warm |hot |cold |chilled |ice-cold )?water")
+GLYPH = {"¼": .25, "½": .5, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3}
+
+
+def _num(t):
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)?([¼½¾⅓⅔])?", t)
+    return (float(m.group(1)) if m.group(1) else 0) + (GLYPH[m.group(2)] if m.group(2) else 0)
+
+
+def passive_minutes(text):
+    """Minimum hands-off time in an advance-prep note: soak, ferment, marinate, set, sprout."""
+    if not text:
+        return 0
+    total = 0
+    for m in re.finditer(r"(\d+(?:\.\d+)?)(?:\s*(?:–|-)\s*\d+(?:\.\d+)?)?\s*(hours?|hrs?|minutes?|mins?)", text):
+        total += float(m.group(1)) * (60 if m.group(2).startswith("h") else 1)
+    if not total and "overnight" in text:
+        total = 480
+    return int(total)
+
+
+def check_data(r, slug):
+    """Errors the audit found by hand, checked for every recipe (returns a list of messages)."""
+    errs = []
+    ings = [(g[2] + " " + (g[3] or "") + " " + (g[4] if len(g) > 4 and g[4] else "")).lower() for g in r["ing"]]
+    names = " | ".join((g[2] + " " + (g[4] if len(g) > 4 and g[4] else "")).lower() for g in r["ing"])
+    steps = " ".join(t for t, _ in r["steps"]).lower()
+    tags = r["tags"]
+    if "gluten-free" in tags:
+        for g, txt in zip(r["ing"], ings):
+            if HING.search(txt) and "gluten-free" not in (g[3] or "").lower():
+                errs.append("gluten-free but hing is not marked gluten-free (most hing has wheat)")
+            if WHEAT_HINT.search(txt):
+                errs.append("gluten-free but an ingredient offers wheat: " + g[2] + " / " + (g[3] or ""))
+        if re.search(r"seal[^.]*\bdough\b", steps):
+            errs.append("gluten-free but a step seals the pot with dough")
+    if "vegan" in tags:
+        for g, txt in zip(r["ing"], ings):
+            if re.search(r"\bhoney\b", txt):
+                errs.append("vegan but offers honey: " + g[2])
+    if "jain" in tags and re.search(r"ferment", steps + " " + (r.get("marinate") or "").lower()):
+        if not any("jain" in x.lower() and "ferment" in x.lower() for x in r.get("subs", [])):
+            errs.append("jain + fermented batter needs a swap note (some Jains avoid fermented food)")
+    for n, (text, mins) in enumerate(r["steps"], start=1):
+        found = DURATION.findall(text)
+        if mins and found:
+            # One stated time: the timer must match it (twice for "a side"). Several: the timer is their sum.
+            k = 2 if len(found) == 1 and re.search(r"\b(a|each|per) side\b", text) else 1
+            lo = sum(float(x) for x, y in found) * k
+            hi = sum(float(y or x) for x, y in found) * k
+            if not (lo - 0.01 <= mins <= hi + 0.01):
+                said = " + ".join(x + ("–" + y if y else "") for x, y in found)
+                errs.append(f"step {n} says {said} min{' a side' if k == 2 else ''} but the timer is {mins:g} min")
+    for key, rx in STEP_TERMS.items():
+        if re.search(rx, steps) and not re.search(rx, names):
+            errs.append(f"a step uses {key} but it is not in the ingredients")
+    water = [g for g in r["ing"] if re.search(r"\bwater\b", g[2].lower()) and g[1] == "cup"]
+    if water:
+        # Each measured amount of water in a step must be a listed row (or all of them together).
+        rows = [float(g[0] or 0) for g in water]
+        said = [_num(m.group(1)) for m in WATER_IN_STEP.finditer(steps)]
+        if said and abs(sum(said) - sum(rows)) > 0.01:
+            for x in said:
+                if not any(abs(x - q) < 0.01 for q in rows):
+                    errs.append(f"a step uses {x:g} cup water but the ingredients list {' + '.join(f'{q:g}' for q in rows)} cup")
+    if r.get("marinate") and not r.get("passive"):
+        errs.append("advance prep note but no passive (soak/ferment/marinate) time")
+    return errs
+
+
 def main():
     out = [SCHEMA]
+    problems = []
     slugs = set()
     store = []
     ing_id = step_id = 0
@@ -189,11 +269,13 @@ def main():
         if "jain" in r["tags"] and "no-onion-garlic" not in r["tags"]:
             r["tags"] = r["tags"] + ["no-onion-garlic"]   # Jain implies no onion or garlic
         check_tags(r, slug)
+        r.setdefault("passive", passive_minutes(r.get("marinate")))
+        problems += [slug + ": " + e for e in check_data(r, slug)]
         r["slug"] = slug
         subs = "\n".join(r.get("subs", [])) or None
         out.append(
-            "INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES ("
-            + ", ".join(q(x) for x in [i, slug, r["title"], r["hi"], r["region"], r["cuisine"], r["category"], r["diet"], r["spice"], ",".join(r["tags"]), r["prep"], r["cook"], r["servings"], r["accent"], r["desc"], r.get("marinate"), r["tips"], subs])
+            "INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, passive_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES ("
+            + ", ".join(q(x) for x in [i, slug, r["title"], r["hi"], r["region"], r["cuisine"], r["category"], r["diet"], r["spice"], ",".join(r["tags"]), r["prep"], r["cook"], r["passive"], r["servings"], r["accent"], r["desc"], r.get("marinate"), r["tips"], subs])
             + ");")
         rows = []
         for p, ing in enumerate(r["ing"], start=1):
@@ -220,6 +302,19 @@ def main():
                       "prep_minutes": r["prep"], "cook_minutes": r["cook"], "passive_minutes": r.get("passive", 0),
                       "servings": r["servings"], "accent": r["accent"], "description": r["desc"], "advance_prep": r.get("marinate"),
                       "serving_tips": r["tips"], "substitutions": subs, "ingredients": ings, "steps": steps})
+    # Ingredient keys come from includes/ingredients.php (the pantry and list use them): check them with PHP.
+    import subprocess, shutil
+    if shutil.which("php"):
+        payload = json.dumps([[r["slug"], [[g[2], g[4] if len(g) > 4 else None] for g in r["ing"]]] for r in R])
+        res = subprocess.run(["php", os.path.join(ROOT, "tools", "check_keys.php")], input=payload, capture_output=True, text=True)
+        problems += [x for x in res.stdout.splitlines() if x.strip()]
+        if res.returncode:
+            problems.append("tools/check_keys.php failed: " + res.stderr.strip())
+    else:
+        print("(php not found: ingredient-key checks skipped)", file=sys.stderr)
+    if problems:
+        print("recipe data problems:\n  " + "\n  ".join(problems), file=sys.stderr)
+        sys.exit(1)
     with open(os.path.join(ROOT, "database.sql"), "w", encoding="utf-8") as f:
         f.write("\n".join(out))
     with open(os.path.join(ROOT, "tools", "recipes.json"), "w", encoding="utf-8") as f:

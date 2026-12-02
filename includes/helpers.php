@@ -274,6 +274,12 @@ function format_minutes(int $m): string
     return $h . ' hr' . ($r ? ' ' . $r . ' min' : '');
 }
 
+/** Total time the cook waits for or works on: prep + cook + passive (soak, ferment, marinate). */
+function recipe_total_minutes(array $r): int
+{
+    return (int)$r['prep_minutes'] + (int)$r['cook_minutes'] + (int)($r['passive_minutes'] ?? 0);
+}
+
 /** "1 घंटा 20 मिनट" */
 function format_minutes_hi(int $m): string
 {

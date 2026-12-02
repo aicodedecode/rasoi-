@@ -531,6 +531,13 @@
 "unit": "tsp",
 "note": "or to taste",
 "search_term": null
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped, optional",
+"search_term": "coriander leaves"
 }
 ]
 },
@@ -710,7 +717,7 @@
 "name": "Asafoetida (hing)",
 "quantity": 1.0,
 "unit": "pinch",
-"note": "",
+"note": "use gluten-free hing",
 "search_term": "hing"
 },
 {
@@ -746,7 +753,7 @@
 "name": "Cornflour",
 "quantity": 3.0,
 "unit": "tbsp",
-"note": "or bread crumbs",
+"note": "binds and crisps the tikkis",
 "search_term": null
 },
 {
@@ -1258,7 +1265,7 @@
 "name": "Asafoetida (hing)",
 "quantity": 1.0,
 "unit": "pinch",
-"note": "",
+"note": "use gluten-free hing",
 "search_term": "hing"
 },
 {
@@ -1373,7 +1380,7 @@
 "name": "Asafoetida (hing)",
 "quantity": 1.0,
 "unit": "pinch",
-"note": "",
+"note": "use gluten-free hing",
 "search_term": "hing"
 },
 {
@@ -2542,6 +2549,13 @@
 "unit": "sprig",
 "note": "",
 "search_term": "curry leaves"
+},
+{
+"name": "Water",
+"quantity": 0.75,
+"unit": "cup",
+"note": "for the tempering",
+"search_term": null
 },
 {
 "name": "Sugar",
@@ -4699,7 +4713,7 @@
 "name": "Asafoetida (hing)",
 "quantity": 1.0,
 "unit": "pinch",
-"note": "",
+"note": "use gluten-free hing",
 "search_term": "hing"
 }
 ]
@@ -4804,7 +4818,7 @@
 "name": "Asafoetida (hing)",
 "quantity": 1.0,
 "unit": "pinch",
-"note": "",
+"note": "use gluten-free hing",
 "search_term": "hing"
 }
 ]
@@ -6340,7 +6354,7 @@
 "name": "Asafoetida (hing)",
 "quantity": 1.0,
 "unit": "pinch",
-"note": "",
+"note": "use gluten-free hing",
 "search_term": "hing"
 },
 {
@@ -6600,7 +6614,7 @@
 "name": "Asafoetida (hing)",
 "quantity": 1.0,
 "unit": "pinch",
-"note": "",
+"note": "use gluten-free hing",
 "search_term": "hing"
 },
 {
@@ -6680,7 +6694,7 @@
 "name": "Sugar",
 "quantity": 2.0,
 "unit": "tsp",
-"note": "or honey",
+"note": "or jaggery",
 "search_term": null
 },
 {
@@ -6772,7 +6786,7 @@
 "name": "Asafoetida (hing)",
 "quantity": 1.0,
 "unit": "pinch",
-"note": "",
+"note": "use gluten-free hing",
 "search_term": "hing"
 },
 {
@@ -7642,7 +7656,7 @@
 "name": "Asafoetida (hing)",
 "quantity": 1.0,
 "unit": "pinch",
-"note": "",
+"note": "use gluten-free hing",
 "search_term": "hing"
 },
 {

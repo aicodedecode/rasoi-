@@ -207,7 +207,7 @@ foreach ($all as $r) {
         'id' => (int)$r['id'], 'slug' => $r['slug'], 'title' => $r['title'], 'title_hi' => $r['title_hi'],
         'url' => absolute_url(recipe_url($r['slug'])), 'cook_url' => absolute_url(cook_url($r['slug'])),
         'region' => $r['region'], 'cuisine' => $r['cuisine'], 'category' => $r['category'], 'diet' => $r['diet'],
-        'spice' => (int)$r['spice'], 'tags' => $tags, 'prep_minutes' => (int)$r['prep_minutes'], 'cook_minutes' => (int)$r['cook_minutes'],
+        'spice' => (int)$r['spice'], 'tags' => $tags, 'prep_minutes' => (int)$r['prep_minutes'], 'cook_minutes' => (int)$r['cook_minutes'], 'passive_minutes' => (int)$r['passive_minutes'], 'total_minutes' => recipe_total_minutes($r),
         'servings' => (int)$r['servings'], 'accent' => $r['accent'], 'description' => $r['description'],
         'advance_prep' => $r['advance_prep'], 'serving_tips' => $r['serving_tips'], 'swaps' => tip_lines($r['substitutions'] ?? ''),
         'ingredients' => array_map(static fn($i) => [

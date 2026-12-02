@@ -213,6 +213,19 @@ test('search', async (p) => {
   ok('B14 nonsense finds nothing', (await titles('zzzznotadish')).length === 0);
 });
 
+// ------------------------------------------------------------------ U1 / D4 passive time
+test('time', async (p) => {
+  await p.go(PREFIX + '/?time=120');
+  const quick = await p.eval('[...document.querySelectorAll("[data-grid] .rcard")].filter(c => !c.hidden).map(c => c.querySelector(".rcard-title").textContent)');
+  ok('U1 "Under 2 hours" leaves out dishes that soak or ferment overnight', !quick.some(t => /Masala Dosa|Idli|Rajma|Chole|Biryani/.test(t)), quick.filter(t => /Dosa|Idli|Rajma|Chole|Biryani/.test(t)));
+  await p.go(PREFIX + '/');
+  ok('U1 card flags planning ahead', await p.eval('/Plan ahead/.test([...document.querySelectorAll(".rcard")].find(c => /Masala Dosa/.test(c.textContent)).innerText)'));
+  await p.go(PREFIX + '/recipe/masala-dosa/');
+  const ld = await p.eval('JSON.parse(document.querySelector(\'script[type="application/ld+json"]\').textContent)');
+  ok('D4 JSON-LD totalTime includes soaking and fermenting', /^PT1[3-9]H/.test(ld.totalTime), ld.totalTime);
+  ok('D4 facts show the soak/ferment time', /soak/i.test(await p.eval('document.querySelector(".facts").innerText')), await p.eval('document.querySelector(".facts").innerText'));
+});
+
 (async () => {
   const server = staticServer(DIR, PREFIX);
   await new Promise(r => server.listen(0, '127.0.0.1', r));
