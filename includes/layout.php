@@ -188,7 +188,7 @@ function recipe_card(array $r, string $tag = 'li'): string
       <?php if ($chips = tag_chips($tags, true, 2)): ?><p class="rcard-tags"><?= $chips ?></p><?php endif; ?>
     </div>
   </a>
-  <button type="button" class="save-btn" data-save="<?= (int)$r['id'] ?>" aria-pressed="false" aria-label="Save <?= e($r['title']) ?>"><?= icon('heart') ?></button>
+  <button type="button" class="save-btn" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e($href . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false" aria-label="Save <?= e($r['title']) ?>"><?= icon('heart') ?></button>
 </<?= $tag ?>>
 <?php
     return (string)ob_get_clean();

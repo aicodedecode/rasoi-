@@ -261,7 +261,8 @@ foreach (['css/app.css', 'js/lang.js', 'js/core.js', 'js/app.js', 'js/static.js'
           'js/pantry.js', 'js/planner.js', 'img/favicon.svg'] as $a) {
     $assetUrls[] = asset($a);   // exactly the versioned URLs the pages use
 }
-foreach (['fonts/eczar-latin.woff2', 'fonts/hind-400.woff2', 'fonts/hind-500.woff2', 'fonts/hind-600.woff2', 'img/icon-192.png'] as $a) {
+foreach (['fonts/eczar-latin.woff2', 'fonts/hind-400.woff2', 'fonts/hind-500.woff2', 'fonts/hind-600.woff2', 'fonts/hind-devanagari-400.woff2',
+          'fonts/hind-devanagari-600.woff2', 'img/icon-192.png'] as $a) {
     $assetUrls[] = url('assets/' . $a);
 }
 $precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'api/recipes.json', 'manifest.webmanifest']), $assetUrls);

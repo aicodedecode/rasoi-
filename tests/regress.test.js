@@ -102,6 +102,69 @@ test('list', async (p) => {
   ok('B8 chip sums servings over meals', /12/.test(chip) && /2/.test(chip), chip);
 });
 
+// ------------------------------------------------------------------ B9 / B20 / B21 / B12 cook mode
+test('cook', async (p) => {
+  // A fake Notification API, installed before every page script, records what would be shown.
+  await p.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__notes = []; window.Notification = function (title, o) { window.__notes.push(title + ": " + (o && o.body)); }; Notification.permission = "granted"; Notification.requestPermission = function () { return Promise.resolve("granted"); }; if (self.ServiceWorkerRegistration) ServiceWorkerRegistration.prototype.showNotification = function (title, o) { window.__notes.push(title + ": " + (o && o.body)); return Promise.resolve(); };' });
+  await p.go(PREFIX + '/cook/kanda-poha/');
+  await p.click('[data-cook-next]');
+  await p.eval('document.querySelector(\'[data-screen="1"] [data-timer-toggle]\') ? document.querySelector(\'[data-screen="1"] [data-timer-toggle]\').click() : [...document.querySelectorAll("[data-timer-toggle]")][0].click()');
+  await sleep(400);
+  ok('B21 timer start announced in a live region', /timer started/.test(await p.eval('document.querySelector("[data-timer-live]").textContent')) && await p.eval('document.querySelector("[data-timer-live]").getAttribute("aria-live")') === 'assertive');
+  const stored = await p.eval('localStorage.getItem("rasoi.timers.v1")');
+  ok('B9 running timer stored with an end time', /"end":\d{13}/.test(stored || ''), stored);
+  const before = await p.eval('[...document.querySelectorAll("[data-timer]")].find(e => e.classList.contains("is-running")).querySelector("[data-timer-read]").textContent');
+  await p.reload();
+  await sleep(1300);
+  const after = await p.eval('(() => { const e = [...document.querySelectorAll("[data-timer]")].find(e => e.classList.contains("is-running")); return e ? e.querySelector("[data-timer-read]").textContent : null; })()');
+  ok('B9 timer survives a reload and keeps counting down', after !== null && after < before, [before, after]);
+  await p.eval('document.querySelector("[data-cook-next]").click()');
+  await sleep(400);
+  ok('B21 pill is a button that names the step', await p.eval('(() => { const b = document.querySelector("[data-running-timers] button:not([hidden])"); return !!b && /Step \\d/.test(b.textContent) && /Go to step/.test(b.getAttribute("aria-label")); })()'));
+  const target = await p.eval('document.querySelector("[data-running-timers] button:not([hidden])").textContent.match(/\\d+/)[0]');
+  await p.eval('document.querySelector("[data-running-timers] button:not([hidden])").click()');
+  ok('B21 pill jumps back to its step', await p.eval('location.hash') === '#step-' + target, await p.eval('location.hash'));
+  // Finished while away: end time in the past → done, announced, notified
+  await p.eval('(() => { const all = JSON.parse(localStorage.getItem("rasoi.timers.v1")); const s = Object.keys(all)[0]; const st = Object.keys(all[s])[0]; all[s][st] = {end: Date.now() - 5000}; localStorage.setItem("rasoi.timers.v1", JSON.stringify(all)); })()');
+  await p.reload();
+  await sleep(600);
+  ok('B9 a timer that ended while away shows as done', await p.eval('!!document.querySelector("[data-timer].is-done")'));
+  ok('B9 Notification shown when allowed', await p.eval('window.__notes.some(n => /finished while you were away/.test(n))'), await p.eval('window.__notes'));
+  ok('B20 cook quantities never wrap', await p.eval('[...document.querySelectorAll(".mise .ing-qty")].every(q => getComputedStyle(q).whiteSpace === "nowrap")'));
+  // Hindi cook UI
+  await p.eval('localStorage.setItem("rasoi.lang", "hi")');
+  await p.go(PREFIX + '/cook/kanda-poha/');
+  ok('B12 cook mode in Hindi: position label', await p.eval('document.querySelector("[data-cook-pos]").textContent') === 'तैयारी', await p.eval('document.querySelector("[data-cook-pos]").textContent'));
+  ok('B12 cook mode in Hindi: next button + heading', await p.eval('document.querySelector("[data-next-label]").textContent === "पकाना शुरू करें" && document.querySelector("#s0-title").innerText.trim() === "सब सामान तैयार करें"'));
+  await p.click('[data-cook-next]');
+  ok('B12 cook mode in Hindi: step + timer button', await p.eval('/क़दम 1/.test(document.querySelector("[data-cook-pos]").textContent) && [...document.querySelectorAll("[data-timer-toggle]")].every(b => b.textContent === "टाइमर शुरू करें")'), await p.eval('document.querySelector("[data-cook-pos]").textContent + " | " + [...document.querySelectorAll("[data-timer-toggle]")].map(b => b.textContent).join()'));
+});
+
+// ------------------------------------------------------------------ B2 / B10 / U12 offline
+test('offline', async (p, BASE) => {
+  await p.go(PREFIX + '/recipe/chole/');
+  ok('service worker active', await p.eval('Promise.race([navigator.serviceWorker.ready.then(r => !!r.active), new Promise(r => setTimeout(() => r(false), 6000))])'));
+  await p.go(PREFIX + '/recipe/chole/');
+  await sleep(1500);
+  ok('B10 pages cache name is not tied to the deploy version', await p.eval('caches.keys().then(k => k.includes("rasoi-pages"))'), await p.eval('caches.keys()'));
+  ok('B2 cook mode cached after opening the recipe', await p.eval('caches.open("rasoi-pages").then(c => c.keys()).then(k => k.some(r => /\\/cook\\/chole\\//.test(r.url)))'));
+  await p.go(PREFIX + '/');
+  await p.eval('document.querySelector(".rcard[data-recipe-id] .save-btn[data-warm*=\'/recipe/rasgulla/\']").click()');
+  await sleep(1500);
+  ok('U12 saving a recipe keeps it for offline reading', await p.eval('caches.open("rasoi-pages").then(c => c.keys()).then(k => k.some(r => /\\/recipe\\/rasgulla\\//.test(r.url)) && k.some(r => /\\/cook\\/rasgulla\\//.test(r.url)))'));
+  const state = {};
+  await p.send('Network.enable');
+  await p.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  ok('worker offline', await swOffline(true, state));
+  await p.go(PREFIX + '/cook/chole/?servings=6');
+  ok('B2 Start cooking works offline for an opened recipe', await p.eval('!!document.querySelector("[data-cook]") && !document.body.innerText.includes("You are offline")'), await p.eval('document.title'));
+  ok('B2 offline cook mode rescales to ?servings=6', await p.eval('document.querySelector("[data-cook-servings]").textContent === "6"'));
+  await p.go(PREFIX + '/recipe/rasgulla/');
+  ok('U12 saved recipe opens offline', await p.eval('document.querySelector("h1") && /Rasgulla/.test(document.querySelector("h1").innerText)'));
+  await p.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await swOffline(false, state);
+});
+
 (async () => {
   const server = staticServer(DIR, PREFIX);
   await new Promise(r => server.listen(0, '127.0.0.1', r));

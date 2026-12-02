@@ -16,6 +16,14 @@
     setTimeout(function () { el.remove(); }, 2900);
   };
 
+  /** Ask the service worker to keep pages for offline use (cook mode of an opened recipe, saved recipes). */
+  R.warm = function (urls) {
+    if (!('serviceWorker' in navigator) || !urls || !urls.length) return;
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (reg.active) reg.active.postMessage({ type: 'warm', urls: urls });
+    }).catch(function () {});
+  };
+
   R.refreshCount = function () {
     var n = R.mergeList(R.List.items()).length;
     document.querySelectorAll('[data-list-count]').forEach(function (el) {
@@ -40,6 +48,7 @@
     ev.preventDefault();
     var on = R.Saved.toggle(btn.getAttribute('data-save'));
     R.paintSaved();
+    if (on && btn.getAttribute('data-warm')) R.warm(btn.getAttribute('data-warm').split(' '));   // saved = readable offline (U12)
     R.toast(R.t(on ? 'toast.saved' : 'toast.unsaved'));
     document.dispatchEvent(new CustomEvent('rasoi:saved'));
   });

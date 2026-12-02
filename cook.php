@@ -16,45 +16,46 @@ $steps = $r['steps'];
 $count = count($steps);
 $back = recipe_url($r['slug']);
 
-render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js'], 'noindex' => true]);
+render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js'], 'noindex' => true, 'i18n' => ['c.']]);
 ?>
 <div class="cook" data-cook data-total="<?= $count + 2 ?>">
   <script type="application/json" id="recipe-data"><?= recipe_client_json($r) ?></script>
   <header class="cook-bar">
-    <a class="icon-btn" href="<?= e($back) ?>" aria-label="Leave cook mode"><?= icon('close') ?></a>
+    <a class="icon-btn" href="<?= e($back) ?>" <?= t_attr('aria-label', 'c.leave') ?>><?= icon('close') ?></a>
     <div class="cook-bar-title">
-      <p class="cook-dish"><?= e($r['title']) ?></p>
-      <p class="cook-pos" data-cook-pos aria-live="polite">Get ready</p>
+      <p class="cook-dish"><?= bi($r['title'], $r['title_hi'] ?? null) ?></p>
+      <p class="cook-pos" data-cook-pos aria-live="polite"><?= e(tr('c.ready')) ?></p>
     </div>
-    <span class="cook-timers" data-running-timers hidden></span>
+    <div class="cook-timers" data-running-timers hidden></div>
+    <p class="visually-hidden" data-timer-live aria-live="assertive" aria-atomic="true"></p>
   </header>
-  <div class="cook-progress" role="progressbar" aria-label="Recipe progress" aria-valuemin="0" aria-valuemax="<?= $count ?>" aria-valuenow="0" data-progress><span data-progress-fill></span></div>
+  <div class="cook-progress" role="progressbar" <?= t_attr('aria-label', 'c.progress') ?> aria-valuemin="0" aria-valuemax="<?= $count ?>" aria-valuenow="0" data-progress><span data-progress-fill></span></div>
 
   <main id="main" class="cook-stage">
     <section class="cook-screen" data-screen="0" aria-labelledby="s0-title">
-      <h1 id="s0-title" class="cook-heading">Get everything ready</h1>
+      <h1 id="s0-title" class="cook-heading"><?= t('c.readyh') ?></h1>
       <p class="cook-sub"><?= bi('For ', 'इतने लोगों के लिए: ') ?><span data-cook-servings><?= (int)$servings ?></span><?= bi(' servings. Tick things off as you lay them out.', '। जो चीज़ें रख लें, उन पर टिक करें।') ?></p>
-      <?php if (!empty($r['advance_prep'])): ?><p class="callout"><?= icon('clock') ?><span><strong>Plan ahead.</strong> <?= e($r['advance_prep']) ?></span></p><?php endif; ?>
+      <?php if (!empty($r['advance_prep'])): ?><p class="callout"><?= icon('clock') ?><span><strong><?= t('r.ahead') ?></strong> <span lang="en"><?= e($r['advance_prep']) ?></span></span></p><?php endif; ?>
       <ul class="mise">
         <?php foreach ($r['ingredients'] as $i):
             [$q, $u] = scale_ingredient($i['quantity'], $i['unit'], $i['name'], $base, $servings); ?>
-          <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty><?= e(qty_text($q, $u)) ?></span> <span><?= e($i['name']) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= e($i['note']) ?></span><?php endif; ?></span></label></li>
+          <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty><?= e(qty_text($q, $u)) ?></span> <span lang="en"><?= e($i['name']) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= e($i['note']) ?></span><?php endif; ?></span></label></li>
         <?php endforeach; ?>
       </ul>
     </section>
 
     <?php foreach ($steps as $n => $s): $num = $n + 1; ?>
       <section class="cook-screen" data-screen="<?= $num ?>" aria-labelledby="s<?= $num ?>-title">
-        <h2 id="s<?= $num ?>-title" class="cook-step-num">Step <?= $num ?> <span>of <?= $count ?></span></h2>
-        <p class="cook-text" data-step-text="<?= (int)$n ?>"><?= e(scale_text($s['instruction'], $base, $servings)) ?></p>
+         <h2 id="s<?= $num ?>-title" class="cook-step-num"><?= t('c.stepn') ?> <?= $num ?> <span><?= t('c.of') ?> <?= $count ?></span></h2>
+        <p class="cook-text" lang="en" data-step-text="<?= (int)$n ?>"><?= e(scale_text($s['instruction'], $base, $servings)) ?></p>
         <?php if ($s['timer_seconds']): $sec = (int)$s['timer_seconds']; ?>
           <div class="timer" data-timer="<?= $sec ?>" data-step="<?= $num ?>">
             <p class="timer-face"><?= icon('timer') ?><span class="timer-read" data-timer-read><?= sprintf('%d:%02d', intdiv($sec, 60), $sec % 60) ?></span></p>
             <div class="timer-ctrl">
-              <button type="button" class="btn btn-ink" data-timer-toggle>Start timer</button>
-              <button type="button" class="btn btn-quiet" data-timer-reset>Reset</button>
+              <button type="button" class="btn btn-ink" data-timer-toggle><?= e(tr('c.tstart')) ?></button>
+              <button type="button" class="btn btn-quiet" data-timer-reset><?= t('c.treset') ?></button>
             </div>
-            <p class="timer-done" data-timer-done hidden role="status">Time's up. Check the pan.</p>
+            <p class="timer-done" data-timer-done hidden><?= t('c.tdone') ?></p>
           </div>
         <?php endif; ?>
       </section>
@@ -62,21 +63,21 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
 
     <section class="cook-screen cook-finish" data-screen="<?= $count + 1 ?>" aria-labelledby="fin-title">
       <div class="finish-art"><?= dish_art($r, 'hero') ?></div>
-      <h2 id="fin-title" class="cook-heading">Finished! Your <?= e($r['title']) ?> is ready.</h2>
+      <h2 id="fin-title" class="cook-heading"><?= bi(str_replace('{1}', $r['title'], tr('c.done')), str_replace('{1}', (string)($r['title_hi'] ?: $r['title']), tr('c.done', 'hi'))) ?></h2>
       <?php if (!empty($r['serving_tips'])): ?>
-        <div class="serve"><h3>Plating &amp; serving</h3><p><?= e($r['serving_tips']) ?></p></div>
+        <div class="serve"><h3><?= t('c.plating') ?></h3><p lang="en"><?= e($r['serving_tips']) ?></p></div>
       <?php endif; ?>
       <div class="finish-actions">
-        <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
-        <a class="btn btn-ink" href="<?= e($back) ?>">Back to recipe</a>
-        <a class="btn btn-quiet" href="<?= e(url('')) ?>">Find the next dish</a>
+        <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e(recipe_url($r['slug']) . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
+        <a class="btn btn-ink" href="<?= e($back) ?>"><?= t('c.backrecipe') ?></a>
+        <a class="btn btn-quiet" href="<?= e(url('')) ?>"><?= t('c.nextdish') ?></a>
       </div>
     </section>
   </main>
 
-  <nav class="cook-nav" aria-label="Steps">
-    <button type="button" class="btn btn-outline-ink cook-prev" data-cook-prev disabled><?= icon('left') ?>Back</button>
-    <button type="button" class="btn btn-chilli cook-next" data-cook-next>Start<?= icon('right') ?></button>
+  <nav class="cook-nav" <?= t_attr('aria-label', 'c.steps') ?>>
+    <button type="button" class="btn btn-outline-ink cook-prev" data-cook-prev disabled><?= icon('left') ?><?= t('c.back') ?></button>
+    <button type="button" class="btn btn-chilli cook-next" data-cook-next><span data-next-label><?= e(tr('c.start')) ?></span><?= icon('right') ?></button>
   </nav>
 </div>
 <?php render_footer();

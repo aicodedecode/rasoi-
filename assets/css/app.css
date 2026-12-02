@@ -377,7 +377,12 @@ code { color: var(--chilli); background: var(--paper-sunk); padding: .05em .35em
 .cook-bar-title { flex: 1; min-width: 0; }
 .cook-dish { margin: 0; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cook-pos { margin: 0; font-size: .9rem; color: var(--ink-soft); }
-.cook-timers { font-size: .85rem; font-weight: 600; padding: .3rem .75rem; border-radius: var(--radius-pill); background: var(--haldi-tint); white-space: pre; font-variant-numeric: tabular-nums; }
+.cook-timers { display: flex; flex-wrap: wrap; gap: .35rem; justify-content: flex-end; }
+.cook-timers[hidden] { display: none; }
+.timer-chip { min-height: 40px; font-size: .85rem; font-weight: 600; padding: .3rem .75rem; border-radius: var(--radius-pill); border: 1.5px solid var(--haldi); background: var(--haldi-tint); color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.timer-chip:hover { border-color: var(--ink); }
+.timer-chip[hidden] { display: none; }
+.mise .ing-qty { white-space: nowrap; min-width: 4.2rem; }
 .cook-progress { height: 6px; background: var(--paper-sunk); }
 .cook-progress > span { display: block; height: 100%; width: 0; background: var(--haldi); border-radius: 0 3px 3px 0; transition: width .5s var(--ease-out); }
 .cook-stage { flex: 1; width: 100%; max-width: 46rem; margin: 0 auto; padding: var(--s-6) clamp(1.1rem, 5vw, 2rem) 8rem; }

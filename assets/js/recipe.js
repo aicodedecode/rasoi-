@@ -169,4 +169,7 @@
 
   window.addEventListener('storage', paint);
   paint();
+  // Keep this recipe and its cook mode for offline use, so "Start cooking" works with no signal (B2).
+  var cookLink = document.querySelector('[data-cook-link]');
+  if (R.warm && cookLink) R.warm([location.pathname + location.search, cookLink.getAttribute('href')]);
 })();

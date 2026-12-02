@@ -103,7 +103,7 @@ $notices = [
         </dl>
         <div class="recipe-actions">
           <a class="btn btn-chilli btn-lg" data-cook-link href="<?= e(cook_url($r['slug'], ['servings' => $servings])) ?>"><?= icon('play') ?><?= t('r.start') ?></a>
-          <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
+          <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e(recipe_url($r['slug']) . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
           <button type="button" class="btn btn-outline-ink" data-plan-open hidden aria-expanded="false" aria-controls="plan-add"><?= icon('calendar') ?><?= t('r.plan') ?></button>
           <button type="button" class="btn btn-quiet" data-print><?= icon('print') ?><?= t('r.print') ?></button>
         </div>
