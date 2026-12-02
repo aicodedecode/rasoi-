@@ -1,0 +1,7920 @@
+[
+{
+"id": 1,
+"slug": "butter-chicken",
+"title": "Butter Chicken (Murgh Makhani)",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "non-veg",
+"tags": [
+"gluten-free",
+"eid"
+],
+"ingredients": [
+{
+"name": "Boneless chicken",
+"quantity": 500.0,
+"unit": "g",
+"note": "thigh, cut in bite-size pieces",
+"search_term": "boneless chicken"
+},
+{
+"name": "Thick curd (dahi)",
+"quantity": 0.5,
+"unit": "cup",
+"note": "for marinade",
+"search_term": "curd"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Garam masala",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+},
+{
+"name": "Lemon juice",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "lemon"
+},
+{
+"name": "Tomatoes",
+"quantity": 4.0,
+"unit": "",
+"note": "ripe, roughly chopped",
+"search_term": "tomato"
+},
+{
+"name": "Cashews",
+"quantity": 12.0,
+"unit": "",
+"note": "soaked 15 minutes",
+"search_term": null
+},
+{
+"name": "Butter",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fresh cream",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "fresh cream"
+},
+{
+"name": "Kasuri methi",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "dried fenugreek leaves",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or honey",
+"search_term": null
+}
+]
+},
+{
+"id": 2,
+"slug": "chole",
+"title": "Chole (Punjabi Chana Masala)",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Kabuli chana (chickpeas)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "soaked overnight",
+"search_term": "kabuli chana"
+},
+{
+"name": "Tea bag",
+"quantity": 1.0,
+"unit": "",
+"note": "or 1 tsp tea leaves tied in muslin",
+"search_term": "tea bag"
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Tomatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "puréed",
+"search_term": "tomato"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Chole masala",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Amchur (dry mango powder)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "amchur powder"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 3,
+"slug": "dal-makhani",
+"title": "Dal Makhani",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Whole black urad dal",
+"quantity": 0.75,
+"unit": "cup",
+"note": "soaked overnight",
+"search_term": "whole urad dal"
+},
+{
+"name": "Rajma (kidney beans)",
+"quantity": 0.25,
+"unit": "cup",
+"note": "soaked overnight",
+"search_term": "rajma"
+},
+{
+"name": "Butter",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Tomato purée",
+"quantity": 1.0,
+"unit": "cup",
+"note": "fresh or packaged",
+"search_term": "tomato puree"
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Garam masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Fresh cream",
+"quantity": 0.25,
+"unit": "cup",
+"note": "",
+"search_term": "fresh cream"
+},
+{
+"name": "Kasuri methi",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 4,
+"slug": "palak-paneer",
+"title": "Palak Paneer",
+"servings": 3,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Spinach (palak)",
+"quantity": 2.0,
+"unit": "bunch",
+"note": "about 500 g, washed",
+"search_term": "palak"
+},
+{
+"name": "Paneer",
+"quantity": 200.0,
+"unit": "g",
+"note": "cubed",
+"search_term": null
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Tomato",
+"quantity": 1.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "green chilli"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Garam masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee or oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "ghee"
+},
+{
+"name": "Fresh cream",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "fresh cream"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 5,
+"slug": "rajma-masala",
+"title": "Rajma Masala",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Rajma (red kidney beans)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "soaked overnight",
+"search_term": "rajma"
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Tomatoes",
+"quantity": 3.0,
+"unit": "",
+"note": "puréed",
+"search_term": "tomato"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green chilli",
+"quantity": 1.0,
+"unit": "",
+"note": "chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Bay leaf",
+"quantity": 1.0,
+"unit": "",
+"note": "",
+"search_term": "tej patta"
+},
+{
+"name": "Coriander powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Garam masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 6,
+"slug": "aloo-paratha",
+"title": "Aloo Paratha",
+"servings": 4,
+"category": "breakfast",
+"region": "North",
+"diet": "veg",
+"tags": [],
+"ingredients": [
+{
+"name": "Whole wheat flour (atta)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "plus extra for dusting",
+"search_term": "atta"
+},
+{
+"name": "Potatoes",
+"quantity": 4.0,
+"unit": "",
+"note": "medium, boiled and peeled",
+"search_term": "potato"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "grated",
+"search_term": "ginger"
+},
+{
+"name": "Coriander leaves",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+},
+{
+"name": "Amchur (dry mango powder)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "amchur powder"
+},
+{
+"name": "Ajwain (carom seeds)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "ajwain"
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "for roasting",
+"search_term": null
+}
+]
+},
+{
+"id": 7,
+"slug": "rogan-josh",
+"title": "Rogan Josh",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "non-veg",
+"tags": [
+"gluten-free",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Mutton",
+"quantity": 750.0,
+"unit": "g",
+"note": "curry cut, bone-in",
+"search_term": "mutton curry cut"
+},
+{
+"name": "Curd (dahi)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "whisked smooth",
+"search_term": "curd"
+},
+{
+"name": "Mustard oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fennel powder (saunf)",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "",
+"search_term": "saunf powder"
+},
+{
+"name": "Dry ginger powder (sonth)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "sonth powder"
+},
+{
+"name": "Green cardamom",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "elaichi"
+},
+{
+"name": "Black cardamom",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "badi elaichi"
+},
+{
+"name": "Cloves",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Cinnamon stick",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "dalchini"
+},
+{
+"name": "Bay leaf",
+"quantity": 1.0,
+"unit": "",
+"note": "",
+"search_term": "tej patta"
+},
+{
+"name": "Asafoetida (hing)",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "hing"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 8,
+"slug": "aloo-tikki-chaat",
+"title": "Aloo Tikki Chaat",
+"servings": 4,
+"category": "street",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"holi"
+],
+"ingredients": [
+{
+"name": "Potatoes",
+"quantity": 5.0,
+"unit": "",
+"note": "boiled, peeled, grated",
+"search_term": "potato"
+},
+{
+"name": "Cornflour",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "or bread crumbs",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Chaat masala",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Roasted cumin powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera powder"
+},
+{
+"name": "Curd (dahi)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "whisked with a pinch of sugar",
+"search_term": "curd"
+},
+{
+"name": "Tamarind chutney",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "sweet (saunth)",
+"search_term": "imli chutney"
+},
+{
+"name": "Green chutney",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "mint-coriander",
+"search_term": "green chutney"
+},
+{
+"name": "Sev",
+"quantity": 0.5,
+"unit": "cup",
+"note": "thin",
+"search_term": "sev namkeen"
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "for shallow frying",
+"search_term": null
+}
+]
+},
+{
+"id": 9,
+"slug": "gajar-ka-halwa",
+"title": "Gajar ka Halwa",
+"servings": 6,
+"category": "sweet",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"diwali"
+],
+"ingredients": [
+{
+"name": "Carrots",
+"quantity": 1.0,
+"unit": "kg",
+"note": "red Delhi carrots if in season, grated",
+"search_term": "carrot"
+},
+{
+"name": "Full-fat milk",
+"quantity": 1.0,
+"unit": "l",
+"note": "",
+"search_term": "full cream milk"
+},
+{
+"name": "Sugar",
+"quantity": 0.75,
+"unit": "cup",
+"note": "adjust to taste",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "elaichi powder"
+},
+{
+"name": "Cashews",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": null
+},
+{
+"name": "Almonds",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "slivered",
+"search_term": null
+},
+{
+"name": "Raisins",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 10,
+"slug": "chawal-ki-kheer",
+"title": "Chawal ki Kheer",
+"servings": 4,
+"category": "sweet",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"diwali",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Basmati rice",
+"quantity": 0.25,
+"unit": "cup",
+"note": "washed and soaked 20 min",
+"search_term": "basmati rice"
+},
+{
+"name": "Full-fat milk",
+"quantity": 1.0,
+"unit": "l",
+"note": "",
+"search_term": "full cream milk"
+},
+{
+"name": "Sugar",
+"quantity": 0.33,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "elaichi powder"
+},
+{
+"name": "Saffron",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "soaked in 1 tbsp warm milk",
+"search_term": "kesar"
+},
+{
+"name": "Almonds and pistachios",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "almonds"
+},
+{
+"name": "Raisins",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 11,
+"slug": "mango-lassi",
+"title": "Mango Lassi",
+"servings": 2,
+"category": "drink",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Ripe mango pulp",
+"quantity": 1.0,
+"unit": "cup",
+"note": "Alphonso or Kesar",
+"search_term": "mango pulp"
+},
+{
+"name": "Thick curd (dahi)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "chilled",
+"search_term": "curd"
+},
+{
+"name": "Cold milk",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "milk"
+},
+{
+"name": "Sugar",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "or to taste",
+"search_term": null
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": "elaichi powder"
+},
+{
+"name": "Ice cubes",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 12,
+"slug": "masala-chai",
+"title": "Masala Chai",
+"servings": 2,
+"category": "drink",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Water",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Milk",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "milk"
+},
+{
+"name": "Tea leaves",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "Assam CTC",
+"search_term": "assam tea"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "crushed",
+"search_term": "ginger"
+},
+{
+"name": "Green cardamom",
+"quantity": 2.0,
+"unit": "",
+"note": "crushed",
+"search_term": "elaichi"
+},
+{
+"name": "Sugar",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 13,
+"slug": "masala-dosa",
+"title": "Masala Dosa",
+"servings": 4,
+"category": "breakfast",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Dosa rice (or idli rice)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "soaked",
+"search_term": "idli rice"
+},
+{
+"name": "Urad dal",
+"quantity": 0.5,
+"unit": "cup",
+"note": "skinless, soaked",
+"search_term": "urad dal"
+},
+{
+"name": "Fenugreek seeds (methi)",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "soaked with the dal",
+"search_term": "methi seeds"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "for batter",
+"search_term": null
+},
+{
+"name": "Potatoes",
+"quantity": 4.0,
+"unit": "",
+"note": "boiled, peeled, crumbled",
+"search_term": "potato"
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "thinly sliced",
+"search_term": "onion"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "mustard seeds"
+},
+{
+"name": "Chana dal",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": "curry leaves"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "for potato",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "plus more for the tawa",
+"search_term": null
+}
+]
+},
+{
+"id": 14,
+"slug": "sambar",
+"title": "Sambar",
+"servings": 4,
+"category": "main",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Toor dal",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "toor dal"
+},
+{
+"name": "Tamarind",
+"quantity": 1.0,
+"unit": "lemon-size",
+"note": "soaked in 1 cup warm water",
+"search_term": "tamarind"
+},
+{
+"name": "Mixed vegetables",
+"quantity": 2.0,
+"unit": "cup",
+"note": "drumstick, pumpkin, brinjal, okra",
+"search_term": "drumstick"
+},
+{
+"name": "Shallots (sambar onions)",
+"quantity": 8.0,
+"unit": "",
+"note": "peeled",
+"search_term": "sambar onion"
+},
+{
+"name": "Tomato",
+"quantity": 1.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Sambar powder",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "mustard seeds"
+},
+{
+"name": "Dried red chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "dry red chilli"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": "curry leaves"
+},
+{
+"name": "Asafoetida (hing)",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "hing"
+},
+{
+"name": "Oil or ghee",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "gingelly oil"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+},
+{
+"name": "Jaggery",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "optional",
+"search_term": "jaggery"
+}
+]
+},
+{
+"id": 15,
+"slug": "lemon-rice",
+"title": "Lemon Rice (Chitranna)",
+"servings": 3,
+"category": "rice",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Cooked rice",
+"quantity": 3.0,
+"unit": "cup",
+"note": "cooled, grains separate",
+"search_term": "sona masoori rice"
+},
+{
+"name": "Lemon juice",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "about 2 lemons",
+"search_term": "lemon"
+},
+{
+"name": "Oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "groundnut or gingelly",
+"search_term": "groundnut oil"
+},
+{
+"name": "Peanuts",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "raw",
+"search_term": null
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "mustard seeds"
+},
+{
+"name": "Chana dal",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Urad dal",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": "curry leaves"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Asafoetida (hing)",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "hing"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 16,
+"slug": "rava-upma",
+"title": "Rava Upma",
+"servings": 3,
+"category": "breakfast",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan"
+],
+"ingredients": [
+{
+"name": "Bombay rava (sooji)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "sooji"
+},
+{
+"name": "Water",
+"quantity": 2.5,
+"unit": "cup",
+"note": "hot",
+"search_term": null
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "finely chopped",
+"search_term": "ginger"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "mustard seeds"
+},
+{
+"name": "Urad dal",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Chana dal",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": "curry leaves"
+},
+{
+"name": "Ghee or oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "ghee"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+},
+{
+"name": "Cashews",
+"quantity": 8.0,
+"unit": "",
+"note": "optional",
+"search_term": null
+}
+]
+},
+{
+"id": 17,
+"slug": "chicken-chettinad",
+"title": "Chicken Chettinad",
+"servings": 4,
+"category": "main",
+"region": "South",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Chicken",
+"quantity": 750.0,
+"unit": "g",
+"note": "curry cut, bone-in",
+"search_term": "chicken curry cut"
+},
+{
+"name": "Grated coconut",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "fresh or desiccated",
+"search_term": "grated coconut"
+},
+{
+"name": "Dried red chillies",
+"quantity": 6.0,
+"unit": "",
+"note": "",
+"search_term": "dry red chilli"
+},
+{
+"name": "Coriander seeds",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "dhania seeds"
+},
+{
+"name": "Black peppercorns",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "black pepper"
+},
+{
+"name": "Fennel seeds (saunf)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "saunf"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Kalpasi (stone flower)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "optional",
+"search_term": "kalpasi"
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Tomatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": "curry leaves"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Gingelly (sesame) oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "gingelly oil"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 18,
+"slug": "kerala-fish-curry",
+"title": "Kerala Fish Curry (Meen Curry)",
+"servings": 4,
+"category": "main",
+"region": "South",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Fish",
+"quantity": 500.0,
+"unit": "g",
+"note": "seer, pomfret or sardine, cut in pieces",
+"search_term": "seer fish"
+},
+{
+"name": "Kudampuli (Malabar tamarind)",
+"quantity": 3.0,
+"unit": "pcs",
+"note": "soaked in ½ cup warm water",
+"search_term": "kudampuli"
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fenugreek seeds (methi)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "methi seeds"
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "mustard seeds"
+},
+{
+"name": "Shallots",
+"quantity": 8.0,
+"unit": "",
+"note": "sliced",
+"search_term": "sambar onion"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "ginger"
+},
+{
+"name": "Garlic",
+"quantity": 6.0,
+"unit": "cloves",
+"note": "sliced",
+"search_term": "garlic"
+},
+{
+"name": "Curry leaves",
+"quantity": 2.0,
+"unit": "sprig",
+"note": "",
+"search_term": "curry leaves"
+},
+{
+"name": "Coconut oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "coconut oil"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 19,
+"slug": "hyderabadi-chicken-dum-biryani",
+"title": "Hyderabadi Chicken Dum Biryani",
+"servings": 5,
+"category": "rice",
+"region": "South",
+"diet": "non-veg",
+"tags": [
+"gluten-free",
+"eid"
+],
+"ingredients": [
+{
+"name": "Chicken",
+"quantity": 750.0,
+"unit": "g",
+"note": "biryani cut, bone-in",
+"search_term": "chicken curry cut"
+},
+{
+"name": "Basmati rice",
+"quantity": 2.0,
+"unit": "cup",
+"note": "aged, soaked 30 min",
+"search_term": "basmati rice"
+},
+{
+"name": "Thick curd (dahi)",
+"quantity": 0.75,
+"unit": "cup",
+"note": "",
+"search_term": "curd"
+},
+{
+"name": "Fried onions (birista)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "fried onion"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Red chilli powder",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Biryani masala",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Mint leaves",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "pudina"
+},
+{
+"name": "Coriander leaves",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "coriander leaves"
+},
+{
+"name": "Lemon juice",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "lemon"
+},
+{
+"name": "Ghee",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Saffron",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "soaked in 3 tbsp warm milk",
+"search_term": "kesar"
+},
+{
+"name": "Shahi jeera",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green cardamom",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "elaichi"
+},
+{
+"name": "Bay leaves",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "tej patta"
+},
+{
+"name": "Salt",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "plus 1 tbsp for rice water",
+"search_term": null
+}
+]
+},
+{
+"id": 20,
+"slug": "machher-jhol",
+"title": "Machher Jhol (Bengali Fish Curry)",
+"servings": 4,
+"category": "main",
+"region": "East",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Rohu or katla fish",
+"quantity": 500.0,
+"unit": "g",
+"note": "steaks, cleaned",
+"search_term": "rohu fish"
+},
+{
+"name": "Turmeric powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Mustard oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Potatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "cut in long wedges",
+"search_term": "potato"
+},
+{
+"name": "Panch phoron",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "Bengali five-spice",
+"search_term": "panch phoron"
+},
+{
+"name": "Tomato",
+"quantity": 1.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Ginger paste",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cumin powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera powder"
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 21,
+"slug": "aloo-posto",
+"title": "Aloo Posto",
+"servings": 3,
+"category": "main",
+"region": "East",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Potatoes",
+"quantity": 4.0,
+"unit": "",
+"note": "peeled, cubed",
+"search_term": "potato"
+},
+{
+"name": "White poppy seeds (posto)",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "soaked 30 minutes",
+"search_term": "khus khus"
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "2 for paste, 1 slit",
+"search_term": "green chilli"
+},
+{
+"name": "Mustard oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Nigella seeds (kalonji)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "kalonji"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "optional",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 22,
+"slug": "rasgulla",
+"title": "Rasgulla",
+"servings": 6,
+"category": "sweet",
+"region": "East",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"diwali",
+"durga-puja",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Full-fat cow's milk",
+"quantity": 1.0,
+"unit": "l",
+"note": "",
+"search_term": "full cream milk"
+},
+{
+"name": "Lemon juice",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "mixed with 3 tbsp water",
+"search_term": "lemon"
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 4.0,
+"unit": "cup",
+"note": "for syrup",
+"search_term": null
+},
+{
+"name": "Green cardamom",
+"quantity": 2.0,
+"unit": "",
+"note": "optional",
+"search_term": "elaichi"
+}
+]
+},
+{
+"id": 23,
+"slug": "chicken-momos",
+"title": "Chicken Momos",
+"servings": 4,
+"category": "snack",
+"region": "North-East",
+"diet": "non-veg",
+"tags": [],
+"ingredients": [
+{
+"name": "Maida (all-purpose flour)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "maida"
+},
+{
+"name": "Salt",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "for dough",
+"search_term": null
+},
+{
+"name": "Chicken mince",
+"quantity": 300.0,
+"unit": "g",
+"note": "",
+"search_term": "chicken keema"
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "very finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "minced",
+"search_term": "ginger"
+},
+{
+"name": "Garlic",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "minced",
+"search_term": "garlic"
+},
+{
+"name": "Spring onion",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "spring onion"
+},
+{
+"name": "Soy sauce",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Black pepper",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "freshly ground",
+"search_term": "black pepper"
+},
+{
+"name": "Oil",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "for filling",
+"search_term": null
+}
+]
+},
+{
+"id": 24,
+"slug": "pav-bhaji",
+"title": "Pav Bhaji",
+"servings": 4,
+"category": "street",
+"region": "West",
+"diet": "veg",
+"tags": [
+"holi"
+],
+"ingredients": [
+{
+"name": "Potatoes",
+"quantity": 3.0,
+"unit": "",
+"note": "boiled and mashed",
+"search_term": "potato"
+},
+{
+"name": "Cauliflower",
+"quantity": 1.0,
+"unit": "cup",
+"note": "small florets",
+"search_term": "cauliflower"
+},
+{
+"name": "Green peas",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "green peas"
+},
+{
+"name": "Capsicum",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "capsicum"
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "finely chopped, divided",
+"search_term": "onion"
+},
+{
+"name": "Tomatoes",
+"quantity": 4.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "tomato"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Pav bhaji masala",
+"quantity": 2.5,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Butter",
+"quantity": 6.0,
+"unit": "tbsp",
+"note": "divided",
+"search_term": "amul butter"
+},
+{
+"name": "Pav (bread rolls)",
+"quantity": 8.0,
+"unit": "",
+"note": "",
+"search_term": "pav bread"
+},
+{
+"name": "Lemon",
+"quantity": 1.0,
+"unit": "",
+"note": "cut in wedges",
+"search_term": "lemon"
+},
+{
+"name": "Coriander leaves",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 25,
+"slug": "vada-pav",
+"title": "Vada Pav",
+"servings": 6,
+"category": "street",
+"region": "West",
+"diet": "veg",
+"tags": [],
+"ingredients": [
+{
+"name": "Potatoes",
+"quantity": 4.0,
+"unit": "",
+"note": "boiled and mashed",
+"search_term": "potato"
+},
+{
+"name": "Garlic",
+"quantity": 6.0,
+"unit": "cloves",
+"note": "",
+"search_term": "garlic"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "ginger"
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "",
+"search_term": "green chilli"
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "mustard seeds"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": "curry leaves"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Besan (gram flour)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "besan"
+},
+{
+"name": "Baking soda",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Pav (bread rolls)",
+"quantity": 6.0,
+"unit": "",
+"note": "",
+"search_term": "pav bread"
+},
+{
+"name": "Dry garlic chutney",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "lasun chutney"
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "cup",
+"note": "for deep frying",
+"search_term": null
+}
+]
+},
+{
+"id": 26,
+"slug": "kanda-poha",
+"title": "Kanda Poha",
+"servings": 3,
+"category": "breakfast",
+"region": "West",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Thick poha",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "poha"
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Peanuts",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "mustard seeds"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": "curry leaves"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Lemon juice",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "lemon"
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 27,
+"slug": "khaman-dhokla",
+"title": "Khaman Dhokla",
+"servings": 4,
+"category": "snack",
+"region": "West",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Besan (gram flour)",
+"quantity": 1.5,
+"unit": "cup",
+"note": "sifted",
+"search_term": "besan"
+},
+{
+"name": "Water",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "for batter",
+"search_term": null
+},
+{
+"name": "Ginger-green chilli paste",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Citric acid (nimbu ke phool)",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "or 2 tbsp lemon juice",
+"search_term": "citric acid"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Eno fruit salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": "eno"
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "for tempering and greasing",
+"search_term": null
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "mustard seeds"
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": "curry leaves"
+},
+{
+"name": "Sugar",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "for tempering water",
+"search_term": null
+}
+]
+},
+{
+"id": 28,
+"slug": "goan-prawn-curry",
+"title": "Goan Prawn Curry",
+"servings": 4,
+"category": "main",
+"region": "West",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Prawns",
+"quantity": 500.0,
+"unit": "g",
+"note": "cleaned and deveined",
+"search_term": "prawns"
+},
+{
+"name": "Grated coconut",
+"quantity": 1.0,
+"unit": "cup",
+"note": "fresh",
+"search_term": "grated coconut"
+},
+{
+"name": "Kashmiri dried red chillies",
+"quantity": 8.0,
+"unit": "",
+"note": "",
+"search_term": "kashmiri dry red chilli"
+},
+{
+"name": "Coriander seeds",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "dhania seeds"
+},
+{
+"name": "Cumin seeds",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Garlic",
+"quantity": 4.0,
+"unit": "cloves",
+"note": "",
+"search_term": "garlic"
+},
+{
+"name": "Tamarind",
+"quantity": 1.0,
+"unit": "small ball",
+"note": "soaked in ¼ cup water",
+"search_term": "tamarind"
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely sliced",
+"search_term": "onion"
+},
+{
+"name": "Kokum",
+"quantity": 3.0,
+"unit": "",
+"note": "optional",
+"search_term": "kokum"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Coconut oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "coconut oil"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+}
+]
+},
+{
+"id": 29,
+"slug": "puran-poli",
+"title": "Puran Poli",
+"servings": 6,
+"category": "sweet",
+"region": "West",
+"diet": "veg",
+"tags": [
+"holi",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Chana dal",
+"quantity": 1.0,
+"unit": "cup",
+"note": "soaked 2 hours",
+"search_term": null
+},
+{
+"name": "Jaggery",
+"quantity": 1.0,
+"unit": "cup",
+"note": "grated",
+"search_term": "jaggery"
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "elaichi powder"
+},
+{
+"name": "Nutmeg",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "grated",
+"search_term": "jaiphal"
+},
+{
+"name": "Wheat flour (atta)",
+"quantity": 1.5,
+"unit": "cup",
+"note": "or half atta, half maida",
+"search_term": "atta"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "for dough",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "for roasting",
+"search_term": null
+}
+]
+},
+{
+"id": 30,
+"slug": "shorshe-maach",
+"title": "Shorshe Maach (Fish in Mustard Gravy)",
+"servings": 4,
+"category": "main",
+"region": "East",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Fish steaks",
+"quantity": 500.0,
+"unit": "g",
+"note": "rohu, katla or hilsa",
+"search_term": "rohu fish"
+},
+{
+"name": "Yellow mustard seeds",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "soaked 20 minutes",
+"search_term": "yellow mustard seeds"
+},
+{
+"name": "Black mustard seeds",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "soaked with the yellow",
+"search_term": "mustard seeds"
+},
+{
+"name": "Green chillies",
+"quantity": 5.0,
+"unit": "",
+"note": "2 for the paste, 3 slit",
+"search_term": "green chilli"
+},
+{
+"name": "Turmeric powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Mustard oil",
+"quantity": 5.0,
+"unit": "tbsp",
+"note": "plus a little raw to finish",
+"search_term": null
+},
+{
+"name": "Nigella seeds (kalonji)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "kalonji"
+},
+{
+"name": "Water",
+"quantity": 0.75,
+"unit": "cup",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 31,
+"slug": "cholar-dal",
+"title": "Cholar Dal",
+"servings": 4,
+"category": "main",
+"region": "East",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"no-onion-garlic",
+"durga-puja"
+],
+"ingredients": [
+{
+"name": "Chana dal",
+"quantity": 1.0,
+"unit": "cup",
+"note": "soaked 1 hour",
+"search_term": "chana dal"
+},
+{
+"name": "Coconut",
+"quantity": 0.25,
+"unit": "cup",
+"note": "fresh, cut in small bits",
+"search_term": "fresh coconut"
+},
+{
+"name": "Raisins",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "or ghee",
+"search_term": null
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Bay leaves",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "bay leaf"
+},
+{
+"name": "Cinnamon stick",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "cinnamon"
+},
+{
+"name": "Green cardamom",
+"quantity": 3.0,
+"unit": "",
+"note": "",
+"search_term": "elaichi"
+},
+{
+"name": "Dried red chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "dry red chilli"
+},
+{
+"name": "Ginger paste",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "ginger"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Garam masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "Bengali, ideally",
+"search_term": null
+}
+]
+},
+{
+"id": 32,
+"slug": "kosha-mangsho",
+"title": "Kosha Mangsho",
+"servings": 4,
+"category": "main",
+"region": "East",
+"diet": "non-veg",
+"tags": [
+"gluten-free",
+"durga-puja"
+],
+"ingredients": [
+{
+"name": "Mutton",
+"quantity": 750.0,
+"unit": "g",
+"note": "curry cut, bone-in",
+"search_term": "mutton curry cut"
+},
+{
+"name": "Curd (dahi)",
+"quantity": 0.5,
+"unit": "cup",
+"note": "whisked",
+"search_term": "curd"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cumin powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Mustard oil",
+"quantity": 5.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Onions",
+"quantity": 3.0,
+"unit": "",
+"note": "thinly sliced",
+"search_term": "onion"
+},
+{
+"name": "Potatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "halved",
+"search_term": "potato"
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green cardamom",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "elaichi"
+},
+{
+"name": "Cloves",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Cinnamon stick",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "cinnamon"
+},
+{
+"name": "Garam masala",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 33,
+"slug": "mishti-doi",
+"title": "Mishti Doi",
+"servings": 6,
+"category": "sweet",
+"region": "East",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"durga-puja",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Full-fat milk",
+"quantity": 1.0,
+"unit": "l",
+"note": "",
+"search_term": "full cream milk"
+},
+{
+"name": "Sugar",
+"quantity": 0.5,
+"unit": "cup",
+"note": "for caramel",
+"search_term": null
+},
+{
+"name": "Curd (dahi)",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "starter, at room temperature",
+"search_term": "curd"
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "optional",
+"search_term": null
+}
+]
+},
+{
+"id": 34,
+"slug": "litti-chokha",
+"title": "Litti Chokha",
+"servings": 4,
+"category": "main",
+"region": "East",
+"diet": "veg",
+"tags": [],
+"ingredients": [
+{
+"name": "Whole wheat flour (atta)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "atta"
+},
+{
+"name": "Ajwain (carom seeds)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "ajwain"
+},
+{
+"name": "Sattu",
+"quantity": 1.0,
+"unit": "cup",
+"note": "roasted gram flour",
+"search_term": "sattu"
+},
+{
+"name": "Mustard oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "for the filling",
+"search_term": null
+},
+{
+"name": "Lemon juice",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "lemon"
+},
+{
+"name": "Pickle masala",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "from mango pickle, optional",
+"search_term": "mango pickle"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "grated",
+"search_term": null
+},
+{
+"name": "Garlic",
+"quantity": 6.0,
+"unit": "cloves",
+"note": "for the chokha",
+"search_term": "garlic"
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Brinjal (baingan)",
+"quantity": 1.0,
+"unit": "",
+"note": "large, for roasting",
+"search_term": "brinjal bharta"
+},
+{
+"name": "Potatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "boiled",
+"search_term": "potato"
+},
+{
+"name": "Tomatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "tomato"
+},
+{
+"name": "Coriander leaves",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+},
+{
+"name": "Ghee",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "melted, for dipping",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+}
+]
+},
+{
+"id": 35,
+"slug": "dalma",
+"title": "Dalma",
+"servings": 4,
+"category": "main",
+"region": "East",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Toor dal",
+"quantity": 0.75,
+"unit": "cup",
+"note": "rinsed",
+"search_term": "toor dal"
+},
+{
+"name": "Mixed vegetables",
+"quantity": 2.0,
+"unit": "cup",
+"note": "raw papaya, pumpkin, raw banana, brinjal, cubed",
+"search_term": "mixed vegetables"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "grated",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "or ghee",
+"search_term": null
+},
+{
+"name": "Panch phoron",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "panch phoron"
+},
+{
+"name": "Dried red chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "dry red chilli"
+},
+{
+"name": "Bay leaves",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "bay leaf"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "for roasted powder",
+"search_term": "jeera"
+},
+{
+"name": "Grated coconut",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "optional",
+"search_term": "grated coconut"
+}
+]
+},
+{
+"id": 36,
+"slug": "sandesh",
+"title": "Sandesh",
+"servings": 6,
+"category": "sweet",
+"region": "East",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"diwali",
+"durga-puja",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Full-fat cow's milk",
+"quantity": 1.0,
+"unit": "l",
+"note": "",
+"search_term": "cow milk"
+},
+{
+"name": "Lemon juice",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "mixed with 3 tbsp water",
+"search_term": "lemon"
+},
+{
+"name": "Powdered sugar",
+"quantity": 0.25,
+"unit": "cup",
+"note": "",
+"search_term": "powdered sugar"
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Pistachios",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "slivered",
+"search_term": "pistachio"
+}
+]
+},
+{
+"id": 37,
+"slug": "luchi",
+"title": "Luchi",
+"servings": 4,
+"category": "bread",
+"region": "East",
+"diet": "veg",
+"tags": [
+"vegan",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Maida (all-purpose flour)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "maida"
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "for the dough (moyan)",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 0.66,
+"unit": "cup",
+"note": "about",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "cup",
+"note": "for frying",
+"search_term": "refined oil"
+}
+]
+},
+{
+"id": 38,
+"slug": "begun-bhaja",
+"title": "Begun Bhaja",
+"servings": 4,
+"category": "side",
+"region": "East",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Brinjal (baingan)",
+"quantity": 1.0,
+"unit": "",
+"note": "large round, cut in ½-inch slices",
+"search_term": "bharta brinjal"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Mustard oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 39,
+"slug": "masor-tenga",
+"title": "Masor Tenga (Assamese Sour Fish Curry)",
+"servings": 4,
+"category": "main",
+"region": "North-East",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Fish steaks",
+"quantity": 500.0,
+"unit": "g",
+"note": "rohu or any river fish",
+"search_term": "rohu fish"
+},
+{
+"name": "Turmeric powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Mustard oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fenugreek seeds (methi)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "methi seeds"
+},
+{
+"name": "Tomatoes",
+"quantity": 3.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Ginger paste",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "ginger"
+},
+{
+"name": "Water",
+"quantity": 2.0,
+"unit": "cup",
+"note": "hot",
+"search_term": null
+},
+{
+"name": "Lemon juice",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "lemon"
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 40,
+"slug": "chicken-thukpa",
+"title": "Chicken Thukpa",
+"servings": 4,
+"category": "main",
+"region": "North-East",
+"diet": "non-veg",
+"tags": [],
+"ingredients": [
+{
+"name": "Boneless chicken",
+"quantity": 300.0,
+"unit": "g",
+"note": "thin strips",
+"search_term": "boneless chicken"
+},
+{
+"name": "Egg noodles",
+"quantity": 200.0,
+"unit": "g",
+"note": "or wheat noodles",
+"search_term": "hakka noodles"
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "sliced",
+"search_term": "onion"
+},
+{
+"name": "Garlic",
+"quantity": 4.0,
+"unit": "cloves",
+"note": "chopped",
+"search_term": "garlic"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "chopped",
+"search_term": null
+},
+{
+"name": "Tomatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Carrot",
+"quantity": 1.0,
+"unit": "",
+"note": "julienned",
+"search_term": "carrot"
+},
+{
+"name": "Cabbage",
+"quantity": 1.0,
+"unit": "cup",
+"note": "shredded",
+"search_term": "cabbage"
+},
+{
+"name": "Soy sauce",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Red chilli flakes",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or 1 tsp chilli paste",
+"search_term": "chilli flakes"
+},
+{
+"name": "Black pepper",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "crushed",
+"search_term": "black pepper powder"
+},
+{
+"name": "Chicken stock",
+"quantity": 6.0,
+"unit": "cup",
+"note": "or water",
+"search_term": "chicken stock"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+},
+{
+"name": "Spring onion",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "spring onion"
+},
+{
+"name": "Lemon",
+"quantity": 1.0,
+"unit": "",
+"note": "in wedges",
+"search_term": "lemon"
+}
+]
+},
+{
+"id": 41,
+"slug": "aloo-pitika",
+"title": "Aloo Pitika",
+"servings": 3,
+"category": "side",
+"region": "North-East",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Potatoes",
+"quantity": 3.0,
+"unit": "",
+"note": "boiled and peeled",
+"search_term": "potato"
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "small, finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Mustard oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "raw",
+"search_term": null
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+},
+{
+"name": "Salt",
+"quantity": 0.75,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 42,
+"slug": "naga-pork-with-bamboo-shoot",
+"title": "Naga Pork with Bamboo Shoot",
+"servings": 4,
+"category": "main",
+"region": "North-East",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Pork",
+"quantity": 750.0,
+"unit": "g",
+"note": "belly or shoulder, with fat, cubed",
+"search_term": "pork"
+},
+{
+"name": "Fermented bamboo shoot",
+"quantity": 0.5,
+"unit": "cup",
+"note": "rinsed",
+"search_term": "bamboo shoot"
+},
+{
+"name": "Ginger",
+"quantity": 2.0,
+"unit": "inch",
+"note": "crushed",
+"search_term": null
+},
+{
+"name": "Garlic",
+"quantity": 8.0,
+"unit": "cloves",
+"note": "crushed",
+"search_term": "garlic"
+},
+{
+"name": "Raja mircha (king chilli)",
+"quantity": 1.0,
+"unit": "",
+"note": "or 4 dried red chillies",
+"search_term": "king chilli"
+},
+{
+"name": "Tomatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Turmeric powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "optional",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 43,
+"slug": "jadoh",
+"title": "Jadoh",
+"servings": 4,
+"category": "rice",
+"region": "North-East",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Short-grain rice",
+"quantity": 1.5,
+"unit": "cup",
+"note": "or sona masuri, washed and soaked 20 minutes",
+"search_term": "sona masoori rice"
+},
+{
+"name": "Pork",
+"quantity": 400.0,
+"unit": "g",
+"note": "with some fat, small cubes",
+"search_term": "pork"
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Ginger",
+"quantity": 2.0,
+"unit": "inch",
+"note": "finely chopped",
+"search_term": null
+},
+{
+"name": "Garlic",
+"quantity": 4.0,
+"unit": "cloves",
+"note": "finely chopped",
+"search_term": "garlic"
+},
+{
+"name": "Turmeric powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Black pepper",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "crushed",
+"search_term": "black pepper"
+},
+{
+"name": "Bay leaves",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "bay leaf"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 3.0,
+"unit": "cup",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 44,
+"slug": "idli",
+"title": "Idli",
+"servings": 4,
+"category": "breakfast",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Idli rice",
+"quantity": 2.0,
+"unit": "cup",
+"note": "or parboiled rice, soaked 6 hours",
+"search_term": "idli rice"
+},
+{
+"name": "Urad dal",
+"quantity": 0.5,
+"unit": "cup",
+"note": "whole white, soaked 6 hours",
+"search_term": "urad dal"
+},
+{
+"name": "Fenugreek seeds (methi)",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "soaked with the dal",
+"search_term": "methi seeds"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "non-iodised if possible",
+"search_term": "rock salt"
+},
+{
+"name": "Oil",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "to grease the moulds",
+"search_term": null
+}
+]
+},
+{
+"id": 45,
+"slug": "coconut-chutney",
+"title": "Coconut Chutney",
+"servings": 4,
+"category": "side",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Fresh grated coconut",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "fresh coconut"
+},
+{
+"name": "Roasted chana dal (dalia)",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "roasted chana"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "green chilli"
+},
+{
+"name": "Salt",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Coconut oil",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Mustard seeds",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Urad dal",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "urad dal"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+},
+{
+"name": "Dried red chilli",
+"quantity": 1.0,
+"unit": "",
+"note": "",
+"search_term": "dry red chilli"
+}
+]
+},
+{
+"id": 46,
+"slug": "medu-vada",
+"title": "Medu Vada",
+"servings": 4,
+"category": "breakfast",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Urad dal",
+"quantity": 1.0,
+"unit": "cup",
+"note": "whole white, soaked 4 hours",
+"search_term": "urad dal"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Black peppercorns",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "crushed",
+"search_term": "black pepper"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "finely chopped",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "chopped",
+"search_term": null
+},
+{
+"name": "Coconut",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "small bits, optional",
+"search_term": "fresh coconut"
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "cup",
+"note": "for frying",
+"search_term": "refined oil"
+}
+]
+},
+{
+"id": 47,
+"slug": "tomato-rasam",
+"title": "Tomato Rasam",
+"servings": 4,
+"category": "main",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Tomatoes",
+"quantity": 3.0,
+"unit": "",
+"note": "ripe, chopped",
+"search_term": "tomato"
+},
+{
+"name": "Tamarind",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "lemon-size, soaked in 1 cup warm water",
+"search_term": "tamarind"
+},
+{
+"name": "Black peppercorns",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "black pepper"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Garlic",
+"quantity": 4.0,
+"unit": "cloves",
+"note": "",
+"search_term": "garlic"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Rasam powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "optional",
+"search_term": "rasam powder"
+},
+{
+"name": "Salt",
+"quantity": 1.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 3.0,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "or ghee",
+"search_term": null
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+},
+{
+"name": "Dried red chilli",
+"quantity": 1.0,
+"unit": "",
+"note": "",
+"search_term": "dry red chilli"
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 48,
+"slug": "avial",
+"title": "Avial",
+"servings": 4,
+"category": "main",
+"region": "South",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"no-onion-garlic",
+"onam"
+],
+"ingredients": [
+{
+"name": "Mixed vegetables",
+"quantity": 4.0,
+"unit": "cup",
+"note": "drumstick, raw banana, yam, carrot, beans, ash gourd, in 2-inch batons",
+"search_term": "mixed vegetables"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fresh grated coconut",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "fresh coconut"
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "",
+"search_term": "green chilli"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Curd (dahi)",
+"quantity": 0.5,
+"unit": "cup",
+"note": "slightly sour, whisked",
+"search_term": "curd"
+},
+{
+"name": "Coconut oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Curry leaves",
+"quantity": 2.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 49,
+"slug": "kerala-vegetable-stew",
+"title": "Kerala Vegetable Stew",
+"servings": 4,
+"category": "main",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Potatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "cubed",
+"search_term": "potato"
+},
+{
+"name": "Carrot",
+"quantity": 1.0,
+"unit": "",
+"note": "cubed",
+"search_term": "carrot"
+},
+{
+"name": "Green peas",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "green peas"
+},
+{
+"name": "French beans",
+"quantity": 10.0,
+"unit": "",
+"note": "cut in 1-inch pieces",
+"search_term": "beans"
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "sliced",
+"search_term": "onion"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "julienned",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Coconut oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cinnamon stick",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "cinnamon"
+},
+{
+"name": "Cloves",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Green cardamom",
+"quantity": 3.0,
+"unit": "",
+"note": "",
+"search_term": "elaichi"
+},
+{
+"name": "Black peppercorns",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "black pepper"
+},
+{
+"name": "Thin coconut milk",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "coconut milk"
+},
+{
+"name": "Thick coconut milk",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "coconut milk"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 50,
+"slug": "appam",
+"title": "Appam",
+"servings": 4,
+"category": "breakfast",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Raw rice",
+"quantity": 2.0,
+"unit": "cup",
+"note": "sona masuri or ponni, soaked 5 hours",
+"search_term": "raw rice"
+},
+{
+"name": "Fresh grated coconut",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "fresh coconut"
+},
+{
+"name": "Cooked rice",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Instant yeast",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "instant yeast"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 1.5,
+"unit": "cup",
+"note": "about",
+"search_term": null
+}
+]
+},
+{
+"id": 51,
+"slug": "kerala-egg-roast",
+"title": "Kerala Egg Roast",
+"servings": 4,
+"category": "main",
+"region": "South",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Eggs",
+"quantity": 6.0,
+"unit": "",
+"note": "hard-boiled and peeled",
+"search_term": "eggs"
+},
+{
+"name": "Coconut oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fennel seeds (saunf)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "saunf"
+},
+{
+"name": "Onions",
+"quantity": 3.0,
+"unit": "",
+"note": "thinly sliced",
+"search_term": "onion"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Curry leaves",
+"quantity": 2.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+},
+{
+"name": "Tomatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Coriander powder",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Garam masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 52,
+"slug": "ven-pongal",
+"title": "Ven Pongal",
+"servings": 4,
+"category": "breakfast",
+"region": "South",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"pongal"
+],
+"ingredients": [
+{
+"name": "Raw rice",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "raw rice"
+},
+{
+"name": "Yellow moong dal",
+"quantity": 0.5,
+"unit": "cup",
+"note": "dry-roasted until fragrant",
+"search_term": "moong dal"
+},
+{
+"name": "Water",
+"quantity": 4.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Black peppercorns",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "lightly crushed",
+"search_term": "black pepper"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "finely chopped",
+"search_term": null
+},
+{
+"name": "Cashews",
+"quantity": 12.0,
+"unit": "",
+"note": "halved",
+"search_term": null
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+},
+{
+"name": "Asafoetida (hing)",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "hing"
+}
+]
+},
+{
+"id": 53,
+"slug": "bisi-bele-bath",
+"title": "Bisi Bele Bath",
+"servings": 4,
+"category": "rice",
+"region": "South",
+"diet": "veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Rice",
+"quantity": 0.75,
+"unit": "cup",
+"note": "",
+"search_term": "sona masoori rice"
+},
+{
+"name": "Toor dal",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "toor dal"
+},
+{
+"name": "Mixed vegetables",
+"quantity": 2.0,
+"unit": "cup",
+"note": "carrot, beans, peas, potato, chow chow",
+"search_term": "mixed vegetables"
+},
+{
+"name": "Tamarind",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "small ball, soaked in ½ cup water",
+"search_term": "tamarind"
+},
+{
+"name": "Bisi bele bath powder",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "bisi bele bath powder"
+},
+{
+"name": "Jaggery",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "grated",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cashews",
+"quantity": 12.0,
+"unit": "",
+"note": "",
+"search_term": null
+},
+{
+"name": "Asafoetida (hing)",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "hing"
+}
+]
+},
+{
+"id": 54,
+"slug": "mysore-pak",
+"title": "Mysore Pak",
+"servings": 12,
+"category": "sweet",
+"region": "South",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"diwali",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Besan (gram flour)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "sifted",
+"search_term": "besan"
+},
+{
+"name": "Sugar",
+"quantity": 1.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 1.25,
+"unit": "cup",
+"note": "kept hot on a side burner",
+"search_term": null
+}
+]
+},
+{
+"id": 55,
+"slug": "pal-payasam",
+"title": "Pal Payasam",
+"servings": 6,
+"category": "sweet",
+"region": "South",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"onam",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Rice",
+"quantity": 0.33,
+"unit": "cup",
+"note": "small-grain, like matta or raw rice",
+"search_term": "raw rice"
+},
+{
+"name": "Full-fat milk",
+"quantity": 1.5,
+"unit": "l",
+"note": "",
+"search_term": "full cream milk"
+},
+{
+"name": "Sugar",
+"quantity": 0.75,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cashews",
+"quantity": 12.0,
+"unit": "",
+"note": "",
+"search_term": null
+},
+{
+"name": "Raisins",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 56,
+"slug": "pesarattu",
+"title": "Pesarattu",
+"servings": 4,
+"category": "breakfast",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Whole green moong",
+"quantity": 1.0,
+"unit": "cup",
+"note": "soaked 6 hours",
+"search_term": "green moong"
+},
+{
+"name": "Rice",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "soaked with the moong",
+"search_term": null
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "",
+"search_term": "green chilli"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped, to top",
+"search_term": "onion"
+},
+{
+"name": "Oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 57,
+"slug": "mirchi-ka-salan",
+"title": "Mirchi ka Salan",
+"servings": 4,
+"category": "side",
+"region": "South",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"eid"
+],
+"ingredients": [
+{
+"name": "Long green chillies (bhavnagri)",
+"quantity": 8.0,
+"unit": "",
+"note": "slit, seeds removed",
+"search_term": "bhavnagri mirchi"
+},
+{
+"name": "Peanuts",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sesame seeds",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "til"
+},
+{
+"name": "Desiccated coconut",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "desiccated coconut"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Tamarind",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "small ball, soaked in ½ cup water",
+"search_term": "tamarind"
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Jaggery",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Mustard seeds",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Nigella seeds (kalonji)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "kalonji"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 58,
+"slug": "double-ka-meetha",
+"title": "Double ka Meetha",
+"servings": 6,
+"category": "sweet",
+"region": "South",
+"diet": "veg",
+"tags": [
+"eid"
+],
+"ingredients": [
+{
+"name": "Bread slices",
+"quantity": 8.0,
+"unit": "",
+"note": "edges trimmed, halved",
+"search_term": "white bread"
+},
+{
+"name": "Ghee",
+"quantity": 5.0,
+"unit": "tbsp",
+"note": "for frying",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 0.75,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Saffron",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "soaked in 1 tbsp warm milk",
+"search_term": "kesar"
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Full-fat milk",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "full cream milk"
+},
+{
+"name": "Almonds and pistachios",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "slivered",
+"search_term": "almonds"
+}
+]
+},
+{
+"id": 59,
+"slug": "filter-coffee",
+"title": "Filter Coffee",
+"servings": 2,
+"category": "drink",
+"region": "South",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Filter coffee powder",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "80:20 coffee-chicory",
+"search_term": "filter coffee powder"
+},
+{
+"name": "Water",
+"quantity": 0.5,
+"unit": "cup",
+"note": "just off the boil",
+"search_term": null
+},
+{
+"name": "Full-fat milk",
+"quantity": 1.5,
+"unit": "cup",
+"note": "",
+"search_term": "full cream milk"
+},
+{
+"name": "Sugar",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "or to taste",
+"search_term": null
+}
+]
+},
+{
+"id": 60,
+"slug": "methi-thepla",
+"title": "Methi Thepla",
+"servings": 4,
+"category": "bread",
+"region": "West",
+"diet": "veg",
+"tags": [
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Whole wheat flour (atta)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "atta"
+},
+{
+"name": "Fresh methi leaves",
+"quantity": 1.0,
+"unit": "cup",
+"note": "finely chopped",
+"search_term": "methi leaves"
+},
+{
+"name": "Curd (dahi)",
+"quantity": 0.33,
+"unit": "cup",
+"note": "",
+"search_term": "curd"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "minced",
+"search_term": "green chilli"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sesame seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "til"
+},
+{
+"name": "Ajwain (carom seeds)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "ajwain"
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "1 for the dough, rest for cooking",
+"search_term": null
+}
+]
+},
+{
+"id": 61,
+"slug": "gujarati-kadhi",
+"title": "Gujarati Kadhi",
+"servings": 4,
+"category": "main",
+"region": "West",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Curd (dahi)",
+"quantity": 1.5,
+"unit": "cup",
+"note": "slightly sour",
+"search_term": "curd"
+},
+{
+"name": "Besan (gram flour)",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "besan"
+},
+{
+"name": "Water",
+"quantity": 2.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 1.5,
+"unit": "tbsp",
+"note": "or jaggery",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cumin seeds",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Mustard seeds",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cloves",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Cinnamon stick",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "cinnamon"
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 62,
+"slug": "khandvi",
+"title": "Khandvi",
+"servings": 4,
+"category": "snack",
+"region": "West",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Besan (gram flour)",
+"quantity": 0.5,
+"unit": "cup",
+"note": "sifted",
+"search_term": "besan"
+},
+{
+"name": "Buttermilk (chaas)",
+"quantity": 1.5,
+"unit": "cup",
+"note": "or ½ cup curd + 1 cup water",
+"search_term": "buttermilk"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "1 minced, 1 slit",
+"search_term": "green chilli"
+},
+{
+"name": "Salt",
+"quantity": 0.75,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sesame seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "til"
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+},
+{
+"name": "Grated coconut",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "grated coconut"
+}
+]
+},
+{
+"id": 63,
+"slug": "chicken-xacuti",
+"title": "Chicken Xacuti",
+"servings": 4,
+"category": "main",
+"region": "West",
+"diet": "non-veg",
+"tags": [
+"gluten-free",
+"christmas"
+],
+"ingredients": [
+{
+"name": "Chicken",
+"quantity": 750.0,
+"unit": "g",
+"note": "curry cut",
+"search_term": "chicken curry cut"
+},
+{
+"name": "Grated coconut",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "fresh coconut"
+},
+{
+"name": "Kashmiri dried red chillies",
+"quantity": 6.0,
+"unit": "",
+"note": "",
+"search_term": "kashmiri chilli whole"
+},
+{
+"name": "Coriander seeds",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "dhania seeds"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Poppy seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "khus khus"
+},
+{
+"name": "Black peppercorns",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "black pepper"
+},
+{
+"name": "Cloves",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Cinnamon stick",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "cinnamon"
+},
+{
+"name": "Star anise",
+"quantity": 1.0,
+"unit": "",
+"note": "",
+"search_term": "star anise"
+},
+{
+"name": "Nutmeg",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "grated",
+"search_term": "nutmeg"
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "1 sliced for roasting, 1 chopped",
+"search_term": "onion"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Tamarind paste",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "tamarind"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 64,
+"slug": "pork-vindaloo",
+"title": "Pork Vindaloo",
+"servings": 4,
+"category": "main",
+"region": "West",
+"diet": "non-veg",
+"tags": [
+"gluten-free",
+"christmas"
+],
+"ingredients": [
+{
+"name": "Pork",
+"quantity": 750.0,
+"unit": "g",
+"note": "shoulder with some fat, 1½-inch cubes",
+"search_term": "pork"
+},
+{
+"name": "Kashmiri dried red chillies",
+"quantity": 12.0,
+"unit": "",
+"note": "deseeded",
+"search_term": "kashmiri chilli whole"
+},
+{
+"name": "Coconut vinegar",
+"quantity": 0.5,
+"unit": "cup",
+"note": "or palm / cane vinegar",
+"search_term": "vinegar"
+},
+{
+"name": "Garlic",
+"quantity": 10.0,
+"unit": "cloves",
+"note": "",
+"search_term": "garlic"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Black peppercorns",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "black pepper"
+},
+{
+"name": "Cloves",
+"quantity": 6.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Cinnamon stick",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "cinnamon"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Oil",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 65,
+"slug": "sol-kadhi",
+"title": "Sol Kadhi",
+"servings": 4,
+"category": "drink",
+"region": "West",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Kokum",
+"quantity": 10.0,
+"unit": "",
+"note": "dried, soaked in 1 cup warm water 30 minutes",
+"search_term": "kokum"
+},
+{
+"name": "Coconut milk",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "coconut milk"
+},
+{
+"name": "Garlic",
+"quantity": 2.0,
+"unit": "cloves",
+"note": "crushed",
+"search_term": "garlic"
+},
+{
+"name": "Green chilli",
+"quantity": 1.0,
+"unit": "",
+"note": "slit",
+"search_term": "green chilli"
+},
+{
+"name": "Salt",
+"quantity": 0.75,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 66,
+"slug": "misal-pav",
+"title": "Misal Pav",
+"servings": 4,
+"category": "street",
+"region": "West",
+"diet": "veg",
+"tags": [
+"vegan"
+],
+"ingredients": [
+{
+"name": "Sprouted matki (moth beans)",
+"quantity": 1.5,
+"unit": "cup",
+"note": "",
+"search_term": "matki"
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "1 for the masala, 1 chopped to top",
+"search_term": "onion"
+},
+{
+"name": "Dry coconut",
+"quantity": 0.5,
+"unit": "cup",
+"note": "grated",
+"search_term": "dry coconut"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Tomatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Misal masala",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "or goda / Kolhapuri masala",
+"search_term": "misal masala"
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Oil",
+"quantity": 6.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Mustard seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Curry leaves",
+"quantity": 1.0,
+"unit": "sprig",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Farsan",
+"quantity": 1.0,
+"unit": "cup",
+"note": "mixed namkeen",
+"search_term": "farsan"
+},
+{
+"name": "Pav (bread rolls)",
+"quantity": 8.0,
+"unit": "",
+"note": "",
+"search_term": "pav"
+},
+{
+"name": "Lemon",
+"quantity": 1.0,
+"unit": "",
+"note": "in wedges",
+"search_term": "lemon"
+},
+{
+"name": "Coriander leaves",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 67,
+"slug": "sabudana-khichdi",
+"title": "Sabudana Khichdi",
+"servings": 3,
+"category": "breakfast",
+"region": "West",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"navratri",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Sabudana (tapioca pearls)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "soaked",
+"search_term": "sabudana"
+},
+{
+"name": "Peanuts",
+"quantity": 0.5,
+"unit": "cup",
+"note": "roasted and coarsely crushed",
+"search_term": "peanuts"
+},
+{
+"name": "Potato",
+"quantity": 1.0,
+"unit": "",
+"note": "boiled and cubed",
+"search_term": "potato"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Ghee",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sendha namak (rock salt)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "sendha namak"
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Lemon juice",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "lemon"
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 68,
+"slug": "ukadiche-modak",
+"title": "Ukadiche Modak",
+"servings": 6,
+"category": "sweet",
+"region": "West",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"ganesh-chaturthi",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Rice flour",
+"quantity": 1.0,
+"unit": "cup",
+"note": "fine",
+"search_term": "rice flour"
+},
+{
+"name": "Water",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "for the dough, plus more to serve",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fresh grated coconut",
+"quantity": 1.5,
+"unit": "cup",
+"note": "",
+"search_term": "fresh coconut"
+},
+{
+"name": "Jaggery",
+"quantity": 0.75,
+"unit": "cup",
+"note": "grated",
+"search_term": null
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Nutmeg",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "grated",
+"search_term": "nutmeg"
+}
+]
+},
+{
+"id": 69,
+"slug": "shrikhand",
+"title": "Shrikhand",
+"servings": 4,
+"category": "sweet",
+"region": "West",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Curd (dahi)",
+"quantity": 1.0,
+"unit": "kg",
+"note": "full-fat, hung to make about 400 g chakka",
+"search_term": "curd"
+},
+{
+"name": "Powdered sugar",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "powdered sugar"
+},
+{
+"name": "Saffron",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "soaked in 1 tbsp warm milk",
+"search_term": "kesar"
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Pistachios",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "slivered",
+"search_term": "pistachio"
+}
+]
+},
+{
+"id": 70,
+"slug": "dal-baati-churma",
+"title": "Dal Baati Churma",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [],
+"ingredients": [
+{
+"name": "Whole wheat flour (atta)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "coarse if possible",
+"search_term": "atta"
+},
+{
+"name": "Sooji (semolina)",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "sooji"
+},
+{
+"name": "Ajwain (carom seeds)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "ajwain"
+},
+{
+"name": "Baking soda",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 8.0,
+"unit": "tbsp",
+"note": "3 for dough, 5 to dip",
+"search_term": null
+},
+{
+"name": "Mixed dals",
+"quantity": 0.75,
+"unit": "cup",
+"note": "toor, chana, moong, urad, masoor",
+"search_term": "panchmel dal"
+},
+{
+"name": "Tomatoes",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Coriander powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Powdered sugar",
+"quantity": 0.33,
+"unit": "cup",
+"note": "for churma",
+"search_term": "powdered sugar"
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 71,
+"slug": "gatte-ki-sabzi",
+"title": "Gatte ki Sabzi",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Besan (gram flour)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "besan"
+},
+{
+"name": "Ajwain (carom seeds)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "ajwain"
+},
+{
+"name": "Curd (dahi)",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "for the gatte",
+"search_term": "curd"
+},
+{
+"name": "Oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "1 for gatte, rest for gravy",
+"search_term": null
+},
+{
+"name": "Curd (dahi)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "for the gravy, whisked",
+"search_term": "curd"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Asafoetida (hing)",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "hing"
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Coriander powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Garam masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 72,
+"slug": "laal-maas",
+"title": "Laal Maas",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "non-veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Mutton",
+"quantity": 750.0,
+"unit": "g",
+"note": "curry cut",
+"search_term": "mutton curry cut"
+},
+{
+"name": "Curd (dahi)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "whisked",
+"search_term": "curd"
+},
+{
+"name": "Mathania or Kashmiri dried red chillies",
+"quantity": 15.0,
+"unit": "",
+"note": "soaked and ground to a paste",
+"search_term": "kashmiri chilli whole"
+},
+{
+"name": "Garlic",
+"quantity": 12.0,
+"unit": "cloves",
+"note": "ground",
+"search_term": "garlic"
+},
+{
+"name": "Coriander powder",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 5.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Onions",
+"quantity": 2.0,
+"unit": "",
+"note": "sliced",
+"search_term": "onion"
+},
+{
+"name": "Black cardamom",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "badi elaichi"
+},
+{
+"name": "Green cardamom",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "elaichi"
+},
+{
+"name": "Cloves",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Bay leaves",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "bay leaf"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 73,
+"slug": "kashmiri-dum-aloo",
+"title": "Kashmiri Dum Aloo",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Baby potatoes",
+"quantity": 500.0,
+"unit": "g",
+"note": "boiled, peeled and pricked",
+"search_term": "baby potato"
+},
+{
+"name": "Curd (dahi)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "whisked",
+"search_term": "curd"
+},
+{
+"name": "Mustard oil",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fennel powder (saunf)",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "",
+"search_term": "saunf powder"
+},
+{
+"name": "Dry ginger powder (sonth)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "sonth"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green cardamom",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "elaichi"
+},
+{
+"name": "Black cardamom",
+"quantity": 1.0,
+"unit": "",
+"note": "",
+"search_term": "badi elaichi"
+},
+{
+"name": "Cloves",
+"quantity": 3.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Cinnamon stick",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "cinnamon"
+},
+{
+"name": "Asafoetida (hing)",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "hing"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Garam masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 74,
+"slug": "kashmiri-kahwa",
+"title": "Kashmiri Kahwa",
+"servings": 2,
+"category": "drink",
+"region": "North",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Water",
+"quantity": 2.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Green tea leaves",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": "green tea"
+},
+{
+"name": "Saffron",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "kesar"
+},
+{
+"name": "Green cardamom",
+"quantity": 3.0,
+"unit": "",
+"note": "crushed",
+"search_term": "elaichi"
+},
+{
+"name": "Cinnamon stick",
+"quantity": 1.0,
+"unit": "inch",
+"note": "",
+"search_term": "cinnamon"
+},
+{
+"name": "Cloves",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Sugar",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "or honey",
+"search_term": null
+},
+{
+"name": "Almonds",
+"quantity": 8.0,
+"unit": "",
+"note": "slivered",
+"search_term": "almonds"
+}
+]
+},
+{
+"id": 75,
+"slug": "nadru-yakhni",
+"title": "Nadru Yakhni",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Lotus stem (nadru / kamal kakdi)",
+"quantity": 300.0,
+"unit": "g",
+"note": "peeled, sliced diagonally",
+"search_term": "lotus stem"
+},
+{
+"name": "Curd (dahi)",
+"quantity": 1.5,
+"unit": "cup",
+"note": "full-fat, whisked",
+"search_term": "curd"
+},
+{
+"name": "Ghee",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fennel powder (saunf)",
+"quantity": 2.0,
+"unit": "tsp",
+"note": "",
+"search_term": "saunf powder"
+},
+{
+"name": "Dry ginger powder (sonth)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "sonth"
+},
+{
+"name": "Green cardamom",
+"quantity": 4.0,
+"unit": "",
+"note": "",
+"search_term": "elaichi"
+},
+{
+"name": "Black cardamom",
+"quantity": 1.0,
+"unit": "",
+"note": "",
+"search_term": "badi elaichi"
+},
+{
+"name": "Cloves",
+"quantity": 3.0,
+"unit": "",
+"note": "",
+"search_term": "laung"
+},
+{
+"name": "Bay leaf",
+"quantity": 1.0,
+"unit": "",
+"note": "",
+"search_term": null
+},
+{
+"name": "Asafoetida (hing)",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "hing"
+},
+{
+"name": "Dried mint",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "dried mint"
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 76,
+"slug": "sarson-da-saag",
+"title": "Sarson da Saag",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Mustard greens (sarson)",
+"quantity": 500.0,
+"unit": "g",
+"note": "washed, chopped",
+"search_term": "sarson saag"
+},
+{
+"name": "Spinach (palak)",
+"quantity": 200.0,
+"unit": "g",
+"note": "chopped",
+"search_term": "spinach"
+},
+{
+"name": "Bathua",
+"quantity": 100.0,
+"unit": "g",
+"note": "or more spinach",
+"search_term": "bathua"
+},
+{
+"name": "Makki ka atta (maize flour)",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "makki atta"
+},
+{
+"name": "Ginger",
+"quantity": 2.0,
+"unit": "inch",
+"note": "chopped",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "",
+"search_term": "green chilli"
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "finely chopped",
+"search_term": "onion"
+},
+{
+"name": "Garlic",
+"quantity": 6.0,
+"unit": "cloves",
+"note": "chopped",
+"search_term": "garlic"
+},
+{
+"name": "Tomato",
+"quantity": 1.0,
+"unit": "",
+"note": "chopped, optional",
+"search_term": "tomato"
+},
+{
+"name": "White butter (makkhan)",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "to serve",
+"search_term": "white butter"
+}
+]
+},
+{
+"id": 77,
+"slug": "makki-di-roti",
+"title": "Makki di Roti",
+"servings": 4,
+"category": "bread",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Makki ka atta (maize flour)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "makki atta"
+},
+{
+"name": "Salt",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Warm water",
+"quantity": 1.0,
+"unit": "cup",
+"note": "about",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "for cooking",
+"search_term": null
+}
+]
+},
+{
+"id": 78,
+"slug": "paneer-butter-masala",
+"title": "Paneer Butter Masala",
+"servings": 4,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Paneer",
+"quantity": 250.0,
+"unit": "g",
+"note": "cubed",
+"search_term": "paneer"
+},
+{
+"name": "Tomatoes",
+"quantity": 4.0,
+"unit": "",
+"note": "chopped",
+"search_term": "tomato"
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "roughly chopped",
+"search_term": "onion"
+},
+{
+"name": "Cashews",
+"quantity": 15.0,
+"unit": "",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ginger-garlic paste",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Butter",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Garam masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Fresh cream",
+"quantity": 0.25,
+"unit": "cup",
+"note": "",
+"search_term": "fresh cream"
+},
+{
+"name": "Kasuri methi",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "crushed",
+"search_term": null
+}
+]
+},
+{
+"id": 79,
+"slug": "punjabi-samosa",
+"title": "Punjabi Samosa",
+"servings": 6,
+"category": "snack",
+"region": "North",
+"diet": "veg",
+"tags": [
+"vegan",
+"holi"
+],
+"ingredients": [
+{
+"name": "Maida (all-purpose flour)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "maida"
+},
+{
+"name": "Ajwain (carom seeds)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "ajwain"
+},
+{
+"name": "Oil",
+"quantity": 5.0,
+"unit": "tbsp",
+"note": "for the dough (moyan)",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.5,
+"unit": "tsp",
+"note": "divided",
+"search_term": null
+},
+{
+"name": "Potatoes",
+"quantity": 4.0,
+"unit": "",
+"note": "boiled, roughly mashed",
+"search_term": "potato"
+},
+{
+"name": "Green peas",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "green peas"
+},
+{
+"name": "Ginger",
+"quantity": 1.0,
+"unit": "inch",
+"note": "minced",
+"search_term": null
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Coriander seeds",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "crushed",
+"search_term": "dhania seeds"
+},
+{
+"name": "Amchur (dry mango powder)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "amchur powder"
+},
+{
+"name": "Garam masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+},
+{
+"name": "Oil",
+"quantity": 3.0,
+"unit": "cup",
+"note": "for frying",
+"search_term": "refined oil"
+}
+]
+},
+{
+"id": 80,
+"slug": "gujiya",
+"title": "Gujiya",
+"servings": 8,
+"category": "sweet",
+"region": "North",
+"diet": "veg",
+"tags": [
+"holi",
+"diwali",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Maida (all-purpose flour)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "",
+"search_term": "maida"
+},
+{
+"name": "Ghee",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "melted, for the dough",
+"search_term": null
+},
+{
+"name": "Khoya (mawa)",
+"quantity": 200.0,
+"unit": "g",
+"note": "crumbled",
+"search_term": "khoya"
+},
+{
+"name": "Powdered sugar",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "powdered sugar"
+},
+{
+"name": "Desiccated coconut",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "desiccated coconut"
+},
+{
+"name": "Almonds and cashews",
+"quantity": 3.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "almonds"
+},
+{
+"name": "Raisins",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee or oil",
+"quantity": 2.0,
+"unit": "cup",
+"note": "for frying",
+"search_term": "ghee"
+}
+]
+},
+{
+"id": 81,
+"slug": "thandai",
+"title": "Thandai",
+"servings": 4,
+"category": "drink",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"holi",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Almonds",
+"quantity": 20.0,
+"unit": "",
+"note": "soaked, peeled",
+"search_term": "almonds"
+},
+{
+"name": "Melon seeds (magaz)",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "melon seeds"
+},
+{
+"name": "Fennel seeds (saunf)",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "saunf"
+},
+{
+"name": "Poppy seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "khus khus"
+},
+{
+"name": "Black peppercorns",
+"quantity": 10.0,
+"unit": "",
+"note": "",
+"search_term": "black pepper"
+},
+{
+"name": "Green cardamom",
+"quantity": 6.0,
+"unit": "",
+"note": "",
+"search_term": "elaichi"
+},
+{
+"name": "Chilled full-fat milk",
+"quantity": 4.0,
+"unit": "cup",
+"note": "",
+"search_term": "full cream milk"
+},
+{
+"name": "Sugar",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Rose water",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "or 1 tbsp dried rose petals",
+"search_term": "rose water"
+},
+{
+"name": "Saffron",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "kesar"
+}
+]
+},
+{
+"id": 82,
+"slug": "pudina-chutney",
+"title": "Pudina Chutney",
+"servings": 6,
+"category": "side",
+"region": "North",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free"
+],
+"ingredients": [
+{
+"name": "Mint leaves",
+"quantity": 1.0,
+"unit": "cup",
+"note": "packed",
+"search_term": "mint leaves"
+},
+{
+"name": "Coriander leaves",
+"quantity": 1.0,
+"unit": "cup",
+"note": "with tender stems",
+"search_term": "coriander leaves"
+},
+{
+"name": "Green chillies",
+"quantity": 3.0,
+"unit": "",
+"note": "",
+"search_term": "green chilli"
+},
+{
+"name": "Ginger",
+"quantity": 0.5,
+"unit": "inch",
+"note": "",
+"search_term": null
+},
+{
+"name": "Onion",
+"quantity": 1.0,
+"unit": "",
+"note": "small, optional",
+"search_term": "onion"
+},
+{
+"name": "Lemon juice",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "lemon"
+},
+{
+"name": "Chaat masala",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ice cubes",
+"quantity": 2.0,
+"unit": "",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 83,
+"slug": "imli-chutney",
+"title": "Imli Chutney (Saunth)",
+"servings": 8,
+"category": "side",
+"region": "North",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"jain",
+"holi",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Tamarind",
+"quantity": 100.0,
+"unit": "g",
+"note": "seedless",
+"search_term": "tamarind"
+},
+{
+"name": "Water",
+"quantity": 2.0,
+"unit": "cup",
+"note": "hot",
+"search_term": null
+},
+{
+"name": "Jaggery",
+"quantity": 0.75,
+"unit": "cup",
+"note": "grated",
+"search_term": null
+},
+{
+"name": "Roasted cumin powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Dry ginger powder (sonth)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "sonth"
+},
+{
+"name": "Kashmiri red chilli powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Black salt",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "kala namak"
+},
+{
+"name": "Salt",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 84,
+"slug": "kaju-katli",
+"title": "Kaju Katli",
+"servings": 8,
+"category": "sweet",
+"region": "North",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"jain",
+"diwali",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Cashews",
+"quantity": 1.0,
+"unit": "cup",
+"note": "unsalted",
+"search_term": null
+},
+{
+"name": "Sugar",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 0.25,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "optional",
+"search_term": null
+},
+{
+"name": "Ghee or oil",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "to grease",
+"search_term": "ghee"
+}
+]
+},
+{
+"id": 85,
+"slug": "besan-ladoo",
+"title": "Besan Ladoo",
+"servings": 12,
+"category": "sweet",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"diwali",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Besan (gram flour)",
+"quantity": 2.0,
+"unit": "cup",
+"note": "coarse (ladoo besan) if possible",
+"search_term": "besan"
+},
+{
+"name": "Ghee",
+"quantity": 0.75,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Powdered sugar",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "powdered sugar"
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Almonds and pistachios",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "almonds"
+}
+]
+},
+{
+"id": 86,
+"slug": "moong-dal-khichdi",
+"title": "Moong Dal Khichdi",
+"servings": 3,
+"category": "rice",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Rice",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "rice"
+},
+{
+"name": "Yellow moong dal",
+"quantity": 0.5,
+"unit": "cup",
+"note": "",
+"search_term": "moong dal"
+},
+{
+"name": "Turmeric powder",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Salt",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Water",
+"quantity": 4.0,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Ghee",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Asafoetida (hing)",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "hing"
+},
+{
+"name": "Green chilli",
+"quantity": 1.0,
+"unit": "",
+"note": "slit, optional",
+"search_term": "green chilli"
+}
+]
+},
+{
+"id": 87,
+"slug": "vrat-wale-aloo",
+"title": "Vrat wale Aloo",
+"servings": 3,
+"category": "main",
+"region": "North",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"navratri",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Potatoes",
+"quantity": 4.0,
+"unit": "",
+"note": "boiled and cubed",
+"search_term": "potato"
+},
+{
+"name": "Oil",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "or ghee",
+"search_term": null
+},
+{
+"name": "Cumin seeds",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "jeera"
+},
+{
+"name": "Green chillies",
+"quantity": 2.0,
+"unit": "",
+"note": "chopped",
+"search_term": "green chilli"
+},
+{
+"name": "Ginger",
+"quantity": 0.5,
+"unit": "inch",
+"note": "grated",
+"search_term": null
+},
+{
+"name": "Sendha namak (rock salt)",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": "sendha namak"
+},
+{
+"name": "Black pepper",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "black pepper powder"
+},
+{
+"name": "Lemon juice",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": "lemon"
+},
+{
+"name": "Coriander leaves",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "coriander leaves"
+}
+]
+},
+{
+"id": 88,
+"slug": "shikanji",
+"title": "Shikanji",
+"servings": 4,
+"category": "drink",
+"region": "North",
+"diet": "veg",
+"tags": [
+"vegan",
+"gluten-free",
+"jain",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Lemons",
+"quantity": 4.0,
+"unit": "",
+"note": "juiced",
+"search_term": "lemon"
+},
+{
+"name": "Sugar",
+"quantity": 4.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Roasted cumin powder",
+"quantity": 1.0,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Black salt",
+"quantity": 0.75,
+"unit": "tsp",
+"note": "",
+"search_term": "kala namak"
+},
+{
+"name": "Chilled water",
+"quantity": 4.0,
+"unit": "cup",
+"note": "or soda",
+"search_term": null
+},
+{
+"name": "Mint leaves",
+"quantity": 10.0,
+"unit": "",
+"note": "",
+"search_term": "mint leaves"
+},
+{
+"name": "Ice cubes",
+"quantity": 8.0,
+"unit": "",
+"note": "",
+"search_term": null
+}
+]
+},
+{
+"id": 89,
+"slug": "kuttu-ki-puri",
+"title": "Kuttu ki Puri",
+"servings": 3,
+"category": "bread",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"navratri",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Kuttu atta (buckwheat flour)",
+"quantity": 1.0,
+"unit": "cup",
+"note": "",
+"search_term": "kuttu atta"
+},
+{
+"name": "Potato",
+"quantity": 1.0,
+"unit": "",
+"note": "boiled and finely mashed",
+"search_term": "potato"
+},
+{
+"name": "Sendha namak (rock salt)",
+"quantity": 0.5,
+"unit": "tsp",
+"note": "",
+"search_term": "sendha namak"
+},
+{
+"name": "Water",
+"quantity": 0.25,
+"unit": "cup",
+"note": "as needed",
+"search_term": null
+},
+{
+"name": "Ghee or oil",
+"quantity": 2.0,
+"unit": "cup",
+"note": "for frying",
+"search_term": "ghee"
+}
+]
+},
+{
+"id": 90,
+"slug": "makhana-kheer",
+"title": "Makhana Kheer",
+"servings": 4,
+"category": "sweet",
+"region": "North",
+"diet": "veg",
+"tags": [
+"gluten-free",
+"jain",
+"navratri",
+"no-onion-garlic"
+],
+"ingredients": [
+{
+"name": "Makhana (fox nuts)",
+"quantity": 1.5,
+"unit": "cup",
+"note": "",
+"search_term": "makhana"
+},
+{
+"name": "Ghee",
+"quantity": 1.0,
+"unit": "tbsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Full-fat milk",
+"quantity": 750.0,
+"unit": "ml",
+"note": "",
+"search_term": "full cream milk"
+},
+{
+"name": "Sugar",
+"quantity": 0.33,
+"unit": "cup",
+"note": "",
+"search_term": null
+},
+{
+"name": "Cardamom powder",
+"quantity": 0.25,
+"unit": "tsp",
+"note": "",
+"search_term": null
+},
+{
+"name": "Saffron",
+"quantity": 1.0,
+"unit": "pinch",
+"note": "",
+"search_term": "kesar"
+},
+{
+"name": "Pistachios",
+"quantity": 2.0,
+"unit": "tbsp",
+"note": "chopped",
+"search_term": "pistachio"
+}
+]
+}
+]

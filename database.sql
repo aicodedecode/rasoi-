@@ -4,6 +4,7 @@
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS steps;
 DROP TABLE IF EXISTS ingredients;
 DROP TABLE IF EXISTS recipes;
@@ -13,9 +14,13 @@ CREATE TABLE recipes (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   slug          VARCHAR(120) NOT NULL UNIQUE,
   title         VARCHAR(160) NOT NULL,
+  title_hi      VARCHAR(160) NULL,
   region        ENUM('North','South','East','West','North-East') NOT NULL,
-  category      ENUM('main','rice','breakfast','street','snack','sweet','drink') NOT NULL,
+  cuisine       VARCHAR(60) NOT NULL DEFAULT '',
+  category      ENUM('main','rice','breakfast','bread','street','snack','side','sweet','drink') NOT NULL,
   diet          ENUM('veg','non-veg') NOT NULL,
+  spice         TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  tags          VARCHAR(255) NOT NULL DEFAULT '',
   prep_minutes  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   cook_minutes  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   servings      TINYINT UNSIGNED NOT NULL DEFAULT 4,
@@ -23,6 +28,7 @@ CREATE TABLE recipes (
   description   TEXT NOT NULL,
   advance_prep  VARCHAR(255) NULL,
   serving_tips  TEXT NULL,
+  substitutions TEXT NULL,
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_region (region), KEY idx_category (category), KEY idx_diet (diet)
@@ -51,6 +57,21 @@ CREATE TABLE steps (
   CONSTRAINT fk_step_recipe FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE reviews (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  recipe_id   INT UNSIGNED NOT NULL,
+  author      VARCHAR(60) NOT NULL,
+  rating      TINYINT UNSIGNED NOT NULL,
+  body        TEXT NOT NULL,
+  status      ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  ip_hash     CHAR(64) NOT NULL,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_recipe_status (recipe_id, status),
+  KEY idx_ip_time (ip_hash, created_at),
+  KEY idx_status_time (status, created_at),
+  CONSTRAINT fk_review_recipe FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS admins (
   id             INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   username       VARCHAR(60) NOT NULL UNIQUE,
@@ -68,7 +89,8 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (1, 'butter-chicken', 'Butter Chicken (Murgh Makhani)', 'North', 'main', 'non-veg', 20, 40, 4, '#C2410C', 'Delhi''s famous tandoor-style chicken simmered in a silky tomato, butter and cream gravy, finished with kasuri methi.', 'Marinate for at least 1 hour (overnight is best) before cooking.', 'Swirl a spoon of cream over the top and scatter crushed kasuri methi. Serve with butter naan or jeera rice and sliced onions with lemon.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (1, 'butter-chicken', 'Butter Chicken (Murgh Makhani)', 'बटर चिकन (मुर्ग़ मखनी)', 'North', 'Punjabi', 'main', 'non-veg', 2, 'gluten-free,eid', 20, 40, 4, '#C2410C', 'Delhi''s famous tandoor-style chicken simmered in a silky tomato, butter and cream gravy, finished with kasuri methi.', 'Marinate for at least 1 hour (overnight is best) before cooking.', 'Swirl a spoon of cream over the top and scatter crushed kasuri methi. Serve with butter naan or jeera rice and sliced onions with lemon.', 'No cream? Blend 10 more cashews with ½ cup milk and stir that in instead.
+For a vegetarian version use 250 g paneer cubes: skip the searing and add them with the kasuri methi.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (1, 1, 'Boneless chicken', 500.0, 'g', 'thigh, cut in bite-size pieces', 'boneless chicken'),
   (1, 2, 'Thick curd (dahi)', 0.5, 'cup', 'for marinade', 'curd'),
@@ -93,7 +115,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (1, 6, 'Add the chicken, sugar and crushed kasuri methi. Simmer gently so the chicken soaks up the gravy.', 480),
   (1, 7, 'Turn off the heat and stir in the cream. Check salt.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (2, 'chole', 'Chole (Punjabi Chana Masala)', 'North', 'main', 'veg', 15, 50, 4, '#7C2D12', 'Chickpeas cooked dark and tangy with onion-tomato masala, chole masala and a hint of tea for colour — the classic partner for bhature.', 'Soak the chickpeas overnight (8 hours) before you begin.', 'Top with sliced onion, green chilli and a squeeze of lemon. Serve with bhature, kulcha or jeera rice.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (2, 'chole', 'Chole (Punjabi Chana Masala)', 'छोले', 'North', 'Punjabi', 'main', 'veg', 2, 'vegan,gluten-free', 15, 50, 4, '#7C2D12', 'Chickpeas cooked dark and tangy with onion-tomato masala, chole masala and a hint of tea for colour — the classic partner for bhature.', 'Soak the chickpeas overnight (8 hours) before you begin.', 'Top with sliced onion, green chilli and a squeeze of lemon. Serve with bhature, kulcha or jeera rice.', 'Short on time: use 2 tins (800 g) of chickpeas, drained, and simmer 15 minutes with a tea bag for colour.
+No chole masala: use 1 tbsp garam masala + 1 tsp roasted cumin powder + ½ tsp black salt.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (2, 1, 'Kabuli chana (chickpeas)', 1.0, 'cup', 'soaked overnight', 'kabuli chana'),
   (2, 2, 'Tea bag', 1.0, '', 'or 1 tsp tea leaves tied in muslin', 'tea bag'),
@@ -118,7 +141,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (2, 6, 'Simmer so the flavours meld, then stir in amchur.', 720),
   (2, 7, 'Finish with coriander leaves and adjust salt.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (3, 'dal-makhani', 'Dal Makhani', 'North', 'main', 'veg', 15, 90, 4, '#3B1F14', 'Whole black urad and rajma slow-cooked until creamy with butter, tomato and cream — a Punjabi dhaba favourite.', 'Soak the urad and rajma overnight (8–10 hours).', 'Drizzle with cream and a knob of butter. It tastes even better the next day. Serve with naan, laccha paratha or jeera rice.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (3, 'dal-makhani', 'Dal Makhani', 'दाल मखनी', 'North', 'Punjabi', 'main', 'veg', 1, 'gluten-free', 15, 90, 4, '#3B1F14', 'Whole black urad and rajma slow-cooked until creamy with butter, tomato and cream — a Punjabi dhaba favourite.', 'Soak the urad and rajma overnight (8–10 hours).', 'Drizzle with cream and a knob of butter. It tastes even better the next day. Serve with naan, laccha paratha or jeera rice.', 'Lighter: swap the cream for 3 tbsp full-fat milk and halve the butter.
+A pressure cooker cuts the dal cooking to about 25 minutes (8–10 whistles); simmer after that for the creaminess.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (3, 1, 'Whole black urad dal', 0.75, 'cup', 'soaked overnight', 'whole urad dal'),
   (3, 2, 'Rajma (kidney beans)', 0.25, 'cup', 'soaked overnight', 'rajma'),
@@ -141,7 +165,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (3, 5, 'Simmer on the lowest heat, stirring now and then, adding hot water if it gets too thick. Longer simmering gives the creamiest dal.', 1800),
   (3, 6, 'Stir in garam masala, crushed kasuri methi, cream and the remaining butter. Simmer 5 more minutes.', 300);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (4, 'palak-paneer', 'Palak Paneer', 'North', 'main', 'veg', 15, 25, 3, '#2F5D2A', 'Soft paneer cubes in a vivid, gently spiced spinach gravy. Blanching keeps the colour bright green.', NULL, 'Finish with a swirl of cream and a pinch of garam masala. Serve hot with phulka, naan or jeera rice.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (4, 'palak-paneer', 'Palak Paneer', 'पालक पनीर', 'North', 'Punjabi', 'main', 'veg', 1, 'gluten-free', 15, 25, 3, '#2F5D2A', 'Soft paneer cubes in a vivid, gently spiced spinach gravy. Blanching keeps the colour bright green.', NULL, 'Finish with a swirl of cream and a pinch of garam masala. Serve hot with phulka, naan or jeera rice.', 'Vegan: use firm tofu instead of paneer and cashew cream instead of fresh cream.
+Keep the green bright: plunge the blanched spinach into ice water before blending.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (4, 1, 'Spinach (palak)', 2.0, 'bunch', 'about 500 g, washed', 'palak'),
   (4, 2, 'Paneer', 200.0, 'g', 'cubed', NULL),
@@ -164,7 +189,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (4, 6, 'Fold in paneer cubes and garam masala; simmer until the paneer is warmed through.', 180),
   (4, 7, 'Turn off the heat and stir in the cream.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (5, 'rajma-masala', 'Rajma Masala', 'North', 'main', 'veg', 15, 50, 4, '#8B1E1E', 'Kidney beans in a thick, homestyle onion-tomato gravy — the Sunday rajma-chawal of every North Indian home.', 'Soak the rajma overnight (8–10 hours).', 'Serve over steamed basmati rice with sliced onions and a wedge of lemon.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (5, 'rajma-masala', 'Rajma Masala', 'राजमा मसाला', 'North', 'Punjabi', 'main', 'veg', 2, 'vegan,gluten-free', 15, 50, 4, '#8B1E1E', 'Kidney beans in a thick, homestyle onion-tomato gravy — the Sunday rajma-chawal of every North Indian home.', 'Soak the rajma overnight (8–10 hours).', 'Serve over steamed basmati rice with sliced onions and a wedge of lemon.', 'Jammu or Chitra rajma cook softer and creamier than the large dark-red kind.
+Tinned kidney beans work: rinse them and simmer 15 minutes in the masala.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (5, 1, 'Rajma (red kidney beans)', 1.0, 'cup', 'soaked overnight', 'rajma'),
   (5, 2, 'Onions', 2.0, '', 'finely chopped', 'onion'),
@@ -187,7 +213,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (5, 5, 'Add rajma with its water, mash a few beans, and simmer until the gravy is thick and creamy.', 900),
   (5, 6, 'Stir in garam masala and coriander leaves if you have them.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (6, 'aloo-paratha', 'Aloo Paratha', 'North', 'breakfast', 'veg', 25, 25, 4, '#B7791F', 'Whole-wheat flatbread stuffed with spiced mashed potato, roasted on a tawa with ghee — a Punjabi breakfast institution.', NULL, 'Serve straight off the tawa with a cube of white butter, fresh curd and mango or lime pickle.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (6, 'aloo-paratha', 'Aloo Paratha', 'आलू पराठा', 'North', 'Punjabi', 'breakfast', 'veg', 1, '', 25, 25, 4, '#B7791F', 'Whole-wheat flatbread stuffed with spiced mashed potato, roasted on a tawa with ghee — a Punjabi breakfast institution.', NULL, 'Serve straight off the tawa with a cube of white butter, fresh curd and mango or lime pickle.', 'The filling must be dry and cool, or the paratha tears. Grate the potatoes; don''t mash them wet.
+Vegan: cook with oil instead of ghee and serve with pickle instead of butter and curd.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (6, 1, 'Whole wheat flour (atta)', 2.0, 'cup', 'plus extra for dusting', 'atta'),
   (6, 2, 'Potatoes', 4.0, '', 'medium, boiled and peeled', 'potato'),
@@ -207,7 +234,9 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (6, 5, 'Cook on a hot tawa until brown spots appear on both sides, then roast with ghee, pressing the edges, until crisp and golden. About 3 minutes per paratha.', 180),
   (6, 6, 'Repeat with the rest, keeping cooked parathas wrapped in a cloth.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (7, 'rogan-josh', 'Rogan Josh', 'North', 'main', 'non-veg', 15, 75, 4, '#991B1B', 'Kashmiri Pandit-style mutton curry coloured deep red with Kashmiri chilli, flavoured with fennel, dry ginger and whole spices — no onion, no tomato.', NULL, 'Serve with steamed rice. Let it rest 15 minutes before serving; the oil (rogan) rises to the top.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (7, 'rogan-josh', 'Rogan Josh', 'रोगन जोश', 'North', 'Kashmiri', 'main', 'non-veg', 2, 'gluten-free,no-onion-garlic', 15, 75, 4, '#991B1B', 'Kashmiri Pandit-style mutton curry coloured deep red with Kashmiri chilli, flavoured with fennel, dry ginger and whole spices — no onion, no tomato.', NULL, 'Serve with steamed rice. Let it rest 15 minutes before serving; the oil (rogan) rises to the top.', 'This is the Kashmiri Pandit style: no onion, garlic or tomato. The red comes from Kashmiri chilli, not heat.
+Ratanjot (alkanet root) soaked in hot oil gives the traditional deep red if you can find it.
+Most hing is mixed with wheat flour; buy a gluten-free one if that matters to you.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (7, 1, 'Mutton', 750.0, 'g', 'curry cut, bone-in', 'mutton curry cut'),
   (7, 2, 'Curd (dahi)', 1.0, 'cup', 'whisked smooth', 'curd'),
@@ -230,7 +259,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (7, 5, 'Add fennel and dry ginger powders with 2 cups hot water. Cover and simmer until the mutton is tender (or pressure cook for 5–6 whistles).', 3000),
   (7, 6, 'Uncover and cook until the gravy coats the meat and oil floats on top.', 300);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (8, 'aloo-tikki-chaat', 'Aloo Tikki Chaat', 'North', 'street', 'veg', 20, 20, 4, '#A16207', 'Crisp-edged potato patties smothered in curd, tamarind and mint chutneys, sev and chaat masala — straight from the Delhi chaat thela.', NULL, 'Assemble just before eating so the tikkis stay crisp. Add pomegranate seeds for crunch and colour.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (8, 'aloo-tikki-chaat', 'Aloo Tikki Chaat', 'आलू टिक्की चाट', 'North', 'Delhi', 'street', 'veg', 2, 'gluten-free,holi', 20, 20, 4, '#A16207', 'Crisp-edged potato patties smothered in curd, tamarind and mint chutneys, sev and chaat masala — straight from the Delhi chaat thela.', NULL, 'Assemble just before eating so the tikkis stay crisp. Add pomegranate seeds for crunch and colour.', 'No cornflour: use 2 tbsp rice flour or 2 slices of bread (then it is no longer gluten-free).
+Check the sev packet: most are pure besan, a few add wheat flour.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (8, 1, 'Potatoes', 5.0, '', 'boiled, peeled, grated', 'potato'),
   (8, 2, 'Cornflour', 3.0, 'tbsp', 'or bread crumbs', NULL),
@@ -250,7 +280,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (8, 4, 'Place 2 tikkis per plate. Spoon over curd, tamarind chutney and green chutney.', NULL),
   (8, 5, 'Top with onion, sev, roasted cumin, the rest of the chaat masala and salt. Serve at once.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (9, 'gajar-ka-halwa', 'Gajar ka Halwa', 'North', 'sweet', 'veg', 20, 50, 6, '#C2410C', 'Winter''s favourite sweet: grated red carrots slow-cooked in milk until thick, then glossed with ghee, sugar and cardamom.', NULL, 'Serve warm, topped with slivered almonds and pistachios. Excellent with a scoop of vanilla ice cream.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (9, 'gajar-ka-halwa', 'Gajar ka Halwa', 'गाजर का हलवा', 'North', 'Punjabi', 'sweet', 'veg', 0, 'gluten-free,diwali', 20, 50, 6, '#C2410C', 'Winter''s favourite sweet: grated red carrots slow-cooked in milk until thick, then glossed with ghee, sugar and cardamom.', NULL, 'Serve warm, topped with slivered almonds and pistachios. Excellent with a scoop of vanilla ice cream.', 'Short on time: replace half the milk with 200 g crumbled khoya and cook 15 minutes less.
+Red winter (Delhi) carrots give the best colour and sweetness.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (9, 1, 'Carrots', 1.0, 'kg', 'red Delhi carrots if in season, grated', 'carrot'),
   (9, 2, 'Full-fat milk', 1.0, 'l', '', 'full cream milk'),
@@ -266,7 +297,7 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (9, 3, 'Add ghee and cook until the halwa looks glossy and leaves the sides of the pan.', 300),
   (9, 4, 'Stir in cardamom powder, cashews, almonds and raisins.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (10, 'chawal-ki-kheer', 'Chawal ki Kheer', 'North', 'sweet', 'veg', 10, 45, 4, '#D4A373', 'Rice slowly simmered in milk until creamy, sweetened and scented with cardamom and saffron.', NULL, 'Serve warm in winter or chilled in summer, garnished with chopped pistachios and almonds.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (10, 'chawal-ki-kheer', 'Chawal ki Kheer', 'चावल की खीर', 'North', 'North Indian', 'sweet', 'veg', 0, 'gluten-free,jain,diwali,no-onion-garlic', 10, 45, 4, '#D4A373', 'Rice slowly simmered in milk until creamy, sweetened and scented with cardamom and saffron.', NULL, 'Serve warm in winter or chilled in summer, garnished with chopped pistachios and almonds.', 'Use jaggery instead of sugar only after the kheer is off the heat and slightly cool, or the milk can split.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (10, 1, 'Basmati rice', 0.25, 'cup', 'washed and soaked 20 min', 'basmati rice'),
   (10, 2, 'Full-fat milk', 1.0, 'l', '', 'full cream milk'),
@@ -281,7 +312,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (10, 3, 'Add sugar and saffron milk; simmer until it reaches a creamy, flowing consistency.', 360),
   (10, 4, 'Stir in cardamom, nuts and raisins. Kheer thickens further as it cools.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (11, 'mango-lassi', 'Mango Lassi', 'North', 'drink', 'veg', 10, 0, 2, '#E3A21A', 'Thick, cool blend of ripe mango, curd and a hint of cardamom — the Punjabi summer drink.', NULL, 'Serve in chilled glasses with a pinch of cardamom and chopped pistachios on top.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (11, 'mango-lassi', 'Mango Lassi', 'आम की लस्सी', 'North', 'Punjabi', 'drink', 'veg', 0, 'gluten-free,jain,no-onion-garlic', 10, 0, 2, '#E3A21A', 'Thick, cool blend of ripe mango, curd and a hint of cardamom — the Punjabi summer drink.', NULL, 'Serve in chilled glasses with a pinch of cardamom and chopped pistachios on top.', 'Out of season: tinned Alphonso or Kesar pulp works well; reduce the sugar since it is already sweet.
+Vegan: use thick coconut or soy yoghurt and oat milk.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (11, 1, 'Ripe mango pulp', 1.0, 'cup', 'Alphonso or Kesar', 'mango pulp'),
   (11, 2, 'Thick curd (dahi)', 1.0, 'cup', 'chilled', 'curd'),
@@ -294,7 +326,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (11, 2, 'Blend until smooth and frothy. Add ice and blend a few seconds more.', NULL),
   (11, 3, 'Taste and adjust sweetness. Pour into glasses.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (12, 'masala-chai', 'Masala Chai', 'North', 'drink', 'veg', 2, 8, 2, '#7C4A21', 'Strong tea leaves boiled with milk, fresh ginger and crushed cardamom — India''s everyday ritual.', NULL, 'Strain into cups and serve piping hot with rusks, Parle-G or a plate of pakoras.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (12, 'masala-chai', 'Masala Chai', 'मसाला चाय', 'North', 'North Indian', 'drink', 'veg', 0, 'gluten-free', 2, 8, 2, '#7C4A21', 'Strong tea leaves boiled with milk, fresh ginger and crushed cardamom — India''s everyday ritual.', NULL, 'Strain into cups and serve piping hot with rusks, Parle-G or a plate of pakoras.', 'Add 2 crushed black peppercorns and a small piece of cinnamon in winter.
+Jain: leave out the fresh ginger and use a pinch of dry ginger powder (sonth).');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (12, 1, 'Water', 1.0, 'cup', '', NULL),
   (12, 2, 'Milk', 1.0, 'cup', '', 'milk'),
@@ -308,7 +341,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (12, 3, 'Pour in the milk and bring to a rolling boil. Let it rise and fall two or three times.', 180),
   (12, 4, 'Strain into cups.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (13, 'masala-dosa', 'Masala Dosa', 'South', 'breakfast', 'veg', 30, 40, 4, '#B45309', 'Crisp fermented rice-and-urad crêpe folded around a turmeric-yellow potato palya, served with sambar and coconut chutney.', 'Soak rice and dal 5–6 hours, grind, then ferment the batter 8–12 hours (overnight).', 'Serve immediately, crisp side out, with sambar and coconut chutney. Add a dab of butter for a Bengaluru-style dosa.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (13, 'masala-dosa', 'Masala Dosa', 'मसाला डोसा', 'South', 'Karnataka (Udupi)', 'breakfast', 'veg', 1, 'vegan,gluten-free', 30, 40, 4, '#B45309', 'Crisp fermented rice-and-urad crêpe folded around a turmeric-yellow potato palya, served with sambar and coconut chutney.', 'Soak rice and dal 5–6 hours, grind, then ferment the batter 8–12 hours (overnight).', 'Serve immediately, crisp side out, with sambar and coconut chutney. Add a dab of butter for a Bengaluru-style dosa.', 'Batter not rising in winter? Keep it in a switched-off oven with the light on.
+Ready idli-dosa batter from the shop works; thin it a little with water.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (13, 1, 'Dosa rice (or idli rice)', 2.0, 'cup', 'soaked', 'idli rice'),
   (13, 2, 'Urad dal', 0.5, 'cup', 'skinless, soaked', 'urad dal'),
@@ -332,7 +366,9 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (13, 6, 'Drizzle oil around the edges. Cook until the underside is golden and crisp.', 120),
   (13, 7, 'Place potato palya in the middle, fold the dosa and lift onto a plate. Repeat.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (14, 'sambar', 'Sambar', 'South', 'main', 'veg', 15, 35, 4, '#B91C1C', 'Toor dal and vegetables simmered with tamarind and sambar powder, tempered with mustard, curry leaves and hing.', NULL, 'Serve with steamed rice and ghee, or alongside idli, dosa and vada.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (14, 'sambar', 'Sambar', 'सांभर', 'South', 'Tamil', 'main', 'veg', 2, 'vegan,gluten-free', 15, 35, 4, '#B91C1C', 'Toor dal and vegetables simmered with tamarind and sambar powder, tempered with mustard, curry leaves and hing.', NULL, 'Serve with steamed rice and ghee, or alongside idli, dosa and vada.', 'Good vegetables: drumstick, pumpkin, brinjal, okra, carrot, radish. Use 2–3 kinds.
+Vegan as written with oil; a spoon of ghee in the tadka is traditional.
+Most hing is mixed with wheat flour; buy a gluten-free one if that matters to you.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (14, 1, 'Toor dal', 0.5, 'cup', '', 'toor dal'),
   (14, 2, 'Tamarind', 1.0, 'lemon-size', 'soaked in 1 cup warm water', 'tamarind'),
@@ -355,7 +391,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (14, 4, 'Pour in the mashed dal, add water to a pouring consistency and simmer.', 300),
   (14, 5, 'For tempering: heat oil, splutter mustard seeds, add red chillies, curry leaves and hing. Pour over the sambar and cover.', 60);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (15, 'lemon-rice', 'Lemon Rice (Chitranna)', 'South', 'rice', 'veg', 10, 10, 3, '#CA8A04', 'Bright yellow tempered rice with lemon, peanuts, curry leaves and chana dal — the lunchbox and temple-prasadam classic.', NULL, 'Let it rest 10 minutes so the flavours soak in. Serve with curd, papad or a simple coconut chutney.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (15, 'lemon-rice', 'Lemon Rice (Chitranna)', 'नींबू चावल (चित्रान्न)', 'South', 'Karnataka', 'rice', 'veg', 1, 'vegan,gluten-free,jain,no-onion-garlic', 10, 10, 3, '#CA8A04', 'Bright yellow tempered rice with lemon, peanuts, curry leaves and chana dal — the lunchbox and temple-prasadam classic.', NULL, 'Let it rest 10 minutes so the flavours soak in. Serve with curd, papad or a simple coconut chutney.', 'Use rice cooked a few hours earlier (or the day before) so the grains stay separate.
+Most hing is mixed with wheat flour; buy a gluten-free one if that matters to you.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (15, 1, 'Cooked rice', 3.0, 'cup', 'cooled, grains separate', 'sona masoori rice'),
   (15, 2, 'Lemon juice', 3.0, 'tbsp', 'about 2 lemons', 'lemon'),
@@ -376,7 +413,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (15, 4, 'Add the rice, salt and lemon juice. Mix gently with a fork so the grains don''t break.', NULL),
   (15, 5, 'Fold in the fried peanuts.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (16, 'rava-upma', 'Rava Upma', 'South', 'breakfast', 'veg', 5, 15, 3, '#A3A33A', 'Roasted semolina cooked into a soft, savoury porridge with a mustard and curry-leaf tempering, onion and ginger.', NULL, 'Serve hot with a spoon of ghee, coconut chutney and a squeeze of lemon.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (16, 'rava-upma', 'Rava Upma', 'रवा उपमा', 'South', 'South Indian', 'breakfast', 'veg', 1, 'vegan', 5, 15, 3, '#A3A33A', 'Roasted semolina cooked into a soft, savoury porridge with a mustard and curry-leaf tempering, onion and ginger.', NULL, 'Serve hot with a spoon of ghee, coconut chutney and a squeeze of lemon.', 'Vegan with oil; ghee gives the temple-style taste.
+Add ½ cup chopped carrot, beans and peas with the onion for vegetable upma.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (16, 1, 'Bombay rava (sooji)', 1.0, 'cup', '', 'sooji'),
   (16, 2, 'Water', 2.5, 'cup', 'hot', NULL),
@@ -398,7 +436,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (16, 5, 'Lower the heat and add rava in a thin stream, stirring constantly to prevent lumps.', NULL),
   (16, 6, 'Cover and cook on low until the rava absorbs all the water and turns fluffy.', 180);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (17, 'chicken-chettinad', 'Chicken Chettinad', 'South', 'main', 'non-veg', 20, 40, 4, '#7F1D1D', 'Fiery Tamil Nadu curry built on a freshly roasted masala of black pepper, fennel, red chillies, coconut and kalpasi.', NULL, 'Garnish with curry leaves. Serve with parotta, dosa or steamed rice.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (17, 'chicken-chettinad', 'Chicken Chettinad', 'चिकन चेट्टिनाड', 'South', 'Chettinad (Tamil)', 'main', 'non-veg', 3, 'gluten-free', 20, 40, 4, '#7F1D1D', 'Fiery Tamil Nadu curry built on a freshly roasted masala of black pepper, fennel, red chillies, coconut and kalpasi.', NULL, 'Garnish with curry leaves. Serve with parotta, dosa or steamed rice.', 'Can''t find kalpasi (stone flower)? Leave it out and add 1 extra star anise petal.
+Less heat: use 3 Byadgi or Kashmiri chillies for colour instead of 6 hot ones.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (17, 1, 'Chicken', 750.0, 'g', 'curry cut, bone-in', 'chicken curry cut'),
   (17, 2, 'Grated coconut', 3.0, 'tbsp', 'fresh or desiccated', 'grated coconut'),
@@ -423,7 +462,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (17, 5, 'Add chicken and sear for a few minutes, then add the ground masala and 1 cup water.', NULL),
   (17, 6, 'Cover and simmer until the chicken is cooked and the gravy is thick.', 1200);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (18, 'kerala-fish-curry', 'Kerala Fish Curry (Meen Curry)', 'South', 'main', 'non-veg', 15, 25, 4, '#9A3412', 'Tangy, fiery red fish curry soured with kudampuli (Malabar tamarind) and cooked in coconut oil in a clay chatti.', NULL, 'Rest the curry for a few hours — it deepens. Serve with Kerala matta rice or tapioca (kappa).');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (18, 'kerala-fish-curry', 'Kerala Fish Curry (Meen Curry)', 'केरल मछली करी (मीन करी)', 'South', 'Kerala', 'main', 'non-veg', 3, 'gluten-free', 15, 25, 4, '#9A3412', 'Tangy, fiery red fish curry soured with kudampuli (Malabar tamarind) and cooked in coconut oil in a clay chatti.', NULL, 'Rest the curry for a few hours — it deepens. Serve with Kerala matta rice or tapioca (kappa).', 'No kudampuli: use 1 tbsp tamarind pulp, added in the last 5 minutes.
+Firm fish holds up best: seer (surmai), kingfish, pomfret or sardines.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (18, 1, 'Fish', 500.0, 'g', 'seer, pomfret or sardine, cut in pieces', 'seer fish'),
   (18, 2, 'Kudampuli (Malabar tamarind)', 3.0, 'pcs', 'soaked in ½ cup warm water', 'kudampuli'),
@@ -445,7 +485,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (18, 5, 'Slide in the fish pieces. Do not stir; swirl the pot gently instead. Simmer until the fish is cooked.', 600),
   (18, 6, 'Finish with a drizzle of raw coconut oil and a few curry leaves.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (19, 'hyderabadi-chicken-dum-biryani', 'Hyderabadi Chicken Dum Biryani', 'South', 'rice', 'non-veg', 30, 60, 5, '#92400E', 'Kacchi-style layers of marinated chicken and long-grain basmati, slow-cooked on dum with saffron, fried onions and mint.', 'Marinate the chicken for at least 2 hours (overnight in the fridge is best).', 'Rest 10 minutes after dum before opening. Serve gently from the side to keep layers intact, with mirchi ka salan and raita.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (19, 'hyderabadi-chicken-dum-biryani', 'Hyderabadi Chicken Dum Biryani', 'हैदराबादी चिकन दम बिरयानी', 'South', 'Hyderabadi', 'rice', 'non-veg', 2, 'gluten-free,eid', 30, 60, 5, '#92400E', 'Kacchi-style layers of marinated chicken and long-grain basmati, slow-cooked on dum with saffron, fried onions and mint.', 'Marinate the chicken for at least 2 hours (overnight in the fridge is best).', 'Rest 10 minutes after dum before opening. Serve gently from the side to keep layers intact, with mirchi ka salan and raita.', 'No birista: fry 3 thinly sliced onions in oil until deep brown and crisp, then drain.
+Seal the pot with a thick roti dough (then it is not gluten-free) or a tight lid plus foil.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (19, 1, 'Chicken', 750.0, 'g', 'biryani cut, bone-in', 'chicken curry cut'),
   (19, 2, 'Basmati rice', 2.0, 'cup', 'aged, soaked 30 min', 'basmati rice'),
@@ -471,7 +512,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (19, 5, 'Seal the lid with dough or foil. Cook on high for 5 minutes, then on the lowest heat on a tawa.', 2400),
   (19, 6, 'Rest off the heat before opening.', 600);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (20, 'machher-jhol', 'Machher Jhol (Bengali Fish Curry)', 'East', 'main', 'non-veg', 15, 25, 4, '#B45309', 'Light, home-style Bengali fish stew with rohu, potatoes and panch phoron, cooked in mustard oil.', NULL, 'Serve with plenty of steamed rice; the thin jhol is meant to be poured generously.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (20, 'machher-jhol', 'Machher Jhol (Bengali Fish Curry)', 'माछेर झोल', 'East', 'Bengali', 'main', 'non-veg', 2, 'gluten-free', 15, 25, 4, '#B45309', 'Light, home-style Bengali fish stew with rohu, potatoes and panch phoron, cooked in mustard oil.', NULL, 'Serve with plenty of steamed rice; the thin jhol is meant to be poured generously.', 'Any firm river or sea fish works: rohu, katla, basa or surmai.
+Mustard oil is the flavour here; heat it till it just smokes to mellow it.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (20, 1, 'Rohu or katla fish', 500.0, 'g', 'steaks, cleaned', 'rohu fish'),
   (20, 2, 'Turmeric powder', 1.0, 'tsp', 'divided', NULL),
@@ -493,7 +535,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (20, 5, 'Add 2 cups water and the potatoes; simmer until the potatoes are cooked.', 480),
   (20, 6, 'Slip in the fish and green chillies; simmer gently. Finish with coriander.', 300);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (21, 'aloo-posto', 'Aloo Posto', 'East', 'main', 'veg', 10, 20, 3, '#A8A29E', 'Bengal''s comfort dish: potatoes cooked in a creamy paste of white poppy seeds with green chillies and nigella seeds.', NULL, 'Drizzle a little raw mustard oil on top before serving with hot rice and dal.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (21, 'aloo-posto', 'Aloo Posto', 'आलू पोस्तो', 'East', 'Bengali', 'main', 'veg', 1, 'vegan,gluten-free,no-onion-garlic', 10, 20, 3, '#A8A29E', 'Bengal''s comfort dish: potatoes cooked in a creamy paste of white poppy seeds with green chillies and nigella seeds.', NULL, 'Drizzle a little raw mustard oil on top before serving with hot rice and dal.', 'Poppy seeds are restricted in some countries; ground cashew and a few sesame seeds are the nearest swap.
+Soak the posto 30 minutes in warm water so it grinds smooth.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (21, 1, 'Potatoes', 4.0, '', 'peeled, cubed', 'potato'),
   (21, 2, 'White poppy seeds (posto)', 4.0, 'tbsp', 'soaked 30 minutes', 'khus khus'),
@@ -508,7 +551,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (21, 3, 'Add ½ cup water, cover and cook until the potatoes are tender.', 600),
   (21, 4, 'Stir in the posto paste and cook until it coats the potatoes and the dish looks dry and creamy.', 240);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (22, 'rasgulla', 'Rasgulla', 'East', 'sweet', 'veg', 30, 25, 6, '#E7E5E4', 'Spongy chhena (fresh cheese) balls cooked in light sugar syrup — the Bengal and Odisha sweet of legend.', NULL, 'Chill for a few hours and serve in a little of the syrup. Garnish with a strand of saffron if you like.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (22, 'rasgulla', 'Rasgulla', 'रसगुल्ला', 'East', 'Bengali', 'sweet', 'veg', 0, 'gluten-free,jain,diwali,durga-puja,no-onion-garlic', 30, 25, 6, '#E7E5E4', 'Spongy chhena (fresh cheese) balls cooked in light sugar syrup — the Bengal and Odisha sweet of legend.', NULL, 'Chill for a few hours and serve in a little of the syrup. Garnish with a strand of saffron if you like.', 'Use cow''s milk; buffalo milk chhena is too fatty and the balls break.
+Knead the chhena until your palm feels greasy and it forms a smooth dough.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (22, 1, 'Full-fat cow''s milk', 1.0, 'l', '', 'full cream milk'),
   (22, 2, 'Lemon juice', 3.0, 'tbsp', 'mixed with 3 tbsp water', 'lemon'),
@@ -523,7 +567,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (22, 5, 'Cover and cook on high heat; the balls will double in size.', 900),
   (22, 6, 'Cool in the syrup, then chill.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (23, 'chicken-momos', 'Chicken Momos', 'North-East', 'snack', 'non-veg', 40, 15, 4, '#78716C', 'Juicy steamed dumplings from the Himalayan North-East and Darjeeling hills, filled with minced chicken, onion, ginger and garlic.', NULL, 'Serve hot with fiery tomato-chilli chutney and a bowl of clear soup.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (23, 'chicken-momos', 'Chicken Momos', 'चिकन मोमो', 'North-East', 'Sikkimese / Tibetan', 'snack', 'non-veg', 1, '', 40, 15, 4, '#78716C', 'Juicy steamed dumplings from the Himalayan North-East and Darjeeling hills, filled with minced chicken, onion, ginger and garlic.', NULL, 'Serve hot with fiery tomato-chilli chutney and a bowl of clear soup.', 'Vegetarian: use 2 cups finely chopped cabbage, carrot and onion, squeezed dry, with 100 g crumbled paneer.
+No steamer: use a sieve or idli stand over a covered pot of simmering water, greased with oil.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (23, 1, 'Maida (all-purpose flour)', 2.0, 'cup', '', 'maida'),
   (23, 2, 'Salt', 0.5, 'tsp', 'for dough', NULL),
@@ -543,7 +588,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (23, 4, 'Place a spoon of filling in each wrapper and pleat into a half-moon or round purse.', NULL),
   (23, 5, 'Steam on a greased steamer plate over boiling water.', 720);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (24, 'pav-bhaji', 'Pav Bhaji', 'West', 'street', 'veg', 20, 30, 4, '#B91C1C', 'Mumbai''s buttery mashed vegetable curry cooked on a griddle with pav bhaji masala, served with toasted pav.', NULL, 'Top with a cube of butter, chopped onion, coriander and a squeeze of lemon. Toast the pav in butter until crisp at the edges.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (24, 'pav-bhaji', 'Pav Bhaji', 'पाव भाजी', 'West', 'Mumbai', 'street', 'veg', 2, 'holi', 20, 30, 4, '#B91C1C', 'Mumbai''s buttery mashed vegetable curry cooked on a griddle with pav bhaji masala, served with toasted pav.', NULL, 'Top with a cube of butter, chopped onion, coriander and a squeeze of lemon. Toast the pav in butter until crisp at the edges.', 'Jain pav bhaji: replace potatoes with raw banana and leave out onion and garlic.
+Vegan: cook with oil and toast the pav on a dry tawa.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (24, 1, 'Potatoes', 3.0, '', 'boiled and mashed', 'potato'),
   (24, 2, 'Cauliflower', 1.0, 'cup', 'small florets', 'cauliflower'),
@@ -567,7 +613,7 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (24, 5, 'Add the mashed vegetables and ½–1 cup water. Mash everything together with a masher and simmer, stirring.', 480),
   (24, 6, 'Slit the pav, spread with butter and a pinch of pav bhaji masala, and toast on the tawa until golden.', 120);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (25, 'vada-pav', 'Vada Pav', 'West', 'street', 'veg', 25, 20, 6, '#CA8A04', 'Mumbai''s favourite street snack: a garlicky spiced potato fritter in a soft pav with dry garlic chutney and fried green chilli.', NULL, 'Serve with dry garlic chutney, green chutney and a salted fried green chilli on the side.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (25, 'vada-pav', 'Vada Pav', 'वड़ा पाव', 'West', 'Maharashtrian', 'street', 'veg', 2, '', 25, 20, 6, '#CA8A04', 'Mumbai''s favourite street snack: a garlicky spiced potato fritter in a soft pav with dry garlic chutney and fried green chilli.', NULL, 'Serve with dry garlic chutney, green chutney and a salted fried green chilli on the side.', 'No dry garlic chutney: blitz 1 cup dry coconut, 8 garlic cloves, 2 tsp red chilli and salt, toasted.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (25, 1, 'Potatoes', 4.0, '', 'boiled and mashed', 'potato'),
   (25, 2, 'Garlic', 6.0, 'cloves', '', 'garlic'),
@@ -590,7 +636,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (25, 5, 'Heat oil. Dip each ball in batter and deep fry on medium heat until golden and crisp.', 240),
   (25, 6, 'Slit the pav, spread chutneys inside and tuck in a hot vada.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (26, 'kanda-poha', 'Kanda Poha', 'West', 'breakfast', 'veg', 10, 12, 3, '#D4A017', 'Maharashtra''s beloved breakfast of flattened rice with onions, peanuts, mustard seeds and turmeric, finished with lemon.', NULL, 'Top with fresh coconut, coriander, sev and a squeeze of lemon. Serve with a cup of chai.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (26, 'kanda-poha', 'Kanda Poha', 'कांदा पोहा', 'West', 'Maharashtrian', 'breakfast', 'veg', 1, 'vegan,gluten-free', 10, 12, 3, '#D4A017', 'Maharashtra''s beloved breakfast of flattened rice with onions, peanuts, mustard seeds and turmeric, finished with lemon.', NULL, 'Top with fresh coconut, coriander, sev and a squeeze of lemon. Serve with a cup of chai.', 'Batata poha: add 1 small cubed potato with the onion and cook it through.
+Rinse the poha in a sieve; never soak it, or it turns mushy.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (26, 1, 'Thick poha', 2.0, 'cup', '', 'poha'),
   (26, 2, 'Onions', 2.0, '', 'finely chopped', 'onion'),
@@ -612,7 +659,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (26, 5, 'Cover and steam on the lowest heat.', 120),
   (26, 6, 'Turn off the heat, add lemon juice and coriander, and toss.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (27, 'khaman-dhokla', 'Khaman Dhokla', 'West', 'snack', 'veg', 10, 20, 4, '#EAB308', 'Soft, spongy steamed Gujarati gram-flour cake, soaked in a sweet-sour tempering with mustard seeds and green chillies.', NULL, 'Cut into squares and garnish with coriander and grated coconut. Serve with green chutney.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (27, 'khaman-dhokla', 'Khaman Dhokla', 'खमण ढोकला', 'West', 'Gujarati', 'snack', 'veg', 1, 'vegan,gluten-free', 10, 20, 4, '#EAB308', 'Soft, spongy steamed Gujarati gram-flour cake, soaked in a sweet-sour tempering with mustard seeds and green chillies.', NULL, 'Cut into squares and garnish with coriander and grated coconut. Serve with green chutney.', 'No Eno: use ¾ tsp baking soda plus 1 tsp lemon juice, added just before steaming.
+Jain: leave out the ginger and use green chilli only.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (27, 1, 'Besan (gram flour)', 1.5, 'cup', 'sifted', 'besan'),
   (27, 2, 'Water', 1.0, 'cup', '', NULL),
@@ -635,7 +683,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (27, 5, 'For tempering: heat oil, splutter mustard seeds, add chillies and curry leaves, then ¾ cup water, 2 tbsp sugar and the remaining citric acid. Boil once.', 120),
   (27, 6, 'Cut the dhokla into squares and pour the warm tempering evenly over it so it soaks in.', NULL);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (28, 'goan-prawn-curry', 'Goan Prawn Curry', 'West', 'main', 'non-veg', 20, 25, 4, '#C2410C', 'Coastal coconut curry soured with tamarind and kokum, ground with Kashmiri chillies and coriander — Goan home-style xitt-kodi.', NULL, 'Serve with steamed rice (ideally Goan red rice) and fried fish or a simple kachumber salad.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (28, 'goan-prawn-curry', 'Goan Prawn Curry', 'गोअन झींगा करी', 'West', 'Goan', 'main', 'non-veg', 2, 'gluten-free', 20, 25, 4, '#C2410C', 'Coastal coconut curry soured with tamarind and kokum, ground with Kashmiri chillies and coriander — Goan home-style xitt-kodi.', NULL, 'Serve with steamed rice (ideally Goan red rice) and fried fish or a simple kachumber salad.', 'Fish works the same way: use 500 g kingfish or pomfret steaks.
+Tinned coconut milk (1 cup) can replace grinding fresh coconut.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (28, 1, 'Prawns', 500.0, 'g', 'cleaned and deveined', 'prawns'),
   (28, 2, 'Grated coconut', 1.0, 'cup', 'fresh', 'grated coconut'),
@@ -657,7 +706,8 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (28, 4, 'Add the masala paste and 1½ cups water. Bring to a simmer with salt, kokum and green chillies.', 480),
   (28, 5, 'Add the prawns and cook just until they curl and turn pink — overcooking makes them rubbery.', 240);
 
-INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (29, 'puran-poli', 'Puran Poli', 'West', 'sweet', 'veg', 30, 50, 6, '#B7791F', 'Maharashtrian festive flatbread stuffed with a jaggery-sweetened chana dal filling scented with cardamom and nutmeg.', NULL, 'Serve warm with a generous spoon of ghee, or with katachi amti and milk as on Holi and Gudi Padwa.');
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (29, 'puran-poli', 'Puran Poli', 'पूरन पोली', 'West', 'Maharashtrian', 'sweet', 'veg', 0, 'holi,jain,no-onion-garlic', 30, 50, 6, '#B7791F', 'Maharashtrian festive flatbread stuffed with a jaggery-sweetened chana dal filling scented with cardamom and nutmeg.', NULL, 'Serve warm with a generous spoon of ghee, or with katachi amti and milk as on Holi and Gudi Padwa.', 'The leftover chana dal cooking water makes katachi amti, the tangy dal served alongside.
+Grate the jaggery fine so it melts evenly into the dal.');
 INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
   (29, 1, 'Chana dal', 1.0, 'cup', 'soaked 2 hours', NULL),
   (29, 2, 'Jaggery', 1.0, 'cup', 'grated', 'jaggery'),
@@ -675,3 +725,1178 @@ INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
   (29, 4, 'Add cardamom and nutmeg, cool, and mash or grind to a smooth puran. Shape into lemon-size balls.', NULL),
   (29, 5, 'Flatten a dough ball, place a puran ball inside, seal and roll gently into a thin poli using rice flour for dusting.', NULL),
   (29, 6, 'Cook on a medium-hot tawa until golden spots appear on both sides; apply ghee. About 2 minutes per poli.', 120);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (30, 'shorshe-maach', 'Shorshe Maach (Fish in Mustard Gravy)', 'सरसों माछ', 'East', 'Bengali', 'main', 'non-veg', 2, 'gluten-free', 20, 20, 4, '#C99A1E', 'Bengal''s sharp, golden mustard-seed gravy with slit green chillies and raw mustard oil, poured over lightly fried fish.', 'Soak the mustard seeds in warm water for 20 minutes before grinding.', 'Serve straight from the pan with plain steamed rice. Drizzle a few drops of raw mustard oil on top just before serving.', 'Hilsa (ilish) is the classic; with hilsa, skip frying and steam the fish in the gravy instead.
+If the paste tastes bitter, the seeds were ground too long or too hot; add a spoon of curd to soften it.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (30, 1, 'Fish steaks', 500.0, 'g', 'rohu, katla or hilsa', 'rohu fish'),
+  (30, 2, 'Yellow mustard seeds', 3.0, 'tbsp', 'soaked 20 minutes', 'yellow mustard seeds'),
+  (30, 3, 'Black mustard seeds', 1.0, 'tbsp', 'soaked with the yellow', 'mustard seeds'),
+  (30, 4, 'Green chillies', 5.0, '', '2 for the paste, 3 slit', 'green chilli'),
+  (30, 5, 'Turmeric powder', 1.0, 'tsp', 'divided', NULL),
+  (30, 6, 'Salt', 1.5, 'tsp', 'divided', NULL),
+  (30, 7, 'Mustard oil', 5.0, 'tbsp', 'plus a little raw to finish', NULL),
+  (30, 8, 'Nigella seeds (kalonji)', 0.5, 'tsp', '', 'kalonji'),
+  (30, 9, 'Water', 0.75, 'cup', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (30, 1, 'Rub the fish with ½ tsp turmeric and ½ tsp salt. Set aside for 10 minutes.', NULL),
+  (30, 2, 'Grind the soaked mustard seeds with 2 green chillies, a pinch of salt and 3 tbsp water to a smooth paste. Grind in short bursts so it doesn''t turn bitter.', NULL),
+  (30, 3, 'Heat mustard oil until it just smokes, then lower the heat. Fry the fish 2 minutes a side until lightly golden. Lift out.', 300),
+  (30, 4, 'In the same oil, crackle the nigella seeds and slit chillies. Add the mustard paste mixed with the water, the rest of the turmeric and salt.', 60),
+  (30, 5, 'Bring to a gentle simmer, slide in the fish, cover and cook on low until the gravy thickens and oil shows on top.', 480),
+  (30, 6, 'Turn off the heat and drizzle 1 tsp raw mustard oil over. Rest 5 minutes, covered.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (31, 'cholar-dal', 'Cholar Dal', 'छोलार डाल', 'East', 'Bengali', 'main', 'veg', 1, 'vegan,gluten-free,no-onion-garlic,durga-puja', 10, 40, 4, '#D9A33A', 'Bengal-style chana dal, slightly sweet, with fried coconut bits, raisins and a whole-spice tempering. Made for Durga Puja and festive lunches.', 'Soak the chana dal for 1 hour.', 'Serve with luchi (puffed fried bread) or steamed rice. A spoon of ghee on top is traditional if you are not keeping it vegan.', 'Jain: skip the ginger paste; the whole spices carry the flavour.
+No fresh coconut: use 2 tbsp dry coconut slivers, toasted.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (31, 1, 'Chana dal', 1.0, 'cup', 'soaked 1 hour', 'chana dal'),
+  (31, 2, 'Coconut', 0.25, 'cup', 'fresh, cut in small bits', 'fresh coconut'),
+  (31, 3, 'Raisins', 1.0, 'tbsp', '', NULL),
+  (31, 4, 'Oil', 2.0, 'tbsp', 'or ghee', NULL),
+  (31, 5, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (31, 6, 'Bay leaves', 2.0, '', '', 'bay leaf'),
+  (31, 7, 'Cinnamon stick', 1.0, 'inch', '', 'cinnamon'),
+  (31, 8, 'Green cardamom', 3.0, '', '', 'elaichi'),
+  (31, 9, 'Dried red chillies', 2.0, '', '', 'dry red chilli'),
+  (31, 10, 'Ginger paste', 1.0, 'tsp', '', 'ginger'),
+  (31, 11, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (31, 12, 'Sugar', 1.0, 'tsp', '', NULL),
+  (31, 13, 'Salt', 1.25, 'tsp', '', NULL),
+  (31, 14, 'Garam masala', 0.5, 'tsp', 'Bengali, ideally', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (31, 1, 'Pressure cook the soaked dal with turmeric and 3 cups water for 2 whistles. It should be soft but hold its shape.', 720),
+  (31, 2, 'Heat oil and fry the coconut bits until golden. Add the raisins for a few seconds until they puff. Lift out.', 180),
+  (31, 3, 'In the same oil, add cumin, bay leaves, cinnamon, cardamom and red chillies. Let them sizzle.', 60),
+  (31, 4, 'Add the ginger paste and fry for a minute, then pour in the dal.', 60),
+  (31, 5, 'Add salt, sugar, half the coconut and raisins. Simmer until it thickens to a pouring consistency.', 600),
+  (31, 6, 'Finish with garam masala and the rest of the coconut and raisins.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (32, 'kosha-mangsho', 'Kosha Mangsho', 'कोषा मांगशो', 'East', 'Bengali', 'main', 'non-veg', 2, 'gluten-free,durga-puja', 20, 90, 4, '#6B2A14', 'Slow-''koshano'' (stir-fried until dark) Bengali mutton in mustard oil, onions and curd. The Sunday and Puja classic.', 'Marinate the mutton for at least 2 hours (overnight in the fridge is best).', 'Serve with luchi, plain rice or basanti pulao. It is even better reheated the next day.', 'A pressure cooker cuts the slow-cook stage to about 20 minutes.
+Goat (khasi) meat from the shoulder gives the best texture.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (32, 1, 'Mutton', 750.0, 'g', 'curry cut, bone-in', 'mutton curry cut'),
+  (32, 2, 'Curd (dahi)', 0.5, 'cup', 'whisked', 'curd'),
+  (32, 3, 'Ginger-garlic paste', 2.0, 'tbsp', '', NULL),
+  (32, 4, 'Turmeric powder', 1.0, 'tsp', '', NULL),
+  (32, 5, 'Kashmiri red chilli powder', 2.0, 'tsp', '', NULL),
+  (32, 6, 'Cumin powder', 1.0, 'tsp', '', NULL),
+  (32, 7, 'Mustard oil', 5.0, 'tbsp', '', NULL),
+  (32, 8, 'Onions', 3.0, '', 'thinly sliced', 'onion'),
+  (32, 9, 'Potatoes', 2.0, '', 'halved', 'potato'),
+  (32, 10, 'Sugar', 1.0, 'tsp', '', NULL),
+  (32, 11, 'Green cardamom', 4.0, '', '', 'elaichi'),
+  (32, 12, 'Cloves', 4.0, '', '', 'laung'),
+  (32, 13, 'Cinnamon stick', 1.0, 'inch', '', 'cinnamon'),
+  (32, 14, 'Garam masala', 1.0, 'tsp', '', NULL),
+  (32, 15, 'Salt', 1.5, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (32, 1, 'Mix mutton with curd, ginger-garlic paste, turmeric, chilli, cumin, salt and 1 tbsp mustard oil. Marinate.', NULL),
+  (32, 2, 'Heat the remaining mustard oil until it smokes. Fry the potatoes until golden and set aside.', 360),
+  (32, 3, 'Add sugar, then cardamom, cloves and cinnamon. When the sugar caramelises, add the onions and fry until deep brown.', 900),
+  (32, 4, 'Add the mutton with its marinade. Cook on medium-high, stirring and scraping, until the masala turns dark and oil separates. This is the ''kosha''.', 1800),
+  (32, 5, 'Add the potatoes and 1 cup hot water. Cover and cook on low until the mutton is tender (or 5–6 whistles in a pressure cooker).', 2400),
+  (32, 6, 'Uncover and cook off excess liquid until the gravy is thick and clinging. Sprinkle garam masala.', 300);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (33, 'mishti-doi', 'Mishti Doi', 'मिष्टी दोई', 'East', 'Bengali', 'sweet', 'veg', 0, 'gluten-free,jain,durga-puja,no-onion-garlic', 10, 40, 6, '#B86B2E', 'Caramel-sweet set yoghurt from Bengal, made with reduced milk and traditionally set in clay pots.', 'Allow 8–10 hours to set in a warm place, then 2 hours to chill.', 'Serve chilled in small clay bhaar or bowls. It firms up more after a night in the fridge.', 'Jaggery version (nolen gur): stir in ½ cup date-palm jaggery once the milk is warm instead of the caramel.
+No warm spot in winter? Set it in an oven with only the light on.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (33, 1, 'Full-fat milk', 1.0, 'l', '', 'full cream milk'),
+  (33, 2, 'Sugar', 0.5, 'cup', 'for caramel', NULL),
+  (33, 3, 'Curd (dahi)', 2.0, 'tbsp', 'starter, at room temperature', 'curd'),
+  (33, 4, 'Cardamom powder', 0.25, 'tsp', 'optional', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (33, 1, 'Simmer the milk, stirring often, until it reduces by about a third.', 1500),
+  (33, 2, 'Meanwhile melt the sugar in a heavy pan without stirring until it turns deep amber. Pour in ½ cup of the hot milk carefully (it will splutter) and stir until smooth.', 360),
+  (33, 3, 'Stir the caramel into the reduced milk with the cardamom. Cool until just warm to the touch (about 40°C).', NULL),
+  (33, 4, 'Whisk the starter curd smooth, mix into the milk and pour into clay pots or bowls.', NULL),
+  (33, 5, 'Cover and leave in a warm spot undisturbed until set, then chill.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (34, 'litti-chokha', 'Litti Chokha', 'लिट्टी चोखा', 'East', 'Bihari', 'main', 'veg', 2, '', 30, 40, 4, '#8A5A2B', 'Bihar''s wheat dough balls stuffed with spiced roasted gram (sattu), baked and dipped in ghee, with smoky mashed brinjal, potato and tomato chokha.', NULL, 'Break the litti open, pour a little ghee inside and eat with the chokha and a raw onion-chilli side.', 'No oven: cook the litti covered in an appe pan on low, turning often, or deep-fry them.
+Sattu is sold as ''chana sattu''; you can also dry-roast besan until nutty.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (34, 1, 'Whole wheat flour (atta)', 2.0, 'cup', '', 'atta'),
+  (34, 2, 'Ajwain (carom seeds)', 0.5, 'tsp', '', 'ajwain'),
+  (34, 3, 'Sattu', 1.0, 'cup', 'roasted gram flour', 'sattu'),
+  (34, 4, 'Mustard oil', 2.0, 'tbsp', 'for the filling', NULL),
+  (34, 5, 'Lemon juice', 1.0, 'tbsp', '', 'lemon'),
+  (34, 6, 'Pickle masala', 1.0, 'tbsp', 'from mango pickle, optional', 'mango pickle'),
+  (34, 7, 'Ginger', 1.0, 'inch', 'grated', NULL),
+  (34, 8, 'Garlic', 6.0, 'cloves', 'for the chokha', 'garlic'),
+  (34, 9, 'Green chillies', 3.0, '', 'chopped', 'green chilli'),
+  (34, 10, 'Brinjal (baingan)', 1.0, '', 'large, for roasting', 'brinjal bharta'),
+  (34, 11, 'Potatoes', 2.0, '', 'boiled', 'potato'),
+  (34, 12, 'Tomatoes', 2.0, '', '', 'tomato'),
+  (34, 13, 'Coriander leaves', 3.0, 'tbsp', 'chopped', 'coriander leaves'),
+  (34, 14, 'Ghee', 4.0, 'tbsp', 'melted, for dipping', NULL),
+  (34, 15, 'Salt', 1.5, 'tsp', 'divided', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (34, 1, 'Knead the atta with ajwain, a pinch of salt, 1 tbsp ghee and water into a firm dough. Rest it 15 minutes.', NULL),
+  (34, 2, 'Mix sattu with mustard oil, lemon juice, pickle masala, ginger, half the chillies, coriander, salt and 2–3 tbsp water. It should hold when pressed.', NULL),
+  (34, 3, 'Roast the brinjal and tomatoes directly over a flame until charred and soft. Cool, peel and mash with the potatoes, chopped garlic, remaining chillies, salt and 1 tsp mustard oil.', 900),
+  (34, 4, 'Make 8 dough balls, cup each, fill with sattu mixture and seal into a ball.', NULL),
+  (34, 5, 'Bake at 200°C (or in an air fryer at 180°C), turning once, until firm with brown spots.', 1500),
+  (34, 6, 'Crack each litti slightly and dip in melted ghee.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (35, 'dalma', 'Dalma', 'डालमा', 'East', 'Odia', 'main', 'veg', 1, 'vegan,gluten-free,no-onion-garlic', 15, 30, 4, '#C08A2F', 'Odisha''s everyday toor dal cooked with chunky vegetables and finished with roasted cumin-chilli powder: comforting, temple-kitchen food.', NULL, 'Serve with steamed rice and a squeeze of lime. Sprinkle grated coconut on top if you have it.', 'Vegan as written with oil; temple dalma uses ghee.
+Jain: leave out the ginger; papaya, pumpkin, raw banana and brinjal are all fine.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (35, 1, 'Toor dal', 0.75, 'cup', 'rinsed', 'toor dal'),
+  (35, 2, 'Mixed vegetables', 2.0, 'cup', 'raw papaya, pumpkin, raw banana, brinjal, cubed', 'mixed vegetables'),
+  (35, 3, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (35, 4, 'Ginger', 1.0, 'inch', 'grated', NULL),
+  (35, 5, 'Salt', 1.25, 'tsp', '', NULL),
+  (35, 6, 'Oil', 2.0, 'tbsp', 'or ghee', NULL),
+  (35, 7, 'Panch phoron', 1.0, 'tsp', '', 'panch phoron'),
+  (35, 8, 'Dried red chillies', 2.0, '', '', 'dry red chilli'),
+  (35, 9, 'Bay leaves', 2.0, '', '', 'bay leaf'),
+  (35, 10, 'Cumin seeds', 1.0, 'tsp', 'for roasted powder', 'jeera'),
+  (35, 11, 'Grated coconut', 2.0, 'tbsp', 'optional', 'grated coconut');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (35, 1, 'Pressure cook the dal with turmeric, ginger and 2½ cups water for 2 whistles.', 600),
+  (35, 2, 'Dry-roast the cumin with 1 red chilli until dark and fragrant; grind to a powder.', 120),
+  (35, 3, 'Add the vegetables and salt to the dal with ½ cup water. Simmer until the vegetables are soft.', 720),
+  (35, 4, 'Heat oil, crackle panch phoron, the other red chilli and bay leaves. Pour over the dal.', 60),
+  (35, 5, 'Stir in the roasted cumin-chilli powder and coconut. Simmer 2 minutes.', 120);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (36, 'sandesh', 'Sandesh', 'संदेश', 'East', 'Bengali', 'sweet', 'veg', 0, 'gluten-free,jain,diwali,durga-puja,no-onion-garlic', 30, 15, 6, '#E8D3A2', 'Soft, fudgy Bengali sweet of fresh chhena cooked briefly with sugar and cardamom, pressed into rounds.', NULL, 'Top each piece with a pistachio sliver or a strand of saffron. Keep refrigerated and eat within 2 days.', 'Nolen gurer sandesh: replace the sugar with 4 tbsp grated date-palm jaggery.
+If the mixture turns crumbly, knead in 1 tsp warm milk.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (36, 1, 'Full-fat cow''s milk', 1.0, 'l', '', 'cow milk'),
+  (36, 2, 'Lemon juice', 3.0, 'tbsp', 'mixed with 3 tbsp water', 'lemon'),
+  (36, 3, 'Powdered sugar', 0.25, 'cup', '', 'powdered sugar'),
+  (36, 4, 'Cardamom powder', 0.25, 'tsp', '', NULL),
+  (36, 5, 'Pistachios', 1.0, 'tbsp', 'slivered', 'pistachio');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (36, 1, 'Bring the milk to a boil, turn off the heat and wait 1 minute. Add the lemon water slowly, stirring, until the whey turns clear green.', 300),
+  (36, 2, 'Strain through muslin, rinse under cold water and squeeze. Hang for 30 minutes.', NULL),
+  (36, 3, 'Knead the chhena with the heel of your hand until smooth and greasy.', 300),
+  (36, 4, 'Cook it with the sugar on low, stirring constantly, until it just leaves the pan sides. Don''t overcook or it turns grainy.', 360),
+  (36, 5, 'Cool slightly, mix in cardamom and shape into 12 rounds. Press a pistachio sliver on each.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (37, 'luchi', 'Luchi', 'लूची', 'East', 'Bengali', 'bread', 'veg', 0, 'vegan,jain,no-onion-garlic', 20, 15, 4, '#F1D9A0', 'Bengal''s puffed, pale-gold fried bread made from maida, the partner for cholar dal, aloo dum and kosha mangsho.', NULL, 'Serve straight from the kadai while they''re puffed, with cholar dal, aloo dum or kosha mangsho.', 'Half atta, half maida makes a more forgiving dough.
+Dusting with dry flour burns in the oil; use oil on the rolling pin instead.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (37, 1, 'Maida (all-purpose flour)', 2.0, 'cup', '', 'maida'),
+  (37, 2, 'Oil', 2.0, 'tbsp', 'for the dough (moyan)', NULL),
+  (37, 3, 'Salt', 0.5, 'tsp', '', NULL),
+  (37, 4, 'Sugar', 0.5, 'tsp', '', NULL),
+  (37, 5, 'Water', 0.66, 'cup', 'about', NULL),
+  (37, 6, 'Oil', 2.0, 'cup', 'for frying', 'refined oil');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (37, 1, 'Rub the oil into the flour with salt and sugar until it holds when pressed.', NULL),
+  (37, 2, 'Add water little by little and knead to a smooth, firm dough. Cover and rest.', 900),
+  (37, 3, 'Divide into 16 balls. Roll each into a 4-inch circle, smearing a drop of oil on the rolling pin instead of dusting flour.', NULL),
+  (37, 4, 'Heat the oil until a pinch of dough rises at once. Slide in a luchi, press gently with a slotted spoon so it puffs, flip and fry a few seconds more. Keep them pale.', 600);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (38, 'begun-bhaja', 'Begun Bhaja', 'बेगुन भाजा', 'East', 'Bengali', 'side', 'veg', 1, 'vegan,gluten-free,jain,no-onion-garlic', 10, 15, 4, '#4B2C5E', 'Thick brinjal slices rubbed with turmeric, chilli and salt and pan-fried in mustard oil until creamy inside and crisp outside.', NULL, 'Eat with dal and rice as the first course of a Bengali meal.', 'Add 1 tbsp rice flour to the rub for an extra-crisp crust.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (38, 1, 'Brinjal (baingan)', 1.0, '', 'large round, cut in ½-inch slices', 'bharta brinjal'),
+  (38, 2, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (38, 3, 'Kashmiri red chilli powder', 1.0, 'tsp', '', NULL),
+  (38, 4, 'Salt', 1.0, 'tsp', '', NULL),
+  (38, 5, 'Sugar', 0.5, 'tsp', '', NULL),
+  (38, 6, 'Mustard oil', 4.0, 'tbsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (38, 1, 'Rub the brinjal slices with turmeric, chilli, salt and sugar. Rest 10 minutes.', NULL),
+  (38, 2, 'Heat mustard oil in a flat pan until it smokes, then lower to medium.', NULL),
+  (38, 3, 'Fry the slices in one layer, covered, until golden underneath.', 300),
+  (38, 4, 'Flip and fry the other side uncovered until soft right through.', 300);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (39, 'masor-tenga', 'Masor Tenga (Assamese Sour Fish Curry)', 'मासोर टेंगा', 'North-East', 'Assamese', 'main', 'non-veg', 1, 'gluten-free', 15, 25, 4, '#C8452F', 'Light, tangy Assamese fish curry soured with tomatoes and lemon, tempered with fenugreek in mustard oil. Summer food.', NULL, 'Serve with plain rice. It is thin by design, closer to a broth than a gravy.', 'The traditional sourness comes from outenga (elephant apple) or thekera; add either with the tomatoes if you find them.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (39, 1, 'Fish steaks', 500.0, 'g', 'rohu or any river fish', 'rohu fish'),
+  (39, 2, 'Turmeric powder', 1.0, 'tsp', 'divided', NULL),
+  (39, 3, 'Salt', 1.5, 'tsp', 'divided', NULL),
+  (39, 4, 'Mustard oil', 4.0, 'tbsp', '', NULL),
+  (39, 5, 'Fenugreek seeds (methi)', 0.5, 'tsp', '', 'methi seeds'),
+  (39, 6, 'Tomatoes', 3.0, '', 'chopped', 'tomato'),
+  (39, 7, 'Green chillies', 3.0, '', 'slit', 'green chilli'),
+  (39, 8, 'Ginger paste', 1.0, 'tsp', '', 'ginger'),
+  (39, 9, 'Water', 2.0, 'cup', 'hot', NULL),
+  (39, 10, 'Lemon juice', 1.0, 'tbsp', '', 'lemon'),
+  (39, 11, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (39, 1, 'Rub the fish with ½ tsp turmeric and ½ tsp salt. Fry in smoking mustard oil until lightly golden. Set aside.', 360),
+  (39, 2, 'In the same oil, crackle the fenugreek seeds until dark brown.', 60),
+  (39, 3, 'Add tomatoes, green chillies, ginger, the rest of the turmeric and salt. Cook until the tomatoes are completely mushy; mash them.', 480),
+  (39, 4, 'Pour in the hot water and bring to a boil. Add the fish and simmer gently.', 480),
+  (39, 5, 'Turn off the heat, stir in lemon juice and coriander.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (40, 'chicken-thukpa', 'Chicken Thukpa', 'चिकन थुकपा', 'North-East', 'Sikkimese / Tibetan', 'main', 'non-veg', 1, '', 15, 30, 4, '#C27C2C', 'A big bowl of Himalayan noodle soup with chicken, vegetables, garlic, ginger and a hit of chilli and lemon. Comfort food from Sikkim to Ladakh.', NULL, 'Ladle over noodles in deep bowls; top with spring onion and coriander, and pass chilli sauce and lemon wedges.', 'Vegetarian: use 200 g tofu or mushrooms and vegetable stock.
+Gluten-free: rice noodles and tamari instead of wheat noodles and soy sauce.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (40, 1, 'Boneless chicken', 300.0, 'g', 'thin strips', 'boneless chicken'),
+  (40, 2, 'Egg noodles', 200.0, 'g', 'or wheat noodles', 'hakka noodles'),
+  (40, 3, 'Oil', 2.0, 'tbsp', '', NULL),
+  (40, 4, 'Onion', 1.0, '', 'sliced', 'onion'),
+  (40, 5, 'Garlic', 4.0, 'cloves', 'chopped', 'garlic'),
+  (40, 6, 'Ginger', 1.0, 'inch', 'chopped', NULL),
+  (40, 7, 'Tomatoes', 2.0, '', 'chopped', 'tomato'),
+  (40, 8, 'Carrot', 1.0, '', 'julienned', 'carrot'),
+  (40, 9, 'Cabbage', 1.0, 'cup', 'shredded', 'cabbage'),
+  (40, 10, 'Soy sauce', 1.0, 'tbsp', '', NULL),
+  (40, 11, 'Red chilli flakes', 1.0, 'tsp', 'or 1 tsp chilli paste', 'chilli flakes'),
+  (40, 12, 'Black pepper', 0.5, 'tsp', 'crushed', 'black pepper powder'),
+  (40, 13, 'Chicken stock', 6.0, 'cup', 'or water', 'chicken stock'),
+  (40, 14, 'Salt', 1.0, 'tsp', 'or to taste', NULL),
+  (40, 15, 'Spring onion', 3.0, 'tbsp', 'chopped', 'spring onion'),
+  (40, 16, 'Lemon', 1.0, '', 'in wedges', 'lemon');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (40, 1, 'Cook the noodles until just tender, rinse in cold water and divide into bowls.', 300),
+  (40, 2, 'Heat oil, fry onion, garlic and ginger until soft.', 180),
+  (40, 3, 'Add the tomatoes and cook until they break down.', 240),
+  (40, 4, 'Add chicken and stir-fry until it turns white.', 180),
+  (40, 5, 'Pour in the stock with soy sauce, chilli, pepper and salt. Simmer.', 600),
+  (40, 6, 'Add carrot and cabbage for the last few minutes so they keep a bite.', 180),
+  (40, 7, 'Ladle the hot soup over the noodles, top with spring onion and serve with lemon.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (41, 'aloo-pitika', 'Aloo Pitika', 'आलू पिटिका', 'North-East', 'Assamese', 'side', 'veg', 2, 'vegan,gluten-free', 5, 20, 3, '#E1C16E', 'Assam''s rustic mashed potato with raw mustard oil, onion, green chilli and coriander. Three minutes of work once the potatoes are boiled.', NULL, 'Shape into a mound and serve with rice and dal. A roasted dry red chilli crumbled on top adds smokiness.', 'Pitika variations: mash roasted brinjal or tomato the same way.
+Raw mustard oil is pungent; use 1 tbsp if you are new to it.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (41, 1, 'Potatoes', 3.0, '', 'boiled and peeled', 'potato'),
+  (41, 2, 'Onion', 1.0, '', 'small, finely chopped', 'onion'),
+  (41, 3, 'Green chillies', 2.0, '', 'finely chopped', 'green chilli'),
+  (41, 4, 'Mustard oil', 2.0, 'tbsp', 'raw', NULL),
+  (41, 5, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves'),
+  (41, 6, 'Salt', 0.75, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (41, 1, 'Boil the potatoes until fully tender.', 900),
+  (41, 2, 'Mash the warm potatoes with salt and mustard oil.', NULL),
+  (41, 3, 'Mix in onion, green chilli and coriander with your hand. Taste for salt.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (42, 'naga-pork-with-bamboo-shoot', 'Naga Pork with Bamboo Shoot', 'नागा पोर्क बांस करील', 'North-East', 'Naga', 'main', 'non-veg', 3, 'gluten-free', 15, 60, 4, '#7A3B1E', 'Nagaland''s smoky, fiery pork cooked dry with fermented bamboo shoot, ginger, garlic and king chilli (raja mircha).', NULL, 'Serve with sticky or plain rice and a simple boiled-greens side. Warn guests about the raja mircha.', 'Smoked pork is traditional; if you have it, skip browning and cook it through the same way.
+Use gloves with raja mircha; it is one of the hottest chillies in the world.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (42, 1, 'Pork', 750.0, 'g', 'belly or shoulder, with fat, cubed', 'pork'),
+  (42, 2, 'Fermented bamboo shoot', 0.5, 'cup', 'rinsed', 'bamboo shoot'),
+  (42, 3, 'Ginger', 2.0, 'inch', 'crushed', NULL),
+  (42, 4, 'Garlic', 8.0, 'cloves', 'crushed', 'garlic'),
+  (42, 5, 'Raja mircha (king chilli)', 1.0, '', 'or 4 dried red chillies', 'king chilli'),
+  (42, 6, 'Tomatoes', 2.0, '', 'chopped', 'tomato'),
+  (42, 7, 'Turmeric powder', 1.0, 'tsp', 'optional', NULL),
+  (42, 8, 'Salt', 1.5, 'tsp', '', NULL),
+  (42, 9, 'Water', 1.0, 'cup', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (42, 1, 'Put the pork in a heavy pot with salt and turmeric. Cook covered on medium so it releases its own fat.', 900),
+  (42, 2, 'Add ginger, garlic and the chilli (pierced, for less heat; crushed, for more). Stir well.', 120),
+  (42, 3, 'Add the bamboo shoot, tomatoes and water. Cover and cook on low until the pork is tender.', 2400),
+  (42, 4, 'Uncover and cook until almost dry, with the pork glazed in its fat.', 300);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (43, 'jadoh', 'Jadoh', 'जादोह', 'North-East', 'Khasi (Meghalaya)', 'rice', 'non-veg', 1, 'gluten-free', 15, 40, 4, '#8C4A2F', 'Meghalaya''s Khasi rice cooked with pork, ginger, onion, black pepper and turmeric, the grains stained golden and full of meaty flavour.', NULL, 'Serve hot with a bowl of clear pork broth or a sharp chilli-tomato chutney.', 'Chicken jadoh: use bone-in chicken pieces and brown them the same way.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (43, 1, 'Short-grain rice', 1.5, 'cup', 'or sona masuri, washed and soaked 20 minutes', 'sona masoori rice'),
+  (43, 2, 'Pork', 400.0, 'g', 'with some fat, small cubes', 'pork'),
+  (43, 3, 'Onion', 1.0, '', 'finely chopped', 'onion'),
+  (43, 4, 'Ginger', 2.0, 'inch', 'finely chopped', NULL),
+  (43, 5, 'Garlic', 4.0, 'cloves', 'finely chopped', 'garlic'),
+  (43, 6, 'Turmeric powder', 1.0, 'tsp', '', NULL),
+  (43, 7, 'Black pepper', 1.0, 'tsp', 'crushed', 'black pepper'),
+  (43, 8, 'Bay leaves', 2.0, '', '', 'bay leaf'),
+  (43, 9, 'Salt', 1.5, 'tsp', '', NULL),
+  (43, 10, 'Oil', 2.0, 'tbsp', '', NULL),
+  (43, 11, 'Water', 3.0, 'cup', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (43, 1, 'Heat oil and brown the pork well so the fat renders.', 600),
+  (43, 2, 'Add onion, ginger, garlic and bay leaves; fry until golden.', 300),
+  (43, 3, 'Add turmeric, pepper and salt, then the drained rice. Stir to coat every grain.', 120),
+  (43, 4, 'Pour in the water, bring to a boil, then cover and cook on the lowest heat until the rice is done.', 1080),
+  (43, 5, 'Rest 5 minutes, covered, then fluff.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (44, 'idli', 'Idli', 'इडली', 'South', 'Tamil', 'breakfast', 'veg', 0, 'vegan,gluten-free,jain,no-onion-garlic', 30, 15, 4, '#F3EEDF', 'Soft, steamed rice-and-urad cakes from a naturally fermented batter. The South Indian breakfast staple.', 'Soak rice and dal for 6 hours, grind, then ferment the batter 8–12 hours overnight.', 'Serve hot with sambar and coconut chutney, or with idli podi mixed into a little sesame oil.', 'No idli rice: use 1½ cups regular rice plus ½ cup thick poha, soaked together.
+Batter flat? It was too cold; in winter add a pinch of sugar and ferment in an oven with the light on.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (44, 1, 'Idli rice', 2.0, 'cup', 'or parboiled rice, soaked 6 hours', 'idli rice'),
+  (44, 2, 'Urad dal', 0.5, 'cup', 'whole white, soaked 6 hours', 'urad dal'),
+  (44, 3, 'Fenugreek seeds (methi)', 0.25, 'tsp', 'soaked with the dal', 'methi seeds'),
+  (44, 4, 'Salt', 1.5, 'tsp', 'non-iodised if possible', 'rock salt'),
+  (44, 5, 'Oil', 1.0, 'tsp', 'to grease the moulds', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (44, 1, 'Grind the urad dal and fenugreek with ice-cold water to a light, fluffy batter.', 600),
+  (44, 2, 'Grind the rice separately to a slightly coarse batter, like fine semolina.', 600),
+  (44, 3, 'Mix both with salt by hand and leave covered in a warm place until it doubles and smells pleasantly sour.', NULL),
+  (44, 4, 'Stir gently, pour into greased idli moulds and steam on medium-high.', 600),
+  (44, 5, 'Rest 2 minutes off the heat, then scoop out with a wet spoon.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (45, 'coconut-chutney', 'Coconut Chutney', 'नारियल चटनी', 'South', 'South Indian', 'side', 'veg', 1, 'vegan,gluten-free,jain,no-onion-garlic', 10, 3, 4, '#EDEBDF', 'Fresh coconut ground with roasted chana and green chilli, tempered with mustard seeds and curry leaves. The partner for idli, dosa and vada.', NULL, 'Make it fresh; it keeps a day in the fridge. Loosen with a spoon of water before serving.', 'Add ½ inch ginger or a small onion when grinding if you''re not cooking Jain.
+Frozen grated coconut works; thaw it in warm water first.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (45, 1, 'Fresh grated coconut', 1.0, 'cup', '', 'fresh coconut'),
+  (45, 2, 'Roasted chana dal (dalia)', 2.0, 'tbsp', '', 'roasted chana'),
+  (45, 3, 'Green chillies', 2.0, '', '', 'green chilli'),
+  (45, 4, 'Salt', 0.5, 'tsp', '', NULL),
+  (45, 5, 'Water', 0.5, 'cup', '', NULL),
+  (45, 6, 'Coconut oil', 1.0, 'tbsp', '', NULL),
+  (45, 7, 'Mustard seeds', 0.5, 'tsp', '', NULL),
+  (45, 8, 'Urad dal', 0.5, 'tsp', '', 'urad dal'),
+  (45, 9, 'Curry leaves', 1.0, 'sprig', '', NULL),
+  (45, 10, 'Dried red chilli', 1.0, '', '', 'dry red chilli');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (45, 1, 'Grind coconut, roasted chana, green chillies and salt with the water to a smooth paste.', 120),
+  (45, 2, 'Heat coconut oil, crackle mustard seeds, add urad dal, red chilli and curry leaves.', 60),
+  (45, 3, 'Pour the tempering over the chutney and stir.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (46, 'medu-vada', 'Medu Vada', 'मेदु वड़ा', 'South', 'South Indian', 'breakfast', 'veg', 1, 'vegan,gluten-free', 20, 25, 4, '#C98B3A', 'Crisp, golden urad dal doughnuts with a soft, airy inside, flecked with pepper, ginger and curry leaves.', 'Soak the urad dal for 4 hours.', 'Serve immediately with coconut chutney and sambar. Soak in sambar for sambar vada.', 'Hard to shape? Pipe the batter onto a wet plastic sheet, then slide it into the oil.
+Fry in batches of 3–4 so the oil stays hot; crowded vadas soak up oil.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (46, 1, 'Urad dal', 1.0, 'cup', 'whole white, soaked 4 hours', 'urad dal'),
+  (46, 2, 'Salt', 1.0, 'tsp', '', NULL),
+  (46, 3, 'Black peppercorns', 1.0, 'tsp', 'crushed', 'black pepper'),
+  (46, 4, 'Ginger', 1.0, 'inch', 'finely chopped', NULL),
+  (46, 5, 'Green chillies', 2.0, '', 'finely chopped', 'green chilli'),
+  (46, 6, 'Curry leaves', 1.0, 'sprig', 'chopped', NULL),
+  (46, 7, 'Coconut', 2.0, 'tbsp', 'small bits, optional', 'fresh coconut'),
+  (46, 8, 'Oil', 2.0, 'cup', 'for frying', 'refined oil');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (46, 1, 'Drain the dal well and grind with only a few spoons of ice water to a thick, fluffy batter.', 600),
+  (46, 2, 'Beat the batter by hand for 3 minutes to add air. A drop should float in water.', 180),
+  (46, 3, 'Mix in salt, pepper, ginger, chillies, curry leaves and coconut.', NULL),
+  (46, 4, 'With wet hands, shape a ball, flatten and poke a hole in the middle. Slide into medium-hot oil.', NULL),
+  (46, 5, 'Fry, turning, until deep golden and crisp.', 240);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (47, 'tomato-rasam', 'Tomato Rasam', 'टमाटर रसम', 'South', 'Tamil', 'main', 'veg', 2, 'vegan,gluten-free', 10, 20, 4, '#B3261E', 'A thin, peppery, tangy Tamil soup of tomato, tamarind, garlic and freshly crushed rasam spices. Good for colds and a must with rice.', NULL, 'Pour over hot rice with a spoon of ghee, or sip from a glass. Never let it boil hard after the spices go in.', 'Add ½ cup cooked, mashed toor dal with the water for a fuller paruppu rasam.
+Jain: skip the garlic and add a pinch of hing (choose gluten-free hing if needed).');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (47, 1, 'Tomatoes', 3.0, '', 'ripe, chopped', 'tomato'),
+  (47, 2, 'Tamarind', 1.0, 'tbsp', 'lemon-size, soaked in 1 cup warm water', 'tamarind'),
+  (47, 3, 'Black peppercorns', 1.0, 'tsp', '', 'black pepper'),
+  (47, 4, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (47, 5, 'Garlic', 4.0, 'cloves', '', 'garlic'),
+  (47, 6, 'Turmeric powder', 0.25, 'tsp', '', NULL),
+  (47, 7, 'Rasam powder', 1.0, 'tsp', 'optional', 'rasam powder'),
+  (47, 8, 'Salt', 1.25, 'tsp', '', NULL),
+  (47, 9, 'Water', 3.0, 'cup', '', NULL),
+  (47, 10, 'Oil', 1.0, 'tbsp', 'or ghee', NULL),
+  (47, 11, 'Mustard seeds', 1.0, 'tsp', '', NULL),
+  (47, 12, 'Curry leaves', 1.0, 'sprig', '', NULL),
+  (47, 13, 'Dried red chilli', 1.0, '', '', 'dry red chilli'),
+  (47, 14, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (47, 1, 'Coarsely crush pepper, cumin and garlic in a mortar.', NULL),
+  (47, 2, 'Simmer tomatoes with tamarind water, turmeric, salt and 2 cups water until the tomatoes are soft.', 600),
+  (47, 3, 'Add the crushed spices, rasam powder and 1 more cup water. Heat until it froths up, then turn it off; don''t boil.', 240),
+  (47, 4, 'Temper mustard seeds, red chilli and curry leaves in oil and pour over. Add coriander.', 60);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (48, 'avial', 'Avial', 'अवियल', 'South', 'Kerala', 'main', 'veg', 1, 'gluten-free,no-onion-garlic,onam', 20, 20, 4, '#C7C27A', 'Kerala''s mixed vegetables in a thick coconut-cumin-chilli paste with curd, finished with raw coconut oil and curry leaves. A must on the Onam sadya.', NULL, 'Serve with rice and sambar, or as part of a sadya on a banana leaf.', 'Vegan: use 2 tbsp tamarind pulp or a few raw mango slices instead of curd for the sourness.
+Jain: leave out yam and carrot and use more ash gourd, drumstick and raw banana.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (48, 1, 'Mixed vegetables', 4.0, 'cup', 'drumstick, raw banana, yam, carrot, beans, ash gourd, in 2-inch batons', 'mixed vegetables'),
+  (48, 2, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (48, 3, 'Salt', 1.25, 'tsp', '', NULL),
+  (48, 4, 'Fresh grated coconut', 1.0, 'cup', '', 'fresh coconut'),
+  (48, 5, 'Green chillies', 3.0, '', '', 'green chilli'),
+  (48, 6, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (48, 7, 'Curd (dahi)', 0.5, 'cup', 'slightly sour, whisked', 'curd'),
+  (48, 8, 'Coconut oil', 2.0, 'tbsp', '', NULL),
+  (48, 9, 'Curry leaves', 2.0, 'sprig', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (48, 1, 'Cook the vegetables with turmeric, salt and ½ cup water, covered, until just tender. Add harder ones first.', 720),
+  (48, 2, 'Coarsely grind coconut, green chillies and cumin with 2 tbsp water. Don''t make it smooth.', 60),
+  (48, 3, 'Add the coconut paste to the vegetables and cook until the raw smell goes.', 240),
+  (48, 4, 'Off the heat, stir in the curd gently so the vegetables don''t break.', NULL),
+  (48, 5, 'Top with raw coconut oil and crushed curry leaves. Cover for 5 minutes before serving.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (49, 'kerala-vegetable-stew', 'Kerala Vegetable Stew', 'केरल वेजिटेबल स्टू', 'South', 'Kerala', 'main', 'veg', 1, 'vegan,gluten-free', 15, 20, 4, '#EEE3C2', 'A gentle, ivory-white stew of potatoes, carrots and peas in coconut milk with whole spices, green chilli and ginger.', NULL, 'Serve with hot appam or idiyappam. Top with a spoon of thick coconut milk and curry leaves.', 'Use 1 tin (400 ml) of coconut milk: dilute half for the thin milk and keep half thick.
+Add 250 g chicken pieces with the onion for the chicken stew version.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (49, 1, 'Potatoes', 2.0, '', 'cubed', 'potato'),
+  (49, 2, 'Carrot', 1.0, '', 'cubed', 'carrot'),
+  (49, 3, 'Green peas', 0.5, 'cup', '', 'green peas'),
+  (49, 4, 'French beans', 10.0, '', 'cut in 1-inch pieces', 'beans'),
+  (49, 5, 'Onion', 1.0, '', 'sliced', 'onion'),
+  (49, 6, 'Ginger', 1.0, 'inch', 'julienned', NULL),
+  (49, 7, 'Green chillies', 3.0, '', 'slit', 'green chilli'),
+  (49, 8, 'Coconut oil', 2.0, 'tbsp', '', NULL),
+  (49, 9, 'Cinnamon stick', 1.0, 'inch', '', 'cinnamon'),
+  (49, 10, 'Cloves', 4.0, '', '', 'laung'),
+  (49, 11, 'Green cardamom', 3.0, '', '', 'elaichi'),
+  (49, 12, 'Black peppercorns', 1.0, 'tsp', '', 'black pepper'),
+  (49, 13, 'Thin coconut milk', 2.0, 'cup', '', 'coconut milk'),
+  (49, 14, 'Thick coconut milk', 1.0, 'cup', '', 'coconut milk'),
+  (49, 15, 'Curry leaves', 1.0, 'sprig', '', NULL),
+  (49, 16, 'Salt', 1.0, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (49, 1, 'Heat coconut oil, add cinnamon, cloves, cardamom and pepper.', 60),
+  (49, 2, 'Add onion, ginger and green chillies. Cook until soft but not brown.', 180),
+  (49, 3, 'Add vegetables, salt and thin coconut milk. Cover and simmer until tender.', 720),
+  (49, 4, 'Lower the heat, pour in the thick coconut milk and curry leaves. Warm through without boiling.', 180);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (50, 'appam', 'Appam', 'अप्पम', 'South', 'Kerala', 'breakfast', 'veg', 0, 'vegan,gluten-free,no-onion-garlic', 20, 20, 4, '#F5EBD3', 'Lacy, bowl-shaped Kerala rice pancakes with crisp edges and a soft, spongy middle, from a fermented rice-coconut batter.', 'Soak the rice 5 hours; ferment the ground batter 8–10 hours.', 'Serve hot with vegetable stew, egg roast or sweetened coconut milk.', 'No yeast: add ½ cup toddy or 2 tbsp of a previous batch of batter.
+No appachatti: a small non-stick kadai with a lid works.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (50, 1, 'Raw rice', 2.0, 'cup', 'sona masuri or ponni, soaked 5 hours', 'raw rice'),
+  (50, 2, 'Fresh grated coconut', 1.0, 'cup', '', 'fresh coconut'),
+  (50, 3, 'Cooked rice', 0.5, 'cup', '', NULL),
+  (50, 4, 'Sugar', 2.0, 'tbsp', '', NULL),
+  (50, 5, 'Instant yeast', 0.5, 'tsp', '', 'instant yeast'),
+  (50, 6, 'Salt', 1.0, 'tsp', '', NULL),
+  (50, 7, 'Water', 1.5, 'cup', 'about', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (50, 1, 'Grind the soaked rice, coconut and cooked rice with water to a smooth, pourable batter.', 600),
+  (50, 2, 'Mix in sugar and yeast. Cover and ferment until bubbly and doubled.', NULL),
+  (50, 3, 'Stir in salt. Thin with water to a pancake-batter consistency.', NULL),
+  (50, 4, 'Heat an appachatti (small wok). Pour a ladle, lift and swirl to coat the sides, leaving the centre thick.', NULL),
+  (50, 5, 'Cover and cook on medium until the centre is set and the edges are golden.', 120);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (51, 'kerala-egg-roast', 'Kerala Egg Roast', 'केरल अंडा रोस्ट', 'South', 'Kerala', 'main', 'non-veg', 2, 'gluten-free', 10, 30, 4, '#9C3A1C', 'Boiled eggs in a dark, thick onion-tomato masala cooked slowly in coconut oil with fennel and curry leaves.', NULL, 'Serve with appam, parotta or ghee rice.', 'Add 1 cubed boiled potato with the eggs to stretch it for more people.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (51, 1, 'Eggs', 6.0, '', 'hard-boiled and peeled', 'eggs'),
+  (51, 2, 'Coconut oil', 3.0, 'tbsp', '', NULL),
+  (51, 3, 'Fennel seeds (saunf)', 0.5, 'tsp', '', 'saunf'),
+  (51, 4, 'Onions', 3.0, '', 'thinly sliced', 'onion'),
+  (51, 5, 'Ginger-garlic paste', 1.0, 'tbsp', '', NULL),
+  (51, 6, 'Green chillies', 2.0, '', 'slit', 'green chilli'),
+  (51, 7, 'Curry leaves', 2.0, 'sprig', '', NULL),
+  (51, 8, 'Tomatoes', 2.0, '', 'chopped', 'tomato'),
+  (51, 9, 'Kashmiri red chilli powder', 2.0, 'tsp', '', NULL),
+  (51, 10, 'Coriander powder', 1.5, 'tsp', '', NULL),
+  (51, 11, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (51, 12, 'Garam masala', 0.5, 'tsp', '', NULL),
+  (51, 13, 'Salt', 1.0, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (51, 1, 'Score the boiled eggs lightly so the masala gets in.', NULL),
+  (51, 2, 'Heat coconut oil, crackle fennel, then cook the onions with a pinch of salt until deep golden.', 900),
+  (51, 3, 'Add ginger-garlic paste, green chillies and curry leaves; fry 2 minutes.', 120),
+  (51, 4, 'Add the spice powders and fry for a few seconds, then the tomatoes. Cook until jammy and the oil separates.', 480),
+  (51, 5, 'Add the eggs and ¼ cup water. Toss and roast on low until the masala coats them.', 300);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (52, 'ven-pongal', 'Ven Pongal', 'वेन पोंगल', 'South', 'Tamil', 'breakfast', 'veg', 1, 'gluten-free,pongal', 10, 25, 4, '#E9D48A', 'Soft, peppery rice and moong dal cooked together and tempered with ghee, cumin, ginger, cashews and curry leaves. Made at Pongal and on any cool morning.', NULL, 'Serve hot with coconut chutney and sambar. Add more ghee if it thickens on standing.', 'Jain: leave out the ginger.
+Most hing is mixed with wheat flour; buy a gluten-free one if that matters to you.
+Sakkarai (sweet) pongal: cook the same rice and dal, then stir in 1 cup melted jaggery, cardamom and ghee-fried cashews.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (52, 1, 'Raw rice', 1.0, 'cup', '', 'raw rice'),
+  (52, 2, 'Yellow moong dal', 0.5, 'cup', 'dry-roasted until fragrant', 'moong dal'),
+  (52, 3, 'Water', 4.5, 'cup', '', NULL),
+  (52, 4, 'Salt', 1.25, 'tsp', '', NULL),
+  (52, 5, 'Ghee', 4.0, 'tbsp', '', NULL),
+  (52, 6, 'Black peppercorns', 1.0, 'tsp', 'lightly crushed', 'black pepper'),
+  (52, 7, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (52, 8, 'Ginger', 1.0, 'inch', 'finely chopped', NULL),
+  (52, 9, 'Cashews', 12.0, '', 'halved', NULL),
+  (52, 10, 'Curry leaves', 1.0, 'sprig', '', NULL),
+  (52, 11, 'Asafoetida (hing)', 1.0, 'pinch', '', 'hing');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (52, 1, 'Wash rice and roasted dal together. Pressure cook with the water and salt for 4–5 whistles until mushy.', 900),
+  (52, 2, 'Mash lightly with a ladle.', NULL),
+  (52, 3, 'Heat ghee, fry cashews until golden, then add pepper, cumin, ginger, curry leaves and hing.', 120),
+  (52, 4, 'Pour the tempering over the pongal, mix well and add hot water if too thick.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (53, 'bisi-bele-bath', 'Bisi Bele Bath', 'बिसी बेले भात', 'South', 'Karnataka', 'rice', 'veg', 2, 'gluten-free', 20, 40, 4, '#A8481E', 'Karnataka''s hot lentil-rice one-pot with vegetables, tamarind and a freshly roasted spice blend, finished with ghee.', NULL, 'Serve hot with a dollop of ghee, potato chips or boondi, and raita.', 'No ready powder: roast 2 tbsp chana dal, 1 tbsp coriander seeds, 1 tsp each urad dal, cumin and fenugreek, 6 Byadgi chillies, 2 cloves and 1 inch cinnamon, then grind with 2 tbsp dry coconut.
+Most hing is mixed with wheat flour; buy a gluten-free one if that matters to you.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (53, 1, 'Rice', 0.75, 'cup', '', 'sona masoori rice'),
+  (53, 2, 'Toor dal', 0.5, 'cup', '', 'toor dal'),
+  (53, 3, 'Mixed vegetables', 2.0, 'cup', 'carrot, beans, peas, potato, chow chow', 'mixed vegetables'),
+  (53, 4, 'Tamarind', 1.0, 'tbsp', 'small ball, soaked in ½ cup water', 'tamarind'),
+  (53, 5, 'Bisi bele bath powder', 3.0, 'tbsp', '', 'bisi bele bath powder'),
+  (53, 6, 'Jaggery', 1.0, 'tbsp', 'grated', NULL),
+  (53, 7, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (53, 8, 'Salt', 1.5, 'tsp', '', NULL),
+  (53, 9, 'Ghee', 4.0, 'tbsp', '', NULL),
+  (53, 10, 'Mustard seeds', 1.0, 'tsp', '', NULL),
+  (53, 11, 'Curry leaves', 1.0, 'sprig', '', NULL),
+  (53, 12, 'Cashews', 12.0, '', '', NULL),
+  (53, 13, 'Asafoetida (hing)', 1.0, 'pinch', '', 'hing');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (53, 1, 'Pressure cook rice and dal together with turmeric and 4 cups water for 4 whistles until very soft.', 900),
+  (53, 2, 'Cook the vegetables in ½ cup water with salt until tender.', 600),
+  (53, 3, 'Add tamarind water, jaggery and bisi bele bath powder to the vegetables. Simmer 5 minutes.', 300),
+  (53, 4, 'Stir in the rice-dal and 1 cup hot water. Simmer, stirring, to a loose porridge; it thickens as it stands.', 360),
+  (53, 5, 'Fry mustard seeds, curry leaves, hing and cashews in ghee and pour over.', 120);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (54, 'mysore-pak', 'Mysore Pak', 'मैसूर पाक', 'South', 'Karnataka', 'sweet', 'veg', 0, 'gluten-free,jain,diwali,no-onion-garlic', 5, 20, 12, '#E0A526', 'The royal Mysore sweet: besan cooked in sugar syrup with lots of hot ghee until it turns porous, crumbly and melt-in-the-mouth.', NULL, 'Cut while warm into squares. Store in an airtight tin for up to a week.', 'Softer ''ghee Mysore pak'': stop cooking a minute earlier, while it is still glossy.
+Use pure besan; some packets blend in other flours.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (54, 1, 'Besan (gram flour)', 1.0, 'cup', 'sifted', 'besan'),
+  (54, 2, 'Sugar', 1.5, 'cup', '', NULL),
+  (54, 3, 'Water', 0.5, 'cup', '', NULL),
+  (54, 4, 'Ghee', 1.25, 'cup', 'kept hot on a side burner', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (54, 1, 'Grease a tray. Mix the besan with 3 tbsp of the hot ghee to a smooth paste.', NULL),
+  (54, 2, 'Boil sugar and water to a one-string syrup.', 300),
+  (54, 3, 'Lower the heat, add the besan paste and stir continuously.', 120),
+  (54, 4, 'Add hot ghee a ladle at a time, stirring after each until absorbed. The mixture will froth and bubble.', 480),
+  (54, 5, 'When it turns porous, comes away from the pan and ghee starts oozing out, pour into the tray at once.', 120),
+  (54, 6, 'Cut into pieces after 10 minutes and leave to set completely.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (55, 'pal-payasam', 'Pal Payasam', 'पाल पायसम', 'South', 'Kerala', 'sweet', 'veg', 0, 'gluten-free,jain,onam,no-onion-garlic', 5, 60, 6, '#EBC9A0', 'Kerala''s temple-style rice and milk payasam, slow-cooked until the milk turns a soft pink and creamy.', NULL, 'Serve warm or chilled at the end of the Onam sadya.', 'Pressure-cooker trick for the pink colour: cook the milk, rice and sugar on very low for 45 minutes after the first whistle.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (55, 1, 'Rice', 0.33, 'cup', 'small-grain, like matta or raw rice', 'raw rice'),
+  (55, 2, 'Full-fat milk', 1.5, 'l', '', 'full cream milk'),
+  (55, 3, 'Sugar', 0.75, 'cup', '', NULL),
+  (55, 4, 'Ghee', 2.0, 'tbsp', '', NULL),
+  (55, 5, 'Cashews', 12.0, '', '', NULL),
+  (55, 6, 'Raisins', 1.0, 'tbsp', '', NULL),
+  (55, 7, 'Cardamom powder', 0.25, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (55, 1, 'Wash the rice and cook it in the milk on low heat, stirring often so it doesn''t catch.', 2400),
+  (55, 2, 'Add sugar and keep cooking until the payasam turns creamy and light pink.', 900),
+  (55, 3, 'Fry cashews and raisins in ghee and stir in with the cardamom.', 120);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (56, 'pesarattu', 'Pesarattu', 'पेसरट्टू', 'South', 'Andhra', 'breakfast', 'veg', 2, 'vegan,gluten-free', 15, 20, 4, '#7F9A3A', 'Andhra''s protein-rich green moong dosa with ginger and green chilli, often topped with onions. No fermentation needed.', 'Soak the green moong for 6 hours or overnight.', 'Serve with ginger chutney (allam pachadi) or coconut chutney. Stuff with upma for the famous MLA pesarattu.', 'Jain: leave out the ginger and onion.
+Add a handful of spinach to the batter for palak pesarattu.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (56, 1, 'Whole green moong', 1.0, 'cup', 'soaked 6 hours', 'green moong'),
+  (56, 2, 'Rice', 2.0, 'tbsp', 'soaked with the moong', NULL),
+  (56, 3, 'Ginger', 1.0, 'inch', '', NULL),
+  (56, 4, 'Green chillies', 3.0, '', '', 'green chilli'),
+  (56, 5, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (56, 6, 'Salt', 1.0, 'tsp', '', NULL),
+  (56, 7, 'Onion', 1.0, '', 'finely chopped, to top', 'onion'),
+  (56, 8, 'Oil', 3.0, 'tbsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (56, 1, 'Grind moong, rice, ginger, chillies, cumin and salt with a little water to a slightly coarse, thick batter.', 300),
+  (56, 2, 'Heat a tawa, wipe with oil, and spread a ladle of batter thin in circles.', NULL),
+  (56, 3, 'Sprinkle onion, drizzle oil around the edges and cook until crisp underneath.', 180),
+  (56, 4, 'Fold over without flipping (or flip for 30 seconds) and serve.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (57, 'mirchi-ka-salan', 'Mirchi ka Salan', 'मिर्ची का सालन', 'South', 'Hyderabadi', 'side', 'veg', 2, 'vegan,gluten-free,eid', 15, 25, 4, '#5E7D2A', 'Hyderabad''s tangy, nutty curry of long green chillies in a peanut, sesame and coconut gravy with tamarind. The classic biryani side.', NULL, 'Serve with biryani or bagara rice. It tastes better after an hour.', 'Use capsicum strips or small brinjals (for baghare baingan) in the same gravy.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (57, 1, 'Long green chillies (bhavnagri)', 8.0, '', 'slit, seeds removed', 'bhavnagri mirchi'),
+  (57, 2, 'Peanuts', 3.0, 'tbsp', '', NULL),
+  (57, 3, 'Sesame seeds', 2.0, 'tbsp', '', 'til'),
+  (57, 4, 'Desiccated coconut', 2.0, 'tbsp', '', 'desiccated coconut'),
+  (57, 5, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (57, 6, 'Tamarind', 1.0, 'tbsp', 'small ball, soaked in ½ cup water', 'tamarind'),
+  (57, 7, 'Onion', 1.0, '', 'finely chopped', 'onion'),
+  (57, 8, 'Ginger-garlic paste', 1.0, 'tbsp', '', NULL),
+  (57, 9, 'Kashmiri red chilli powder', 1.0, 'tsp', '', NULL),
+  (57, 10, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (57, 11, 'Jaggery', 1.0, 'tsp', '', NULL),
+  (57, 12, 'Oil', 4.0, 'tbsp', '', NULL),
+  (57, 13, 'Mustard seeds', 0.5, 'tsp', '', NULL),
+  (57, 14, 'Nigella seeds (kalonji)', 0.5, 'tsp', '', 'kalonji'),
+  (57, 15, 'Curry leaves', 1.0, 'sprig', '', NULL),
+  (57, 16, 'Salt', 1.25, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (57, 1, 'Dry-roast peanuts, sesame, coconut and cumin until golden. Grind with water to a smooth paste.', 240),
+  (57, 2, 'Fry the chillies in 2 tbsp oil until blistered. Set aside.', 180),
+  (57, 3, 'In the remaining oil, crackle mustard, nigella and curry leaves. Fry onion until golden, then ginger-garlic paste.', 480),
+  (57, 4, 'Add chilli powder, turmeric and the nut paste. Fry until oil separates.', 300),
+  (57, 5, 'Add tamarind water, jaggery, salt and 1 cup water. Add the chillies and simmer until thick and oily on top.', 480);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (58, 'double-ka-meetha', 'Double ka Meetha', 'डबल का मीठा', 'South', 'Hyderabadi', 'sweet', 'veg', 0, 'eid', 10, 30, 6, '#C9792B', 'Hyderabad''s bread pudding: ghee-fried bread soaked in saffron-cardamom syrup and topped with reduced milk and nuts.', NULL, 'Serve warm or chilled, topped with slivered almonds and pistachios. A classic after biryani at weddings and Eid.', 'Use day-old bread; fresh bread soaks up too much ghee.
+Shortcut: use 200 g crumbled khoya stirred into 1 cup warm milk instead of reducing the milk.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (58, 1, 'Bread slices', 8.0, '', 'edges trimmed, halved', 'white bread'),
+  (58, 2, 'Ghee', 5.0, 'tbsp', 'for frying', NULL),
+  (58, 3, 'Sugar', 0.75, 'cup', '', NULL),
+  (58, 4, 'Water', 0.5, 'cup', '', NULL),
+  (58, 5, 'Saffron', 1.0, 'pinch', 'soaked in 1 tbsp warm milk', 'kesar'),
+  (58, 6, 'Cardamom powder', 0.5, 'tsp', '', NULL),
+  (58, 7, 'Full-fat milk', 2.0, 'cup', '', 'full cream milk'),
+  (58, 8, 'Almonds and pistachios', 3.0, 'tbsp', 'slivered', 'almonds');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (58, 1, 'Simmer the milk, stirring, until it reduces by half.', 1200),
+  (58, 2, 'Make a syrup of sugar and water with saffron and cardamom; boil 3 minutes.', 300),
+  (58, 3, 'Fry the bread in ghee until golden and crisp on both sides.', 360),
+  (58, 4, 'Dip each piece in warm syrup and arrange in a dish. Pour over the reduced milk.', NULL),
+  (58, 5, 'Leave 10 minutes to soak, then scatter the nuts.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (59, 'filter-coffee', 'Filter Coffee', 'फ़िल्टर कॉफ़ी', 'South', 'Tamil', 'drink', 'veg', 0, 'gluten-free,jain,no-onion-garlic', 5, 15, 2, '#6B4226', 'South Indian ''kaapi'': strong chicory-coffee decoction from a steel filter, mixed with frothy hot milk and sugar.', NULL, 'Pour back and forth between the tumbler and dabara to froth it, and serve right away.', 'No filter: use a French press with a fine grind, steeped 5 minutes, at double strength.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (59, 1, 'Filter coffee powder', 3.0, 'tbsp', '80:20 coffee-chicory', 'filter coffee powder'),
+  (59, 2, 'Water', 0.5, 'cup', 'just off the boil', NULL),
+  (59, 3, 'Full-fat milk', 1.5, 'cup', '', 'full cream milk'),
+  (59, 4, 'Sugar', 2.0, 'tsp', 'or to taste', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (59, 1, 'Add the coffee powder to the top chamber of the filter, press lightly with the plunger and pour the hot water over.', NULL),
+  (59, 2, 'Close and let the decoction drip through.', 720),
+  (59, 3, 'Boil the milk until frothy.', 180),
+  (59, 4, 'Mix 3–4 tbsp decoction with sugar in each tumbler, top with hot milk and froth by pouring between tumbler and dabara.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (60, 'methi-thepla', 'Methi Thepla', 'मेथी थेपला', 'West', 'Gujarati', 'bread', 'veg', 1, 'jain,no-onion-garlic', 20, 25, 4, '#8E9A45', 'Soft Gujarati flatbreads of wheat flour, fresh fenugreek, curd and spices. They keep for days, which makes them the travel food of every Gujarati family.', NULL, 'Serve warm or at room temperature with curd, chhundo (sweet mango pickle) or masala tea.', 'Not Jain: add 1 tsp ginger paste and a pinch of hing.
+Swap methi for palak or dudhi (grated bottle gourd, squeezed).');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (60, 1, 'Whole wheat flour (atta)', 2.0, 'cup', '', 'atta'),
+  (60, 2, 'Fresh methi leaves', 1.0, 'cup', 'finely chopped', 'methi leaves'),
+  (60, 3, 'Curd (dahi)', 0.33, 'cup', '', 'curd'),
+  (60, 4, 'Green chillies', 2.0, '', 'minced', 'green chilli'),
+  (60, 5, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (60, 6, 'Kashmiri red chilli powder', 1.0, 'tsp', '', NULL),
+  (60, 7, 'Sesame seeds', 1.0, 'tsp', '', 'til'),
+  (60, 8, 'Ajwain (carom seeds)', 0.5, 'tsp', '', 'ajwain'),
+  (60, 9, 'Sugar', 1.0, 'tsp', '', NULL),
+  (60, 10, 'Salt', 1.0, 'tsp', '', NULL),
+  (60, 11, 'Oil', 4.0, 'tbsp', '1 for the dough, rest for cooking', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (60, 1, 'Mix everything except the cooking oil, then knead to a soft dough with a little water if needed. Rest it.', 600),
+  (60, 2, 'Divide into 12 balls and roll each thin, about 6 inches across, dusting with flour.', NULL),
+  (60, 3, 'Cook on a hot tawa until spots appear, flip, brush with oil and cook both sides until golden.', 120);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (61, 'gujarati-kadhi', 'Gujarati Kadhi', 'गुजराती कढ़ी', 'West', 'Gujarati', 'main', 'veg', 1, 'gluten-free,jain,no-onion-garlic', 5, 20, 4, '#F2D96B', 'Thin, sweet-sour curd and besan kadhi tempered with ghee, cumin, cloves, cinnamon and curry leaves. Light, soothing and very Gujarati.', NULL, 'Serve with khichdi or steamed rice. It thickens as it cools, so loosen with water when reheating.', 'Not Jain: add 1 tsp grated ginger with the chillies — it''s the classic Gujarati taste.
+Vegan: use thick unsweetened soy yoghurt and oil.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (61, 1, 'Curd (dahi)', 1.5, 'cup', 'slightly sour', 'curd'),
+  (61, 2, 'Besan (gram flour)', 3.0, 'tbsp', '', 'besan'),
+  (61, 3, 'Water', 2.5, 'cup', '', NULL),
+  (61, 4, 'Sugar', 1.5, 'tbsp', 'or jaggery', NULL),
+  (61, 5, 'Green chillies', 2.0, '', 'slit', 'green chilli'),
+  (61, 6, 'Salt', 1.0, 'tsp', '', NULL),
+  (61, 7, 'Ghee', 1.0, 'tbsp', '', NULL),
+  (61, 8, 'Cumin seeds', 0.5, 'tsp', '', 'jeera'),
+  (61, 9, 'Mustard seeds', 0.5, 'tsp', '', NULL),
+  (61, 10, 'Cloves', 4.0, '', '', 'laung'),
+  (61, 11, 'Cinnamon stick', 1.0, 'inch', '', 'cinnamon'),
+  (61, 12, 'Curry leaves', 1.0, 'sprig', '', NULL),
+  (61, 13, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (61, 1, 'Whisk curd, besan and water until there are no lumps.', NULL),
+  (61, 2, 'Bring to a boil on medium, stirring all the time so it doesn''t split. Add sugar, salt and chillies.', 360),
+  (61, 3, 'Simmer, stirring now and then, until it thickens slightly and the raw besan taste goes.', 600),
+  (61, 4, 'Heat ghee, add cumin, mustard, cloves, cinnamon and curry leaves. Pour over the kadhi. Add coriander.', 60);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (62, 'khandvi', 'Khandvi', 'खांडवी', 'West', 'Gujarati', 'snack', 'veg', 1, 'gluten-free,jain,no-onion-garlic', 10, 15, 4, '#F0C64A', 'Silky, thin rolls of besan cooked in buttermilk, tempered with mustard seeds, sesame and green chilli. A Gujarati farsan that rewards a quick hand.', NULL, 'Serve at room temperature, garnished with coriander and grated coconut.', 'A pressure-cooker method is more forgiving: cook the batter in a bowl for 3 whistles, then whisk and spread.
+Not Jain: add ½ tsp ginger paste to the batter.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (62, 1, 'Besan (gram flour)', 0.5, 'cup', 'sifted', 'besan'),
+  (62, 2, 'Buttermilk (chaas)', 1.5, 'cup', 'or ½ cup curd + 1 cup water', 'buttermilk'),
+  (62, 3, 'Turmeric powder', 0.25, 'tsp', '', NULL),
+  (62, 4, 'Green chillies', 2.0, '', '1 minced, 1 slit', 'green chilli'),
+  (62, 5, 'Salt', 0.75, 'tsp', '', NULL),
+  (62, 6, 'Oil', 2.0, 'tbsp', '', NULL),
+  (62, 7, 'Mustard seeds', 1.0, 'tsp', '', NULL),
+  (62, 8, 'Sesame seeds', 1.0, 'tsp', '', 'til'),
+  (62, 9, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves'),
+  (62, 10, 'Grated coconut', 2.0, 'tbsp', '', 'grated coconut');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (62, 1, 'Oil the back of 2 large steel plates or a clean counter.', NULL),
+  (62, 2, 'Whisk besan, buttermilk, turmeric, minced chilli and salt until smooth.', NULL),
+  (62, 3, 'Cook on medium, stirring constantly, until very thick and glossy. A spoonful spread thin should peel off once cool.', 600),
+  (62, 4, 'Working fast, spread it thin over the plates with a spatula. Cool 5 minutes.', NULL),
+  (62, 5, 'Cut into 2-inch strips and roll them up tightly.', NULL),
+  (62, 6, 'Temper mustard seeds, sesame and the slit chilli in oil; pour over the rolls. Garnish.', 60);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (63, 'chicken-xacuti', 'Chicken Xacuti', 'चिकन शकुती', 'West', 'Goan', 'main', 'non-veg', 2, 'gluten-free,christmas', 25, 40, 4, '#6E3B1E', 'Goa''s deep, aromatic chicken curry with a paste of dark-roasted coconut, poppy seeds and a dozen whole spices.', NULL, 'Serve with pao (Goan bread), sannas or steamed rice.', 'Roast the coconut slowly; it gives the colour and the flavour, but burnt coconut is bitter.
+Vegetarian: use mushrooms and potatoes the same way.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (63, 1, 'Chicken', 750.0, 'g', 'curry cut', 'chicken curry cut'),
+  (63, 2, 'Grated coconut', 1.0, 'cup', '', 'fresh coconut'),
+  (63, 3, 'Kashmiri dried red chillies', 6.0, '', '', 'kashmiri chilli whole'),
+  (63, 4, 'Coriander seeds', 1.0, 'tbsp', '', 'dhania seeds'),
+  (63, 5, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (63, 6, 'Poppy seeds', 1.0, 'tsp', '', 'khus khus'),
+  (63, 7, 'Black peppercorns', 1.0, 'tsp', '', 'black pepper'),
+  (63, 8, 'Cloves', 4.0, '', '', 'laung'),
+  (63, 9, 'Cinnamon stick', 1.0, 'inch', '', 'cinnamon'),
+  (63, 10, 'Star anise', 1.0, '', '', 'star anise'),
+  (63, 11, 'Nutmeg', 0.25, 'tsp', 'grated', 'nutmeg'),
+  (63, 12, 'Onions', 2.0, '', '1 sliced for roasting, 1 chopped', 'onion'),
+  (63, 13, 'Ginger-garlic paste', 1.0, 'tbsp', '', NULL),
+  (63, 14, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (63, 15, 'Oil', 3.0, 'tbsp', '', NULL),
+  (63, 16, 'Tamarind paste', 1.0, 'tsp', '', 'tamarind'),
+  (63, 17, 'Salt', 1.5, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (63, 1, 'Rub the chicken with turmeric, salt and ginger-garlic paste.', NULL),
+  (63, 2, 'Dry-roast the coconut until deep brown. Separately roast all the whole spices and the sliced onion in a little oil.', 720),
+  (63, 3, 'Grind the coconut, spices, onion and nutmeg with 1 cup water to a fine paste.', 180),
+  (63, 4, 'Heat oil, fry the chopped onion until golden, add the chicken and sear.', 480),
+  (63, 5, 'Add the paste and 1 cup water. Cover and simmer until the chicken is cooked and the gravy is thick.', 1200),
+  (63, 6, 'Stir in tamarind and check salt.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (64, 'pork-vindaloo', 'Pork Vindaloo', 'पोर्क विंदालू', 'West', 'Goan', 'main', 'non-veg', 3, 'gluten-free,christmas', 20, 75, 4, '#9B2414', 'The real Goan vindaloo: pork marinated in a vinegar, garlic and red chilli paste and slow-cooked until tangy, hot and rich. No potatoes.', 'Marinate the pork in the paste for at least 6 hours, ideally overnight.', 'Best made a day ahead. Serve with pao or rice at Christmas and feasts.', 'Less heat: use half Kashmiri and half Byadgi chillies; both are mild with deep colour.
+Malt vinegar is not gluten-free; use coconut or cane vinegar.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (64, 1, 'Pork', 750.0, 'g', 'shoulder with some fat, 1½-inch cubes', 'pork'),
+  (64, 2, 'Kashmiri dried red chillies', 12.0, '', 'deseeded', 'kashmiri chilli whole'),
+  (64, 3, 'Coconut vinegar', 0.5, 'cup', 'or palm / cane vinegar', 'vinegar'),
+  (64, 4, 'Garlic', 10.0, 'cloves', '', 'garlic'),
+  (64, 5, 'Ginger', 1.0, 'inch', '', NULL),
+  (64, 6, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (64, 7, 'Black peppercorns', 1.0, 'tsp', '', 'black pepper'),
+  (64, 8, 'Cloves', 6.0, '', '', 'laung'),
+  (64, 9, 'Cinnamon stick', 1.0, 'inch', '', 'cinnamon'),
+  (64, 10, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (64, 11, 'Onions', 2.0, '', 'finely chopped', 'onion'),
+  (64, 12, 'Oil', 3.0, 'tbsp', '', NULL),
+  (64, 13, 'Sugar', 1.0, 'tsp', '', NULL),
+  (64, 14, 'Salt', 1.5, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (64, 1, 'Soak chillies in the vinegar for 20 minutes. Grind with garlic, ginger, cumin, pepper, cloves, cinnamon and turmeric to a smooth paste.', NULL),
+  (64, 2, 'Rub the pork with salt and the paste; marinate.', NULL),
+  (64, 3, 'Heat oil and fry the onions until golden brown.', 600),
+  (64, 4, 'Add the pork with all its marinade. Fry on high for a few minutes.', 300),
+  (64, 5, 'Add ½ cup water, cover and simmer on low until the pork is tender, stirring now and then.', 3600),
+  (64, 6, 'Stir in sugar and adjust the vinegar and salt to taste.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (65, 'sol-kadhi', 'Sol Kadhi', 'सोल कढ़ी', 'West', 'Konkani / Goan', 'drink', 'veg', 1, 'vegan,gluten-free', 10, 0, 4, '#C45A8C', 'The pink Konkan digestive of kokum and coconut milk with garlic and green chilli. Cooling after a fish thali.', NULL, 'Serve chilled in small glasses, or pour over rice as the last course of a Malvani or Goan meal.', 'Kokum agal (concentrate): use 2 tbsp with 1 cup water instead of dried kokum.
+Jain: leave out the garlic.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (65, 1, 'Kokum', 10.0, '', 'dried, soaked in 1 cup warm water 30 minutes', 'kokum'),
+  (65, 2, 'Coconut milk', 2.0, 'cup', '', 'coconut milk'),
+  (65, 3, 'Garlic', 2.0, 'cloves', 'crushed', 'garlic'),
+  (65, 4, 'Green chilli', 1.0, '', 'slit', 'green chilli'),
+  (65, 5, 'Salt', 0.75, 'tsp', '', NULL),
+  (65, 6, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (65, 1, 'Squeeze the soaked kokum into the water to release its colour and sourness; strain.', NULL),
+  (65, 2, 'Mix the kokum water into the coconut milk with garlic, chilli and salt.', NULL),
+  (65, 3, 'Chill for 30 minutes, then strain out the garlic and chilli. Garnish with coriander.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (66, 'misal-pav', 'Misal Pav', 'मिसल पाव', 'West', 'Maharashtrian', 'street', 'veg', 3, 'vegan', 20, 40, 4, '#B83A15', 'Pune and Kolhapur''s fiery sprouted moth bean curry with a red, oily ''kat'' (tarri), topped with farsan, onion and lemon, eaten with pav.', 'Sprout the matki: soak 8 hours, then drain and keep covered 12–24 hours.', 'Layer in a bowl: usal, then hot kat, then farsan, onion and coriander. Serve with pav and a lemon wedge.', 'Use mixed sprouts (moong + matki) if matki isn''t available.
+Vegan as written; check the pav, some bakeries use milk.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (66, 1, 'Sprouted matki (moth beans)', 1.5, 'cup', '', 'matki'),
+  (66, 2, 'Onions', 2.0, '', '1 for the masala, 1 chopped to top', 'onion'),
+  (66, 3, 'Dry coconut', 0.5, 'cup', 'grated', 'dry coconut'),
+  (66, 4, 'Ginger-garlic paste', 1.0, 'tbsp', '', NULL),
+  (66, 5, 'Tomatoes', 2.0, '', 'chopped', 'tomato'),
+  (66, 6, 'Misal masala', 2.0, 'tbsp', 'or goda / Kolhapuri masala', 'misal masala'),
+  (66, 7, 'Kashmiri red chilli powder', 1.5, 'tsp', '', NULL),
+  (66, 8, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (66, 9, 'Oil', 6.0, 'tbsp', '', NULL),
+  (66, 10, 'Mustard seeds', 1.0, 'tsp', '', NULL),
+  (66, 11, 'Curry leaves', 1.0, 'sprig', '', NULL),
+  (66, 12, 'Salt', 1.5, 'tsp', '', NULL),
+  (66, 13, 'Farsan', 1.0, 'cup', 'mixed namkeen', 'farsan'),
+  (66, 14, 'Pav (bread rolls)', 8.0, '', '', 'pav'),
+  (66, 15, 'Lemon', 1.0, '', 'in wedges', 'lemon'),
+  (66, 16, 'Coriander leaves', 3.0, 'tbsp', 'chopped', 'coriander leaves');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (66, 1, 'Pressure cook the sprouts with turmeric, salt and 2 cups water for 1 whistle. Keep them whole.', 480),
+  (66, 2, 'Roast the dry coconut and 1 sliced onion until brown; grind with ginger-garlic paste and tomatoes.', 480),
+  (66, 3, 'Heat oil, crackle mustard seeds and curry leaves, add the paste, misal masala and chilli powder. Fry until oil floats red on top.', 480),
+  (66, 4, 'Add 3 cups hot water and simmer to make the kat (thin red curry). Take out 2 ladles of the oily top for serving.', 600),
+  (66, 5, 'Add the sprouts to the remaining kat and simmer.', 300),
+  (66, 6, 'Serve topped with the reserved kat, farsan, onion and coriander, with pav and lemon.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (67, 'sabudana-khichdi', 'Sabudana Khichdi', 'साबूदाना खिचड़ी', 'West', 'Maharashtrian', 'breakfast', 'veg', 1, 'gluten-free,navratri,no-onion-garlic', 10, 15, 3, '#EAD9A6', 'Pearly, separate tapioca pearls tossed with roasted peanuts, potato, cumin and green chilli in ghee. The favourite fasting (vrat) dish for Navratri and Ekadashi.', 'Rinse and soak the sabudana 4–6 hours (or overnight) in just enough water to cover.', 'Serve hot with a squeeze of lemon and a bowl of curd.', 'Use sendha namak for vrat; regular salt otherwise.
+Vegan: use groundnut oil instead of ghee.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (67, 1, 'Sabudana (tapioca pearls)', 1.0, 'cup', 'soaked', 'sabudana'),
+  (67, 2, 'Peanuts', 0.5, 'cup', 'roasted and coarsely crushed', 'peanuts'),
+  (67, 3, 'Potato', 1.0, '', 'boiled and cubed', 'potato'),
+  (67, 4, 'Green chillies', 2.0, '', 'chopped', 'green chilli'),
+  (67, 5, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (67, 6, 'Ghee', 2.0, 'tbsp', '', NULL),
+  (67, 7, 'Sendha namak (rock salt)', 1.0, 'tsp', '', 'sendha namak'),
+  (67, 8, 'Sugar', 1.0, 'tsp', '', NULL),
+  (67, 9, 'Lemon juice', 1.0, 'tbsp', '', 'lemon'),
+  (67, 10, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (67, 1, 'Check the sabudana: a pearl should squash easily between your fingers. Drain completely.', NULL),
+  (67, 2, 'Mix the sabudana with crushed peanuts, salt and sugar so the pearls stay separate.', NULL),
+  (67, 3, 'Heat ghee, crackle cumin, add green chillies and potato; fry 2 minutes.', 120),
+  (67, 4, 'Add the sabudana and toss on low heat, uncovered, until the pearls turn translucent.', 360),
+  (67, 5, 'Turn off the heat, add lemon juice and coriander.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (68, 'ukadiche-modak', 'Ukadiche Modak', 'उकडीचे मोदक', 'West', 'Maharashtrian', 'sweet', 'veg', 0, 'gluten-free,jain,ganesh-chaturthi,no-onion-garlic', 40, 25, 6, '#F4EAD5', 'Steamed rice-flour dumplings with a coconut-jaggery filling and pleated tops: Ganpati Bappa''s favourite, made for Ganesh Chaturthi.', NULL, 'Serve warm with a spoon of ghee poured over each modak.', 'Use a modak mould if pleating is hard.
+For fried modak, make the dough from atta and deep-fry instead (then not gluten-free).');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (68, 1, 'Rice flour', 1.0, 'cup', 'fine', 'rice flour'),
+  (68, 2, 'Water', 1.0, 'cup', '', NULL),
+  (68, 3, 'Ghee', 1.0, 'tsp', 'for the dough, plus more to serve', NULL),
+  (68, 4, 'Salt', 0.25, 'tsp', '', NULL),
+  (68, 5, 'Fresh grated coconut', 1.5, 'cup', '', 'fresh coconut'),
+  (68, 6, 'Jaggery', 0.75, 'cup', 'grated', NULL),
+  (68, 7, 'Cardamom powder', 0.25, 'tsp', '', NULL),
+  (68, 8, 'Nutmeg', 1.0, 'pinch', 'grated', 'nutmeg');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (68, 1, 'Cook coconut and jaggery on low, stirring, until the jaggery melts and the mixture thickens. Add cardamom and nutmeg; cool.', 480),
+  (68, 2, 'Boil water with ghee and salt, add the rice flour, stir, cover and rest off the heat.', 300),
+  (68, 3, 'Knead the hot dough with wet hands until smooth and soft.', NULL),
+  (68, 4, 'Flatten a ball into a cup, pinch pleats around the edge, fill and gather the pleats into a peak.', NULL),
+  (68, 5, 'Steam the modaks on a greased plate or banana leaf.', 720);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (69, 'shrikhand', 'Shrikhand', 'श्रीखंड', 'West', 'Gujarati / Maharashtrian', 'sweet', 'veg', 0, 'gluten-free,jain,no-onion-garlic', 10, 0, 4, '#F1BC5E', 'Thick strained curd sweetened and flavoured with saffron and cardamom. Cool, silky and served with puri on Gudi Padwa and at Gujarati weddings.', 'Hang the curd in muslin in the fridge for 6–8 hours.', 'Serve chilled with hot puris, or on its own topped with pistachios.', 'Amrakhand: fold in ½ cup thick Alphonso mango pulp.
+Short on time: use 400 g thick Greek yoghurt instead of hanging curd.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (69, 1, 'Curd (dahi)', 1.0, 'kg', 'full-fat, hung to make about 400 g chakka', 'curd'),
+  (69, 2, 'Powdered sugar', 0.5, 'cup', '', 'powdered sugar'),
+  (69, 3, 'Saffron', 1.0, 'pinch', 'soaked in 1 tbsp warm milk', 'kesar'),
+  (69, 4, 'Cardamom powder', 0.25, 'tsp', '', NULL),
+  (69, 5, 'Pistachios', 2.0, 'tbsp', 'slivered', 'pistachio');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (69, 1, 'Tip the hung curd (chakka) into a bowl.', NULL),
+  (69, 2, 'Whisk in the powdered sugar, saffron milk and cardamom until smooth and creamy.', NULL),
+  (69, 3, 'Chill for at least an hour. Top with pistachios.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (70, 'dal-baati-churma', 'Dal Baati Churma', 'दाल बाटी चूरमा', 'North', 'Rajasthani', 'main', 'veg', 2, '', 30, 60, 4, '#B07A2A', 'Rajasthan''s feast plate: hard-crusted baked wheat baati dunked in ghee, five-lentil panchmel dal, and sweet crumbled churma.', NULL, 'Crack the baatis, pour ghee over, and eat with dal ladled on top and churma on the side.', 'No oven: boil the baatis 15 minutes, then pan-roast or air-fry until crusty.
+Use jaggery powder in the churma for the Marwari taste.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (70, 1, 'Whole wheat flour (atta)', 2.0, 'cup', 'coarse if possible', 'atta'),
+  (70, 2, 'Sooji (semolina)', 2.0, 'tbsp', '', 'sooji'),
+  (70, 3, 'Ajwain (carom seeds)', 0.5, 'tsp', '', 'ajwain'),
+  (70, 4, 'Baking soda', 0.5, 'tsp', '', NULL),
+  (70, 5, 'Ghee', 8.0, 'tbsp', '3 for dough, 5 to dip', NULL),
+  (70, 6, 'Mixed dals', 0.75, 'cup', 'toor, chana, moong, urad, masoor', 'panchmel dal'),
+  (70, 7, 'Tomatoes', 2.0, '', 'chopped', 'tomato'),
+  (70, 8, 'Ginger-garlic paste', 1.0, 'tbsp', '', NULL),
+  (70, 9, 'Green chillies', 2.0, '', 'chopped', 'green chilli'),
+  (70, 10, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (70, 11, 'Kashmiri red chilli powder', 1.0, 'tsp', '', NULL),
+  (70, 12, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (70, 13, 'Coriander powder', 1.0, 'tsp', '', NULL),
+  (70, 14, 'Salt', 1.5, 'tsp', 'divided', NULL),
+  (70, 15, 'Powdered sugar', 0.33, 'cup', 'for churma', 'powdered sugar'),
+  (70, 16, 'Cardamom powder', 0.25, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (70, 1, 'Rub atta, sooji, ajwain, soda, ½ tsp salt and 3 tbsp ghee together; knead into a stiff dough with a little water.', NULL),
+  (70, 2, 'Shape 8 baatis (keep 2 for churma), press a dent in each and bake at 200°C, turning, until golden and hard.', 2100),
+  (70, 3, 'Meanwhile pressure cook the dals with turmeric, salt and 3 cups water for 3 whistles.', 720),
+  (70, 4, 'Temper cumin in 1 tbsp ghee, add ginger-garlic, chillies, tomatoes and spice powders. Cook until soft, then add the dal and simmer.', 600),
+  (70, 5, 'For churma, crush 2 hot baatis to crumbs and mix with 2 tbsp ghee, powdered sugar and cardamom.', NULL),
+  (70, 6, 'Dip the remaining hot baatis in melted ghee.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (71, 'gatte-ki-sabzi', 'Gatte ki Sabzi', 'गट्टे की सब्ज़ी', 'North', 'Rajasthani', 'main', 'veg', 2, 'gluten-free', 20, 35, 4, '#D08A2A', 'Besan dumplings boiled, then simmered in a tangy, spiced curd gravy. A Rajasthani way to cook a curry when fresh vegetables are scarce.', NULL, 'Serve with phulka, bajra roti or jeera rice.', 'Jain / no-onion-garlic: leave out onion and ginger-garlic and add ½ tsp extra hing (gluten-free hing if needed).
+Most hing is mixed with wheat flour; buy a gluten-free one if that matters to you.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (71, 1, 'Besan (gram flour)', 1.0, 'cup', '', 'besan'),
+  (71, 2, 'Ajwain (carom seeds)', 0.5, 'tsp', '', 'ajwain'),
+  (71, 3, 'Curd (dahi)', 2.0, 'tbsp', 'for the gatte', 'curd'),
+  (71, 4, 'Oil', 4.0, 'tbsp', '1 for gatte, rest for gravy', NULL),
+  (71, 5, 'Curd (dahi)', 1.0, 'cup', 'for the gravy, whisked', 'curd'),
+  (71, 6, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (71, 7, 'Asafoetida (hing)', 1.0, 'pinch', '', 'hing'),
+  (71, 8, 'Onion', 1.0, '', 'finely chopped', 'onion'),
+  (71, 9, 'Ginger-garlic paste', 1.0, 'tbsp', '', NULL),
+  (71, 10, 'Kashmiri red chilli powder', 1.5, 'tsp', '', NULL),
+  (71, 11, 'Coriander powder', 1.0, 'tsp', '', NULL),
+  (71, 12, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (71, 13, 'Garam masala', 0.5, 'tsp', '', NULL),
+  (71, 14, 'Salt', 1.5, 'tsp', 'divided', NULL),
+  (71, 15, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (71, 1, 'Mix besan, ajwain, ½ tsp chilli, a pinch of turmeric, ½ tsp salt, 2 tbsp curd and 1 tbsp oil into a stiff dough.', NULL),
+  (71, 2, 'Roll into finger-thick logs and boil in 4 cups water until they float and look shiny. Cool, slice into rounds. Keep the water.', 720),
+  (71, 3, 'Heat oil, crackle cumin and hing, fry onion until golden, then ginger-garlic.', 360),
+  (71, 4, 'Whisk the remaining spice powders into the curd. Add to the pan on low heat, stirring constantly so it doesn''t split.', 180),
+  (71, 5, 'Add 1½ cups of the gatte water and salt; simmer, then add the gatte and cook until the gravy thickens.', 600),
+  (71, 6, 'Finish with garam masala and coriander.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (72, 'laal-maas', 'Laal Maas', 'लाल मांस', 'North', 'Rajasthani', 'main', 'non-veg', 3, 'gluten-free', 20, 75, 4, '#A3180F', 'Rajasthan''s fiery red mutton curry, cooked in ghee and curd with lots of Mathania chillies and garlic, with a smoky finish.', 'Marinate the mutton in curd and spices for at least 2 hours.', 'Serve with bajra roti or plain rice and sliced onion.', 'Mathania chillies are traditional; Kashmiri chillies give the colour with far less heat.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (72, 1, 'Mutton', 750.0, 'g', 'curry cut', 'mutton curry cut'),
+  (72, 2, 'Curd (dahi)', 1.0, 'cup', 'whisked', 'curd'),
+  (72, 3, 'Mathania or Kashmiri dried red chillies', 15.0, '', 'soaked and ground to a paste', 'kashmiri chilli whole'),
+  (72, 4, 'Garlic', 12.0, 'cloves', 'ground', 'garlic'),
+  (72, 5, 'Coriander powder', 2.0, 'tsp', '', NULL),
+  (72, 6, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (72, 7, 'Ghee', 5.0, 'tbsp', '', NULL),
+  (72, 8, 'Onions', 2.0, '', 'sliced', 'onion'),
+  (72, 9, 'Black cardamom', 2.0, '', '', 'badi elaichi'),
+  (72, 10, 'Green cardamom', 4.0, '', '', 'elaichi'),
+  (72, 11, 'Cloves', 4.0, '', '', 'laung'),
+  (72, 12, 'Bay leaves', 2.0, '', '', 'bay leaf'),
+  (72, 13, 'Salt', 1.5, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (72, 1, 'Mix the mutton with curd, coriander, turmeric, salt and half the chilli paste. Marinate.', NULL),
+  (72, 2, 'Heat ghee, add the whole spices, then fry the onions until golden brown.', 600),
+  (72, 3, 'Add the garlic paste and remaining chilli paste; fry until oil separates.', 300),
+  (72, 4, 'Add the mutton and fry on high, stirring, until it browns.', 600),
+  (72, 5, 'Add 1½ cups hot water, cover and cook on low until tender.', 3000),
+  (72, 6, 'Optional smoke: put a hot coal in a small bowl in the pot, pour on ½ tsp ghee and cover for 2 minutes.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (73, 'kashmiri-dum-aloo', 'Kashmiri Dum Aloo', 'कश्मीरी दम आलू', 'North', 'Kashmiri', 'main', 'veg', 2, 'gluten-free,no-onion-garlic', 15, 40, 4, '#B9301C', 'Kashmiri Pandit-style baby potatoes, pricked and fried, then slow-cooked in a red curd gravy with fennel and dry ginger. No onion, garlic or tomato.', NULL, 'Serve with plain rice or phulka.', 'Most hing is mixed with wheat flour; buy a gluten-free one if that matters to you.
+Not a fan of mustard oil? Use ghee; it is milder.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (73, 1, 'Baby potatoes', 500.0, 'g', 'boiled, peeled and pricked', 'baby potato'),
+  (73, 2, 'Curd (dahi)', 1.0, 'cup', 'whisked', 'curd'),
+  (73, 3, 'Mustard oil', 4.0, 'tbsp', '', NULL),
+  (73, 4, 'Kashmiri red chilli powder', 2.0, 'tsp', '', NULL),
+  (73, 5, 'Fennel powder (saunf)', 2.0, 'tsp', '', 'saunf powder'),
+  (73, 6, 'Dry ginger powder (sonth)', 1.0, 'tsp', '', 'sonth'),
+  (73, 7, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (73, 8, 'Green cardamom', 2.0, '', '', 'elaichi'),
+  (73, 9, 'Black cardamom', 1.0, '', '', 'badi elaichi'),
+  (73, 10, 'Cloves', 3.0, '', '', 'laung'),
+  (73, 11, 'Cinnamon stick', 1.0, 'inch', '', 'cinnamon'),
+  (73, 12, 'Asafoetida (hing)', 1.0, 'pinch', '', 'hing'),
+  (73, 13, 'Salt', 1.0, 'tsp', '', NULL),
+  (73, 14, 'Garam masala', 0.5, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (73, 1, 'Fry the pricked potatoes in hot mustard oil until golden all over. Lift out.', 480),
+  (73, 2, 'Turn the heat down, add the whole spices and hing.', 60),
+  (73, 3, 'Mix chilli powder with 3 tbsp water and add to the oil. Stir in the curd slowly with fennel, dry ginger, turmeric and salt, stirring constantly.', 300),
+  (73, 4, 'Add ¾ cup water and the potatoes. Cover and cook on low (dum) until the gravy thickens and turns red with oil on top.', 1200),
+  (73, 5, 'Sprinkle garam masala.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (74, 'kashmiri-kahwa', 'Kashmiri Kahwa', 'कश्मीरी कहवा', 'North', 'Kashmiri', 'drink', 'veg', 0, 'vegan,gluten-free,jain,no-onion-garlic', 5, 10, 2, '#C9A227', 'Golden Kashmiri green tea brewed with saffron, cardamom and cinnamon, sweetened lightly and finished with crushed almonds.', NULL, 'Serve in small cups topped with almond slivers. Traditionally brewed in a samovar.', 'Honey makes it no longer vegan; use sugar or jaggery for vegan.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (74, 1, 'Water', 2.5, 'cup', '', NULL),
+  (74, 2, 'Green tea leaves', 1.5, 'tsp', '', 'green tea'),
+  (74, 3, 'Saffron', 1.0, 'pinch', '', 'kesar'),
+  (74, 4, 'Green cardamom', 3.0, '', 'crushed', 'elaichi'),
+  (74, 5, 'Cinnamon stick', 1.0, 'inch', '', 'cinnamon'),
+  (74, 6, 'Cloves', 2.0, '', '', 'laung'),
+  (74, 7, 'Sugar', 2.0, 'tsp', 'or honey', NULL),
+  (74, 8, 'Almonds', 8.0, '', 'slivered', 'almonds');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (74, 1, 'Boil the water with cardamom, cinnamon, cloves and saffron.', 300),
+  (74, 2, 'Turn off the heat, add the green tea and steep.', 120),
+  (74, 3, 'Strain, sweeten and pour into cups with almond slivers.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (75, 'nadru-yakhni', 'Nadru Yakhni', 'नदरू यख़नी', 'North', 'Kashmiri', 'main', 'veg', 0, 'gluten-free,no-onion-garlic', 15, 35, 4, '#E8E0C8', 'Lotus stem cooked in a delicate fennel-scented curd gravy with dry ginger and cardamom, from the Kashmiri Pandit table.', NULL, 'Serve with plain rice. Garnish with a pinch of dried mint.', 'Mutton yakhni: use 500 g mutton, simmered tender, in place of lotus stem.
+Most hing is mixed with wheat flour; buy a gluten-free one if that matters to you.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (75, 1, 'Lotus stem (nadru / kamal kakdi)', 300.0, 'g', 'peeled, sliced diagonally', 'lotus stem'),
+  (75, 2, 'Curd (dahi)', 1.5, 'cup', 'full-fat, whisked', 'curd'),
+  (75, 3, 'Ghee', 3.0, 'tbsp', '', NULL),
+  (75, 4, 'Fennel powder (saunf)', 2.0, 'tsp', '', 'saunf powder'),
+  (75, 5, 'Dry ginger powder (sonth)', 1.0, 'tsp', '', 'sonth'),
+  (75, 6, 'Green cardamom', 4.0, '', '', 'elaichi'),
+  (75, 7, 'Black cardamom', 1.0, '', '', 'badi elaichi'),
+  (75, 8, 'Cloves', 3.0, '', '', 'laung'),
+  (75, 9, 'Bay leaf', 1.0, '', '', NULL),
+  (75, 10, 'Asafoetida (hing)', 1.0, 'pinch', '', 'hing'),
+  (75, 11, 'Dried mint', 1.0, 'tsp', '', 'dried mint'),
+  (75, 12, 'Salt', 1.0, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (75, 1, 'Boil the lotus stem slices in salted water until tender but still crunchy.', 900),
+  (75, 2, 'Heat ghee, add whole spices and hing.', 60),
+  (75, 3, 'Lower the heat, add the curd and stir constantly in one direction until it comes to a boil without splitting.', 360),
+  (75, 4, 'Add fennel, dry ginger, salt and the lotus stem with ½ cup of its water. Simmer until creamy.', 600),
+  (75, 5, 'Finish with crushed dried mint.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (76, 'sarson-da-saag', 'Sarson da Saag', 'सरसों का साग', 'North', 'Punjabi', 'main', 'veg', 1, 'gluten-free', 30, 60, 4, '#3F6B2A', 'Punjab''s winter greens: mustard leaves, spinach and bathua slow-cooked, churned, and finished with a ghee, garlic and onion tadka.', NULL, 'Serve with makki di roti, a big blob of white butter and jaggery on the side.', 'Vegan: use mustard oil for the tadka and skip the butter.
+Mustard greens alone can be bitter; keep about 2:1 mustard to spinach.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (76, 1, 'Mustard greens (sarson)', 500.0, 'g', 'washed, chopped', 'sarson saag'),
+  (76, 2, 'Spinach (palak)', 200.0, 'g', 'chopped', 'spinach'),
+  (76, 3, 'Bathua', 100.0, 'g', 'or more spinach', 'bathua'),
+  (76, 4, 'Makki ka atta (maize flour)', 2.0, 'tbsp', '', 'makki atta'),
+  (76, 5, 'Ginger', 2.0, 'inch', 'chopped', NULL),
+  (76, 6, 'Green chillies', 3.0, '', '', 'green chilli'),
+  (76, 7, 'Salt', 1.5, 'tsp', '', NULL),
+  (76, 8, 'Ghee', 3.0, 'tbsp', '', NULL),
+  (76, 9, 'Onion', 1.0, '', 'finely chopped', 'onion'),
+  (76, 10, 'Garlic', 6.0, 'cloves', 'chopped', 'garlic'),
+  (76, 11, 'Tomato', 1.0, '', 'chopped, optional', 'tomato'),
+  (76, 12, 'White butter (makkhan)', 1.0, 'tbsp', 'to serve', 'white butter');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (76, 1, 'Cook greens with ginger, chillies, salt and 1 cup water, covered, until completely soft.', 2100),
+  (76, 2, 'Mash with a wooden churner (or pulse in a blender, keeping some texture).', NULL),
+  (76, 3, 'Sprinkle in the maize flour and cook, stirring, until it thickens and loses its raw taste.', 600),
+  (76, 4, 'Heat ghee, fry onion and garlic until golden, add tomato and cook soft. Pour over the saag and simmer 5 minutes.', 480),
+  (76, 5, 'Serve with a knob of white butter.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (77, 'makki-di-roti', 'Makki di Roti', 'मक्की की रोटी', 'North', 'Punjabi', 'bread', 'veg', 0, 'gluten-free,jain,no-onion-garlic', 15, 20, 4, '#E3B23C', 'Rustic yellow maize-flour flatbread from Punjab, patted by hand and cooked on a tawa with ghee. The partner for sarson da saag.', NULL, 'Serve hot with sarson da saag, white butter and jaggery.', 'Add 2 tbsp finely chopped radish greens or methi to the dough for flavour (not Jain with radish).
+If the dough keeps cracking, add 2 tbsp atta to it (then it is no longer gluten-free).');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (77, 1, 'Makki ka atta (maize flour)', 2.0, 'cup', '', 'makki atta'),
+  (77, 2, 'Salt', 0.5, 'tsp', '', NULL),
+  (77, 3, 'Warm water', 1.0, 'cup', 'about', NULL),
+  (77, 4, 'Ghee', 3.0, 'tbsp', 'for cooking', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (77, 1, 'Mix flour and salt, add warm water little by little and knead well with the heel of your hand until smooth and not cracking.', 300),
+  (77, 2, 'Knead each portion again just before shaping. Pat into a thick roti between two sheets of oiled plastic.', NULL),
+  (77, 3, 'Cook on a medium-hot tawa until spots appear, flip, then cook both sides with ghee until crisp.', 240);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (78, 'paneer-butter-masala', 'Paneer Butter Masala', 'पनीर बटर मसाला', 'North', 'Punjabi', 'main', 'veg', 1, 'gluten-free', 15, 30, 4, '#D4532A', 'Soft paneer cubes in a smooth, mildly sweet tomato, cashew and butter gravy, finished with cream and kasuri methi.', NULL, 'Swirl cream on top and serve with butter naan, laccha paratha or jeera rice.', 'Soak paneer in hot salted water for 10 minutes first so it stays soft.
+Jain: leave out onion and ginger-garlic; add 5 more cashews for body.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (78, 1, 'Paneer', 250.0, 'g', 'cubed', 'paneer'),
+  (78, 2, 'Tomatoes', 4.0, '', 'chopped', 'tomato'),
+  (78, 3, 'Onion', 1.0, '', 'roughly chopped', 'onion'),
+  (78, 4, 'Cashews', 15.0, '', '', NULL),
+  (78, 5, 'Ginger-garlic paste', 1.0, 'tbsp', '', NULL),
+  (78, 6, 'Butter', 3.0, 'tbsp', '', NULL),
+  (78, 7, 'Kashmiri red chilli powder', 1.5, 'tsp', '', NULL),
+  (78, 8, 'Garam masala', 0.5, 'tsp', '', NULL),
+  (78, 9, 'Sugar', 1.0, 'tsp', '', NULL),
+  (78, 10, 'Salt', 1.0, 'tsp', '', NULL),
+  (78, 11, 'Fresh cream', 0.25, 'cup', '', 'fresh cream'),
+  (78, 12, 'Kasuri methi', 1.0, 'tbsp', 'crushed', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (78, 1, 'Cook tomatoes, onion and cashews with ½ cup water until soft. Cool and blend smooth; strain for a silky gravy.', 720),
+  (78, 2, 'Melt butter, fry ginger-garlic paste for a minute, then add chilli powder and the purée.', 120),
+  (78, 3, 'Simmer, stirring, until thick and the butter rises to the top.', 600),
+  (78, 4, 'Add sugar, salt, garam masala and ½ cup water, then the paneer. Simmer gently.', 240),
+  (78, 5, 'Stir in cream and kasuri methi.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (79, 'punjabi-samosa', 'Punjabi Samosa', 'पंजाबी समोसा', 'North', 'Punjabi', 'snack', 'veg', 2, 'vegan,holi', 40, 30, 6, '#C88A35', 'Flaky, blistered pastry cones filled with spiced potato and peas, fried slowly until golden. India''s favourite tea-time snack.', NULL, 'Serve hot with mint chutney and imli (tamarind) chutney, or break over chole for samosa chaat.', 'Starting in cool oil is the secret to a blistered, flaky crust.
+Air-fryer: brush with oil and cook at 180°C for 15–18 minutes, turning once.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (79, 1, 'Maida (all-purpose flour)', 2.0, 'cup', '', 'maida'),
+  (79, 2, 'Ajwain (carom seeds)', 0.5, 'tsp', '', 'ajwain'),
+  (79, 3, 'Oil', 5.0, 'tbsp', 'for the dough (moyan)', NULL),
+  (79, 4, 'Salt', 1.5, 'tsp', 'divided', NULL),
+  (79, 5, 'Potatoes', 4.0, '', 'boiled, roughly mashed', 'potato'),
+  (79, 6, 'Green peas', 0.5, 'cup', '', 'green peas'),
+  (79, 7, 'Ginger', 1.0, 'inch', 'minced', NULL),
+  (79, 8, 'Green chillies', 2.0, '', 'chopped', 'green chilli'),
+  (79, 9, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (79, 10, 'Coriander seeds', 1.0, 'tbsp', 'crushed', 'dhania seeds'),
+  (79, 11, 'Amchur (dry mango powder)', 1.0, 'tsp', '', 'amchur powder'),
+  (79, 12, 'Garam masala', 0.5, 'tsp', '', NULL),
+  (79, 13, 'Kashmiri red chilli powder', 1.0, 'tsp', '', NULL),
+  (79, 14, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves'),
+  (79, 15, 'Oil', 3.0, 'cup', 'for frying', 'refined oil');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (79, 1, 'Rub the moyan oil into flour, ajwain and ½ tsp salt until it holds when squeezed. Add water a spoon at a time for a stiff dough. Rest 30 minutes.', NULL),
+  (79, 2, 'Heat 1 tbsp oil, add cumin, crushed coriander, ginger and chillies, then peas, potatoes, spices and salt. Mix and cool.', 300),
+  (79, 3, 'Divide dough into 6, roll each into an oval and cut in half. Make a cone from each half, sealing the edge with water.', NULL),
+  (79, 4, 'Fill, then pleat and seal the top.', NULL),
+  (79, 5, 'Put samosas in barely warm oil and fry on low until the pastry blisters and turns golden.', 1200);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (80, 'gujiya', 'Gujiya', 'गुजिया', 'North', 'Uttar Pradesh', 'sweet', 'veg', 0, 'holi,diwali,jain,no-onion-garlic', 40, 30, 8, '#E6C07A', 'Crescent-shaped fried pastries filled with khoya, dry fruit and coconut. Every North Indian home makes a big batch for Holi.', NULL, 'Cool completely before storing in an airtight tin; they keep for a week. Dip in sugar syrup for chashni gujiya.', 'Baked gujiya: brush with ghee and bake at 180°C for 20 minutes.
+No khoya: roast 1 cup milk powder with 2 tbsp ghee and 2 tbsp milk.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (80, 1, 'Maida (all-purpose flour)', 2.0, 'cup', '', 'maida'),
+  (80, 2, 'Ghee', 4.0, 'tbsp', 'melted, for the dough', NULL),
+  (80, 3, 'Khoya (mawa)', 200.0, 'g', 'crumbled', 'khoya'),
+  (80, 4, 'Powdered sugar', 0.5, 'cup', '', 'powdered sugar'),
+  (80, 5, 'Desiccated coconut', 2.0, 'tbsp', '', 'desiccated coconut'),
+  (80, 6, 'Almonds and cashews', 3.0, 'tbsp', 'chopped', 'almonds'),
+  (80, 7, 'Raisins', 1.0, 'tbsp', '', NULL),
+  (80, 8, 'Cardamom powder', 0.5, 'tsp', '', NULL),
+  (80, 9, 'Ghee or oil', 2.0, 'cup', 'for frying', 'ghee');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (80, 1, 'Rub ghee into the flour until crumbly, then knead to a firm dough with water. Rest it.', 1200),
+  (80, 2, 'Roast the khoya on low until light golden. Cool, then mix with sugar, coconut, nuts, raisins and cardamom.', 480),
+  (80, 3, 'Roll small circles, fill one half, wet the edges, fold and seal. Crimp or use a gujiya mould.', NULL),
+  (80, 4, 'Fry on low-medium heat a few at a time until golden and crisp.', 900);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (81, 'thandai', 'Thandai', 'ठंडाई', 'North', 'Uttar Pradesh', 'drink', 'veg', 0, 'gluten-free,jain,holi,no-onion-garlic', 15, 0, 4, '#E9D7B0', 'Chilled milk blended with a paste of almonds, melon seeds, fennel, poppy seeds, pepper, cardamom and rose. The drink of Holi and Mahashivratri.', 'Soak the nuts and seeds for 2 hours.', 'Serve very cold, garnished with rose petals and pistachios.', 'Vegan: use almond or oat milk.
+Make the paste ahead and keep it up to 3 days in the fridge.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (81, 1, 'Almonds', 20.0, '', 'soaked, peeled', 'almonds'),
+  (81, 2, 'Melon seeds (magaz)', 1.0, 'tbsp', '', 'melon seeds'),
+  (81, 3, 'Fennel seeds (saunf)', 1.0, 'tbsp', '', 'saunf'),
+  (81, 4, 'Poppy seeds', 1.0, 'tsp', '', 'khus khus'),
+  (81, 5, 'Black peppercorns', 10.0, '', '', 'black pepper'),
+  (81, 6, 'Green cardamom', 6.0, '', '', 'elaichi'),
+  (81, 7, 'Chilled full-fat milk', 4.0, 'cup', '', 'full cream milk'),
+  (81, 8, 'Sugar', 0.5, 'cup', '', NULL),
+  (81, 9, 'Rose water', 1.0, 'tsp', 'or 1 tbsp dried rose petals', 'rose water'),
+  (81, 10, 'Saffron', 1.0, 'pinch', '', 'kesar');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (81, 1, 'Grind the soaked almonds, melon seeds, fennel, poppy seeds, pepper and cardamom with ½ cup milk to a fine paste.', 180),
+  (81, 2, 'Mix the paste with the rest of the milk, sugar, saffron and rose water.', NULL),
+  (81, 3, 'Strain through muslin for a smooth drink, and chill well.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (82, 'pudina-chutney', 'Pudina Chutney', 'पुदीना चटनी', 'North', 'North Indian', 'side', 'veg', 2, 'vegan,gluten-free', 10, 0, 6, '#3E8A3A', 'Bright green mint and coriander chutney with green chilli, lemon and chaat masala, for samosas, tikkas, chaat and sandwiches.', NULL, 'Keeps 3 days in the fridge; the colour stays brighter with an ice cube in the blender.', 'Dahi chutney for tikka: stir 2 tbsp of this into ½ cup thick curd (then not vegan).
+Jain: leave out ginger and onion.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (82, 1, 'Mint leaves', 1.0, 'cup', 'packed', 'mint leaves'),
+  (82, 2, 'Coriander leaves', 1.0, 'cup', 'with tender stems', 'coriander leaves'),
+  (82, 3, 'Green chillies', 3.0, '', '', 'green chilli'),
+  (82, 4, 'Ginger', 0.5, 'inch', '', NULL),
+  (82, 5, 'Onion', 1.0, '', 'small, optional', 'onion'),
+  (82, 6, 'Lemon juice', 1.0, 'tbsp', '', 'lemon'),
+  (82, 7, 'Chaat masala', 0.5, 'tsp', '', NULL),
+  (82, 8, 'Salt', 0.5, 'tsp', '', NULL),
+  (82, 9, 'Ice cubes', 2.0, '', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (82, 1, 'Blend everything with the ice cubes and 2 tbsp water to a smooth paste.', 60),
+  (82, 2, 'Taste and adjust lemon and salt.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (83, 'imli-chutney', 'Imli Chutney (Saunth)', 'इमली की चटनी (सोंठ)', 'North', 'North Indian', 'side', 'veg', 1, 'vegan,gluten-free,jain,holi,no-onion-garlic', 5, 20, 8, '#5A2410', 'Sweet and sour tamarind-jaggery chutney with dry ginger, roasted cumin and chilli. The brown chutney on every chaat.', NULL, 'Keeps a month in the fridge in a clean glass jar. Thin with water before using.', 'Add 8 chopped dates with the jaggery for khajur-imli chutney.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (83, 1, 'Tamarind', 100.0, 'g', 'seedless', 'tamarind'),
+  (83, 2, 'Water', 2.0, 'cup', 'hot', NULL),
+  (83, 3, 'Jaggery', 0.75, 'cup', 'grated', NULL),
+  (83, 4, 'Roasted cumin powder', 1.0, 'tsp', '', NULL),
+  (83, 5, 'Dry ginger powder (sonth)', 1.0, 'tsp', '', 'sonth'),
+  (83, 6, 'Kashmiri red chilli powder', 1.0, 'tsp', '', NULL),
+  (83, 7, 'Black salt', 0.5, 'tsp', '', 'kala namak'),
+  (83, 8, 'Salt', 0.5, 'tsp', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (83, 1, 'Soak the tamarind in hot water for 20 minutes. Squeeze and strain to get the pulp.', NULL),
+  (83, 2, 'Simmer the pulp with jaggery until it dissolves.', 300),
+  (83, 3, 'Add all the spices and simmer until it coats a spoon. It thickens as it cools.', 600);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (84, 'kaju-katli', 'Kaju Katli', 'काजू कतली', 'North', 'North Indian', 'sweet', 'veg', 0, 'vegan,gluten-free,jain,diwali,no-onion-garlic', 10, 15, 8, '#EADCC0', 'Thin, smooth diamonds of cashew fudge, the most gifted sweet of Diwali. Just cashews, sugar and a little patience.', NULL, 'Decorate with edible silver varq (check it''s vegan if that matters) and store airtight for a week.', 'Grease with oil instead of ghee to keep it vegan.
+If the dough is crumbly, knead in a teaspoon of warm milk or water.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (84, 1, 'Cashews', 1.0, 'cup', 'unsalted', NULL),
+  (84, 2, 'Sugar', 0.5, 'cup', '', NULL),
+  (84, 3, 'Water', 0.25, 'cup', '', NULL),
+  (84, 4, 'Cardamom powder', 0.25, 'tsp', 'optional', NULL),
+  (84, 5, 'Ghee or oil', 1.0, 'tsp', 'to grease', 'ghee');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (84, 1, 'Grind the cashews in short pulses to a fine powder; don''t let it turn oily.', 60),
+  (84, 2, 'Boil sugar and water to a one-string syrup.', 300),
+  (84, 3, 'Lower the heat, add the cashew powder and stir constantly until it forms a soft dough that leaves the pan.', 300),
+  (84, 4, 'Cool until you can handle it, then knead smooth.', NULL),
+  (84, 5, 'Roll between greased parchment to ¼ inch thick and cut into diamonds.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (85, 'besan-ladoo', 'Besan Ladoo', 'बेसन के लड्डू', 'North', 'North Indian', 'sweet', 'veg', 0, 'gluten-free,jain,diwali,no-onion-garlic', 5, 25, 12, '#D99B3A', 'Nutty, melt-in-the-mouth ladoos of besan slow-roasted in ghee, with sugar, cardamom and nuts. A Diwali and festival staple.', NULL, 'Store in an airtight tin for two weeks. Press a pistachio or almond on top of each.', 'Low heat and patience: rushing the roast leaves the ladoos tasting raw.
+Use bura (Indian powdered sugar) for the traditional texture.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (85, 1, 'Besan (gram flour)', 2.0, 'cup', 'coarse (ladoo besan) if possible', 'besan'),
+  (85, 2, 'Ghee', 0.75, 'cup', '', NULL),
+  (85, 3, 'Powdered sugar', 1.0, 'cup', '', 'powdered sugar'),
+  (85, 4, 'Cardamom powder', 0.5, 'tsp', '', NULL),
+  (85, 5, 'Almonds and pistachios', 2.0, 'tbsp', 'chopped', 'almonds');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (85, 1, 'Roast the besan in ghee on low heat, stirring constantly, until it turns golden and smells nutty.', 1200),
+  (85, 2, 'Cool until warm, not hot.', NULL),
+  (85, 3, 'Mix in sugar, cardamom and nuts.', NULL),
+  (85, 4, 'Press into 16 round ladoos.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (86, 'moong-dal-khichdi', 'Moong Dal Khichdi', 'मूंग दाल खिचड़ी', 'North', 'North Indian', 'rice', 'veg', 0, 'gluten-free,jain,no-onion-garlic', 5, 25, 3, '#E7C25A', 'Soft, soothing yellow moong dal and rice cooked together with turmeric and a ghee-cumin tempering. India''s comfort food, and Jain-friendly.', NULL, 'Serve with ghee on top, curd, papad and pickle.', 'Add 1 cup chopped vegetables (peas, carrot, beans) for masala khichdi (carrot is not Jain).
+Most hing is mixed with wheat flour; buy a gluten-free one if that matters to you.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (86, 1, 'Rice', 0.5, 'cup', '', 'rice'),
+  (86, 2, 'Yellow moong dal', 0.5, 'cup', '', 'moong dal'),
+  (86, 3, 'Turmeric powder', 0.5, 'tsp', '', NULL),
+  (86, 4, 'Salt', 1.0, 'tsp', '', NULL),
+  (86, 5, 'Water', 4.0, 'cup', '', NULL),
+  (86, 6, 'Ghee', 2.0, 'tbsp', '', NULL),
+  (86, 7, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (86, 8, 'Asafoetida (hing)', 1.0, 'pinch', '', 'hing'),
+  (86, 9, 'Green chilli', 1.0, '', 'slit, optional', 'green chilli');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (86, 1, 'Wash rice and dal together and soak 15 minutes if you have time.', NULL),
+  (86, 2, 'Pressure cook with turmeric, salt and water for 3 whistles until soft.', 900),
+  (86, 3, 'Heat ghee, crackle cumin, add hing and chilli. Pour into the khichdi and stir.', 60);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (87, 'vrat-wale-aloo', 'Vrat wale Aloo', 'व्रत वाले आलू', 'North', 'North Indian', 'main', 'veg', 1, 'vegan,gluten-free,navratri,no-onion-garlic', 10, 15, 3, '#C79A3A', 'Fasting-day potatoes with cumin, green chilli and sendha namak, no turmeric or grains. Made for Navratri, Ekadashi and other vrats.', NULL, 'Serve with kuttu or rajgira puri and curd (not vegan with curd).', 'Some families avoid ginger on fasts; leave it out if yours does.
+Add 2 tbsp roasted crushed peanuts for crunch.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (87, 1, 'Potatoes', 4.0, '', 'boiled and cubed', 'potato'),
+  (87, 2, 'Oil', 2.0, 'tbsp', 'or ghee', NULL),
+  (87, 3, 'Cumin seeds', 1.0, 'tsp', '', 'jeera'),
+  (87, 4, 'Green chillies', 2.0, '', 'chopped', 'green chilli'),
+  (87, 5, 'Ginger', 0.5, 'inch', 'grated', NULL),
+  (87, 6, 'Sendha namak (rock salt)', 1.0, 'tsp', '', 'sendha namak'),
+  (87, 7, 'Black pepper', 0.5, 'tsp', '', 'black pepper powder'),
+  (87, 8, 'Lemon juice', 1.0, 'tbsp', '', 'lemon'),
+  (87, 9, 'Coriander leaves', 2.0, 'tbsp', 'chopped', 'coriander leaves');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (87, 1, 'Heat oil, crackle cumin, add chillies and ginger.', 60),
+  (87, 2, 'Add potatoes, sendha namak and pepper. Toss until golden at the edges.', 480),
+  (87, 3, 'Add lemon juice and coriander.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (88, 'shikanji', 'Shikanji', 'शिकंजी', 'North', 'North Indian', 'drink', 'veg', 0, 'vegan,gluten-free,jain,no-onion-garlic', 5, 0, 4, '#C9D86A', 'North India''s spiced summer lemonade with roasted cumin, black salt and mint. Cooler than anything bottled.', NULL, 'Serve over ice in tall glasses with a mint sprig and a lemon slice.', 'Masala soda: use chilled soda water and add it just before serving.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (88, 1, 'Lemons', 4.0, '', 'juiced', 'lemon'),
+  (88, 2, 'Sugar', 4.0, 'tbsp', '', NULL),
+  (88, 3, 'Roasted cumin powder', 1.0, 'tsp', '', NULL),
+  (88, 4, 'Black salt', 0.75, 'tsp', '', 'kala namak'),
+  (88, 5, 'Chilled water', 4.0, 'cup', 'or soda', NULL),
+  (88, 6, 'Mint leaves', 10.0, '', '', 'mint leaves'),
+  (88, 7, 'Ice cubes', 8.0, '', '', NULL);
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (88, 1, 'Stir the sugar into the lemon juice until it dissolves.', NULL),
+  (88, 2, 'Add cumin, black salt and chilled water. Taste and adjust.', NULL),
+  (88, 3, 'Pour over ice with crushed mint.', NULL);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (89, 'kuttu-ki-puri', 'Kuttu ki Puri', 'कुट्टू की पूरी', 'North', 'North Indian', 'bread', 'veg', 0, 'gluten-free,navratri,no-onion-garlic', 15, 15, 3, '#6E5038', 'Earthy buckwheat-flour puris bound with mashed potato, the fasting bread for Navratri and Shivratri.', NULL, 'Serve hot with vrat wale aloo and curd.', 'Buckwheat itself is gluten-free, but check the packet: some kuttu atta is milled alongside wheat.
+Use boiled arbi (colocasia) instead of potato if you prefer.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (89, 1, 'Kuttu atta (buckwheat flour)', 1.0, 'cup', '', 'kuttu atta'),
+  (89, 2, 'Potato', 1.0, '', 'boiled and finely mashed', 'potato'),
+  (89, 3, 'Sendha namak (rock salt)', 0.5, 'tsp', '', 'sendha namak'),
+  (89, 4, 'Water', 0.25, 'cup', 'as needed', NULL),
+  (89, 5, 'Ghee or oil', 2.0, 'cup', 'for frying', 'ghee');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (89, 1, 'Mix the buckwheat flour, potato and salt. Add water a spoon at a time to make a soft dough; it doesn''t need resting.', NULL),
+  (89, 2, 'Divide into 10 balls. Pat or roll each between two sheets of plastic, as kuttu dough is fragile.', NULL),
+  (89, 3, 'Fry in hot ghee until puffed and crisp, pressing gently with a slotted spoon.', 600);
+
+INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (90, 'makhana-kheer', 'Makhana Kheer', 'मखाना खीर', 'North', 'North Indian', 'sweet', 'veg', 0, 'gluten-free,jain,navratri,no-onion-garlic', 5, 25, 4, '#EFE4C9', 'Creamy kheer of roasted fox nuts (makhana) simmered in milk with cardamom and saffron. A light, grain-free sweet for vrat days.', NULL, 'Serve warm or chilled, topped with chopped pistachios.', 'Use jaggery powder only after the kheer is off the heat, so the milk doesn''t split.');
+INSERT INTO ingredients (recipe_id, position, name, quantity, unit, note, search_term) VALUES
+  (90, 1, 'Makhana (fox nuts)', 1.5, 'cup', '', 'makhana'),
+  (90, 2, 'Ghee', 1.0, 'tbsp', '', NULL),
+  (90, 3, 'Full-fat milk', 750.0, 'ml', '', 'full cream milk'),
+  (90, 4, 'Sugar', 0.33, 'cup', '', NULL),
+  (90, 5, 'Cardamom powder', 0.25, 'tsp', '', NULL),
+  (90, 6, 'Saffron', 1.0, 'pinch', '', 'kesar'),
+  (90, 7, 'Pistachios', 2.0, 'tbsp', 'chopped', 'pistachio');
+INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES
+  (90, 1, 'Roast the makhana in ghee on low until crisp. Crush half coarsely; keep half whole.', 300),
+  (90, 2, 'Boil the milk and add all the makhana. Simmer, stirring, until the makhana is soft and the milk thickens.', 900),
+  (90, 3, 'Add sugar, cardamom and saffron and cook 3 more minutes.', 180),
+  (90, 4, 'Top with pistachios.', NULL);

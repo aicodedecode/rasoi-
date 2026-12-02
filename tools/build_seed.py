@@ -5,7 +5,10 @@ Usage: python3 tools/build_seed.py
 """
 import os, re, sys
 sys.path.insert(0, os.path.dirname(__file__))
-from recipes_data import R
+import recipes_data
+import recipes_more  # noqa: F401  (appends the v2 recipes to R)
+from recipes_data import R, EXTRA
+import json
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -15,6 +18,7 @@ SCHEMA = """-- Indian Recipe App: schema + seed data
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS reviews;
 DROP TABLE IF EXISTS steps;
 DROP TABLE IF EXISTS ingredients;
 DROP TABLE IF EXISTS recipes;
@@ -24,9 +28,13 @@ CREATE TABLE recipes (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   slug          VARCHAR(120) NOT NULL UNIQUE,
   title         VARCHAR(160) NOT NULL,
+  title_hi      VARCHAR(160) NULL,
   region        ENUM('North','South','East','West','North-East') NOT NULL,
-  category      ENUM('main','rice','breakfast','street','snack','sweet','drink') NOT NULL,
+  cuisine       VARCHAR(60) NOT NULL DEFAULT '',
+  category      ENUM('main','rice','breakfast','bread','street','snack','side','sweet','drink') NOT NULL,
   diet          ENUM('veg','non-veg') NOT NULL,
+  spice         TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  tags          VARCHAR(255) NOT NULL DEFAULT '',
   prep_minutes  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   cook_minutes  SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   servings      TINYINT UNSIGNED NOT NULL DEFAULT 4,
@@ -34,6 +42,7 @@ CREATE TABLE recipes (
   description   TEXT NOT NULL,
   advance_prep  VARCHAR(255) NULL,
   serving_tips  TEXT NULL,
+  substitutions TEXT NULL,
   created_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   KEY idx_region (region), KEY idx_category (category), KEY idx_diet (diet)
@@ -60,6 +69,21 @@ CREATE TABLE steps (
   timer_seconds  INT UNSIGNED NULL,
   KEY idx_recipe (recipe_id, position),
   CONSTRAINT fk_step_recipe FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE reviews (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  recipe_id   INT UNSIGNED NOT NULL,
+  author      VARCHAR(60) NOT NULL,
+  rating      TINYINT UNSIGNED NOT NULL,
+  body        TEXT NOT NULL,
+  status      ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending',
+  ip_hash     CHAR(64) NOT NULL,
+  created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_recipe_status (recipe_id, status),
+  KEY idx_ip_time (ip_hash, created_at),
+  KEY idx_status_time (status, created_at),
+  CONSTRAINT fk_review_recipe FOREIGN KEY (recipe_id) REFERENCES recipes(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS admins (
@@ -91,6 +115,52 @@ def slugify(t):
     s = re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")
     return s[:120] or "recipe"
 
+REGIONS = ("North", "South", "East", "West", "North-East")
+CATEGORIES = ("main", "rice", "breakfast", "bread", "street", "snack", "side", "sweet", "drink")
+# Must match TAGS in includes/helpers.php
+TAGS = ("vegan", "jain", "no-onion-garlic", "gluten-free", "diwali", "holi", "navratri", "eid",
+        "onam", "pongal", "durga-puja", "ganesh-chaturthi", "christmas")
+DAIRY = ("ghee", "butter", "curd", "milk", "paneer", "cream", "khoya", "chhena", "buttermilk", "dahi", "makkhan", "honey")
+NOT_JAIN = ("onion", "garlic", "potato", "carrot", "ginger", "radish", "beetroot", "shallot", "spring onion", "yam", "egg", "mushroom")
+GLUTEN = ("atta", "maida", "wheat", "sooji", "rava", "semolina", "bread", "pav", "noodle", "soy sauce", "farsan", "sattu", "barley")
+MEAT = ("chicken", "mutton", "fish", "prawn", "pork", "egg", "rohu", "hilsa")
+
+
+def _has(word, text):
+    return re.search(r"\b" + word, text) is not None
+
+
+def check_tags(r, slug):
+    """Guard the dietary tags against the ingredient list (names + search terms)."""
+    rows = []
+    for g in r["ing"]:
+        txt = (g[2] + " " + (g[4] if len(g) > 4 and g[4] else "")).lower()
+        if " or " in g[2].lower():          # "Ghee or oil": the plant option keeps it vegan
+            txt = g[2].lower().replace("ghee or oil", "oil").replace("oil or ghee", "oil")
+        txt = re.sub(r"(coconut|soy|almond|oat|peanut) (milk|butter|cream|yoghurt)", "plant", txt)
+        txt = txt.replace("dry ginger powder", "sonth").replace("dry ginger", "sonth")
+        txt = txt.replace("makki ka atta", "maize").replace("makki atta", "maize").replace("kuttu atta", "buckwheat")
+        rows.append(txt)
+    names = " | ".join(rows)
+    for t in r["tags"]:
+        assert t in TAGS, (slug, t)
+    if "vegan" in r["tags"]:
+        bad = [d for d in DAIRY if _has(d, names)]
+        assert not bad, (slug, "vegan but has", bad)
+    if "jain" in r["tags"]:
+        bad = [x for x in NOT_JAIN if _has(x, names)]
+        assert not bad, (slug, "jain but has", bad)
+    if "no-onion-garlic" in r["tags"]:
+        bad = [x for x in ("onion", "garlic", "shallot") if _has(x, names)]
+        assert not bad, (slug, "no-onion-garlic but has", bad)
+    if "gluten-free" in r["tags"]:
+        bad = [g for g in GLUTEN if _has(g, names)]
+        assert not bad, (slug, "gluten-free but has", bad)
+    if r["diet"] == "veg":
+        bad = [m for m in MEAT if _has(m, names)]
+        assert not bad, (slug, "veg with", bad)
+
+
 def main():
     out = [SCHEMA]
     slugs = set()
@@ -98,12 +168,26 @@ def main():
         slug = slugify(re.sub(r"\(.*?\)", "", r["title"]))
         assert slug not in slugs, slug
         slugs.add(slug)
-        assert r["region"] in ("North", "South", "East", "West", "North-East"), r["title"]
-        assert r["category"] in ("main", "rice", "breakfast", "street", "snack", "sweet", "drink"), r["title"]
+        if slug in EXTRA:
+            for k, v in EXTRA[slug].items():
+                r.setdefault(k, v)
+        for k in ("hi", "cuisine", "spice", "tags"):
+            assert k in r, (slug, "missing", k)
+        assert r["region"] in REGIONS, r["title"]
+        assert r["category"] in CATEGORIES, r["title"]
         assert r["diet"] in ("veg", "non-veg")
+        assert 0 <= r["spice"] <= 3, slug
+        assert re.fullmatch(r"#[0-9A-Fa-f]{6}", r["accent"]), slug
+        assert re.search(r"[\u0900-\u097F]", r["hi"]), (slug, "Hindi name must be Devanagari")
+        assert r["ing"] and r["steps"], slug
+        if "jain" in r["tags"] and "no-onion-garlic" not in r["tags"]:
+            r["tags"] = r["tags"] + ["no-onion-garlic"]   # Jain implies no onion or garlic
+        check_tags(r, slug)
+        r["slug"] = slug
+        subs = "\n".join(r.get("subs", [])) or None
         out.append(
-            "INSERT INTO recipes (id, slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES ("
-            + ", ".join(q(x) for x in [i, slug, r["title"], r["region"], r["category"], r["diet"], r["prep"], r["cook"], r["servings"], r["accent"], r["desc"], r.get("marinate"), r["tips"]])
+            "INSERT INTO recipes (id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES ("
+            + ", ".join(q(x) for x in [i, slug, r["title"], r["hi"], r["region"], r["cuisine"], r["category"], r["diet"], r["spice"], ",".join(r["tags"]), r["prep"], r["cook"], r["servings"], r["accent"], r["desc"], r.get("marinate"), r["tips"], subs])
             + ");")
         rows = []
         for p, ing in enumerate(r["ing"], start=1):
@@ -117,7 +201,22 @@ def main():
         out.append("INSERT INTO steps (recipe_id, position, instruction, timer_seconds) VALUES\n  " + ",\n  ".join(rows) + ";\n")
     with open(os.path.join(ROOT, "database.sql"), "w", encoding="utf-8") as f:
         f.write("\n".join(out))
+    # Fixture for PHP tests (nutrition coverage, ingredient keys) without a database.
+    fx = [{"id": i, "slug": r["slug"], "title": r["title"], "servings": r["servings"], "category": r["category"],
+           "region": r["region"], "diet": r["diet"], "tags": r["tags"],
+           "ingredients": [{"name": g[2], "quantity": (float(g[0]) if g[0] is not None else None), "unit": g[1], "note": g[3],
+                            "search_term": (g[4] if len(g) > 4 else None)} for g in r["ing"]]}
+          for i, r in enumerate(R, start=1)]
+    os.makedirs(os.path.join(ROOT, "tests", "fixtures"), exist_ok=True)
+    with open(os.path.join(ROOT, "tests", "fixtures", "seed.json"), "w", encoding="utf-8") as f:
+        json.dump(fx, f, ensure_ascii=False, indent=0)
+    from collections import Counter
     print(f"wrote database.sql with {len(R)} recipes")
+    print("regions:", dict(Counter(r["region"] for r in R)))
+    print("cuisines:", dict(Counter(r["cuisine"] for r in R)))
+    print("categories:", dict(Counter(r["category"] for r in R)))
+    print("diet:", dict(Counter(r["diet"] for r in R)))
+    print("tags:", dict(Counter(t for r in R for t in r["tags"])))
 
 if __name__ == "__main__":
     main()
