@@ -202,6 +202,17 @@ test('hindi', async (p) => {
   ok('B12 list chrome in Hindi', !/in the basket|Recipes on this list|\bBuy\b|serves|Clear the whole list/.test(listText), listText.slice(0, 200));
 });
 
+// ------------------------------------------------------------------ B14 search
+test('search', async (p) => {
+  const titles = async (q) => { await p.go(PREFIX + '/?q=' + encodeURIComponent(q)); return p.eval('[...document.querySelectorAll("[data-grid] .rcard")].filter(c => !c.hidden && !c.closest("[hidden]")).map(c => c.querySelector(".rcard-title").textContent)'); };
+  ok('B14 "butter paneer" finds Paneer Butter Masala', (await titles('butter paneer')).some(t => /Paneer Butter Masala/.test(t)));
+  ok('B14 "biriyani" finds biryani', (await titles('biriyani')).some(t => /Biryani/.test(t)));
+  ok('B14 "alu" finds aloo dishes', (await titles('alu')).filter(t => /Aloo/.test(t)).length >= 3);
+  ok('B14 "gobi" finds cauliflower dishes', (await titles('gobi')).length >= 1);
+  ok('B14 "jain" searches tags (29 Jain recipes)', (await titles('jain')).length >= 29, (await titles('jain')).length);
+  ok('B14 nonsense finds nothing', (await titles('zzzznotadish')).length === 0);
+});
+
 (async () => {
   const server = staticServer(DIR, PREFIX);
   await new Promise(r => server.listen(0, '127.0.0.1', r));

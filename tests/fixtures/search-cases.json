@@ -1,0 +1,110 @@
+{
+ "_doc": "Shared by tests/features.php and tests/core.test.js: [query, recipe text, should match]",
+ "cases": [
+  [
+   "butter paneer",
+   "Paneer Butter Masala\nपनीर बटर मसाला\nPunjabi\nSoft paneer in a buttery tomato gravy",
+   true
+  ],
+  [
+   "paneer butter",
+   "Paneer Butter Masala",
+   true
+  ],
+  [
+   "butter paneer",
+   "Butter Chicken (Murgh Makhani)\nTender chicken in butter",
+   false
+  ],
+  [
+   "biriyani",
+   "Hyderabadi Chicken Dum Biryani",
+   true
+  ],
+  [
+   "briyani",
+   "Hyderabadi Chicken Dum Biryani",
+   true
+  ],
+  [
+   "alu",
+   "Aloo Gobi\nPotatoes and cauliflower",
+   true
+  ],
+  [
+   "aloo",
+   "Jeera Rice\nBasmati rice\nPotato",
+   true
+  ],
+  [
+   "gobi",
+   "Cauliflower Manchurian\nCrispy cauliflower",
+   true
+  ],
+  [
+   "dahi",
+   "Raita\nThick curd (dahi)",
+   true
+  ],
+  [
+   "curd",
+   "Lassi\nDahi",
+   true
+  ],
+  [
+   "chicken",
+   "Murgh Musallam",
+   true
+  ],
+  [
+   "jain",
+   "Idli\nFluffy steamed cakes\nJain\nVegan",
+   true
+  ],
+  [
+   "jain",
+   "Pav Bhaji",
+   false
+  ],
+  [
+   "पनीर",
+   "Paneer Tikka\nपनीर टिक्का",
+   true
+  ],
+  [
+   "dal",
+   "Dalma\nOdia lentils",
+   true
+  ],
+  [
+   "chettinad",
+   "Chicken Chettinad",
+   true
+  ],
+  [
+   "zzzznotadish",
+   "Chicken Chettinad",
+   false
+  ],
+  [
+   "",
+   "Anything",
+   true
+  ],
+  [
+   "masala dosa",
+   "Masala Dosa\nCrisp rice crêpe",
+   true
+  ],
+  [
+   "dosa masala",
+   "Masala Dosa",
+   true
+  ],
+  [
+   "crepe",
+   "Crisp rice crêpe",
+   true
+  ]
+ ]
+}

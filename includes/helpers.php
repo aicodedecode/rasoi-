@@ -145,10 +145,91 @@ function scale_text(string $text, int $from, int $to): string
         }, $text) ?? $text;
 }
 
-/** Catalogue search: does $q match $text? (Refined in the search commit; mirrors searchMatch() in core.js.) */
-function search_matches(string $q, string $text): bool
+/**
+ * Words that mean the same thing in a recipe search: Hinglish names, English names and common spellings.
+ * Shipped to the browser in the catalogue data, so assets/js/core.js searchMatch() uses the same list.
+ */
+function search_synonyms(): array
 {
-    return $q === '' || str_contains(mb_strtolower($text), mb_strtolower(trim($q)));
+    return [
+        ['potato', 'potatoes', 'aloo', 'alu', 'batata'], ['cauliflower', 'gobi', 'gobhi', 'phool gobi'], ['cabbage', 'patta gobi', 'bandh gobi'],
+        ['curd', 'dahi', 'yogurt', 'yoghurt'], ['cumin', 'jeera', 'zeera'], ['onion', 'onions', 'pyaz', 'pyaaz', 'kanda'], ['tomato', 'tomatoes', 'tamatar'],
+        ['ginger', 'adrak'], ['garlic', 'lehsun', 'lahsun', 'lasun'], ['turmeric', 'haldi'], ['chilli', 'chillies', 'chili', 'mirch', 'mirchi'],
+        ['rice', 'chawal', 'chaawal'], ['flour', 'atta', 'aata'], ['besan', 'gram flour'], ['paneer', 'panir', 'cottage cheese'],
+        ['coriander', 'dhaniya', 'dhania'], ['spinach', 'palak'], ['peas', 'matar', 'mattar'], ['carrot', 'gajar'], ['brinjal', 'baingan', 'eggplant'],
+        ['chickpeas', 'chana', 'chole', 'chhole'], ['kidney beans', 'rajma', 'rajmah'], ['lentils', 'dal', 'daal', 'dhal'], ['milk', 'doodh', 'dudh'],
+        ['sugar', 'cheeni', 'chini'], ['jaggery', 'gur', 'gud'], ['coconut', 'nariyal'], ['chicken', 'murgh', 'murg', 'murga'],
+        ['mutton', 'gosht', 'lamb', 'goat'], ['fish', 'machli', 'machhi', 'maach', 'meen'], ['prawns', 'prawn', 'jhinga', 'shrimp', 'chingri'],
+        ['egg', 'eggs', 'anda', 'ande'], ['biryani', 'biriyani', 'briyani', 'biriani', 'biryanee'], ['kheer', 'payasam', 'payesh', 'kheeri'],
+        ['dosa', 'dosai', 'dose'], ['mint', 'pudina'], ['fenugreek', 'methi'], ['lemon', 'nimbu', 'lime'], ['semolina', 'sooji', 'suji', 'rava'],
+        ['butter', 'makhan', 'makkhan', 'makhani'], ['cream', 'malai'], ['sweet', 'mithai', 'meetha'], ['cardamom', 'elaichi'], ['saffron', 'kesar'],
+        ['tamarind', 'imli'], ['jackfruit', 'kathal'], ['lotus stem', 'nadru', 'kamal kakdi'], ['pickle', 'achar', 'achaar'],
+    ];
+}
+
+/** Lower-case, accents off, punctuation to spaces; Devanagari kept. */
+function search_fold(string $s): string
+{
+    $s = mb_strtolower($s);
+    if (class_exists('Normalizer')) {
+        $s = (string)Normalizer::normalize($s, Normalizer::FORM_D);
+    }
+    $s = strtr($s, ['é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'á' => 'a', 'à' => 'a', 'â' => 'a', 'ä' => 'a', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
+                    'ó' => 'o', 'ô' => 'o', 'ö' => 'o', 'ú' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'ñ' => 'n']);
+    $s = preg_replace('/[\x{0300}-\x{036f}]/u', '', $s) ?? $s;
+    $s = preg_replace('/[^a-z0-9\x{0900}-\x{097F}]+/u', ' ', $s) ?? $s;
+    return trim($s);
+}
+
+/** Typos forgiven for a query word: none under 5 letters, 1 for 5–6, 2 from 7 (Latin words only). */
+function search_slack(string $w): int
+{
+    $n = strlen($w);
+    return preg_match('/[^a-z]/', $w) ? 0 : ($n < 5 ? 0 : ($n < 7 ? 1 : 2));
+}
+
+/**
+ * Catalogue search: every query word must be found (any order), as a substring of the text, through a
+ * synonym (aloo ↔ potato) or within a typo or two of a word in the text (biriyani → biryani).
+ * Mirrors searchMatch() in assets/js/core.js; both run tests/fixtures/search-cases.json.
+ */
+function search_matches(string $q, string $text, ?array $syn = null): bool
+{
+    $tokens = array_values(array_filter(explode(' ', search_fold($q)), static fn($t) => $t !== ''));
+    if (!$tokens) {
+        return true;
+    }
+    $syn ??= search_synonyms();
+    $hay = ' ' . search_fold($text) . ' ';
+    $words = array_unique(array_filter(explode(' ', $hay), static fn($w) => $w !== ''));
+    foreach ($tokens as $tok) {
+        $alts = [$tok];
+        foreach ($syn as $group) {
+            if (in_array($tok, $group, true)) {
+                $alts = array_merge($alts, $group);
+            }
+        }
+        $found = false;
+        foreach (array_unique($alts) as $a) {
+            if (str_contains($hay, strlen($a) < 3 ? ' ' . $a : $a)) {
+                $found = true;
+                break;
+            }
+            $slack = search_slack($a);
+            if ($slack) {
+                foreach ($words as $w) {
+                    if (abs(strlen($w) - strlen($a)) <= $slack && levenshtein($a, $w) <= $slack) {
+                        $found = true;
+                        break 2;
+                    }
+                }
+            }
+        }
+        if (!$found) {
+            return false;
+        }
+    }
+    return true;
 }
 
 /** URL-safe slug. */

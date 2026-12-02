@@ -132,6 +132,11 @@ t('listRecipes sums servings across planner meals and manual adds', () => {
   assert.deepStrictEqual(r.map(x => [x.title, x.servings, x.meals]), [['Butter Chicken', 10, 2], ['Chole', 4, 1]]);
 });
 
+// B14 (same cases as tests/features.php; synonyms come from the page data, here from the PHP export)
+const SC = require('./fixtures/search-cases.json');
+const SYN = JSON.parse(require('child_process').execFileSync('php', ['-r', 'require "includes/helpers.php"; echo json_encode(search_synonyms());'], { cwd: require('path').join(__dirname, '..') }).toString());
+SC.cases.forEach(([q, text, want]) => t(`searchMatch '${q}' in ${text.split('\n')[0]}`, () => assert.strictEqual(C.searchMatch(q, text, SYN), want)));
+
 // B1/B17/B18 (same cases as tests/unit.php)
 const QC = require('./fixtures/qty-cases.json');
 t('formatQty(0) is not a quarter', () => assert.strictEqual(C.formatQty(0), '0'));

@@ -7,7 +7,6 @@
   var R = window.Rasoi;
   if (!R) return;
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
-  function fold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function bi(el, en, hi) {
     el.textContent = '';
     var a = document.createElement('span'); a.setAttribute('data-l', 'en'); a.textContent = en;
@@ -25,7 +24,7 @@
     var savedOnly = grid.hasAttribute('data-saved-only');
     var form = document.querySelector('form.finder');
     var byId = {}, cuisines = {};
-    data.recipes.forEach(function (r) { r.folded = fold(r.text); byId[r.id] = r; if (r.cuisine) cuisines[r.cuisine] = true; });
+    data.recipes.forEach(function (r) { byId[r.id] = r; if (r.cuisine) cuisines[r.cuisine] = true; });
     var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-recipe-id]'));
     var KEYS = ['q', 'region', 'diet', 'category', 'time', 'tag', 'spice', 'cuisine'];
 
@@ -46,7 +45,7 @@
     }
     function has(f) { return KEYS.some(function (k) { return f[k] !== ''; }); }
     function match(r, f) {
-      if (f.q !== '' && r.folded.indexOf(fold(f.q)) < 0) return false;
+      if (f.q !== '' && !R.searchMatch(f.q, r.text, data.syn)) return false;
       if (f.region && r.region !== f.region) return false;
       if (f.diet && r.diet !== f.diet) return false;
       if (f.category && r.category !== f.category) return false;

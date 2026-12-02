@@ -118,21 +118,28 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
 
   const p = await open(BASE);
 
-  // ---- optional: same search/filter results as the PHP version (PHP_BASE=http://127.0.0.1:8000)
-  if (process.env.PHP_BASE) {
+  // ---- same search/filter results as the PHP rules: a running PHP site (PHP_BASE=…) or, by default, tests/find.php over tools/recipes.json
+  {
     const queries = ['q=paneer', 'q=chettinad', 'q=dal', 'q=coconut', 'q=%E0%A4%AA%E0%A4%A8%E0%A5%80%E0%A4%B0', 'region=South', 'region=North-East&tag=vegan',
-      'diet=veg&category=sweet', 'time=30', 'spice=0', 'tag=jain', 'tag=navratri', 'cuisine=Bengali', 'q=rice&region=East', 'category=breakfast&spice=1', 'q=zzzznotadish'];
+      'diet=veg&category=sweet', 'time=30', 'spice=0', 'tag=jain', 'tag=navratri', 'cuisine=Bengali', 'q=rice&region=East', 'category=breakfast&spice=1', 'q=zzzznotadish',
+      'q=butter+paneer', 'q=biriyani', 'q=alu', 'q=gobi', 'q=jain', 'q=dahi', 'q=paneer+butter'];
+    let expected = null;
+    if (!process.env.PHP_BASE) expected = JSON.parse(require('child_process').execFileSync('php', [path.join(__dirname, 'find.php'), ...queries]).toString());
     let same = 0;
     for (const q of queries) {
-      const html = await (await fetch(process.env.PHP_BASE + '/index.php?' + q)).text();
-      const want = (html.match(/class="rcard" data-recipe-id="(\d+)"/g) || []).map(m => m.replace(/\D/g, '')).sort().join();
+      let want;
+      if (expected) want = expected[q].map(String).sort().join();
+      else {
+        const html = await (await fetch(process.env.PHP_BASE + '/index.php?' + q)).text();
+        want = (html.match(/class="rcard" data-recipe-id="(\d+)"/g) || []).map(m => m.replace(/\D/g, '')).sort().join();
+      }
       await p.go('/?' + q);
       const got = await p.eval('[...document.querySelectorAll("[data-grid] .rcard")].filter(c => !c.hidden).map(c => c.getAttribute("data-recipe-id")).sort().join()');
       const wantN = want ? want.split(',').length : 0;
       const gotN = await p.eval('document.querySelector("[data-grid]").hidden ? 0 : ' + visibleCards + '.length');
       if (want === (gotN ? got : '') && wantN === gotN) same++; else console.error('  parity ' + q + ': php ' + wantN + ' static ' + gotN);
     }
-    ok('static search/filters match PHP results (' + queries.length + ' queries)', same === queries.length, same);
+    ok('static search/filters match the PHP rules (' + queries.length + ' queries)', same === queries.length, same);
   }
   const offline = { from: 0, to: 0 };
 

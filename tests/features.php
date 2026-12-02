@@ -95,6 +95,12 @@ foreach (['aloo' => 'potato', 'alu' => 'potato', 'dahi' => 'curd', 'jeera' => 'c
 $cat = ingredient_catalogue();
 ok('every alias points at a catalogue key', !array_diff(array_unique(array_values($alias)), array_keys($cat)));
 
+// B14: search is word-order-insensitive, knows Hinglish/spelling variants and forgives a typo
+$sc = json_decode((string)file_get_contents(__DIR__ . '/fixtures/search-cases.json'), true);
+foreach ($sc['cases'] as [$q, $text, $want]) {
+    check("search '$q' in " . strtok($text, "\n"), $want, search_matches($q, $text));
+}
+
 ok('staples include salt/oil/turmeric', count(array_intersect(['salt', 'oil', 'turmeric', 'water'], staple_keys())) === 4);
 ok('onion is not a staple', !is_staple('onion'));
 check('hindi label', 'प्याज़', ingredient_hi('onion'));

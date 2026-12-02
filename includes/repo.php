@@ -65,16 +65,7 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
     }
     $where = [];
     $args = [];
-    if ($f['q'] !== '') {
-        // Search title, description and ingredient names.
-        $where[] = '(r.title LIKE :q1 OR r.title_hi LIKE :q4 OR r.cuisine LIKE :q5 OR r.description LIKE :q2 OR EXISTS (SELECT 1 FROM ingredients i WHERE i.recipe_id = r.id AND i.name LIKE :q3))';
-        $like = '%' . addcslashes($f['q'], '\\%_') . '%';
-        $args[':q1'] = $like;
-        $args[':q2'] = $like;
-        $args[':q3'] = $like;
-        $args[':q4'] = $like;
-        $args[':q5'] = $like;
-    }
+    // Text search (any word order, synonyms, typos) runs in PHP over the filtered rows: see search_matches().
     if ($f['region'] !== '') {
         $where[] = 'r.region = :region';
         $args[':region'] = $f['region'];
@@ -110,7 +101,15 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
             . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY r.title';
     $st = $pdo->prepare($sql);
     $st->execute($args);
-    return $st->fetchAll();
+    $rows = $st->fetchAll();
+    if ($f['q'] === '' || !$rows) {
+        return $rows;
+    }
+    $names = [];
+    foreach ($pdo->query('SELECT recipe_id, name FROM ingredients ORDER BY recipe_id, position, id') as $i) {
+        $names[(int)$i['recipe_id']][] = $i['name'];
+    }
+    return array_values(array_filter($rows, static fn($r) => search_matches($f['q'], recipe_search_text($r, $names[(int)$r['id']] ?? []))));
 }
 
 function find_recipe_by_slug(PDO|RecipeStore $pdo, string $slug): ?array
@@ -356,13 +355,13 @@ function catalogue_static_json(PDO|RecipeStore $pdo, array $recipes): string
         }
     }
     $out = ['recipes' => [], 'regions' => REGIONS, 'diets' => array_keys(DIETS), 'categories' => array_keys(CATEGORIES),
-            'times' => array_map('strval', array_keys(TIME_BUCKETS)), 'tags' => array_keys(TAGS)];
+            'times' => array_map('strval', array_keys(TIME_BUCKETS)), 'tags' => array_keys(TAGS), 'syn' => search_synonyms()];
     foreach ($recipes as $r) {
         $id = (int)$r['id'];
         $out['recipes'][] = [
             'id' => $id, 'region' => $r['region'], 'cuisine' => $r['cuisine'], 'category' => $r['category'], 'diet' => $r['diet'],
             'spice' => (int)$r['spice'], 'time' => (int)$r['prep_minutes'] + (int)$r['cook_minutes'], 'tags' => parse_tags($r['tags'] ?? ''),
-            'text' => implode("\n", array_merge([$r['title'], (string)($r['title_hi'] ?? ''), (string)$r['cuisine'], (string)$r['description']], $names[$id] ?? [])),
+            'text' => recipe_search_text($r, $names[$id] ?? []),
         ];
     }
     return json_encode($out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);

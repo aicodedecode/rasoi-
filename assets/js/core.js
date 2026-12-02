@@ -343,6 +343,27 @@
     return out;
   }
 
+  // ---------- catalogue search (mirrors search_matches() in includes/helpers.php) ----------
+  function searchFold(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim();
+  }
+  function searchSlack(w) { return /[^a-z]/.test(w) ? 0 : (w.length < 5 ? 0 : (w.length < 7 ? 1 : 2)); }
+  /** Every query word found, in any order: substring, synonym (aloo ↔ potato) or within a typo or two (biriyani). */
+  function searchMatch(q, text, syn) {
+    var tokens = searchFold(q).split(' ').filter(Boolean);
+    if (!tokens.length) return true;
+    var hay = ' ' + searchFold(text) + ' ', words = hay.split(' ').filter(Boolean);
+    return tokens.every(function (tok) {
+      var alts = [tok];
+      (syn || []).forEach(function (g) { if (g.indexOf(tok) !== -1) alts = alts.concat(g); });
+      return alts.some(function (a) {
+        if (hay.indexOf(a.length < 3 ? ' ' + a : a) !== -1) return true;
+        var sl = searchSlack(a);
+        return sl > 0 && words.some(function (w) { return Math.abs(w.length - a.length) <= sl && lev(a, w) <= sl; });
+      });
+    });
+  }
+
   // ---------- weekly planner ----------
   var PLAN_KEY = 'rasoi.plan.v1', MEALS = ['breakfast', 'lunch', 'dinner'];
   var Plan = {
@@ -390,6 +411,6 @@
 
   return { formatQty: formatQty, scaleQty: scaleQty, scaleIngredient: scaleIngredient, scaleText: scaleText, isWhole: isWhole, unitLabel: unitLabel, qtyText: qtyText,
            storeLinks: storeLinks, mergeList: mergeList, gotValue: gotValue, isGot: isGot, shoppable: shoppable, listRecipes: listRecipes, listText: listText, whatsappUrl: whatsappUrl,
-           matchKey: matchKey, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
+           matchKey: matchKey, searchMatch: searchMatch, searchFold: searchFold, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
            Saved: Saved, List: List, Plan: Plan };
 });
