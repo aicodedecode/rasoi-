@@ -84,7 +84,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $statements = sql_statements($sql);
         if (!$import) {
             // Keep existing recipes: only create the admin tables.
-            $statements = array_values(array_filter($statements, static fn($s) => preg_match('/^CREATE TABLE IF NOT EXISTS (admins|login_attempts)/', $s)));
+            $statements = array_values(array_filter($statements, static fn($s) => preg_match('/^CREATE TABLE IF NOT EXISTS (admins|login_attempts|reviews)/', $s)));
         }
         try {
             foreach ($statements as $s) {
