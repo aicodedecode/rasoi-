@@ -59,6 +59,49 @@ test('pantry', async (p) => {
   }
 });
 
+// ------------------------------------------------------------------ B5–B8, U3 shopping list
+const listLines = 'JSON.parse(localStorage.getItem("rasoi.list.v1") || "{\\"items\\":[]}").items';
+const shopText = (name) => `([...document.querySelectorAll(".shop-item")].filter(li => li.querySelector(".shop-name").firstChild.textContent.trim().startsWith(${JSON.stringify(name)})).map(li => li.innerText.split("\\n")[0]))`;
+test('list', async (p) => {
+  await p.go(PREFIX + '/recipe/rasgulla/');
+  await p.click('[data-add-all]');
+  ok('B7 Add all leaves water off the list', !(await p.eval(listLines + '.some(i => /\\bwater\\b|ice cubes/i.test(i.name))')), await p.eval(listLines + '.map(i => i.name)'));
+  await p.eval('localStorage.clear()');
+  await p.go(PREFIX + '/recipe/pav-bhaji/');
+  await p.eval('document.querySelector("[data-have-toggle]").click()');
+  ok('U3 "I have it" tick does not add to the list', (await p.eval(listLines + '.length')) === 0);
+  ok('U3 have tick is shown as had', await p.eval('document.querySelector(".ing").classList.contains("is-have")'));
+  await p.eval('document.querySelectorAll("[data-list-toggle]")[1].click()');
+  ok('U3 the separate List button adds to the list', (await p.eval(listLines + '.length')) === 1 && await p.eval('document.querySelectorAll("[data-list-toggle]")[1].getAttribute("aria-pressed")') === 'true');
+  await p.click('[data-add-all]');
+  ok('U3 Add the rest skips what you have', (await p.eval(listLines + '.length')) === 13, await p.eval(listLines + '.length'));
+  // B6 unit-aware merge
+  await p.eval('localStorage.clear()');
+  for (const slug of ['butter-chicken', 'dal-makhani']) { await p.go(PREFIX + '/recipe/' + slug + '/'); await p.click('[data-add-all]'); }
+  await p.go(PREFIX + '/list/');
+  const km = await p.eval(shopText('Kasuri methi'));
+  ok('B6 kasuri methi tbsp + tsp is one line', km.length === 1, km);
+  // B5 tick resets when the amount goes up
+  await p.eval('[...document.querySelectorAll(".shop-item")].find(li => /^Salt/.test(li.querySelector(".shop-name").textContent)).querySelector("input").click()');
+  ok('B5 salt ticked', await p.eval('[...document.querySelectorAll(".shop-item.is-got")].some(li => /^Salt/.test(li.querySelector(".shop-name").textContent))'));
+  await p.go(PREFIX + '/recipe/chole/'); await p.click('[data-add-all]');
+  await p.go(PREFIX + '/list/');
+  ok('B5 more salt needed → no longer ticked', !(await p.eval('[...document.querySelectorAll(".shop-item.is-got")].some(li => /^Salt/.test(li.querySelector(".shop-name").textContent))')));
+  // B8 planner + manual add of the same recipe
+  await p.eval('localStorage.clear()');
+  await p.go(PREFIX + '/recipe/butter-chicken/?servings=6');
+  await p.click('[data-add-all]');
+  await p.eval('localStorage.setItem("rasoi.plan.v1", JSON.stringify({slots: {"0:dinner": [{id: 1, servings: 6}], "3:dinner": [{id: 1, servings: 6}]}}))');
+  await p.go(PREFIX + '/planner/');
+  await sleep(500);
+  await p.click('[data-plan-list]');
+  await sleep(900);
+  const chicken = await p.eval(shopText('Boneless chicken'));
+  ok('B8 chicken counted once per planned meal (2 × 750 g), not plus the manual add', chicken.length === 1 && /1½ kg|1500 g/.test(chicken[0]), chicken);
+  const chip = await p.eval('document.querySelector(".list-recipes .chip a").textContent');
+  ok('B8 chip sums servings over meals', /12/.test(chip) && /2/.test(chip), chip);
+});
+
 (async () => {
   const server = staticServer(DIR, PREFIX);
   await new Promise(r => server.listen(0, '127.0.0.1', r));

@@ -112,7 +112,7 @@ function render_footer(): void
 </footer>
 <?php endif; ?>
 <div class="toast-zone" aria-live="polite" aria-atomic="true" data-toast></div>
-<?php if (!empty($GLOBALS['__page_i18n'])): ?><script type="application/json" id="i18n-data"><?= i18n_json($GLOBALS['__page_i18n']) ?></script><?php endif; ?>
+<?php if (empty($GLOBALS['__page_admin'])): // strings page scripts show (toasts, Save/Saved, …) in both languages ?><script type="application/json" id="i18n-data"><?= i18n_json(array_merge(['save.', 'toast.'], $GLOBALS['__page_i18n'] ?? [])) ?></script><?php endif; ?>
 <script src="<?= e(asset('js/core.js')) ?>"></script>
 <script src="<?= e(asset('js/app.js')) ?>"></script>
 <?php if (is_static_site()): ?><script src="<?= e(asset('js/static.js')) ?>"></script><?php endif; ?>

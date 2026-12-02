@@ -144,4 +144,20 @@ t('List.replacePlan swaps planner items, keeps hand-picked ones', () => {
   assert.deepStrictEqual(ids, ['5:1', 'p:1:lunch:0:21']);
 });
 
+// B8: making the list from the planner replaces a hand-added copy of the same recipe (no double counting)
+t('List.replacePlan drops hand-added items of recipes the plan covers', () => {
+  C.List.upsert({ id: '1:11', recipeId: 1, recipeTitle: 'PBM', name: 'Paneer', key: 'paneer', qty: 375, unit: 'g', servings: 6 });
+  C.List.upsert({ id: '5:1', recipeId: 5, recipeTitle: 'Dal', name: 'Toor dal', key: 'toor dal', qty: 1, unit: 'cup' });
+  C.List.replacePlan([{ id: 'p:0:dinner:0:11', recipeId: 1, recipeTitle: 'PBM', name: 'Paneer', key: 'paneer', qty: 250, unit: 'g', entry: '0:dinner:0' }]);
+  const m = C.mergeList(C.List.items());
+  assert.strictEqual(m.find(x => x.name === 'Paneer').qty, 250);
+  assert.ok(m.find(x => x.name === 'Toor dal'), 'other hand-picked items stay');
+});
+t('List.setGot stores the ticked amount', () => {
+  C.List.setGot('salt|vol', true, 2.5);
+  assert.deepStrictEqual(C.List.data().got['salt|vol'], { q: 2.5 });
+  C.List.setGot('salt|vol', false);
+  assert.strictEqual(C.List.data().got['salt|vol'], undefined);
+});
+
 console.log(passed + ' passed' + (process.exitCode ? ', some FAILED' : ', 0 failed'));

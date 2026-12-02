@@ -177,7 +177,7 @@ function store_links(string $term): array
 function unit_label(string $unit, ?float $qty): string
 {
     $plural = ['cup' => 'cups', 'bunch' => 'bunches', 'sprig' => 'sprigs', 'pinch' => 'pinches', 'inch' => 'inches'];
-    if ($qty !== null && $qty > 1 && isset($plural[$unit])) {
+    if ($qty !== null && $qty > 1 && isset($plural[$unit]) && format_qty($qty) !== '1') {
         return $plural[$unit];
     }
     return $unit;

@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 require __DIR__ . '/includes/layout.php';
 
-render_header('Shopping list', ['active' => 'list', 'scripts' => ['list.js'], 'noindex' => true]);
+render_header('Shopping list', ['active' => 'list', 'scripts' => ['list.js'], 'noindex' => true, 'i18n' => ['l.', 'r.buy', 'buy.', 'x.', 'toast.', 'save.']]);
 ?>
 <main id="main" class="wrap list-page">
   <section class="intro intro-row">
@@ -24,9 +24,9 @@ render_header('Shopping list', ['active' => 'list', 'scripts' => ['list.js'], 'n
   <template id="tpl-empty">
     <div class="empty">
       <?= icon('basket', 'empty-icon') ?>
-      <h2>Your list is empty</h2>
-      <p>Open a recipe and tick the ingredients you need, or add the whole recipe at once.</p>
-      <a class="btn btn-ink" href="<?= e(url('')) ?>">Browse recipes</a> <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>">Plan the week</a>
+      <h2><?= t('l.empty') ?></h2>
+      <p><?= t('l.emptytext') ?></p>
+      <a class="btn btn-ink" href="<?= e(url('')) ?>"><?= t('l.browse') ?></a> <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>"><?= t('l.plan') ?></a>
     </div>
   </template>
 </main>

@@ -81,7 +81,7 @@
   var PLURAL = { cup: 'cups', bunch: 'bunches', sprig: 'sprigs', pinch: 'pinches', inch: 'inches' };
   function unitLabel(unit, qty) {
     unit = unit || '';
-    return (qty !== null && qty > 1 && PLURAL[unit]) ? PLURAL[unit] : unit;
+    return (qty !== null && qty > 1 && PLURAL[unit] && formatQty(qty) !== '1') ? PLURAL[unit] : unit;
   }
 
   function qtyText(qty, unit) {
@@ -112,27 +112,84 @@
 
   function norm(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
 
-  /** Merge list items with the same ingredient name + unit. */
+  // Units that convert into each other: spoons/cups in tsp, mass in g, volume in ml. Anything else only merges with itself.
+  var FAMILY = { tsp: ['vol', 1], tbsp: ['vol', 3], cup: ['vol', 48], cups: ['vol', 48], g: ['mass', 1], kg: ['mass', 1000], ml: ['ml', 1], l: ['ml', 1000] };
+  function family(unit) { var f = FAMILY[norm(unit)]; return f ? f[0] : 'u:' + norm(unit); }
+  function toBase(qty, unit) { var f = FAMILY[norm(unit)]; return f ? qty * f[1] : qty; }
+  function fromBase(base, fam) {
+    if (fam === 'vol') return base >= 24 ? [base / 48, 'cup'] : (base >= 3 ? [base / 3, 'tbsp'] : [base, 'tsp']);
+    if (fam === 'mass') return base >= 1000 ? [base / 1000, 'kg'] : [base, 'g'];
+    if (fam === 'ml') return base >= 1000 ? [base / 1000, 'l'] : [base, 'ml'];
+    return null;
+  }
+  function r2(x) { return Math.round(x * 100) / 100; }
+
+  /**
+   * Merge list items that are the same ingredient (canonical key, else the name) in convertible units:
+   * 1 tbsp + 1 tsp kasuri methi → 1⅓ tbsp, 750 g + ½ kg paneer → 1¼ kg. Counted tomatoes and cups of purée stay apart.
+   * m.base is the total in the family's base unit (tsp, g, ml) so a tick can tell when more is needed.
+   */
   function mergeList(items) {
     var map = {}, order = [];
     (items || []).forEach(function (it) {
-      var key = norm(it.name) + '|' + norm(it.unit);
+      var fam = family(it.unit), key = norm(it.key || it.name) + '|' + fam;
       var m = map[key];
       if (!m) {
-        m = map[key] = { key: key, name: String(it.name).trim(), unit: it.unit || '', qty: null, plusExtra: false,
-                         recipes: [], ids: [], search: it.search || it.name };
+        m = map[key] = { key: key, name: String(it.name).trim(), unit: it.unit || '', qty: null, base: null, plusExtra: false,
+                         recipes: [], ids: [], units: {}, fam: fam, search: it.search || it.name };
         order.push(key);
       }
       if (it.qty === null || it.qty === undefined) {
-        if (m.qty !== null) m.plusExtra = true; else m.unknown = true;
+        if (m.base !== null) m.plusExtra = true; else m.unknown = true;
       } else {
         if (m.unknown) { m.plusExtra = true; m.unknown = false; }
-        m.qty = Math.round(((m.qty || 0) + Number(it.qty)) * 100) / 100;
+        m.base = (m.base || 0) + toBase(Number(it.qty), it.unit);
+        m.units[norm(it.unit)] = 1;
       }
       if (it.recipeTitle && m.recipes.indexOf(it.recipeTitle) === -1) m.recipes.push(it.recipeTitle);
       m.ids.push(it.id);
     });
-    return order.map(function (k) { return map[k]; });
+    return order.map(function (k) {
+      var m = map[k], units = Object.keys(m.units);
+      if (m.base !== null) {
+        var conv = units.length > 1 ? fromBase(m.base, m.fam) : null;
+        if (conv) { m.qty = r2(conv[0]); m.unit = conv[1]; }
+        else { m.qty = r2(m.base / (FAMILY[units[0]] ? FAMILY[units[0]][1] : 1)); }
+        m.base = r2(m.base);
+      }
+      delete m.units; delete m.fam;
+      return m;
+    });
+  }
+
+  /** What a tick records: the amount that was in the basket when it was ticked. */
+  function gotValue(m) { return { q: m.base === undefined ? (m.qty === undefined ? null : m.qty) : m.base }; }
+  /** Ticked, and the tick still covers what the list needs now (B5: more salt added → unticked). */
+  function isGot(m, got) {
+    var v = (got || {})[m.key];
+    if (v === undefined || v === null || v === 0) return false;
+    if (typeof v !== 'object') return true;            // ticks saved before amounts were recorded
+    var need = m.base === undefined ? m.qty : m.base;
+    return v.q === null || need === null || need === undefined || v.q + 1e-9 >= need;
+  }
+
+  /** Worth putting on a shopping list? Never water or ice; not "salt to taste" when it is a kitchen basic. */
+  function shoppable(ing) {
+    if (ing.key === 'water') return false;
+    if ((ing.qty === null || ing.qty === undefined) && ing.staple) return false;
+    return true;
+  }
+
+  /** Recipes on the list with their servings summed over planner meals (and a hand-added batch). */
+  function listRecipes(items) {
+    var by = {}, order = [];
+    (items || []).forEach(function (it) {
+      var id = String(it.recipeId), r = by[id];
+      if (!r) { r = by[id] = { recipeId: it.recipeId, title: it.recipeTitle, slug: it.recipeSlug, url: it.recipeUrl, servings: 0, meals: 0, src: {} }; order.push(id); }
+      var src = String(it.id).indexOf('p:') === 0 ? 'p:' + (it.entry || String(it.id).split(':').slice(1, 4).join(':')) : 'manual';
+      if (!r.src[src]) { r.src[src] = 1; r.meals++; r.servings += Number(it.servings) || 0; }
+    });
+    return order.map(function (id) { var r = by[id]; delete r.src; return r; });
   }
 
   function listText(merged, appName) {
@@ -189,14 +246,16 @@
       d.items = d.items.filter(function (x) { return Number(x.recipeId) !== Number(recipeId); });
       List.save(d);
     },
-    setGot: function (key, val) { var d = List.data(); if (val) d.got[key] = 1; else delete d.got[key]; List.save(d); },
+    setGot: function (key, val, q) { var d = List.data(); if (val) d.got[key] = { q: q === undefined ? null : q }; else delete d.got[key]; List.save(d); },
     clear: function () { List.save({ items: [], got: {} }); }
   };
 
-  /** Replace every planner-generated item (ids starting "p:") with a fresh set. */
+  /** Replace every planner-generated item (ids starting "p:") with a fresh set. Hand-added items of a recipe
+      the plan now covers go too, so the same dish is never counted twice (B8). */
   List.replacePlan = function (items) {
-    var d = List.data();
-    d.items = d.items.filter(function (x) { return String(x.id).indexOf('p:') !== 0; }).concat(items);
+    var d = List.data(), planned = {};
+    (items || []).forEach(function (x) { planned[String(x.recipeId)] = 1; });
+    d.items = d.items.filter(function (x) { return String(x.id).indexOf('p:') !== 0 && !planned[String(x.recipeId)]; }).concat(items);
     List.save(d);
   };
 
@@ -330,7 +389,7 @@
   }
 
   return { formatQty: formatQty, scaleQty: scaleQty, scaleIngredient: scaleIngredient, scaleText: scaleText, isWhole: isWhole, unitLabel: unitLabel, qtyText: qtyText,
-           storeLinks: storeLinks, mergeList: mergeList, listText: listText, whatsappUrl: whatsappUrl,
+           storeLinks: storeLinks, mergeList: mergeList, gotValue: gotValue, isGot: isGot, shoppable: shoppable, listRecipes: listRecipes, listText: listText, whatsappUrl: whatsappUrl,
            matchKey: matchKey, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
            Saved: Saved, List: List, Plan: Plan };
 });

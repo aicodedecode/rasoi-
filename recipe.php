@@ -63,7 +63,7 @@ render_header($r['title'], [
     'canonical' => $canonical,
     'og_type' => 'article',
     'jsonld' => $jsonld,
-    'i18n' => ['day.', 'meal.'],
+    'i18n' => ['day.', 'meal.', 'r.', 'toast.', 'save.'],
 ]);
 $notices = [
     'thanks' => ['ok-line', 'Thank you! Your review will appear once the kitchen office has had a look.'],
@@ -140,11 +140,13 @@ $notices = [
               $qtyText = trim(format_qty($i['quantity']) . ' ' . unit_label($i['unit'], $i['quantity']));
               $links = store_links($i['search']); ?>
             <li class="ing" data-ing="<?= (int)$i['id'] ?>">
-              <input class="form-check-input ing-tick" type="checkbox" id="ing-<?= (int)$i['id'] ?>" data-list-toggle="<?= (int)$i['id'] ?>">
+              <input class="form-check-input ing-tick" type="checkbox" id="ing-<?= (int)$i['id'] ?>" data-have-toggle="<?= (int)$i['id'] ?>">
               <label class="ing-label" for="ing-<?= (int)$i['id'] ?>">
                 <span class="ing-qty" data-qty-for="<?= (int)$i['id'] ?>"><?= $qtyText === '' ? 'to taste' : e($qtyText) ?></span>
-                <span class="ing-name"><?= e($i['name']) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= e($i['note']) ?></span><?php endif; ?></span>
+                <span class="ing-name" lang="en"><?= e($i['name']) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= e($i['note']) ?></span><?php endif; ?></span>
+                <span class="visually-hidden"><?= t('r.have') ?></span>
               </label>
+              <button type="button" class="list-btn" data-list-toggle="<?= (int)$i['id'] ?>" aria-pressed="false" aria-label="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-en="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-hi="<?= e(tr('r.tolist', 'hi')) ?>: <?= e($i['name']) ?>"><?= icon('plus') ?><span><?= t('r.list') ?></span></button>
               <details class="buy">
                 <summary aria-label="Buy <?= e($i['name']) ?> online"><?= icon('basket') ?><span><?= t('r.buy') ?></span></summary>
                 <ul class="buy-menu">

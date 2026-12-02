@@ -9,12 +9,7 @@
   var ICON_X = '<svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
   var ICON_BASKET = '<svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 8.3a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z"/><path d="m8.5 10 3-5.5M15.5 10l-3-5.5M9.5 14v2.5M14.5 14v2.5"/></svg>';
 
-  function h(tag, cls, text) {
-    var el = document.createElement(tag);
-    if (cls) el.className = cls;
-    if (text !== undefined) el.textContent = text;
-    return el;
-  }
+  var h = R.el, t = R.t, fmt = R.fmt;
 
   function render() {
     var data = R.List.data(), merged = R.mergeList(data.items);
@@ -23,30 +18,36 @@
     R.refreshCount();
     if (!merged.length) {
       root.appendChild(document.getElementById('tpl-empty').content.cloneNode(true));
+      var sm = document.querySelector('[data-list-summary]'); if (sm) sm.hidden = true;
       return;
     }
-    var gotCount = merged.filter(function (m) { return data.got[m.key]; }).length;
-    var summary = h('p', 'list-summary', merged.length + ' items · ' + gotCount + ' in the basket');
-    summary.setAttribute('aria-live', 'polite');
-    root.appendChild(summary);
+    var isGot = function (m) { return R.isGot(m, data.got); };
+    var gotCount = merged.filter(isGot).length;
+    // One live region that stays put, so screen readers hear each change.
+    var summary = document.querySelector('[data-list-summary]');
+    if (!summary) { summary = h('p', 'list-summary'); summary.setAttribute('data-list-summary', ''); summary.setAttribute('aria-live', 'polite'); root.parentNode.insertBefore(summary, root); }
+    summary.hidden = false;
+    summary.textContent = fmt(t('l.summary'), merged.length, gotCount);
 
     var ul = h('ul', 'shop-list');
     merged.forEach(function (m, idx) {
-      var li = h('li', 'shop-item' + (data.got[m.key] ? ' is-got' : ''));
+      var got = isGot(m);
+      var li = h('li', 'shop-item' + (got ? ' is-got' : ''));
       var id = 'got-' + idx;
       var box = h('input', 'form-check-input');
-      box.type = 'checkbox'; box.id = id; box.checked = !!data.got[m.key];
-      box.addEventListener('change', function () { R.List.setGot(m.key, box.checked); render(); });
+      box.type = 'checkbox'; box.id = id; box.checked = got;
+      box.setAttribute('aria-label', t('l.got') + ': ' + m.name);
+      box.addEventListener('change', function () { R.List.setGot(m.key, box.checked, m.base); render(); });
       var label = h('label', 'shop-label'); label.htmlFor = id;
-      label.appendChild(h('span', 'ing-qty', m.qty === null ? 'as needed' : R.qtyText(m.qty, m.unit) + (m.plusExtra ? ' +' : '')));
-      var nm = h('span', 'shop-name', m.name);
-      nm.appendChild(h('span', 'shop-for', 'for ' + m.recipes.join(', ')));
+      label.appendChild(h('span', 'ing-qty', m.qty === null ? t('l.asneeded') : R.qtyText(m.qty, m.unit) + (m.plusExtra ? ' +' : '')));
+      var nm = h('span', 'shop-name'); nm.lang = 'en'; nm.textContent = m.name;
+      nm.appendChild(h('span', 'shop-for', fmt(t('l.for'), m.recipes.join(', '))));
       label.appendChild(nm);
 
       var buy = h('details', 'buy');
       var sum = h('summary');
-      sum.innerHTML = ICON_BASKET; sum.appendChild(h('span', '', 'Buy'));
-      sum.setAttribute('aria-label', 'Buy ' + m.name + ' online');
+      sum.innerHTML = ICON_BASKET; sum.appendChild(h('span', '', t('r.buy')));
+      sum.setAttribute('aria-label', fmt(t('buy.aria'), m.name));
       buy.appendChild(sum);
       var menu = h('ul', 'buy-menu');
       R.storeLinks(m.search || m.name).forEach(function (s) {
@@ -58,46 +59,46 @@
       buy.appendChild(menu);
 
       var del = h('button', 'icon-btn icon-btn-sm');
-      del.type = 'button'; del.innerHTML = ICON_X; del.setAttribute('aria-label', 'Remove ' + m.name);
-      del.addEventListener('click', function () { R.List.remove(m.ids); R.toast(m.name + ' removed'); render(); });
+      del.type = 'button'; del.innerHTML = ICON_X; del.setAttribute('aria-label', fmt(t('x.remove'), m.name));
+      del.addEventListener('click', function () { R.List.remove(m.ids); R.toast(fmt(t('toast.gone'), m.name)); render(); });
 
       li.appendChild(box); li.appendChild(label); li.appendChild(buy); li.appendChild(del);
       ul.appendChild(li);
     });
     root.appendChild(ul);
 
-    // Recipes on the list
-    var recipes = {};
-    data.items.forEach(function (it) { recipes[it.recipeId] = { title: it.recipeTitle, slug: it.recipeSlug, url: it.recipeUrl, servings: it.servings }; });
+    // Recipes on the list: servings summed over planner meals (B8)
     var sec = h('section', 'list-recipes');
-    sec.appendChild(h('h2', '', 'Recipes on this list'));
+    sec.appendChild(h('h2', '', t('l.recipes')));
     var rl = h('ul', 'chip-list');
-    Object.keys(recipes).forEach(function (rid) {
-      var r = recipes[rid], li = h('li', 'chip');
-      var a = h('a', '', r.title + (r.servings ? ' · serves ' + r.servings : ''));
+    R.listRecipes(data.items).forEach(function (r) {
+      var rid = r.recipeId, li = h('li', 'chip');
+      var a = h('a', '', r.title + (r.servings ? ' · ' + fmt(t('l.serves'), r.servings) : '') + (r.meals > 1 ? ' · ' + fmt(t('l.meals'), r.meals) : ''));
       var href = r.url || (R.base + '/recipe.php?r=' + encodeURIComponent(r.slug));
-      a.href = href + (r.servings ? (href.indexOf('?') === -1 ? '?' : '&') + 'servings=' + encodeURIComponent(r.servings) : '');
+      var per = r.meals > 1 ? 0 : r.servings;
+      a.href = href + (per ? (href.indexOf('?') === -1 ? '?' : '&') + 'servings=' + encodeURIComponent(per) : '');
       var x = h('button', 'chip-x'); x.type = 'button'; x.innerHTML = ICON_X;
-      x.setAttribute('aria-label', 'Remove ' + r.title + ' from list');
-      x.addEventListener('click', function () { R.List.removeRecipe(rid); R.toast(r.title + ' removed'); render(); });
+      x.setAttribute('aria-label', fmt(t('x.removelist'), r.title));
+      x.addEventListener('click', function () { R.List.removeRecipe(rid); R.toast(fmt(t('toast.gone'), r.title)); render(); });
       li.appendChild(a); li.appendChild(x); rl.appendChild(li);
     });
     sec.appendChild(rl);
-    var clear = h('button', 'btn btn-quiet', 'Clear the whole list');
+    var clear = h('button', 'btn btn-quiet', t('l.clear'));
     clear.type = 'button';
     clear.addEventListener('click', function () {
-      if (window.confirm('Clear every item from your shopping list?')) { R.List.clear(); render(); R.toast('List cleared'); }
+      if (window.confirm(t('l.confirm'))) { R.List.clear(); render(); R.toast(t('toast.cleared')); }
     });
     sec.appendChild(clear);
     root.appendChild(sec);
 
     var share = document.querySelector('[data-share]');
     if (share) {
-      var pending = merged.filter(function (m) { return !data.got[m.key]; });
+      var pending = merged.filter(function (m) { return !isGot(m); });
       share.href = R.whatsappUrl(R.listText(pending.length ? pending : merged, document.title.split('·').pop().trim()));
     }
   }
 
   window.addEventListener('storage', render);
+  document.addEventListener('rasoi:lang', render);
   render();
 })();

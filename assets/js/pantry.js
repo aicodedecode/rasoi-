@@ -78,7 +78,7 @@
         add.addEventListener('click', function () {
           x.missing.forEach(function (row) {
             R.List.upsert({ id: r.id + ':' + row[0], recipeId: r.id, recipeTitle: r.title, recipeSlug: r.slug, recipeUrl: r.url,
-                            name: row[1], qty: row[2], unit: row[3], search: row[4], servings: r.servings });
+                            name: row[1], key: row[5], qty: row[2], unit: row[3], search: row[4], servings: r.servings });
           });
           R.refreshCount();
           R.toast(x.missing.length + ' items added for ' + r.title);
