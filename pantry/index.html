@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en-IN" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>What can I cook? Pantry matcher · Rasoi</title>
+<meta name="description" content="Tell Rasoi what is in your kitchen and get Indian recipes ranked by how many ingredients you already have, with one-tap grocery links for the rest.">
+<meta name="theme-color" content="#FBF5E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C130D" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://aicodedecode.github.io/rasoi-/pantry/"><meta property="og:site_name" content="Rasoi">
+<meta property="og:title" content="What can I cook? Pantry matcher">
+<meta property="og:description" content="Tell Rasoi what is in your kitchen and get Indian recipes ranked by how many ingredients you already have, with one-tap grocery links for the rest.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_IN">
+<meta property="og:image" content="https://aicodedecode.github.io/rasoi-/assets/img/og-card.png">
+<meta property="og:url" content="https://aicodedecode.github.io/rasoi-/pantry/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/rasoi-/assets/img/favicon.svg?v=840f78f7" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/rasoi-/assets/img/icon-192.png">
+<link rel="manifest" href="/rasoi-/manifest.webmanifest">
+<link rel="preload" href="/rasoi-/assets/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=26bdcbca">
+<script src="/rasoi-/assets/js/lang.js?v=8444b461"></script>
+</head>
+<body class="app" data-base="/rasoi-" data-sw="/rasoi-/sw.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/rasoi-/" aria-label="Rasoi home">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" class="bm-rim"/><circle cx="20" cy="20" r="7" class="bm-c"/><circle cx="20" cy="8.5" r="4" class="bm-1"/><circle cx="31.5" cy="20" r="4" class="bm-2"/><circle cx="20" cy="31.5" r="4" class="bm-3"/><circle cx="8.5" cy="20" r="4" class="bm-4"/></svg>
+      <span class="brand-word">Rasoi</span>
+          </a>
+        <nav class="main-nav" aria-label="Main">
+      <a href="/rasoi-/" ><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"/><path d="M2 10h2M20 10h2M9 6.5c0-1 1-1.5 1-2.5M14 6.5c0-1 1-1.5 1-2.5"/></svg><span><span data-l="en">Recipes</span><span data-l="hi" lang="hi">व्यंजन</span></span></a>
+      <a href="/rasoi-/pantry/" aria-current="page"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3.5h8M8.5 3.5v2.5L6.5 8.5v9.5a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V8.5L15.5 6V3.5"/><path d="M6.5 12h11"/></svg><span><span data-l="en">Pantry</span><span data-l="hi" lang="hi">भंडार</span></span></a>
+      <a href="/rasoi-/planner/" ><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2M8 17h2"/></svg><span><span data-l="en">Planner</span><span data-l="hi" lang="hi">योजना</span></span></a>
+      <a href="/rasoi-/saved/" ><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10Z"/></svg><span><span data-l="en">Saved</span><span data-l="hi" lang="hi">सहेजे</span></span></a>
+      <a href="/rasoi-/list/" ><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10h16l-1.6 8.3a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z"/><path d="m8.5 10 3-5.5M15.5 10l-3-5.5M9.5 14v2.5M14.5 14v2.5"/></svg><span><span data-l="en">List</span><span data-l="hi" lang="hi">सूची</span></span><span class="nav-count" data-list-count hidden></span></a>
+    </nav>
+    <button type="button" class="lang-btn" data-lang-toggle aria-label="Switch to Hindi" data-aria-label-en="Switch to Hindi" data-aria-label-hi="अंग्रेज़ी में देखें"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.5 3-2.5 6-6 8"/><path d="m13 20 3.5-8.5L20 20M14.2 17h4.6"/></svg><span><span data-l="en">हिंदी</span><span data-l="hi" lang="hi">English</span></span></button>
+      </div>
+</header>
+<main id="main" class="wrap pantry" data-pantry data-api="/rasoi-/api/recipes.json">
+  <section class="intro intro-tight">
+    <h1><span data-l="en">What can I cook?</span><span data-l="hi" lang="hi">मैं क्या बना सकता हूँ?</span></h1>
+    <p class="lede"><span data-l="en">Pick what is in your kitchen. Recipes are ranked by how much of each one you already have, with the missing items one tap from your grocery app.</span><span data-l="hi" lang="hi">अपनी रसोई में मौजूद चीज़ें चुनें। व्यंजन इस हिसाब से दिखेंगे कि आपके पास कितना सामान है, और जो कम है वह एक टैप में मँगवाएँ।</span></p>
+  </section>
+
+  <div class="pantry-layout">
+    <section class="panel pantry-pick" aria-labelledby="pick-title">
+      <h2 id="pick-title" class="panel-title"><span data-l="en">You have</span><span data-l="hi" lang="hi">आपके पास</span></h2>
+      <form class="pantry-add" data-pantry-add>
+        <label for="pantry-input" class="visually-hidden"><span data-l="en">Add an ingredient</span><span data-l="hi" lang="hi">सामग्री जोड़ें</span></label>
+        <input class="form-control" id="pantry-input" list="pantry-keys" autocomplete="off" maxlength="40" placeholder="Type: paneer, rice, curd…" data-placeholder-en="Type: paneer, rice, curd…" data-placeholder-hi="लिखें: पनीर, चावल, दही…">
+        <datalist id="pantry-keys"></datalist>
+        <button class="btn btn-ink" type="submit"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span data-l="en">Add</span><span data-l="hi" lang="hi">जोड़ें</span></button>
+      </form>
+      <ul class="chip-list" data-pantry-have aria-live="polite"></ul>
+      <p class="hint" data-pantry-none><span data-l="en">Common in Indian kitchens</span><span data-l="hi" lang="hi">भारतीय रसोई में आम</span>:</p>
+      <div class="pick-grid" data-pantry-common>
+                  <button type="button" class="pick" data-pick="onion" aria-pressed="false"><span data-l="en">onion</span><span data-l="hi" lang="hi">प्याज़</span></button>
+                  <button type="button" class="pick" data-pick="tomato" aria-pressed="false"><span data-l="en">tomato</span><span data-l="hi" lang="hi">टमाटर</span></button>
+                  <button type="button" class="pick" data-pick="potato" aria-pressed="false"><span data-l="en">potato</span><span data-l="hi" lang="hi">आलू</span></button>
+                  <button type="button" class="pick" data-pick="paneer" aria-pressed="false"><span data-l="en">paneer</span><span data-l="hi" lang="hi">पनीर</span></button>
+                  <button type="button" class="pick" data-pick="curd" aria-pressed="false"><span data-l="en">curd</span><span data-l="hi" lang="hi">दही</span></button>
+                  <button type="button" class="pick" data-pick="milk" aria-pressed="false"><span data-l="en">milk</span><span data-l="hi" lang="hi">दूध</span></button>
+                  <button type="button" class="pick" data-pick="rice" aria-pressed="false"><span data-l="en">rice</span><span data-l="hi" lang="hi">चावल</span></button>
+                  <button type="button" class="pick" data-pick="atta" aria-pressed="false"><span data-l="en">atta</span><span data-l="hi" lang="hi">गेहूं का आटा</span></button>
+                  <button type="button" class="pick" data-pick="besan" aria-pressed="false"><span data-l="en">besan</span><span data-l="hi" lang="hi">बेसन</span></button>
+                  <button type="button" class="pick" data-pick="chicken" aria-pressed="false"><span data-l="en">chicken</span><span data-l="hi" lang="hi">चिकन</span></button>
+                  <button type="button" class="pick" data-pick="egg" aria-pressed="false"><span data-l="en">egg</span><span data-l="hi" lang="hi">अंडा</span></button>
+                  <button type="button" class="pick" data-pick="ginger" aria-pressed="false"><span data-l="en">ginger</span><span data-l="hi" lang="hi">अदरक</span></button>
+                  <button type="button" class="pick" data-pick="garlic" aria-pressed="false"><span data-l="en">garlic</span><span data-l="hi" lang="hi">लहसुन</span></button>
+                  <button type="button" class="pick" data-pick="green chilli" aria-pressed="false"><span data-l="en">green chilli</span><span data-l="hi" lang="hi">हरी मिर्च</span></button>
+                  <button type="button" class="pick" data-pick="coriander leaves" aria-pressed="false"><span data-l="en">coriander leaves</span><span data-l="hi" lang="hi">हरा धनिया</span></button>
+                  <button type="button" class="pick" data-pick="ghee" aria-pressed="false"><span data-l="en">ghee</span><span data-l="hi" lang="hi">घी</span></button>
+                  <button type="button" class="pick" data-pick="coconut" aria-pressed="false"><span data-l="en">coconut</span><span data-l="hi" lang="hi">नारियल</span></button>
+                  <button type="button" class="pick" data-pick="toor dal" aria-pressed="false"><span data-l="en">toor dal</span><span data-l="hi" lang="hi">अरहर / तूर दाल</span></button>
+                  <button type="button" class="pick" data-pick="moong dal" aria-pressed="false"><span data-l="en">moong dal</span><span data-l="hi" lang="hi">मूंग दाल</span></button>
+                  <button type="button" class="pick" data-pick="chana dal" aria-pressed="false"><span data-l="en">chana dal</span><span data-l="hi" lang="hi">चना दाल</span></button>
+                  <button type="button" class="pick" data-pick="urad dal" aria-pressed="false"><span data-l="en">urad dal</span><span data-l="hi" lang="hi">उड़द दाल</span></button>
+                  <button type="button" class="pick" data-pick="lemon" aria-pressed="false"><span data-l="en">lemon</span><span data-l="hi" lang="hi">नींबू</span></button>
+                  <button type="button" class="pick" data-pick="garam masala" aria-pressed="false"><span data-l="en">garam masala</span><span data-l="hi" lang="hi">गरम मसाला</span></button>
+                  <button type="button" class="pick" data-pick="coriander seeds" aria-pressed="false"><span data-l="en">coriander seeds</span><span data-l="hi" lang="hi">धनिया</span></button>
+                  <button type="button" class="pick" data-pick="curry leaves" aria-pressed="false"><span data-l="en">curry leaves</span><span data-l="hi" lang="hi">करी पत्ता</span></button>
+                  <button type="button" class="pick" data-pick="cashews" aria-pressed="false"><span data-l="en">cashews</span><span data-l="hi" lang="hi">काजू</span></button>
+                  <button type="button" class="pick" data-pick="spinach" aria-pressed="false"><span data-l="en">spinach</span><span data-l="hi" lang="hi">पालक</span></button>
+                  <button type="button" class="pick" data-pick="green peas" aria-pressed="false"><span data-l="en">green peas</span><span data-l="hi" lang="hi">हरी मटर</span></button>
+                  <button type="button" class="pick" data-pick="fish" aria-pressed="false"><span data-l="en">fish</span><span data-l="hi" lang="hi">मछली</span></button>
+                  <button type="button" class="pick" data-pick="mutton" aria-pressed="false"><span data-l="en">mutton</span><span data-l="hi" lang="hi">मटन</span></button>
+              </div>
+      <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-pantry-basics checked> <span><span data-l="en">I have the basics (salt, sugar, oil, water, turmeric, chilli powder, cumin, mustard seeds, hing)</span><span data-l="hi" lang="hi">बुनियादी चीज़ें हैं (नमक, चीनी, तेल, पानी, हल्दी, मिर्च, जीरा, राई, हींग)</span></span></label>
+      <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-pantry-veg> <span><span data-l="en">Vegetarian only</span><span data-l="hi" lang="hi">केवल शाकाहारी</span></span></label>
+      <button type="button" class="btn btn-quiet btn-sm" data-pantry-clear><span data-l="en">Clear</span><span data-l="hi" lang="hi">हटाएँ</span></button>
+    </section>
+
+    <section class="pantry-results" aria-labelledby="res-title">
+      <h2 id="res-title" class="visually-hidden">Matching recipes</h2>
+      <p class="results-count" data-pantry-count aria-live="polite">Loading recipes…</p>
+      <ol class="match-list" data-pantry-results></ol>
+      <noscript><p class="note">The pantry matcher runs in your browser and needs JavaScript.</p></noscript>
+    </section>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Rasoi — <span data-l="en">home-style recipes from across India. Grocery links open store searches; prices and stock are theirs. Nutrition figures are approximate.</span><span data-l="hi" lang="hi">पूरे भारत के घर जैसे व्यंजन। किराना लिंक दुकानों की खोज खोलते हैं; दाम और स्टॉक उन्हीं के हैं। पोषण के आंकड़े अनुमानित हैं।</span></p>
+        <p class="static-note"><span data-l="en">Static edition; full version with reviews &amp; admin runs on PHP hosting.</span><span data-l="hi" lang="hi">स्टैटिक संस्करण; समीक्षाओं और एडमिन वाला पूरा संस्करण PHP होस्टिंग पर चलता है।</span></p>
+      </div>
+</footer>
+<div class="toast-zone" aria-live="polite" aria-atomic="true" data-toast></div>
+<script type="application/json" id="i18n-data">{"r.addall":["Add all to list","सब सूची में जोड़ें"],"r.buy":["Buy","ख़रीदें"],"p.title":["What can I cook?","मैं क्या बना सकता हूँ?"],"p.lede":["Pick what is in your kitchen. Recipes are ranked by how much of each one you already have, with the missing items one tap from your grocery app.","अपनी रसोई में मौजूद चीज़ें चुनें। व्यंजन इस हिसाब से दिखेंगे कि आपके पास कितना सामान है, और जो कम है वह एक टैप में मँगवाएँ।"],"p.add":["Add an ingredient","सामग्री जोड़ें"],"p.addph":["Type: paneer, rice, curd…","लिखें: पनीर, चावल, दही…"],"p.addbtn":["Add","जोड़ें"],"p.common":["Common in Indian kitchens","भारतीय रसोई में आम"],"p.basics":["I have the basics (salt, sugar, oil, water, turmeric, chilli powder, cumin, mustard seeds, hing)","बुनियादी चीज़ें हैं (नमक, चीनी, तेल, पानी, हल्दी, मिर्च, जीरा, राई, हींग)"],"p.have":["You have","आपके पास"],"p.clear":["Clear","हटाएँ"],"p.veg":["Vegetarian only","केवल शाकाहारी"],"cat.main":["Mains \u0026 curries","मुख्य व्यंजन और करी"],"cat.rice":["Rice \u0026 biryani","चावल और बिरयानी"],"cat.breakfast":["Breakfast","नाश्ता"],"cat.bread":["Breads","रोटियाँ"],"cat.street":["Street food","स्ट्रीट फ़ूड"],"cat.snack":["Snacks","स्नैक्स"],"cat.side":["Chutneys \u0026 sides","चटनी और साइड"],"cat.sweet":["Sweets","मिठाइयाँ"],"cat.drink":["Drinks","पेय"],"tag.vegan":["Vegan","वीगन"],"tag.jain":["Jain","जैन"],"tag.no-onion-garlic":["No onion-garlic","बिना प्याज़-लहसुन"],"tag.gluten-free":["Gluten-free","ग्लूटेन-फ़्री"],"tag.navratri":["Navratri vrat","नवरात्रि व्रत"],"tag.diwali":["Diwali","दिवाली"],"tag.holi":["Holi","होली"],"tag.eid":["Eid","ईद"],"tag.durga-puja":["Durga Puja","दुर्गा पूजा"],"tag.onam":["Onam","ओणम"],"tag.pongal":["Pongal","पोंगल"],"tag.ganesh-chaturthi":["Ganesh Chaturthi","गणेश चतुर्थी"],"tag.christmas":["Christmas","क्रिसमस"]}</script><script src="/rasoi-/assets/js/core.js?v=3845883a"></script>
+<script src="/rasoi-/assets/js/app.js?v=23d8c51f"></script>
+<script src="/rasoi-/assets/js/static.js?v=f5a3788e"></script><script src="/rasoi-/assets/js/pantry.js?v=26242571"></script>
+</body>
+</html>
