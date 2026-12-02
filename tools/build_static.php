@@ -218,7 +218,7 @@ foreach ($all as $r) {
         'steps' => array_map(static fn($s) => ['text' => $s['instruction'], 'timer_seconds' => $s['timer_seconds'] === null ? null : (int)$s['timer_seconds']], $r['steps']),
         'nutrition_per_serving' => recipe_nutrition($r['ingredients'], (int)$r['servings']),
         'similar' => array_map(static fn($s) => $s['slug'], $similar),
-        'svg' => dish_art($r, 'hero'),
+        'svg' => dish_art($r, 'hero', true),
     ];
 }
 put($out, 'data/recipes.json', json_encode(['generated' => gmdate('c'), 'count' => count($export), 'recipes' => $export],
@@ -242,6 +242,10 @@ render_pages($jobs, $out);
 
 // ---- assets (the admin script is not needed)
 $nAssets = copy_tree($root . '/assets', $out . '/assets', ['js/admin.js']);
+// Card plates as small cacheable .svg files, loaded lazily by the catalogue's <img> tags (see card_art()).
+foreach ($all as $r) {
+    put($out, 'assets/art/' . $r['slug'] . '.svg', dish_art_file($r));
+}
 
 // ---- manifest: same app, folder URLs
 $manifest = json_decode((string)file_get_contents($root . '/manifest.webmanifest'), true, 512, JSON_THROW_ON_ERROR);

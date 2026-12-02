@@ -3,8 +3,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/i18n.php';
 
-const BOOTSTRAP_CSS = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css';
-const BOOTSTRAP_CSS_SRI = 'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH';
 
 function app_name(): string
 {
@@ -33,7 +31,7 @@ function render_header(string $title, array $o = []): void
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<?php if (is_static_site()): ?><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<?php if (is_static_site()): ?><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <?php endif; ?>
 <title><?= e($fullTitle) ?></title>
@@ -56,7 +54,9 @@ function render_header(string $title, array $o = []): void
 <link rel="apple-touch-icon" href="<?= e(url('assets/img/icon-192.png')) ?>">
 <link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
 <link rel="preload" href="<?= e(url('assets/fonts/eczar-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="<?= BOOTSTRAP_CSS ?>" integrity="<?= BOOTSTRAP_CSS_SRI ?>" crossorigin="anonymous">
+<link rel="preload" href="<?= e(url('assets/fonts/hind-400.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(url('assets/fonts/hind-500.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(url('assets/fonts/hind-600.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
 <script src="<?= e(asset('js/lang.js')) ?>"></script>
 <?php if (!empty($o['jsonld'])): ?><script type="application/ld+json"><?= $o['jsonld'] ?></script><?php endif; ?>
@@ -112,13 +112,14 @@ function render_footer(): void
   </div>
 </footer>
 <?php endif; ?>
+<?= !empty($GLOBALS['__art_used']) ? art_sprite() : '' ?><?= icon_sprite() ?>
 <div class="toast-zone" aria-live="polite" aria-atomic="true" data-toast></div>
 <?php if (empty($GLOBALS['__page_admin'])): // strings page scripts show (toasts, Save/Saved, …) in both languages ?><script type="application/json" id="i18n-data"><?= i18n_json(array_merge(['save.', 'toast.'], $GLOBALS['__page_i18n'] ?? [])) ?></script><?php endif; ?>
-<script src="<?= e(asset('js/core.js')) ?>"></script>
-<script src="<?= e(asset('js/app.js')) ?>"></script>
-<?php if (is_static_site()): ?><script src="<?= e(asset('js/static.js')) ?>"></script><?php endif; ?>
+<script src="<?= e(asset('js/core.js')) ?>" defer></script>
+<script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<?php if (is_static_site()): ?><script src="<?= e(asset('js/static.js')) ?>" defer></script><?php endif; ?>
 <?php foreach ($GLOBALS['__page_scripts'] ?? [] as $s): ?>
-<script src="<?= e(asset('js/' . $s)) ?>"></script>
+<script src="<?= e(asset('js/' . $s)) ?>" defer></script>
 <?php endforeach; ?>
 </body>
 </html>
@@ -129,9 +130,10 @@ function render_footer(): void
 function spice_mark(int $level): string
 {
     $level = max(0, min(3, $level));
+    $GLOBALS['__spice_used'] = true;
     $o = '<span class="spice spice-' . $level . '" title="' . e(SPICE_LEVELS[$level]) . '">';
     for ($i = 1; $i <= 3; $i++) {
-        $o .= '<svg class="chilli' . ($i <= $level ? ' on' : '') . '" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15.5 6.5c-2.5 0-3.5 2-4.5 4.5S8 17 4.5 18.5c5 2 11.5-.5 13-6 .5-2 0-4-2-6Z"/></svg>';
+        $o .= '<svg class="chilli' . ($i <= $level ? ' on' : '') . '" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><use href="#i-spice"/></svg>';
     }
     return $o . '<span class="visually-hidden">' . e(SPICE_LEVELS[$level]) . '</span></span>';
 }
@@ -173,7 +175,7 @@ function recipe_card(array $r, string $tag = 'li'): string
     ob_start(); ?>
 <<?= $tag ?> class="rcard" data-recipe-id="<?= (int)$r['id'] ?>">
   <a class="rcard-link" href="<?= e($href) ?>">
-    <div class="rcard-art"><?= dish_art($r) ?></div>
+    <div class="rcard-art"><?= card_art($r) ?></div>
     <div class="rcard-body">
       <h2 class="rcard-title"><?= bi($r['title'], $hi) ?></h2>
       <?php if ($hi): ?><p class="rcard-alt"><span data-l="en" lang="hi"><?= e_text($hi) ?></span><span data-l="hi"><?= e_text($r['title']) ?></span></p><?php endif; ?>

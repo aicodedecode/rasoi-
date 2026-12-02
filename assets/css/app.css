@@ -5,10 +5,11 @@
    ========================================================================== */
 
 /* Eczar (Rosetta, Vaibhav Singh) for display; Hind (Indian Type Foundry) for text. Both SIL OFL, self-hosted. */
-@font-face { font-family: "Eczar"; src: url("../fonts/eczar-latin.woff2") format("woff2"); font-weight: 500 800; font-style: normal; font-display: swap; }
-@font-face { font-family: "Hind"; src: url("../fonts/hind-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
-@font-face { font-family: "Hind"; src: url("../fonts/hind-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
-@font-face { font-family: "Hind"; src: url("../fonts/hind-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; }
+/* Latin faces use font-display: optional (preloaded; never swapped in late, so nothing shifts). Devanagari swaps in. */
+@font-face { font-family: "Eczar"; src: url("../fonts/eczar-latin.woff2") format("woff2"); font-weight: 500 800; font-style: normal; font-display: optional; }
+@font-face { font-family: "Hind"; src: url("../fonts/hind-400.woff2") format("woff2"); font-weight: 400; font-display: optional; }
+@font-face { font-family: "Hind"; src: url("../fonts/hind-500.woff2") format("woff2"); font-weight: 500; font-display: optional; }
+@font-face { font-family: "Hind"; src: url("../fonts/hind-600.woff2") format("woff2"); font-weight: 600 700; font-display: optional; }
 /* Hind's Devanagari subset: same family and weight descriptors as the Latin faces, so unicode-range picks it for Hindi only. */
 @font-face { font-family: "Hind"; src: url("../fonts/hind-devanagari-400.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
 @font-face { font-family: "Hind"; src: url("../fonts/hind-devanagari-400.woff2") format("woff2"); font-weight: 500; font-display: swap; unicode-range: U+0900-097F, U+1CD0-1CF9, U+200C-200D, U+20A8, U+20B9, U+25CC, U+A830-A839, U+A8E0-A8FF; }
@@ -92,21 +93,42 @@
   }
 }
 
-/* ---------- minimal reset (stands alone if the Bootstrap CDN is unreachable) ---------- */
+/* ---------- reset: the few Bootstrap Reboot rules the app relied on (Bootstrap itself is no longer loaded) ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; }
-button, input, select, textarea { font: inherit; color: inherit; }
+body { margin: 0; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3, h4, h5, h6 { margin-top: 0; margin-bottom: .5rem; }
+p { margin-top: 0; margin-bottom: 1rem; }
+ol, ul, dl { margin-top: 0; margin-bottom: 1rem; }
+ol ol, ol ul, ul ol, ul ul { margin-bottom: 0; }
+dt { font-weight: 700; }
+dd { margin-bottom: .5rem; margin-left: 0; }
+b, strong { font-weight: bolder; }
+small { font-size: .875em; }
+hr { margin: 1rem 0; color: inherit; border: 0; border-top: 1px solid; opacity: .25; }
+img, svg { vertical-align: middle; }
+table { caption-side: bottom; border-collapse: collapse; }
+th { text-align: inherit; }
+label { display: inline-block; }
+button { border-radius: 0; }
+button, input, select, textarea { margin: 0; font: inherit; color: inherit; }
+button, select { text-transform: none; }
+[type="button"], [type="reset"], [type="submit"], button { -webkit-appearance: button; }
+fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+legend { float: left; width: 100%; padding: 0; margin-bottom: .5rem; line-height: inherit; }
+textarea { resize: vertical; }
 button { cursor: pointer; }
 svg { max-width: 100%; }
 ul, ol { padding-left: 1.25rem; }
 .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
-.form-control, .form-select { display: block; width: 100%; padding: .55rem .85rem; appearance: none; }
+.form-control, .form-select { display: block; width: 100%; padding: .55rem .85rem; appearance: none; line-height: 1.5; }
 .form-select { padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%235E4635' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e"); background-repeat: no-repeat; background-position: right .8rem center; background-size: 14px 10px; }
 .form-check-input { appearance: none; border-radius: .3rem; background-repeat: no-repeat; background-position: center; background-size: 70%; }
 .form-check-input[type="radio"] { border-radius: 50%; }
 .form-check-input:checked[type="checkbox"] { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e"); }
 .form-check-input:checked[type="radio"] { background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e"); }
 textarea.form-control { min-height: 5rem; }
+
+.art-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* ---------- base & browser surfaces ---------- */
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
@@ -127,7 +149,8 @@ code { color: var(--chilli-text); background: var(--paper-sunk); padding: .05em 
 .note { color: var(--ink-soft); }
 .wrap { width: 100%; max-width: 76rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 2.25rem); }
 .page-narrow { max-width: 34rem; margin: var(--s-7) auto var(--s-8); padding-inline: 1.25rem; }
-.icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; }
+.icon { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.25em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.rcard-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .skip-link { position: absolute; left: var(--s-4); top: -4rem; z-index: 100; background: var(--ink); color: var(--paper); padding: var(--s-2) var(--s-4); border-radius: var(--radius); }
 .skip-link:focus { top: var(--s-3); }
 .ing-qty, .num, .timer-read, .facts dd { font-variant-numeric: tabular-nums lining-nums; }
@@ -145,7 +168,7 @@ code { color: var(--chilli-text); background: var(--paper-sunk); padding: .05em 
 .btn-outline-ink { border-color: var(--control); color: var(--ink); background: transparent; }
 .btn-outline-ink:hover, .btn-outline-ink:focus-visible { border-color: var(--ink); background: var(--paper-raised); color: var(--ink); }
 .btn-outline-ink[aria-pressed="true"] { border-color: var(--chilli-text); color: var(--chilli-text); background: var(--chilli-tint); }
-.btn-outline-ink[aria-pressed="true"] .icon path { fill: currentColor; }
+.btn-outline-ink[aria-pressed="true"] .icon { fill: currentColor; }
 .btn.btn-quiet { color: var(--ink-soft); background: transparent; text-decoration: underline; text-underline-offset: .2em; }
 .btn-quiet:hover { color: var(--ink); background: var(--paper-sunk); }
 .btn-danger-quiet { color: var(--chilli-text); border-color: transparent; background: transparent; }
@@ -258,7 +281,7 @@ code { color: var(--chilli-text); background: var(--paper-sunk); padding: .05em 
 .save-btn { position: absolute; top: .65rem; right: .65rem; width: 44px; height: 44px; display: grid; place-items: center; border-radius: var(--radius-pill); border: 0; background: color-mix(in srgb, var(--paper-raised) 92%, transparent); color: var(--ink-soft); box-shadow: var(--shadow-sm); transition: transform .2s var(--ease-out), color .15s; }
 .save-btn:hover { color: var(--chilli-text); transform: scale(1.06); }
 .save-btn[aria-pressed="true"] { color: var(--chilli-text); }
-.save-btn[aria-pressed="true"] .icon path { fill: currentColor; }
+.save-btn[aria-pressed="true"] .icon { fill: currentColor; }
 @media (max-width: 34rem) { .save-btn { top: -.35rem; right: -.35rem; box-shadow: none; background: transparent; } }
 
 .diet { display: inline-flex; line-height: 0; }
@@ -628,7 +651,7 @@ a.tag:hover { background: var(--elaichi); color: var(--on-dark); }
 .star-input label { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--radius); cursor: pointer; color: var(--line-strong); }
 .star-input label .icon { width: 1.9rem; height: 1.9rem; }
 .star-input label:hover, .star-input label:hover ~ label, .star-input input:checked ~ label { color: var(--haldi); }
-.star-input label:hover .icon path, .star-input label:hover ~ label .icon path, .star-input input:checked ~ label .icon path { fill: currentColor; }
+.star-input label:hover .icon, .star-input label:hover ~ label .icon, .star-input input:checked ~ label .icon { fill: currentColor; }
 .star-input input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }
 
 /* --- pantry */

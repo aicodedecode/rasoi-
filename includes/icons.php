@@ -2,9 +2,10 @@
 // One authored icon set: 24px grid, 1.75 stroke, round caps. Decorative by default (aria-hidden).
 declare(strict_types=1);
 
-function icon(string $name, string $class = ''): string
+/** Every icon's path data, keyed by name. */
+function icon_paths(): array
 {
-    static $paths = [
+    return [
         'clock'    => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
         'people'   => '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><path d="M15.5 5.8a3 3 0 0 1 0 5.4M17 14.4c1.9.5 3.1 2 3.5 4.6"/>',
         'search'   => '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
@@ -40,18 +41,50 @@ function icon(string $name, string $class = ''): string
         'language' => '<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.5 3-2.5 6-6 8"/><path d="m13 20 3.5-8.5L20 20M14.2 17h4.6"/>',
         'sparkle'  => '<path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2.3 2.3M15.2 15.2l2.3 2.3M17.5 6.5l-2.3 2.3M8.8 15.2l-2.3 2.3"/>',
     ];
-    $d = $paths[$name] ?? '';
-    return '<svg class="icon ' . e($class) . '" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $d . '</svg>';
+}
+
+/**
+ * An icon: a tiny <svg> that points at the page's shared symbol (#i-<name>), drawn once by icon_sprite().
+ * Stroke and fill live on the outer <svg> so CSS (e.g. a filled heart when pressed) still reaches the paths.
+ */
+function icon(string $name, string $class = ''): string
+{
+    if (!isset(icon_paths()[$name])) {
+        return '';
+    }
+    $GLOBALS['__icons_used'][$name] = true;
+    // Stroke/fill come from the .icon rule in app.css (inherited into the symbol).
+    return '<svg class="icon' . ($class !== '' ? ' ' . e($class) : '') . '" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-' . $name . '"/></svg>';
+}
+
+/** <svg> with a <symbol> for each icon (and the spice chilli) used on this page. */
+function icon_sprite(): string
+{
+    $used = array_keys($GLOBALS['__icons_used'] ?? []);
+    if (!$used && empty($GLOBALS['__spice_used']) && empty($GLOBALS['__diet_used'])) {
+        return '';
+    }
+    $o = '<svg class="art-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>';
+    foreach ($used as $n) {
+        $o .= '<symbol id="i-' . $n . '" viewBox="0 0 24 24">' . icon_paths()[$n] . '</symbol>';
+    }
+    if (!empty($GLOBALS['__diet_used'])) {
+        $o .= '<symbol id="i-veg" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="3.4" fill="currentColor"/></symbol>'
+            . '<symbol id="i-non-veg" viewBox="0 0 16 16"><rect x="1" y="1" width="14" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.2 11.8 11H4.2Z" fill="currentColor"/></symbol>';
+    }
+    if (!empty($GLOBALS['__spice_used'])) {
+        $o .= '<symbol id="i-spice" viewBox="0 0 24 24"><path d="M15.5 6.5c-2.5 0-3.5 2-4.5 4.5S8 17 4.5 18.5c5 2 11.5-.5 13-6 .5-2 0-4-2-6Z"/></symbol>';
+    }
+    return $o . '</defs></svg>';
 }
 
 /** FSSAI-style food mark: green square + dot (veg) / brown square + triangle (non-veg). */
 function diet_mark(string $diet): string
 {
+    $diet = $diet === 'veg' ? 'veg' : 'non-veg';
+    $GLOBALS['__diet_used'] = true;
     $label = $diet === 'veg' ? 'Vegetarian' : 'Non-vegetarian';
-    $inner = $diet === 'veg'
-        ? '<circle cx="8" cy="8" r="3.4" fill="currentColor"/>'
-        : '<path d="M8 4.2 11.8 11H4.2Z" fill="currentColor"/>';
-    return '<span class="diet diet-' . e($diet) . '"><svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="' . $label . '"><rect x="1" y="1" width="14" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>' . $inner . '</svg></span>';
+    return '<span class="diet diet-' . $diet . '"><svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="' . $label . '"><use href="#i-' . $diet . '"/></svg></span>';
 }
 
 /** Pick an illustration shape from the dish name, falling back to its course. */
@@ -86,8 +119,72 @@ function art_shape(array $r): string
  * A brass thali with a composition per dish type (curry katori, rice mound, folded dosa, pav, sweets, drinks).
  * Garnish and side bowls are seeded by recipe id so every dish gets a stable, slightly different plate.
  */
-function dish_art(array $r, string $size = 'card'): string
+/**
+ * Shared parts of every plate (frame with dotted border, the brass thali), drawn once per page as <symbol>s.
+ * dish_art() points at them with <use>, so 90 cards don't repeat ~60 identical elements each.
+ */
+function art_sprite_parts(): array
 {
+    $f = static fn(float $n): string => rtrim(rtrim(number_format($n, 1, '.', ''), '0'), '.');
+    $frame = '<rect width="320" height="240" class="art-bg"/>';
+    for ($x = 10; $x < 320; $x += 20) {
+        $frame .= '<circle cx="' . $x . '" cy="10" r="2.2" class="art-dot"/><circle cx="' . $x . '" cy="230" r="2.2" class="art-dot"/>';
+    }
+    $thali = '<ellipse cx="160" cy="214" rx="128" ry="14" class="art-shadow"/>';
+    $thali .= '<circle cx="160" cy="124" r="96" class="art-brass"/><circle cx="160" cy="124" r="84" class="art-brass-inner"/>';
+    for ($a = 0; $a < 360; $a += 15) {
+        $thali .= '<circle cx="' . $f(160 + cos(deg2rad($a)) * 90) . '" cy="' . $f(124 + sin(deg2rad($a)) * 90) . '" r="1.6" class="art-engrave"/>';
+    }
+    return ['frame' => $frame, 'thali' => $thali];
+}
+
+/** The <svg> holding the shared plate symbols; render once per page that shows plates (render_footer does). */
+function art_sprite(): string
+{
+    $p = art_sprite_parts();
+    return '<svg class="art-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs>'
+        . '<symbol id="art-frame" viewBox="0 0 320 240">' . $p['frame'] . '</symbol>'
+        . '<symbol id="art-thali" viewBox="0 0 320 240">' . $p['thali'] . '</symbol></defs></svg>';
+}
+
+/** Colours for a plate drawn as its own .svg file (mirrors the --art-* tokens in app.css). */
+function art_file_style(): string
+{
+    $l = ['bg' => '#F4E4C3', 'dot' => '#DDBA6E', 'shadow' => 'rgba(60,35,15,.14)', 'brass' => '#C99A3B', 'brass-in' => '#DDB862', 'engrave' => '#A97D26',
+          'katori' => '#D5D8DC', 'raita' => '#F6F2E7', 'pickle' => '#B3261E', 'roti' => '#D7A257', 'rice' => '#FBF8F0', 'leaf' => '#2F7A2E', 'glass' => '#EADFC9'];
+    $d = ['bg' => '#2E2016', 'dot' => '#6E5428', 'shadow' => 'rgba(0,0,0,.35)', 'brass' => '#B88A30', 'brass-in' => '#C9A24F', 'engrave' => '#8F6A1E',
+          'katori' => '#9DA2A8', 'raita' => '#E9E3D5', 'glass' => '#4A3A2A'];
+    $vars = static fn(array $v): string => implode(';', array_map(static fn($k, $c) => '--art-' . $k . ':' . $c, array_keys($v), $v));
+    return '<style>svg{' . $vars($l) . '}@media (prefers-color-scheme:dark){svg{' . $vars($d) . '}}'
+        . '.art-bg{fill:var(--art-bg)}.art-dot{fill:var(--art-dot)}.art-shadow{fill:var(--art-shadow)}.art-brass{fill:var(--art-brass)}'
+        . '.art-brass-inner{fill:var(--art-brass-in)}.art-engrave{fill:var(--art-engrave)}.art-katori{fill:var(--art-katori)}.art-raita{fill:var(--art-raita)}'
+        . '.art-pickle{fill:var(--art-pickle)}.art-roti{fill:var(--art-roti)}.art-rice{fill:var(--art-rice)}.art-leaf{fill:var(--art-leaf)}'
+        . '.art-glass{fill:var(--art-glass)}.art-drizzle{stroke:var(--art-raita)}.art-steam{stroke:var(--art-dot)}</style>';
+}
+
+/** The plate as a complete .svg document (static build writes one per recipe for lazy-loaded card images). */
+function dish_art_file(array $r): string
+{
+    $svg = dish_art($r, 'card', true);
+    $svg = preg_replace('/^<svg class="[^"]*"/', '<svg xmlns="http://www.w3.org/2000/svg"', $svg, 1);
+    return '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . preg_replace('/(<svg[^>]*>)/', '$1' . art_file_style(), $svg, 1);
+}
+
+/** Card plate: a lazy <img> of the recipe's own .svg in the static web app (no DOM cost), inline SVG elsewhere. */
+function card_art(array $r): string
+{
+    if (is_static_site() && !empty($r['slug'])) {
+        return '<img src="' . e(url('assets/art/' . $r['slug'] . '.svg')) . '" width="320" height="240" alt="" loading="lazy" decoding="async">';
+    }
+    return dish_art($r);
+}
+
+/** @param bool $standalone true: no <use> (for files and the JSON export, where the page sprite isn't there) */
+function dish_art(array $r, string $size = 'card', bool $standalone = false): string
+{
+    $GLOBALS['__art_used'] = true;
+    $parts = $standalone ? art_sprite_parts() : null;
+    $use = static fn(string $id): string => $parts ? $parts[$id] : '<use href="#art-' . $id . '" width="320" height="240"/>';
     $accent = valid_hex_color($r['accent'] ?? '', '#B45309');
     $seed = ((int)($r['id'] ?? 1)) * 7919 + 104729;
     $rand = static function () use (&$seed): float {
@@ -98,10 +195,7 @@ function dish_art(array $r, string $size = 'card'): string
     $shape = art_shape($r);
     $title = e($r['title'] ?? 'Dish');
     $o = '<svg class="dish-art dish-art-' . e($size) . '" viewBox="0 0 320 240" role="img" aria-label="Illustration of ' . $title . '" preserveAspectRatio="xMidYMid slice">';
-    $o .= '<rect width="320" height="240" class="art-bg"/>';
-    for ($x = 10; $x < 320; $x += 20) {
-        $o .= '<circle cx="' . $x . '" cy="10" r="2.2" class="art-dot"/><circle cx="' . $x . '" cy="230" r="2.2" class="art-dot"/>';
-    }
+    $o .= $use('frame');
 
     if ($shape === 'glass' || $shape === 'kulhad') {
         $o .= '<ellipse cx="160" cy="208" rx="74" ry="10" class="art-shadow"/>';
@@ -127,11 +221,7 @@ function dish_art(array $r, string $size = 'card'): string
     }
 
     // the thali
-    $o .= '<ellipse cx="160" cy="214" rx="128" ry="14" class="art-shadow"/>';
-    $o .= '<circle cx="160" cy="124" r="96" class="art-brass"/><circle cx="160" cy="124" r="84" class="art-brass-inner"/>';
-    for ($a = 0; $a < 360; $a += 15) {
-        $o .= '<circle cx="' . $f(160 + cos(deg2rad($a)) * 90) . '" cy="' . $f(124 + sin(deg2rad($a)) * 90) . '" r="1.6" class="art-engrave"/>';
-    }
+    $o .= $use('thali');
     $katori = static function (float $cx, float $cy, float $r, string $fill) use ($f): string {
         return '<circle cx="' . $f($cx) . '" cy="' . $f($cy) . '" r="' . $f($r) . '" class="art-katori"/><circle cx="' . $f($cx) . '" cy="' . $f($cy) . '" r="' . $f($r * .74) . '" ' . (str_starts_with($fill, '.') ? 'class="' . substr($fill, 1) . '"' : 'fill="' . $fill . '"') . '/>';
     };

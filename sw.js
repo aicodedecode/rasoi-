@@ -7,7 +7,7 @@
    - Assets: versioned URLs, cache first; offline falls back to any cached copy.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-v2.1.0';
+var VERSION = 'rasoi-v2.2.0';
 var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
 var PRECACHE = ['', 'offline.php', 'list.php', 'planner.php', 'pantry.php', 'api.php?v=recipes', 'manifest.webmanifest',
