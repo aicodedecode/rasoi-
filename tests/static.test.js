@@ -1,0 +1,342 @@
+// End-to-end checks of the STATIC edition (tools/build_static.php) in headless Chromium, over the Chrome
+// DevTools Protocol (Node 22+, no npm packages). It serves the build itself, the way GitHub Pages does
+// (under a sub-path, folder index.html, 301 to the trailing slash, 404.html for unknown paths), and stops
+// that server half-way to test offline reading for real.
+//   php tools/build_static.php                 # -> ./static, base /rasoi-
+//   chromium --headless --remote-debugging-port=9222 about:blank &
+//   node tests/static.test.js [static-dir] [/rasoi-]
+'use strict';
+const http = require('http'), fs = require('fs'), path = require('path');
+const DIR = path.resolve(process.argv[2] || path.join(__dirname, '..', 'static'));
+const PREFIX = (process.argv[3] || '/rasoi-').replace(/\/$/, '');
+const CDP = process.env.CDP || 'http://127.0.0.1:9222';
+let passed = 0, failed = 0;
+const ok = (name, cond, extra) => { if (cond) passed++; else { failed++; console.error('FAIL:', name, extra === undefined ? '' : JSON.stringify(extra)); } };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------------------------------------------------------------- a GitHub-Pages-like static server
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+function serve(req, res) {
+  const u = new URL(req.url, 'http://x');
+  let p = decodeURIComponent(u.pathname);
+  const notFound = () => { res.writeHead(404, { 'Content-Type': TYPES['.html'] }); res.end(fs.readFileSync(path.join(DIR, '404.html'))); };
+  if (!p.startsWith(PREFIX + '/') && p !== PREFIX) return notFound();
+  let rel = p.slice(PREFIX.length) || '/';
+  let file = path.join(DIR, rel);
+  if (!file.startsWith(DIR)) return notFound();
+  if (fs.existsSync(file) && fs.statSync(file).isDirectory()) {
+    if (!rel.endsWith('/')) { res.writeHead(301, { Location: p + '/' + u.search }); return res.end(); }
+    file = path.join(file, 'index.html');
+  }
+  if (!fs.existsSync(file)) return notFound();
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' });
+  res.end(fs.readFileSync(file));
+}
+
+async function freshContextTarget() {
+  const ver = await (await fetch(CDP + '/json/version')).json();
+  const bws = new WebSocket(ver.webSocketDebuggerUrl);
+  await new Promise(r => bws.addEventListener('open', r, { once: true }));
+  let id = 0;
+  const send = (method, params = {}) => new Promise(r => { const i = ++id; bws.addEventListener('message', function h(ev) { const m = JSON.parse(ev.data); if (m.id === i) { bws.removeEventListener('message', h); r(m.result); } }); bws.send(JSON.stringify({ id: i, method, params })); });
+  const { browserContextId } = await send('Target.createBrowserContext', { disposeOnDetach: true });
+  const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
+  return { url: ver.webSocketDebuggerUrl.replace(/browser\/.*$/, 'page/' + targetId), browser: bws };
+}
+
+async function open(BASE) {
+  const t = await freshContextTarget();
+  const ws = new WebSocket(t.url);
+  await new Promise(r => ws.addEventListener('open', r, { once: true }));
+  let id = 0; const pending = new Map(); const events = [];
+  ws.addEventListener('message', ev => {
+    const m = JSON.parse(ev.data);
+    if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } else events.push(m);
+  });
+  const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+  await send('Runtime.enable'); await send('Page.enable'); await send('Log.enable');
+  const page = {
+    events,
+    async go(p, w = 390, h = 900) {
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: w < 600 });
+      await send('Page.navigate', { url: BASE + p });
+      for (let i = 0; i < 80; i++) { await sleep(100); if (await page.eval('document.readyState') === 'complete') break; }
+      await sleep(200);
+    },
+    async eval(expr) {
+      const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
+      if (r.result.exceptionDetails) throw new Error((r.result.exceptionDetails.exception && r.result.exceptionDetails.exception.description) || 'eval error: ' + expr.slice(0, 80));
+      return r.result.result.value;
+    },
+    send,
+    click: sel => page.eval(`(()=>{const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return false; e.click(); return true;})()`),
+    close: () => { ws.close(); t.browser.close(); },
+  };
+  return page;
+}
+
+const noScroll = 'document.documentElement.scrollWidth <= innerWidth';
+const visibleCards = '[...document.querySelectorAll("[data-grid] .rcard")].filter(c => !c.hidden && !c.closest("[hidden]"))';
+const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? document.querySelector("[data-results-count] [data-l=en]").textContent : document.querySelector("[data-results-count]").textContent';
+
+(async () => {
+  if (!fs.existsSync(path.join(DIR, 'index.html'))) { console.error('No build in ' + DIR + ': run php tools/build_static.php first'); process.exit(2); }
+  const server = http.createServer(serve);
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const ORIGIN = 'http://127.0.0.1:' + server.address().port;
+  const BASE = ORIGIN + PREFIX;
+
+  // ---- files, without a browser
+  const sitemap = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
+  ok('sitemap lists home, pantry, planner + 90 recipes', (sitemap.match(/<url>/g) || []).length === 93);
+  ok('sitemap uses the GitHub Pages base', sitemap.includes('<loc>https://aicodedecode.github.io/rasoi-/recipe/butter-chicken/</loc>'));
+  const recipesDirs = fs.readdirSync(path.join(DIR, 'recipe')).filter(d => fs.existsSync(path.join(DIR, 'recipe', d, 'index.html')));
+  ok('90 pre-rendered recipe pages', recipesDirs.length === 90, recipesDirs.length);
+  ok('90 cook-mode pages', fs.readdirSync(path.join(DIR, 'cook')).length === 90);
+  const exp = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'recipes.json'), 'utf8'));
+  ok('JSON export has 90 recipes', exp.recipes.length === 90 && exp.count === 90);
+  const pb = exp.recipes.find(r => r.slug === 'pav-bhaji');
+  ok('export carries ingredients, steps, timers, nutrition, tags, Hindi, swaps, similar, SVG',
+    pb && pb.ingredients.length > 5 && pb.steps.some(s => s.timer_seconds > 0) && pb.nutrition_per_serving.kcal > 0 && pb.tags.length > 0 &&
+    pb.title_hi && pb.similar.length === 4 && /<svg/.test(pb.svg) && exp.recipes.filter(r => r.swaps.length).length > 40);
+  ok('export buy links for every ingredient', exp.recipes.every(r => r.ingredients.every(i => i.buy.length === 5)));
+  ok('api index for pantry/planner', JSON.parse(fs.readFileSync(path.join(DIR, 'api', 'recipes.json'), 'utf8')).recipes.length === 90);
+  ok('.nojekyll present', fs.existsSync(path.join(DIR, '.nojekyll')));
+  const man = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.webmanifest'), 'utf8'));
+  ok('manifest start/scope relative to base, folder shortcuts', man.start_url === './' && man.scope === './' && man.id === PREFIX + '/' && man.shortcuts.map(s => s.url).join() === 'pantry/,planner/,list/');
+  let noPhp = true;
+  for (const d of ['', 'saved', 'pantry', 'planner', 'list', 'offline', 'recipe/butter-chicken', 'cook/butter-chicken']) {
+    const html = fs.readFileSync(path.join(DIR, d, 'index.html'), 'utf8');
+    if (/(href|src|action|data-api|data-list-url)="[^"]*\.php/.test(html)) { noPhp = false; console.error('  .php link in ' + d); }
+  }
+  ok('no links to .php files', noPhp);
+  const r404 = await fetch(BASE + '/no-such-page/');
+  ok('unknown path -> 404.html', r404.status === 404 && (await r404.text()).includes('Page not found'));
+  const redir = await fetch(BASE + '/recipe/butter-chicken', { redirect: 'manual' });
+  ok('folder without slash redirects', redir.status === 301);
+
+  const p = await open(BASE);
+
+  // ---- optional: same search/filter results as the PHP version (PHP_BASE=http://127.0.0.1:8000)
+  if (process.env.PHP_BASE) {
+    const queries = ['q=paneer', 'q=chettinad', 'q=dal', 'q=coconut', 'q=%E0%A4%AA%E0%A4%A8%E0%A5%80%E0%A4%B0', 'region=South', 'region=North-East&tag=vegan',
+      'diet=veg&category=sweet', 'time=30', 'spice=0', 'tag=jain', 'tag=navratri', 'cuisine=Bengali', 'q=rice&region=East', 'category=breakfast&spice=1', 'q=zzzznotadish'];
+    let same = 0;
+    for (const q of queries) {
+      const html = await (await fetch(process.env.PHP_BASE + '/index.php?' + q)).text();
+      const want = (html.match(/class="rcard" data-recipe-id="(\d+)"/g) || []).map(m => m.replace(/\D/g, '')).sort().join();
+      await p.go('/?' + q);
+      const got = await p.eval('[...document.querySelectorAll("[data-grid] .rcard")].filter(c => !c.hidden).map(c => c.getAttribute("data-recipe-id")).sort().join()');
+      const wantN = want ? want.split(',').length : 0;
+      const gotN = await p.eval('document.querySelector("[data-grid]").hidden ? 0 : ' + visibleCards + '.length');
+      if (want === (gotN ? got : '') && wantN === gotN) same++; else console.error('  parity ' + q + ': php ' + wantN + ' static ' + gotN);
+    }
+    ok('static search/filters match PHP results (' + queries.length + ' queries)', same === queries.length, same);
+  }
+  const offline = { from: 0, to: 0 };
+
+  // ---- catalogue
+  await p.go('/');
+  await p.eval('localStorage.clear()');
+  await p.go('/');
+  ok('catalogue loads 90 cards', await p.eval('document.querySelectorAll("[data-grid] .rcard").length') === 90);
+  ok('all 90 visible', await p.eval(visibleCards + '.length') === 90);
+  ok('count says 90 recipes', await p.eval(countText) === '90 recipes', await p.eval(countText));
+  ok('no horizontal scroll on catalogue (390px)', await p.eval(noScroll), await p.eval('document.documentElement.scrollWidth'));
+  ok('assets load under /rasoi-/', await p.eval('getComputedStyle(document.body).fontFamily.includes("Hind") && [...document.styleSheets].some(s => (s.href || "").includes("/rasoi-/assets/css/app.css"))'));
+  ok('footer: static edition note', await p.eval('document.querySelector(".static-note").innerText.includes("Static edition; full version with reviews & admin runs on PHP hosting")'));
+  ok('no admin link', await p.eval('!document.querySelector("a[href*=admin]")'));
+  // search
+  await p.eval('document.querySelector("#f-q").value = "paneer"; document.querySelector("form.finder").requestSubmit()');
+  await sleep(150);
+  const nPaneer = await p.eval(visibleCards + '.length');
+  ok('search "paneer" filters cards', nPaneer >= 2 && nPaneer < 90, nPaneer);
+  ok('search updates the URL', await p.eval('location.search') === '?q=paneer');
+  ok('search count text', await p.eval(countText) === nPaneer + ' recipes match');
+  ok('paneer dishes among results', await p.eval(visibleCards + '.filter(c => /Paneer/.test(c.querySelector(".rcard-title").textContent)).length') >= 2);
+  await p.go('/?q=chettinad');
+  ok('?q=chettinad -> 1 recipe match', await p.eval(countText) === '1 recipe match', await p.eval(countText));
+  await p.go('/?q=%E0%A4%A2%E0%A5%8B%E0%A4%95%E0%A4%B2%E0%A4%BE');  // ढोकला
+  ok('Hindi search finds Dhokla', await p.eval(visibleCards + '.map(c => c.querySelector(".rcard-title").textContent).join()').then(t => /Dhokla/.test(t)));
+  await p.go('/?q=zzzznotadish');
+  ok('no match -> empty state', await p.eval('!document.querySelector("[data-static-empty]").hidden && document.querySelector("[data-grid]").hidden'));
+  await p.go('/?region=South&category=breakfast');
+  ok('region + course filter', await p.eval(visibleCards + '.some(c => /Masala Dosa/.test(c.textContent)) && ' + visibleCards + '.every(c => /Breakfast/.test(c.textContent))'));
+  ok('filters panel open + selects set', await p.eval('document.querySelector(".finder-filters").open && document.querySelector("#f-region").value === "South" && document.querySelector("#f-category").value === "breakfast"'));
+  ok('Clear filters shown', await p.eval('!document.querySelector("[data-static-clear]").hidden'));
+  await p.go('/?diet=veg');
+  ok('veg filter hides Butter Chicken', await p.eval('!' + visibleCards + '.some(c => /Butter Chicken/.test(c.textContent))'));
+  await p.go('/');
+  await p.eval('[...document.querySelectorAll("nav.quick:not(.quick-tags) .qchip")].find(a => /North-East/.test(a.textContent)).click()');
+  await sleep(150);
+  ok('region chip: North-East -> 6', await p.eval(countText) === '6 recipes match' && await p.eval('location.search') === '?region=North-East', await p.eval(countText));
+  ok('region chip marked current', await p.eval('/North-East/.test(document.querySelector(".qchip[aria-current]").textContent)'));
+  await p.eval('document.querySelector(".tchip-vegan").click()');
+  await sleep(150);
+  const nNeVegan = await p.eval(visibleCards + '.length');
+  ok('diet chip combines with region', nNeVegan >= 1 && nNeVegan < 6 && /region=North-East/.test(await p.eval('location.search')) && /tag=vegan/.test(await p.eval('location.search')), nNeVegan);
+  await p.eval('history.back()'); await sleep(300);
+  ok('back button restores previous filter', await p.eval(countText) === '6 recipes match');
+  await p.go('/?tag=jain');
+  ok('Jain chip count = 29', await p.eval(countText) === '29 recipes match', await p.eval(countText));
+  // favourites
+  await p.go('/');
+  await p.click('[data-save="1"]');
+  ok('favourite stored', await p.eval('localStorage.getItem("rasoi.saved.v1")') === '[1]');
+  await p.go('/saved/');
+  ok('saved page shows only favourites', await p.eval(visibleCards + '.length') === 1);
+  ok('no horizontal scroll on saved (390px)', await p.eval(noScroll));
+  await p.click('[data-save="1"]');
+  await sleep(100);
+  ok('saved empty state', await p.eval('!document.querySelector("[data-saved-empty]").hidden && document.querySelector("[data-static-empty]").hidden'));
+
+  // ---- recipe page
+  await p.go('/recipe/pav-bhaji/');
+  ok('recipe page renders', await p.eval('document.querySelector("h1").innerText.trim()') === 'Pav Bhaji');
+  ok('no horizontal scroll on recipe (390px)', await p.eval(noScroll), await p.eval('document.documentElement.scrollWidth'));
+  const ld = await p.eval('JSON.parse(document.querySelector(\'script[type="application/ld+json"]\').textContent)');
+  ok('JSON-LD Recipe with absolute Pages URL', ld['@type'] === 'Recipe' && ld.url === 'https://aicodedecode.github.io/rasoi-/recipe/pav-bhaji/' && ld.recipeIngredient.length > 5 && /kcal/.test(ld.nutrition.calories) && !ld.aggregateRating);
+  ok('OpenGraph + canonical', await p.eval('document.querySelector(\'meta[property="og:url"]\').content === "https://aicodedecode.github.io/rasoi-/recipe/pav-bhaji/" && document.querySelector(\'meta[property="og:image"]\').content === "https://aicodedecode.github.io/rasoi-/assets/img/og-card.png" && document.querySelector("link[rel=canonical]").href.endsWith("/rasoi-/recipe/pav-bhaji/")'));
+  ok('Hindi name, nutrition, swaps, similar', await p.eval('document.querySelector(".title-alt").innerText.includes("पाव भाजी") && /Approximate/.test(document.querySelector("[data-nutrition]").innerText) && document.querySelectorAll(".similar .rcard").length === 4 && document.querySelector(".similar .rcard-desc").textContent.length > 10'));
+  ok('SVG plate', await p.eval('!!document.querySelector(".recipe-art svg")'));
+  ok('reviews section hidden, no review form', await p.eval('document.querySelector("#reviews").hidden && !document.querySelector("[data-review-form]")'));
+  const firstQty = () => p.eval('document.querySelector("[data-qty-for]").textContent');
+  ok('base qty 3', (await firstQty()) === '3', await firstQty());
+  for (let i = 0; i < 4; i++) await p.click('[data-scale="1"]');
+  ok('scaler: 8 servings', await p.eval('document.querySelector("[data-servings-num]").textContent') === '8');
+  ok('scaler: qty doubled', (await firstQty()) === '6', await firstQty());
+  const cookHref = await p.eval('document.querySelector("[data-cook-link]").getAttribute("href")');
+  ok('cook link under base with servings', /^\/rasoi-\/cook\/pav-bhaji\/\?servings=8$/.test(cookHref), cookHref);
+  await p.eval('document.querySelector("details.buy").open = true');
+  ok('buy links: 5 stores, new tab', await p.eval('document.querySelector("details.buy[open] .buy-menu").children.length === 5 && [...document.querySelectorAll(".store")].every(a => a.target === "_blank" && a.rel.includes("noopener"))'));
+  ok('category link goes to filtered catalogue', await p.eval('[...document.querySelectorAll(".recipe-tags a")].some(a => a.getAttribute("href") === "/rasoi-/?category=street")'));
+  await p.eval('localStorage.removeItem("rasoi.list.v1")');
+  await p.click('[data-add-all]');
+  ok('add all to list', await p.eval('JSON.parse(localStorage.getItem("rasoi.list.v1")).items.length') === 14);
+  ok('nav count', await p.eval('document.querySelector("[data-list-count]").textContent') === '14');
+  // plan from the recipe page
+  await p.click('[data-plan-open]');
+  await p.eval('document.querySelector("#plan-day").value = "2"; document.querySelector("#plan-meal").value = "dinner"; document.querySelector("[data-plan-form] button[type=submit]").click()');
+  ok('recipe -> planner', /"2:dinner":\[\{"id":\d+,"servings":8\}\]/.test(await p.eval('localStorage.getItem("rasoi.plan.v1")')));
+
+  // ---- cook mode
+  await p.go(cookHref.slice(PREFIX.length));
+  ok('cook mode: checklist for 8', await p.eval('document.querySelector(".cook-sub").textContent.startsWith("For 8 servings")'));
+  ok('cook mode: quantities scaled', await p.eval('[...document.querySelectorAll(".mise li")].some(li => /^\\s*6\\s+Potatoes/.test(li.textContent))'), await p.eval('document.querySelector(".mise li").textContent'));
+  ok('no horizontal scroll in cook mode (390px)', await p.eval(noScroll));
+  const nSteps = await p.eval('document.querySelectorAll("[data-screen]").length - 2');
+  ok('cook mode: Get ready', await p.eval('document.querySelector("[data-cook-pos]").textContent') === 'Get ready');
+  await p.click('[data-cook-next]');
+  ok('cook mode: Step 1', await p.eval('document.querySelector("[data-cook-pos]").textContent') === 'Step 1 of ' + nSteps);
+  for (let i = 1; i <= nSteps; i++) await p.click('[data-cook-next]');
+  ok('cook mode: Finished', await p.eval('!document.querySelector(".cook-finish").hidden && document.querySelector("[data-cook-pos]").textContent === "Finished"'));
+  ok('finish screen links back under base', await p.eval('[...document.querySelectorAll(".finish-actions a")].every(a => a.getAttribute("href").startsWith("/rasoi-/"))'));
+  await p.go('/cook/masala-chai/?servings=2');
+  await p.click('[data-cook-next]');
+  await p.eval('document.querySelector(\'[data-screen="1"] [data-timer-toggle]\').click()');
+  await sleep(1300);
+  const read = await p.eval('document.querySelector(\'[data-screen="1"] [data-timer-read]\').textContent');
+  ok('cook timer counts down', read === '1:59' || read === '1:58', read);
+
+  // ---- shopping list: add + merge
+  await p.go('/recipe/chole/');
+  await p.click('[data-add-all]');
+  await p.go('/list/');
+  ok('no horizontal scroll on list (390px)', await p.eval(noScroll));
+  const onion = await p.eval('[...document.querySelectorAll(".shop-item")].map(li => li.textContent).find(t => /Onions/.test(t)) || ""');
+  ok('list merges onions: Pav Bhaji (4 for 8) + Chole (2) = 6', /^\s*6(?!\d)/.test(onion) && /Pav Bhaji/.test(onion) && /Chole/.test(onion), onion.slice(0, 60));
+  ok('WhatsApp share link', (await p.eval('document.querySelector("[data-share]").href')).startsWith('https://wa.me/?text='));
+  ok('list links back to /rasoi-/recipe/…/', await p.eval('[...document.querySelectorAll(".list-recipes a")].length > 0 && [...document.querySelectorAll(".list-recipes a")].every(a => a.getAttribute("href").startsWith("/rasoi-/recipe/"))'));
+
+  // ---- pantry matcher
+  await p.go('/pantry/');
+  await sleep(500);
+  ok('pantry loads /rasoi-/api/recipes.json', /recipes ready to match/.test(await p.eval('document.querySelector("[data-pantry-count]").textContent')), await p.eval('document.querySelector("[data-pantry-count]").textContent'));
+  await p.click('[data-pick="paneer"]'); await p.click('[data-pick="tomato"]');
+  ok('pantry ranks matches', await p.eval('document.querySelectorAll(".match").length') > 0 && await p.eval('[...document.querySelectorAll(".match-title")].slice(0, 5).some(a => /Paneer/.test(a.textContent))'));
+  ok('pantry result links under base', await p.eval('document.querySelector(".match-title").getAttribute("href").startsWith("/rasoi-/recipe/")'));
+  await p.eval('document.querySelector("#pantry-input").value = "दही"; document.querySelector("[data-pantry-add] button").click()');
+  ok('pantry: Hindi दही -> curd', await p.eval('JSON.parse(localStorage.getItem("rasoi.pantry.v1")).have.includes("curd")'));
+  ok('no horizontal scroll on pantry (390px)', await p.eval(noScroll));
+
+  // ---- planner -> list
+  await p.eval('localStorage.removeItem("rasoi.list.v1"); localStorage.removeItem("rasoi.plan.v1")');
+  await p.go('/planner/');
+  await sleep(500);
+  ok('planner: 7 days x 3 meals', await p.eval('document.querySelectorAll(".day").length === 7 && document.querySelectorAll(".meal").length === 21'));
+  await p.eval('(() => { const f = document.querySelectorAll(".meal-add")[0]; f.querySelector("input").value = "Idli"; f.requestSubmit(); })()');
+  await p.eval('(() => { const f = document.querySelectorAll(".meal-add")[8]; f.querySelector("input").value = "Idli"; f.requestSubmit(); })()');
+  ok('planner: 2 dishes', await p.eval('document.querySelectorAll(".meal-item").length') === 2);
+  ok('no horizontal scroll on planner (390px)', await p.eval(noScroll));
+  await p.click('[data-plan-list]');
+  await sleep(1000);
+  ok('planner -> list page', await p.eval('location.pathname') === PREFIX + '/list/', await p.eval('location.pathname'));
+  const idliRice = await p.eval('[...document.querySelectorAll(".shop-item")].map(li => li.textContent).find(t => /Idli rice/.test(t)) || ""');
+  ok('planner list merges idli rice (2 + 2 cups)', /^\s*4 cups/.test(idliRice), idliRice.slice(0, 40));
+
+  // ---- Hindi toggle
+  await p.go('/');
+  await p.click('[data-lang-toggle]');
+  ok('Hindi toggle', await p.eval('document.documentElement.dataset.lang === "hi" && document.querySelector("#page-title").innerText.trim() === "आज क्या पक रहा है?"'));
+  ok('Hindi count + placeholder', await p.eval('document.querySelector("[data-results-count]").innerText.trim() === "90 व्यंजन" && document.querySelector("#f-q").placeholder.startsWith("पनीर")'));
+  await p.go('/recipe/masala-dosa/');
+  ok('Hindi persists to recipe page', await p.eval('document.querySelector("h1").innerText.trim()') === 'मसाला डोसा');
+  ok('Hindi footer note', await p.eval('document.querySelector(".static-note").innerText.includes("स्टैटिक संस्करण")'));
+  ok('no horizontal scroll in Hindi (390px)', await p.eval(noScroll));
+  await p.click('[data-lang-toggle]');
+  ok('back to English', await p.eval('document.querySelector("h1").innerText.trim()') === 'Masala Dosa');
+
+  // ---- 404 page in the browser
+  await p.go('/does/not/exist');
+  ok('404 page styled under base', await p.eval('document.querySelector("h1").innerText.includes("Page not found") && getComputedStyle(document.body).fontFamily.includes("Hind")'));
+  ok('no horizontal scroll on 404 (390px)', await p.eval(noScroll));
+
+  // ---- PWA + offline (the server really goes away)
+  await p.go('/recipe/kerala-fish-curry/');
+  ok('service worker active, scope = /rasoi-/', await p.eval('Promise.race([navigator.serviceWorker.ready.then(r => !!r.active && new URL(r.scope).pathname === "/rasoi-/"), new Promise(r => setTimeout(() => r(false), 6000))])'));
+  ok('app shell precached', await p.eval('caches.match("/rasoi-/offline/").then(r => !!r)') && await p.eval('caches.match("/rasoi-/api/recipes.json").then(r => !!r)'));
+  await p.go('/recipe/kerala-fish-curry/');   // controlled now: the page goes into the cache
+  await p.go('/');
+  await sleep(800);
+  offline.from = p.events.length;
+  await new Promise(r => { server.close(r); server.closeAllConnections && server.closeAllConnections(); });
+  ok('server is down', await fetch(BASE + '/').then(() => false, () => true));
+  await p.go('/recipe/kerala-fish-curry/');
+  ok('offline: visited recipe opens', await p.eval('!!document.querySelector("h1") && document.querySelector("h1").innerText.includes("Kerala Fish Curry")'), await p.eval('document.title'));
+  ok('offline: styles + fonts', await p.eval('getComputedStyle(document.body).fontFamily.includes("Hind")'));
+  await p.go('/');
+  ok('offline: catalogue opens with 90 cards', await p.eval('document.querySelectorAll("[data-grid] .rcard").length') === 90);
+  await p.go('/recipe/laal-maas/');
+  ok('offline: unvisited page -> offline screen', await p.eval('document.body.innerText.includes("You are offline")'), await p.eval('document.title'));
+  await p.go('/list/');
+  ok('offline: list works', await p.eval('document.querySelectorAll(".shop-item").length') > 0);
+  await p.go('/pantry/');
+  await sleep(400);
+  ok('offline: pantry has its data', await p.eval('document.querySelectorAll(".match").length') > 0, await p.eval('document.querySelector("[data-pantry-count]").textContent'));
+  offline.to = p.events.length;
+  // back online for desktop checks
+  const server2 = http.createServer(serve);
+  await new Promise(r => server2.listen(Number(ORIGIN.split(':')[2]), '127.0.0.1', r));
+  for (const pth of ['/', '/recipe/hyderabadi-chicken-dum-biryani/', '/cook/pav-bhaji/', '/pantry/', '/planner/', '/list/']) {
+    await p.go(pth, 1280, 900);
+    ok('no horizontal scroll at 1280: ' + pth, await p.eval(noScroll));
+  }
+
+  // ---- console errors / CSP violations (outside the offline window). In a sandbox without internet the
+  // Bootstrap CDN stylesheet may fail to load; that is reported separately, not as an app error.
+  const isCdn = e => e.method === 'Log.entryAdded' && /cdn\.jsdelivr\.net/.test(e.params.entry.url || '');
+  const errs = p.events.filter((e, i) => !(i >= offline.from && i < offline.to) && !isCdn(e) && (
+    e.method === 'Runtime.exceptionThrown' ||
+    (e.method === 'Runtime.consoleAPICalled' && e.params.type === 'error') ||
+    (e.method === 'Log.entryAdded' && e.params.entry.level === 'error' && !(/\/does\/not\/exist/.test(e.params.entry.url || '')))));
+  ok('no console errors or CSP violations', errs.length === 0, errs.slice(0, 3).map(e => e.params.entry ? e.params.entry.text + ' ' + (e.params.entry.url || '') : JSON.stringify(e.params).slice(0, 200)));
+  const cdn = p.events.filter(isCdn).length;
+  if (cdn) console.log('(note: ' + cdn + ' Bootstrap CDN load failure(s), e.g. no internet in this environment)');
+
+  await p.eval('localStorage.clear()');
+  p.close();
+  server2.close();
+  console.log(passed + ' passed, ' + failed + ' failed');
+  process.exit(failed ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

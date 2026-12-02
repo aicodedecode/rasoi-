@@ -211,6 +211,12 @@ $notices = [
   </section>
   <?php endif; ?>
 
+  <?php if (is_static_site()): // Static edition: no server, so no reviews. The section stays in the page, hidden. ?>
+  <section class="reviews no-print" id="reviews" aria-labelledby="reviews-title" data-static-reviews hidden>
+    <h2 id="reviews-title"><?= t('r.reviews') ?></h2>
+    <p class="note"><?= t('footer.static') ?></p>
+  </section>
+  <?php else: ?>
   <section class="reviews no-print" id="reviews" aria-labelledby="reviews-title">
     <div class="reviews-head">
       <h2 id="reviews-title"><?= t('r.reviews') ?></h2>
@@ -247,5 +253,6 @@ $notices = [
       </form>
     </div>
   </section>
+  <?php endif; ?>
 </main>
 <?php render_footer();

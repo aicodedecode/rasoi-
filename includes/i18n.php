@@ -21,6 +21,7 @@ function i18n_dict(): array
         'lang.switch.label' => ['Switch to Hindi', 'अंग्रेज़ी में देखें'],
         'footer.about' => ['home-style recipes from across India. Grocery links open store searches; prices and stock are theirs. Nutrition figures are approximate.', 'पूरे भारत के घर जैसे व्यंजन। किराना लिंक दुकानों की खोज खोलते हैं; दाम और स्टॉक उन्हीं के हैं। पोषण के आंकड़े अनुमानित हैं।'],
         'footer.admin' => ['Kitchen office', 'रसोई दफ़्तर'],
+        'footer.static' => ['Static edition; full version with reviews & admin runs on PHP hosting.', 'स्टैटिक संस्करण; समीक्षाओं और एडमिन वाला पूरा संस्करण PHP होस्टिंग पर चलता है।'],
         // catalogue
         'home.title' => ["What's cooking today?", 'आज क्या पक रहा है?'],
         'home.lede' => ['Home-style recipes from Amritsar to Alleppey and Shillong to Surat. Scale the servings, send the ingredients to your grocery app, then cook it step by step.', 'अमृतसर से अलप्पुझा और शिलांग से सूरत तक के घरेलू व्यंजन। सर्विंग बदलें, सामग्री किराना ऐप में भेजें, और क़दम-दर-क़दम पकाएँ।'],

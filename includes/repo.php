@@ -159,7 +159,7 @@ function cuisine_options(PDO $pdo): array
 function recipe_index(PDO $pdo): array
 {
     $recipes = [];
-    foreach ($pdo->query('SELECT id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, servings, accent, prep_minutes, cook_minutes FROM recipes ORDER BY title') as $r) {
+    foreach ($pdo->query('SELECT id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, servings, accent, prep_minutes, cook_minutes, description FROM recipes ORDER BY title') as $r) {
         $r['id'] = (int)$r['id'];
         $r['ing'] = [];
         $recipes[$r['id']] = $r;
@@ -244,4 +244,27 @@ function similar_for(PDO $pdo, array $r, int $n = 4): array
     $target = ['id' => (int)$r['id'], 'category' => $r['category'], 'region' => $r['region'], 'diet' => $r['diet'],
                'keys' => array_column($r['ingredients'], 'key')];
     return similar_recipes($target, $all, $n, staple_keys());
+}
+
+/**
+ * Static edition: what the browser needs to search and filter the pre-rendered catalogue
+ * the same way find_recipes() does (title, Hindi title, cuisine, description, ingredient names).
+ */
+function catalogue_static_json(PDO $pdo, array $recipes): string
+{
+    $names = [];
+    foreach ($pdo->query('SELECT recipe_id, name FROM ingredients ORDER BY recipe_id, position, id') as $i) {
+        $names[(int)$i['recipe_id']][] = $i['name'];
+    }
+    $out = ['recipes' => [], 'regions' => REGIONS, 'diets' => array_keys(DIETS), 'categories' => array_keys(CATEGORIES),
+            'times' => array_map('strval', array_keys(TIME_BUCKETS)), 'tags' => array_keys(TAGS)];
+    foreach ($recipes as $r) {
+        $id = (int)$r['id'];
+        $out['recipes'][] = [
+            'id' => $id, 'region' => $r['region'], 'cuisine' => $r['cuisine'], 'category' => $r['category'], 'diet' => $r['diet'],
+            'spice' => (int)$r['spice'], 'time' => (int)$r['prep_minutes'] + (int)$r['cook_minutes'], 'tags' => parse_tags($r['tags'] ?? ''),
+            'text' => implode("\n", array_merge([$r['title'], (string)($r['title_hi'] ?? ''), (string)$r['cuisine'], (string)$r['description']], $names[$id] ?? [])),
+        ];
+    }
+    return json_encode($out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 }

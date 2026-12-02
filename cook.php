@@ -19,6 +19,9 @@ $back = recipe_url($r['slug']);
 render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js'], 'noindex' => true]);
 ?>
 <div class="cook" data-cook data-total="<?= $count + 2 ?>">
+<?php if (is_static_site()): // Static edition: assets/js/static.js rescales the checklist from ?servings= ?>
+  <script type="application/json" id="recipe-data"><?= recipe_client_json($r) ?></script>
+<?php endif; ?>
   <header class="cook-bar">
     <a class="icon-btn" href="<?= e($back) ?>" aria-label="Leave cook mode"><?= icon('close') ?></a>
     <div class="cook-bar-title">

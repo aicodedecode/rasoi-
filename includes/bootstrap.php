@@ -15,6 +15,11 @@ function app_config(): ?array
         if (!is_array($cfg)) {
             $cfg = null;
         }
+        // tools/build_static.php renders the pages for the static (GitHub Pages) edition with its own
+        // base path, host and URL layout on top of the normal config.
+        if (defined('RASOI_CONFIG_OVERRIDE') && is_array(RASOI_CONFIG_OVERRIDE)) {
+            $cfg = array_replace($cfg ?? [], RASOI_CONFIG_OVERRIDE);
+        }
     }
     return $cfg;
 }
@@ -49,8 +54,31 @@ function base_path(): string
     return $base = '';
 }
 
+/** True while tools/build_static.php renders the static edition (no PHP, no database at runtime). */
+function is_static_site(): bool
+{
+    return (bool)cfg('static_site', false);
+}
+
+/** Static edition: the PHP entry points become folders / files of the generated site. */
+const STATIC_PAGES = ['index.php' => '', 'pantry.php' => 'pantry/', 'planner.php' => 'planner/', 'list.php' => 'list/',
+                      'offline.php' => 'offline/', 'api.php' => 'api/recipes.json', 'sitemap.php' => 'sitemap.xml', 'robots.php' => 'robots.txt'];
+
 function url(string $path = '', array $query = []): string
 {
+    if (is_static_site()) {
+        $p = ltrim($path, '/');
+        if ($p === 'index.php' && ($query['saved'] ?? '') === '1') {
+            $p = 'saved/';
+            unset($query['saved']);
+        } elseif (array_key_exists($p, STATIC_PAGES)) {
+            if ($p === 'api.php') {
+                $query = [];
+            }
+            $p = STATIC_PAGES[$p];
+        }
+        $path = $p;
+    }
     $u = base_path() . '/' . ltrim($path, '/');
     if ($query) {
         $u .= '?' . http_build_query($query);
@@ -61,6 +89,9 @@ function url(string $path = '', array $query = []): string
 /** Public recipe URL: /recipe/<slug> with pretty URLs (default), recipe.php?r=<slug> otherwise. */
 function recipe_url(string $slug, array $query = []): string
 {
+    if (is_static_site()) {
+        return url('recipe/' . rawurlencode($slug) . '/', $query);
+    }
     if (cfg('pretty_urls', true)) {
         return url('recipe/' . rawurlencode($slug), $query);
     }
@@ -69,6 +100,9 @@ function recipe_url(string $slug, array $query = []): string
 
 function cook_url(string $slug, array $query = []): string
 {
+    if (is_static_site()) {
+        return url('cook/' . rawurlencode($slug) . '/', $query);
+    }
     if (cfg('pretty_urls', true)) {
         return url('cook/' . rawurlencode($slug), $query);
     }
@@ -105,7 +139,8 @@ function app_secret(): string
 function asset(string $path): string
 {
     $file = APP_ROOT . '/assets/' . $path;
-    $v = is_file($file) ? substr(md5((string)filemtime($file)), 0, 8) : '1';
+    // Static edition: hash the content so rebuilds from a fresh clone keep the same URLs (and caches).
+    $v = is_file($file) ? substr(is_static_site() ? md5_file($file) : md5((string)filemtime($file)), 0, 8) : '1';
     return url('assets/' . $path) . '?v=' . $v;
 }
 

@@ -20,6 +20,8 @@ run node tests/v2.test.js
 if [ -n "${ADMIN_USER:-}" ]; then
   run bash tests/smoke.sh "$BASE"
   run node tests/browser.test.js "$BASE"
+  run php tools/build_static.php
+  run env PHP_BASE="$BASE" node tests/static.test.js static /rasoi-
 else
   echo "(skipping smoke + browser tests: set ADMIN_USER and ADMIN_PASS)"
 fi

@@ -33,6 +33,9 @@ function render_header(string $title, array $o = []): void
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<?php if (is_static_site()): ?><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<?php endif; ?>
 <title><?= e($fullTitle) ?></title>
 <meta name="description" content="<?= e($desc) ?>">
 <meta name="theme-color" content="#FBF5E9" media="(prefers-color-scheme: light)">
@@ -100,7 +103,11 @@ function render_footer(): void
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p><?= e(app_name()) ?> — <?= t('footer.about') ?></p>
+    <?php if (is_static_site()): ?>
+    <p class="static-note"><?= t('footer.static') ?></p>
+    <?php else: ?>
     <p><a href="<?= e(url('admin/login.php')) ?>"><?= t('footer.admin') ?></a></p>
+    <?php endif; ?>
   </div>
 </footer>
 <?php endif; ?>
@@ -108,6 +115,7 @@ function render_footer(): void
 <?php if (!empty($GLOBALS['__page_i18n'])): ?><script type="application/json" id="i18n-data"><?= i18n_json($GLOBALS['__page_i18n']) ?></script><?php endif; ?>
 <script src="<?= e(asset('js/core.js')) ?>"></script>
 <script src="<?= e(asset('js/app.js')) ?>"></script>
+<?php if (is_static_site()): ?><script src="<?= e(asset('js/static.js')) ?>"></script><?php endif; ?>
 <?php foreach ($GLOBALS['__page_scripts'] ?? [] as $s): ?>
 <script src="<?= e(asset('js/' . $s)) ?>"></script>
 <?php endforeach; ?>

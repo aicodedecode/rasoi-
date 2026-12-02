@@ -1,0 +1,284 @@
+<?php
+// Build the STATIC edition of Rasoi (for GitHub Pages or any static host): no PHP or MySQL at runtime.
+//
+//   php tools/build_static.php [--out=static] [--base=/rasoi-] [--origin=https://aicodedecode.github.io]
+//
+// It reads the recipes from the database configured in config.php (import database.sql first) and renders
+// the real PHP pages (index, recipe, cook, pantry, planner, list, offline, 404) with the app's own templates,
+// CSS, JS and fonts, in "static_site" mode: links become folders under the base path
+// (/rasoi-/recipe/<slug>/, /rasoi-/cook/<slug>/, /rasoi-/pantry/ …), the catalogue's search and filters
+// run in the browser (assets/js/static.js), reviews and the admin area are left out.
+//
+// Output (default ./static): index.html, saved/, pantry/, planner/, list/, offline/, 404.html,
+// recipe/<slug>/index.html (OpenGraph + JSON-LD), cook/<slug>/index.html, api/recipes.json (pantry + planner),
+// data/recipes.json (full export), assets/, manifest.webmanifest, sw.js (scope = base path), sitemap.xml,
+// robots.txt, .nojekyll.
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+$opts = getopt('', ['out::', 'base::', 'origin::', 'render::', 'get::']);
+$base = '/' . trim((string)($opts['base'] ?? '/rasoi-'), '/');
+$base = $base === '/' ? '' : $base;
+$origin = rtrim((string)($opts['origin'] ?? 'https://aicodedecode.github.io'), '/');
+if (!preg_match('#^https?://([A-Za-z0-9.-]{1,253}(:\d{1,5})?)$#', $origin, $om)) {
+    fwrite(STDERR, "--origin must look like https://example.org\n");
+    exit(2);
+}
+define('RASOI_CONFIG_OVERRIDE', [
+    'static_site'    => true,
+    'base_path'      => $base,
+    'canonical_host' => $om[1],
+    'force_https'    => str_starts_with($origin, 'https://'),
+    'pretty_urls'    => true,
+    'debug'          => false,
+]);
+
+// ---------------------------------------------------------------- child mode: render one page to STDOUT
+if (isset($opts['render'])) {
+    $page = (string)$opts['render'];
+    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'planner.php', 'list.php', 'offline.php', '404'];
+    if (!in_array($page, $allowed, true)) {
+        fwrite(STDERR, "unknown page $page\n");
+        exit(2);
+    }
+    $_GET = json_decode((string)($opts['get'] ?? '{}'), true) ?: [];
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    $_SERVER['REMOTE_ADDR'] = '127.0.0.1';
+    $_SERVER['HTTP_HOST'] = $om[1];
+    $root = dirname(__DIR__);
+    chdir($root);
+    if ($page === '404') {
+        require $root . '/includes/bootstrap.php';
+        fail_page(404, 'Page not found', 'That page is not on the menu. It may have moved, or the link may be mistyped. Have a look through the full collection instead.');
+    }
+    require $root . '/' . $page;
+    exit(0);
+}
+
+// ---------------------------------------------------------------- main build
+$root = dirname(__DIR__);
+require $root . '/includes/bootstrap.php';
+require $root . '/includes/repo.php';
+require $root . '/includes/layout.php';
+
+$out = (string)($opts['out'] ?? $root . '/static');
+if (!str_starts_with($out, '/')) {
+    $out = getcwd() . '/' . $out;
+}
+$out = rtrim($out, '/');
+if ($out === '' || $out === $root || realpath($out) === realpath($root) || $out === '/') {
+    fwrite(STDERR, "refusing to build into $out\n");
+    exit(2);
+}
+
+$pdo = db();
+$t0 = microtime(true);
+
+function rrmdir(string $dir): void
+{
+    if (!is_dir($dir)) {
+        return;
+    }
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+    foreach ($it as $f) {
+        $f->isDir() && !$f->isLink() ? rmdir($f->getPathname()) : unlink($f->getPathname());
+    }
+    rmdir($dir);
+}
+
+function put(string $out, string $rel, string $content): void
+{
+    $file = $out . '/' . $rel;
+    if (!is_dir(dirname($file))) {
+        mkdir(dirname($file), 0775, true);
+    }
+    file_put_contents($file, $content);
+}
+
+/** Render pages in child processes (each PHP page bootstraps itself), a few at a time. */
+function render_pages(array $jobs, string $out): void
+{
+    global $base, $origin;
+    $script = __FILE__;
+    $running = [];
+    $queue = $jobs;
+    $max = 6;
+    while ($queue || $running) {
+        while ($queue && count($running) < $max) {
+            [$page, $get, $dest] = array_shift($queue);
+            $cmd = [PHP_BINARY, $script, '--render=' . $page, '--get=' . json_encode($get, JSON_UNESCAPED_SLASHES), '--base=' . ($base === '' ? '/' : $base), '--origin=' . $origin];
+            $p = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+            if (!is_resource($p)) {
+                throw new RuntimeException("cannot start renderer for $dest");
+            }
+            stream_set_blocking($pipes[1], false);
+            stream_set_blocking($pipes[2], false);
+            $running[] = ['p' => $p, 'pipes' => $pipes, 'dest' => $dest, 'buf' => '', 'err' => ''];
+        }
+        foreach ($running as $k => &$r) {
+            $r['buf'] .= (string)stream_get_contents($r['pipes'][1]);
+            $r['err'] .= (string)stream_get_contents($r['pipes'][2]);
+            $st = proc_get_status($r['p']);
+            if (!$st['running']) {
+                $r['buf'] .= (string)stream_get_contents($r['pipes'][1]);
+                $r['err'] .= (string)stream_get_contents($r['pipes'][2]);
+                fclose($r['pipes'][1]);
+                fclose($r['pipes'][2]);
+                proc_close($r['p']);
+                $html = $r['buf'];
+                if ($st['exitcode'] !== 0 || trim($r['err']) !== '' || !str_contains($html, '</html>')) {
+                    throw new RuntimeException("render failed for {$r['dest']} (exit {$st['exitcode']}): " . trim($r['err']));
+                }
+                put($out, $r['dest'], $html);
+                unset($running[$k]);
+            }
+        }
+        unset($r);
+        usleep(5000);
+    }
+}
+
+function copy_tree(string $from, string $to, array $skip = []): int
+{
+    $n = 0;
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($from, FilesystemIterator::SKIP_DOTS));
+    foreach ($it as $f) {
+        $rel = substr($f->getPathname(), strlen($from) + 1);
+        if (in_array($rel, $skip, true)) {
+            continue;
+        }
+        if (!is_dir(dirname($to . '/' . $rel))) {
+            mkdir(dirname($to . '/' . $rel), 0775, true);
+        }
+        copy($f->getPathname(), $to . '/' . $rel);
+        $n++;
+    }
+    return $n;
+}
+
+rrmdir($out);
+mkdir($out, 0775, true);
+
+// ---- data
+$all = [];
+foreach ($pdo->query('SELECT slug FROM recipes ORDER BY title') as $row) {
+    $all[] = find_recipe_by_slug($pdo, $row['slug']);
+}
+$index = recipe_index($pdo);
+$byId = [];
+foreach ($index as $x) {
+    $byId[$x['id']] = $x;
+}
+$updated = [];
+foreach ($pdo->query('SELECT slug, updated_at FROM recipes') as $row) {
+    $updated[$row['slug']] = substr((string)$row['updated_at'], 0, 10);
+}
+
+// api/recipes.json: the same index api.php serves to the pantry matcher and the planner.
+put($out, 'api/recipes.json', recipe_index_json($index));
+
+// data/recipes.json: full export of every recipe.
+$export = [];
+foreach ($all as $r) {
+    $tags = parse_tags($r['tags'] ?? '');
+    $similar = similar_for($pdo, $r, 4);
+    $export[] = [
+        'id' => (int)$r['id'], 'slug' => $r['slug'], 'title' => $r['title'], 'title_hi' => $r['title_hi'],
+        'url' => absolute_url(recipe_url($r['slug'])), 'cook_url' => absolute_url(cook_url($r['slug'])),
+        'region' => $r['region'], 'cuisine' => $r['cuisine'], 'category' => $r['category'], 'diet' => $r['diet'],
+        'spice' => (int)$r['spice'], 'tags' => $tags, 'prep_minutes' => (int)$r['prep_minutes'], 'cook_minutes' => (int)$r['cook_minutes'],
+        'servings' => (int)$r['servings'], 'accent' => $r['accent'], 'description' => $r['description'],
+        'advance_prep' => $r['advance_prep'], 'serving_tips' => $r['serving_tips'], 'swaps' => tip_lines($r['substitutions'] ?? ''),
+        'ingredients' => array_map(static fn($i) => [
+            'name' => $i['name'], 'quantity' => $i['quantity'], 'unit' => $i['unit'], 'note' => $i['note'],
+            'search' => $i['search'], 'key' => $i['key'], 'hi' => ingredient_hi($i['key']),
+            'buy' => array_values(array_map(static fn($l) => $l['url'], store_links($i['search']))),
+        ], $r['ingredients']),
+        'steps' => array_map(static fn($s) => ['text' => $s['instruction'], 'timer_seconds' => $s['timer_seconds'] === null ? null : (int)$s['timer_seconds']], $r['steps']),
+        'nutrition_per_serving' => recipe_nutrition($r['ingredients'], (int)$r['servings']),
+        'similar' => array_map(static fn($s) => $s['slug'], $similar),
+        'svg' => dish_art($r, 'hero'),
+    ];
+}
+put($out, 'data/recipes.json', json_encode(['generated' => gmdate('c'), 'count' => count($export), 'recipes' => $export],
+    JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+
+// ---- pages (rendered by the real templates)
+$jobs = [
+    ['index.php', [], 'index.html'],
+    ['index.php', ['saved' => '1'], 'saved/index.html'],
+    ['pantry.php', [], 'pantry/index.html'],
+    ['planner.php', [], 'planner/index.html'],
+    ['list.php', [], 'list/index.html'],
+    ['offline.php', [], 'offline/index.html'],
+    ['404', [], '404.html'],
+];
+foreach ($all as $r) {
+    $jobs[] = ['recipe.php', ['r' => $r['slug']], 'recipe/' . $r['slug'] . '/index.html'];
+    $jobs[] = ['cook.php', ['r' => $r['slug']], 'cook/' . $r['slug'] . '/index.html'];
+}
+render_pages($jobs, $out);
+
+// ---- assets (the admin script is not needed)
+$nAssets = copy_tree($root . '/assets', $out . '/assets', ['js/admin.js']);
+
+// ---- manifest: same app, folder URLs
+$manifest = json_decode((string)file_get_contents($root . '/manifest.webmanifest'), true, 512, JSON_THROW_ON_ERROR);
+$manifest['id'] = $base . '/';
+$manifest['start_url'] = './';
+$manifest['scope'] = './';
+foreach ($manifest['shortcuts'] as &$sc) {
+    $sc['url'] = STATIC_PAGES[$sc['url']] ?? $sc['url'];
+}
+unset($sc);
+put($out, 'manifest.webmanifest', json_encode($manifest, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . "\n");
+
+// ---- service worker: sw.js with the static URL layout, scoped to the base path
+$sw = (string)file_get_contents($root . '/sw.js');
+$assetUrls = [];
+foreach (['css/app.css', 'js/lang.js', 'js/core.js', 'js/app.js', 'js/static.js', 'js/recipe.js', 'js/list.js', 'js/cook.js', 'js/catalogue.js',
+          'js/pantry.js', 'js/planner.js', 'img/favicon.svg'] as $a) {
+    $assetUrls[] = asset($a);   // exactly the versioned URLs the pages use
+}
+foreach (['fonts/eczar-latin.woff2', 'fonts/hind-400.woff2', 'fonts/hind-500.woff2', 'fonts/hind-600.woff2', 'img/icon-192.png'] as $a) {
+    $assetUrls[] = url('assets/' . $a);
+}
+$precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'api/recipes.json', 'manifest.webmanifest']), $assetUrls);
+$version = 'rasoi-static-' . substr(hash('sha256', $sw . json_encode($precache) . md5_file($out . '/api/recipes.json') . md5_file($out . '/index.html')), 0, 10);
+$replacements = [
+    '/var VERSION = \'[^\']*\';/' => "var VERSION = '" . $version . "';",
+    '/var PRECACHE = \[.*?\]\.map\(function \(p\) \{ return SCOPE \+ p; \}\);/s' => 'var PRECACHE = ' . json_encode($precache, JSON_UNESCAPED_SLASHES) . ';',
+    '/SCOPE \+ \'api\.php\'/' => "SCOPE + 'api/recipes.json'",
+    '/SCOPE \+ \'offline\.php\'/' => "SCOPE + 'offline/'",
+];
+foreach ($replacements as $re => $to) {
+    $sw = preg_replace($re, $to, $sw, -1, $cnt);
+    if (!$cnt) {
+        throw new RuntimeException("sw.js no longer matches $re: update tools/build_static.php");
+    }
+}
+$sw = "/* Static edition (generated by tools/build_static.php from sw.js; do not edit). */\n" . $sw;
+put($out, 'sw.js', $sw);
+
+// ---- sitemap + robots
+$sm = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+$urls = [[url(''), null, '1.0'], [url('pantry.php'), null, '0.6'], [url('planner.php'), null, '0.5']];
+foreach ($pdo->query('SELECT slug FROM recipes ORDER BY id') as $row) {
+    $urls[] = [recipe_url($row['slug']), $updated[$row['slug']] ?? null, '0.8'];
+}
+foreach ($urls as [$path, $mod, $prio]) {
+    $sm .= '  <url><loc>' . htmlspecialchars(absolute_url($path), ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>'
+        . ($mod ? '<lastmod>' . htmlspecialchars($mod, ENT_XML1) . '</lastmod>' : '') . '<priority>' . $prio . '</priority></url>' . "\n";
+}
+put($out, 'sitemap.xml', $sm . '</urlset>' . "\n");
+// Crawlers only read robots.txt at the host root; this copy matters when the site is served from a domain root.
+put($out, 'robots.txt', "User-agent: *\nAllow: /\nSitemap: " . absolute_url(url('sitemap.xml')) . "\n");
+put($out, '.nojekyll', '');
+
+$pages = count($jobs);
+printf("Static edition: %d recipes, %d pages, %d asset files -> %s (base %s, origin %s) in %.1fs\n",
+    count($all), $pages, $nAssets, $out, $base === '' ? '/' : $base . '/', $origin, microtime(true) - $t0);

@@ -91,6 +91,7 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
         <div class="filter-actions">
           <button class="btn btn-ink" type="submit"><?= t('f.apply') ?></button>
           <?php if ($hasFilters): ?><a class="btn btn-quiet" href="<?= e(url('index.php', $saved ? ['saved' => '1'] : [])) ?>"><?= t('f.clear') ?></a><?php endif; ?>
+          <?php if (is_static_site()): ?><a class="btn btn-quiet" data-static-clear hidden href="<?= e(url('index.php', $saved ? ['saved' => '1'] : [])) ?>"><?= t('f.clear') ?></a><?php endif; ?>
         </div>
       </div>
     </details>
@@ -120,6 +121,15 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
       </div>
       <noscript><p class="note">Saved recipes are stored in your browser and need JavaScript.</p></noscript>
     <?php endif; ?>
+  <?php endif; ?>
+  <?php if (is_static_site()): // Static edition: search + filters run in the browser (assets/js/static.js) ?>
+    <div class="empty" data-static-empty hidden>
+      <?= icon('pan', 'empty-icon') ?>
+      <h2><?= t('empty.title') ?></h2>
+      <p><?= t('empty.text') ?></p>
+      <a class="btn btn-ink" href="<?= e(url('')) ?>"><?= t('empty.all') ?></a>
+    </div>
+    <script type="application/json" id="catalogue-data"><?= catalogue_static_json($pdo, $recipes) ?></script>
   <?php endif; ?>
 </main>
 <?php render_footer();

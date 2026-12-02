@@ -4,6 +4,8 @@ Home-style Indian recipes from every region, with a servings scaler, one-tap gro
 
 Repository: <https://github.com/aicodedecode/rasoi->
 
+**Live demo: <https://aicodedecode.github.io/rasoi-/>** (the static edition on GitHub Pages; see [Static edition](#static-edition-github-pages)).
+
 ## Features
 
 ### Recipes
@@ -122,6 +124,47 @@ Back up first. Then import the new `database.sql` in phpMyAdmin (or with `mysql 
 
 **Forgot the admin password?** Use hPanel → *Advanced → SSH Access*, then run `php tools/create_admin.php <username>` in the site folder. Or import a fresh admin row from phpMyAdmin with a hash made by `php -r "echo password_hash('new-password', PASSWORD_DEFAULT);"`.
 
+## Static edition (GitHub Pages)
+
+GitHub Pages cannot run PHP or MySQL, so the live demo is a **static export** of the app, built by `tools/build_static.php`. It renders the real PHP templates once, with the same CSS, JS, fonts and SVG plates, and writes plain files under `static/`:
+
+| Path | What |
+|---|---|
+| `index.html`, `saved/` | catalogue with all 90 cards. Search, region chips, diet/festival chips and filters run in the browser (`assets/js/static.js`) with the same rules and `?q=&region=…` URLs as the PHP version |
+| `recipe/<slug>/index.html` | one pre-rendered page per recipe (for SEO): canonical URL, OpenGraph/Twitter tags and JSON-LD `Recipe` |
+| `cook/<slug>/index.html` | cook mode; `?servings=` rescales the checklist in the browser |
+| `pantry/`, `planner/`, `list/`, `offline/`, `404.html` | pantry matcher, weekly planner, shopping list, offline screen, not-found page |
+| `api/recipes.json` | the recipe index the pantry and planner read (same as `api.php`) |
+| `data/recipes.json` | full export of every recipe: ingredients with buy links and Hindi names, steps and timers, nutrition, tags, swaps, similar recipes and the SVG plate |
+| `manifest.webmanifest`, `sw.js` | PWA, with the service worker scoped to the base path (`/rasoi-/`) |
+| `sitemap.xml`, `robots.txt`, `.nojekyll` | sitemap with `https://aicodedecode.github.io/rasoi-/` URLs |
+
+Everything works under the `/rasoi-/` sub-path: English/हिंदी switch, favourites, scaler, buy links, shopping list (merge, WhatsApp, print), pantry, planner → list, cook mode with timers, and offline reading of pages you have opened.
+
+**Left out of the static edition:** visitor ratings and reviews (the section is in the page but hidden), the admin area (dashboard, recipe editing, review moderation, CSV import/export) and `install.php`. The footer says so: "Static edition; full version with reviews & admin runs on PHP hosting". To change recipes, use the PHP version (or `tools/recipes_*.py` + `build_seed.py`), then rebuild.
+
+### Rebuild and publish
+
+The build reads the recipes from the database in `config.php`, so import `database.sql` (or use your live data) first. It needs PHP 8.1+ with `pdo_mysql`; no web server.
+
+```bash
+php tools/build_static.php                                 # -> ./static (git-ignored), base /rasoi-
+#   --out=DIR  --base=/my-path  --origin=https://example.org   for another host or path ("--base=/" for a domain root)
+
+# check it in headless Chromium (serves ./static like GitHub Pages and goes offline half-way):
+chromium --headless --remote-debugging-port=9222 about:blank &
+node tests/static.test.js static /rasoi-
+# optional: also compare search/filter results with a running PHP instance
+PHP_BASE=http://127.0.0.1:8000 node tests/static.test.js static /rasoi-
+
+# publish: the build output is the root of the gh-pages branch
+git worktree add ../rasoi-gh-pages gh-pages
+rsync -a --delete --exclude .git static/ ../rasoi-gh-pages/
+cd ../rasoi-gh-pages && git add -A && git commit -m "Static build" && git push origin gh-pages
+```
+
+GitHub Pages serves the `gh-pages` branch from its root (*Settings → Pages → Deploy from a branch → gh-pages / (root)*). After changing `sw.js` or the assets, the build gives the service worker a new cache version by itself.
+
 ## Admin credentials
 
 There is **no default admin account or password**. You create the first admin during install (a password of at least 10 characters, stored only as an Argon2id or bcrypt hash). `database.sql` does not seed any user. `config.php` (database credentials and app secret) is git-ignored and blocked from the web by `.htaccess`.
@@ -144,8 +187,10 @@ includes/        bootstrap, helpers, ingredients (catalogue + nutrition), review
                  repo (queries), layout, icons/SVG art, recipe_form, admin
 assets/          css/app.css, js/ (lang, core, app, catalogue, recipe, list, cook, pantry, planner, admin), fonts/, img/
 database.sql     schema + seed (generated; do not edit by hand)
-tools/           recipes_data.py + recipes_more.py + build_seed.py, create_admin.php, dev-router.php, screenshots.js
-tests/           unit.php, form.php, features.php, core.test.js, v2.test.js, smoke.sh, browser.test.js, run-all.sh
+tools/           recipes_data.py + recipes_more.py + build_seed.py, build_static.php (GitHub Pages export),
+                 create_admin.php, dev-router.php, screenshots.js
+tests/           unit.php, form.php, features.php, core.test.js, v2.test.js, smoke.sh, browser.test.js,
+                 static.test.js (static edition), run-all.sh
 ```
 
 To change the seed recipes, edit `tools/recipes_data.py` (the original 29) or `tools/recipes_more.py` (the v2 additions), then run `python3 tools/build_seed.py`. It checks the tags against the ingredients, prints counts by region, cuisine, course and tag, and writes `database.sql` and `tests/fixtures/seed.json`.
@@ -162,11 +207,13 @@ node tests/v2.test.js              # pantry ranking, key matching, planner store
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/smoke.sh http://127.0.0.1:8000
 # end-to-end in headless Chromium (start: chromium --headless --remote-debugging-port=9222 about:blank)
 node tests/browser.test.js http://127.0.0.1:8000
+# static edition: build, then test it under /rasoi-/
+php tools/build_static.php && node tests/static.test.js static /rasoi-
 # or everything at once
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/run-all.sh http://127.0.0.1:8000
 ```
 
-The latest run was against PHP 8.4, MariaDB 11.8 and headless Chromium. It passed unit 42, form 17, features 150, core 7, v2 9, smoke 175 and browser 90, for **490 checks**. The browser suite runs in a throw-away browser context and really takes the service worker offline to test offline reading.
+The latest run was against PHP 8.4, MariaDB 11.8 and headless Chromium 156. It passed unit 42, form 17, features 150, core 7, v2 9, smoke 175, browser 90 and static 103, for **593 checks**. (Without internet access the Bootstrap CDN cannot load; the browser suite then reports that one console error and passes 89.) The browser suite runs in a throw-away browser context and really takes the service worker offline to test offline reading; the static suite stops its own web server to do the same.
 
 ## Notes
 
