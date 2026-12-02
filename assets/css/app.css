@@ -737,3 +737,46 @@ a.tag:hover { background: var(--elaichi); color: var(--on-dark); }
 a.stat { color: var(--ink); text-decoration: none; display: block; }
 a.stat:hover { border-color: var(--ink); }
 .review-actions { margin: var(--s-4) 0 var(--s-3); }
+
+/* ---------- recipe photos (Wikimedia Commons; the SVG plate is the fallback) ---------- */
+.dish-photo { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--art-bg); }
+.recipe-art.has-photo { aspect-ratio: auto; overflow: visible; box-shadow: none; border-radius: 0; margin: 0; }
+.recipe-art .art-frame { aspect-ratio: 4 / 3; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); background: var(--art-bg); }
+.photo-credit { margin: var(--s-2) 0 0; font-size: .8rem; line-height: 1.4; color: var(--ink-faint); }
+.photo-credit a { color: var(--ink-soft); }
+.finish-art .dish-photo { border-radius: 0; }
+.footer-links a { color: inherit; }
+.credit-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+.credit-item { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--s-3); align-items: start; }
+.credit-thumb { display: block; aspect-ratio: 4 / 3; border-radius: var(--radius); overflow: hidden; background: var(--art-bg); }
+.credit-dish { margin: 0; font-weight: 600; }
+.credit-line, .credit-file { margin: .15rem 0 0; font-size: .85rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.credit-file { color: var(--ink-faint); }
+.credits-block { margin-bottom: var(--s-6); }
+.credits-sub { margin-top: var(--s-6); font-size: var(--step-1); }
+.muted { color: var(--ink-faint); font-weight: 400; }
+
+/* ---------- on-device AI (opt-in; hidden until the browser can run it) ---------- */
+.ai-panel { margin-top: var(--s-5); padding: var(--s-4); border: 1px dashed var(--control); border-radius: var(--radius-lg); background: var(--paper-raised); }
+.ai-panel h2, .ai-panel h3 { font-size: var(--step-1); margin: 0 0 var(--s-2); }
+.ai-panel p { margin: 0 0 var(--s-3); }
+.ai-row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
+.ai-progress { width: 100%; height: .6rem; border-radius: var(--radius-pill); background: var(--paper-sunk); overflow: hidden; margin: var(--s-2) 0; }
+.ai-progress > span { display: block; height: 100%; width: 0; background: var(--haldi); transition: width .2s; }
+.ai-status { font-size: .9rem; color: var(--ink-soft); min-height: 1.3em; }
+.ai-photo { max-width: 100%; max-height: 14rem; border-radius: var(--radius); display: block; margin: var(--s-2) 0; }
+.ai-found { list-style: none; padding: 0; margin: var(--s-2) 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.ai-found label { display: inline-flex; align-items: center; gap: .35rem; min-height: 44px; padding: .2rem .7rem; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--paper); }
+.ai-found .ai-conf { color: var(--ink-faint); font-size: .8rem; }
+.ai-models { list-style: none; padding: 0; margin: var(--s-3) 0; display: grid; gap: var(--s-3); }
+.ai-models li { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; justify-content: space-between; padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--radius); }
+.voice-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: center; padding: .4rem var(--s-3); border-top: 1px solid var(--line); background: var(--paper-raised); }
+.voice-bar .btn[aria-pressed="true"] { border-color: var(--chilli-text); color: var(--chilli-text); background: var(--chilli-tint); }
+.voice-bar .ai-status { flex-basis: 100%; text-align: center; }
+.voice-heard { font-style: italic; }
+.voice-bar { gap: .35rem .5rem; padding: .35rem var(--s-3); }
+.voice-bar p { margin: 0; }
+.voice-bar .ai-status:empty { display: none; }
+.voice-bar .hint { flex-basis: 100%; text-align: center; font-size: .78rem; }
+.voice-bar [data-ai-progress]:not([hidden]) { display: flex; flex-basis: 100%; align-items: center; gap: .5rem; }
+.ai-panel .ai-status:empty { display: none; }

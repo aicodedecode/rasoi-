@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co; worker-src 'self'; media-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Aloo Pitika · Rasoi</title>
 <meta name="description" content="Assam&#039;s rustic mashed potato with raw mustard oil, onion, green chilli and coriander. Three minutes of work once the potatoes are boiled.">
@@ -23,7 +23,7 @@
 <link rel="preload" href="/rasoi-/assets/fonts/hind-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/rasoi-/assets/fonts/hind-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/rasoi-/assets/fonts/hind-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=93d05883">
+<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=18e6d39d">
 <script src="/rasoi-/assets/js/lang.js?v=8444b461"></script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Recipe","name":"Aloo Pitika","alternateName":"आलू पिटिका","description":"Assam's rustic mashed potato with raw mustard oil, onion, green chilli and coriander. Three minutes of work once the potatoes are boiled.","url":"https://aicodedecode.github.io/rasoi-/recipe/aloo-pitika/","image":["https://aicodedecode.github.io/rasoi-/assets/img/og-card.png"],"author":{"@type":"Organization","name":"Rasoi"},"recipeCuisine":"Indian, Assamese","recipeCategory":"Chutneys \u0026 sides","keywords":"North-East Indian, Vegan, Gluten-free","prepTime":"PT5M","cookTime":"PT20M","totalTime":"PT25M","recipeYield":"3 servings","recipeIngredient":["3 Potatoes, boiled and peeled","1 Onion, small, finely chopped","2 Green chillies, finely chopped","2 tbsp Mustard oil, raw","2 tbsp Coriander leaves, chopped","¾ tsp Salt"],"recipeInstructions":[{"@type":"HowToStep","text":"Boil the potatoes until fully tender."},{"@type":"HowToStep","text":"Mash the warm potatoes with salt and mustard oil."},{"@type":"HowToStep","text":"Mix in onion, green chilli and coriander with your hand. Taste for salt."}],"nutrition":{"@type":"NutritionInformation","calories":"230 kcal","proteinContent":"4 g","carbohydrateContent":"33 g","fatContent":"9 g","servingSize":"1 serving (approximate)"},"suitableForDiet":["https://schema.org/VegetarianDiet","https://schema.org/VeganDiet","https://schema.org/GlutenFreeDiet"]}</script></head>
 <body class="app" data-base="/rasoi-" data-sw="/rasoi-/sw.js">
@@ -50,8 +50,8 @@
 
   <article class="recipe-card">
     <header class="recipe-head">
-      <div class="recipe-art"><svg class="dish-art dish-art-hero" viewBox="0 0 320 240" role="img" aria-label="Illustration of Aloo Pitika" preserveAspectRatio="xMidYMid slice"><use href="#art-frame" width="320" height="240"/><use href="#art-thali" width="320" height="240"/><circle cx="150" cy="128" r="44" class="art-katori"/><circle cx="150" cy="128" r="32.6" fill="#E1C16E"/><path d="M124 118c8-8 24-12 38-6" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><ellipse cx="136.6" cy="119.2" rx="4.5" ry="2.4" transform="rotate(138 136.6 119.2)" class="art-leaf"/><ellipse cx="142.1" cy="126.5" rx="4.5" ry="2.4" transform="rotate(83 142.1 126.5)" class="art-leaf"/><ellipse cx="159.2" cy="122.4" rx="4.5" ry="2.4" transform="rotate(87 159.2 122.4)" class="art-leaf"/><circle cx="226.1" cy="105.9" r="16" class="art-katori"/><circle cx="226.1" cy="105.9" r="11.8" fill="#B3261E"/><path d="M196 168c10-18 30-20 44-6l-6 12H200Z" class="art-roti"/></svg></div>
-      <div class="recipe-intro">
+            <div class="recipe-art"><svg class="dish-art dish-art-hero" viewBox="0 0 320 240" role="img" aria-label="Illustration of Aloo Pitika" preserveAspectRatio="xMidYMid slice"><use href="#art-frame" width="320" height="240"/><use href="#art-thali" width="320" height="240"/><circle cx="150" cy="128" r="44" class="art-katori"/><circle cx="150" cy="128" r="32.6" fill="#E1C16E"/><path d="M124 118c8-8 24-12 38-6" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><ellipse cx="136.6" cy="119.2" rx="4.5" ry="2.4" transform="rotate(138 136.6 119.2)" class="art-leaf"/><ellipse cx="142.1" cy="126.5" rx="4.5" ry="2.4" transform="rotate(83 142.1 126.5)" class="art-leaf"/><ellipse cx="159.2" cy="122.4" rx="4.5" ry="2.4" transform="rotate(87 159.2 122.4)" class="art-leaf"/><circle cx="226.1" cy="105.9" r="16" class="art-katori"/><circle cx="226.1" cy="105.9" r="11.8" fill="#B3261E"/><path d="M196 168c10-18 30-20 44-6l-6 12H200Z" class="art-roti"/></svg></div>
+            <div class="recipe-intro">
         <p class="recipe-tags">
           <span class="diet diet-veg"><svg viewBox="0 0 16 16" width="16" height="16" role="img" aria-label="Vegetarian"><use href="#i-veg"/></svg></span>          <a href="/rasoi-/?region=North-East"><span data-l="en">North-East India</span><span data-l="hi" lang="hi">पूर्वोत्तर भारत</span></a>
           <span aria-hidden="true">·</span><a href="/rasoi-/?cuisine=Assamese">Assamese</a>          <span aria-hidden="true">·</span>
@@ -264,7 +264,7 @@
     <h2 id="similar-title"><span data-l="en">You might also cook</span><span data-l="hi" lang="hi">ये भी बना सकते हैं</span></h2>
     <ul class="rgrid rgrid-compact"><li class="rcard" data-recipe-id="82">
   <a class="rcard-link" href="/rasoi-/recipe/pudina-chutney/">
-    <div class="rcard-art"><img src="/rasoi-/assets/art/pudina-chutney.svg" width="320" height="240" alt="" loading="lazy" decoding="async"></div>
+    <div class="rcard-art"><img class="dish-photo" src="/rasoi-/assets/photos/pudina-chutney-400.webp?v=74e43ff5" srcset="/rasoi-/assets/photos/pudina-chutney-400.webp?v=74e43ff5 400w, /rasoi-/assets/photos/pudina-chutney-800.webp?v=1a32c34f 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></div>
     <div class="rcard-body">
       <h2 class="rcard-title"><span data-l="en">Pudina Chutney</span><span data-l="hi" lang="hi">पुदीना चटनी</span></h2>
       <p class="rcard-alt"><span data-l="en" lang="hi">पुदीना चटनी</span><span data-l="hi">Pudina Chutney</span></p>      <p class="rcard-meta">
@@ -280,7 +280,7 @@
 </li>
 <li class="rcard" data-recipe-id="38">
   <a class="rcard-link" href="/rasoi-/recipe/begun-bhaja/">
-    <div class="rcard-art"><img src="/rasoi-/assets/art/begun-bhaja.svg" width="320" height="240" alt="" loading="lazy" decoding="async"></div>
+    <div class="rcard-art"><img class="dish-photo" src="/rasoi-/assets/photos/begun-bhaja-400.webp?v=2bb3553e" srcset="/rasoi-/assets/photos/begun-bhaja-400.webp?v=2bb3553e 400w, /rasoi-/assets/photos/begun-bhaja-800.webp?v=ef222ca6 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></div>
     <div class="rcard-body">
       <h2 class="rcard-title"><span data-l="en">Begun Bhaja</span><span data-l="hi" lang="hi">बेगुन भाजा</span></h2>
       <p class="rcard-alt"><span data-l="en" lang="hi">बेगुन भाजा</span><span data-l="hi">Begun Bhaja</span></p>      <p class="rcard-meta">
@@ -296,7 +296,7 @@
 </li>
 <li class="rcard" data-recipe-id="57">
   <a class="rcard-link" href="/rasoi-/recipe/mirchi-ka-salan/">
-    <div class="rcard-art"><img src="/rasoi-/assets/art/mirchi-ka-salan.svg" width="320" height="240" alt="" loading="lazy" decoding="async"></div>
+    <div class="rcard-art"><img class="dish-photo" src="/rasoi-/assets/photos/mirchi-ka-salan-400.webp?v=05af0956" srcset="/rasoi-/assets/photos/mirchi-ka-salan-400.webp?v=05af0956 400w, /rasoi-/assets/photos/mirchi-ka-salan-800.webp?v=ab5c7371 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></div>
     <div class="rcard-body">
       <h2 class="rcard-title"><span data-l="en">Mirchi ka Salan</span><span data-l="hi" lang="hi">मिर्ची का सालन</span></h2>
       <p class="rcard-alt"><span data-l="en" lang="hi">मिर्ची का सालन</span><span data-l="hi">Mirchi ka Salan</span></p>      <p class="rcard-meta">
@@ -312,7 +312,7 @@
 </li>
 <li class="rcard" data-recipe-id="21">
   <a class="rcard-link" href="/rasoi-/recipe/aloo-posto/">
-    <div class="rcard-art"><img src="/rasoi-/assets/art/aloo-posto.svg" width="320" height="240" alt="" loading="lazy" decoding="async"></div>
+    <div class="rcard-art"><img class="dish-photo" src="/rasoi-/assets/photos/aloo-posto-400.webp?v=9f9287df" srcset="/rasoi-/assets/photos/aloo-posto-400.webp?v=9f9287df 400w, /rasoi-/assets/photos/aloo-posto-800.webp?v=514ba7ee 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></div>
     <div class="rcard-body">
       <h2 class="rcard-title"><span data-l="en">Aloo Posto</span><span data-l="hi" lang="hi">आलू पोस्तो</span></h2>
       <p class="rcard-alt"><span data-l="en" lang="hi">आलू पोस्तो</span><span data-l="hi">Aloo Posto</span></p>      <p class="rcard-meta">
@@ -337,6 +337,7 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p>Rasoi — <span data-l="en">home-style recipes from across India. Grocery links open store searches; prices and stock are theirs. Nutrition figures are approximate.</span><span data-l="hi" lang="hi">पूरे भारत के घर जैसे व्यंजन। किराना लिंक दुकानों की खोज खोलते हैं; दाम और स्टॉक उन्हीं के हैं। पोषण के आंकड़े अनुमानित हैं।</span></p>
+    <p class="footer-links"><a href="/rasoi-/credits/"><span data-l="en">Photo credits</span><span data-l="hi" lang="hi">फ़ोटो श्रेय</span></a> <span aria-hidden="true">·</span> <a href="/rasoi-/ai/"><span data-l="en">On-device AI</span><span data-l="hi" lang="hi">ऑन-डिवाइस AI</span></a></p>
         <p class="static-note"><span data-l="en">Static edition; full version with reviews &amp; admin runs on PHP hosting.</span><span data-l="hi" lang="hi">स्टैटिक संस्करण; समीक्षाओं और एडमिन वाला पूरा संस्करण PHP होस्टिंग पर चलता है।</span></p>
       </div>
 </footer>

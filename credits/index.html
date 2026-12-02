@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en-IN" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co; worker-src 'self'; media-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Photo and software credits · Rasoi</title>
+<meta name="description" content="Who took the recipe photos on Rasoi, under which licence, and where to find the originals. Plus the fonts, nutrition data and on-device AI runtime Rasoi uses.">
+<meta name="theme-color" content="#FBF5E9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C130D" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://aicodedecode.github.io/rasoi-/credits/"><meta property="og:site_name" content="Rasoi">
+<meta property="og:title" content="Photo and software credits">
+<meta property="og:description" content="Who took the recipe photos on Rasoi, under which licence, and where to find the originals. Plus the fonts, nutrition data and on-device AI runtime Rasoi uses.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_IN">
+<meta property="og:image" content="https://aicodedecode.github.io/rasoi-/assets/img/og-card.png">
+<meta property="og:url" content="https://aicodedecode.github.io/rasoi-/credits/"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/rasoi-/assets/img/favicon.svg?v=840f78f7" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/rasoi-/assets/img/icon-192.png">
+<link rel="manifest" href="/rasoi-/manifest.webmanifest">
+<link rel="preload" href="/rasoi-/assets/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/rasoi-/assets/fonts/hind-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/rasoi-/assets/fonts/hind-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/rasoi-/assets/fonts/hind-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=18e6d39d">
+<script src="/rasoi-/assets/js/lang.js?v=8444b461"></script>
+</head>
+<body class="app" data-base="/rasoi-" data-sw="/rasoi-/sw.js">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="/rasoi-/" aria-label="Rasoi home">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" class="bm-rim"/><circle cx="20" cy="20" r="7" class="bm-c"/><circle cx="20" cy="8.5" r="4" class="bm-1"/><circle cx="31.5" cy="20" r="4" class="bm-2"/><circle cx="20" cy="31.5" r="4" class="bm-3"/><circle cx="8.5" cy="20" r="4" class="bm-4"/></svg>
+      <span class="brand-word">Rasoi</span>
+          </a>
+        <nav class="main-nav" aria-label="Main">
+      <a href="/rasoi-/" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pot"/></svg><span><span data-l="en">Recipes</span><span data-l="hi" lang="hi">व्यंजन</span></span></a>
+      <a href="/rasoi-/pantry/" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-jar"/></svg><span><span data-l="en">Pantry</span><span data-l="hi" lang="hi">भंडार</span></span></a>
+      <a href="/rasoi-/planner/" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg><span><span data-l="en">Planner</span><span data-l="hi" lang="hi">योजना</span></span></a>
+      <a href="/rasoi-/saved/" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg><span><span data-l="en">Saved</span><span data-l="hi" lang="hi">सहेजे</span></span></a>
+      <a href="/rasoi-/list/" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-basket"/></svg><span><span data-l="en">List</span><span data-l="hi" lang="hi">सूची</span></span><span class="nav-count" data-list-count hidden></span></a>
+    </nav>
+        <button type="button" class="lang-btn" data-lang-toggle title="Switch to Hindi" data-title-en="Switch to Hindi" data-title-hi="अंग्रेज़ी में देखें"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-language"/></svg><span><span data-l="en" lang="hi">हिंदी</span><span data-l="hi" lang="en">English</span></span></button>
+      </div>
+</header>
+<main id="main" class="wrap credits-page">
+  <section class="intro intro-tight">
+    <h1><span data-l="en">Credits</span><span data-l="hi" lang="hi">श्रेय</span></h1>
+    <p class="lede"><span data-l="en">The dish photos are by Wikimedia Commons contributors and are used under the free licence each one was published with. Click a photo's source for the original and its full licence terms. The photos are resized and cropped to 4:3; the CC BY-SA ones remain under CC BY-SA.</span><span data-l="hi" lang="hi">व्यंजनों की फ़ोटो विकिमीडिया कॉमन्स के योगदानकर्ताओं की हैं और हर फ़ोटो उसी मुक्त लाइसेंस के तहत इस्तेमाल हुई है जिसके साथ वह प्रकाशित हुई थी। मूल फ़ोटो और पूरी शर्तों के लिए स्रोत खोलें।</span></p>
+  </section>
+
+  <section class="panel credits-block" aria-labelledby="cr-photos">
+    <h2 id="cr-photos" class="panel-title"><span data-l="en">Recipe photos</span><span data-l="hi" lang="hi">व्यंजनों की फ़ोटो</span> <span class="muted">(87)</span></h2>
+    <ul class="credit-list" data-credit-list>
+              <li class="credit-item" data-credit="aloo-paratha">
+          <a class="credit-thumb" href="/rasoi-/recipe/aloo-paratha/"><img class="dish-photo" src="/rasoi-/assets/photos/aloo-paratha-400.webp?v=98a78ca0" srcset="/rasoi-/assets/photos/aloo-paratha-400.webp?v=98a78ca0 400w, /rasoi-/assets/photos/aloo-paratha-800.webp?v=a58e3238 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/aloo-paratha/"><span data-l="en">Aloo Paratha</span><span data-l="hi" lang="hi">आलू पराठा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Onef9day" rel="noopener" target="_blank">Onef9day</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="license noopener" target="_blank">CC BY-SA 3.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Aloo_Paratha_North_Indian.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Aloo Paratha North Indian.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="aloo-posto">
+          <a class="credit-thumb" href="/rasoi-/recipe/aloo-posto/"><img class="dish-photo" src="/rasoi-/assets/photos/aloo-posto-400.webp?v=9f9287df" srcset="/rasoi-/assets/photos/aloo-posto-400.webp?v=9f9287df 400w, /rasoi-/assets/photos/aloo-posto-800.webp?v=514ba7ee 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/aloo-posto/"><span data-l="en">Aloo Posto</span><span data-l="hi" lang="hi">आलू पोस्तो</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:SDBeast" rel="noopener" target="_blank">SDBeast</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Aloo_Posto.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Aloo Posto.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="aloo-tikki-chaat">
+          <a class="credit-thumb" href="/rasoi-/recipe/aloo-tikki-chaat/"><img class="dish-photo" src="/rasoi-/assets/photos/aloo-tikki-chaat-400.webp?v=20b6c3aa" srcset="/rasoi-/assets/photos/aloo-tikki-chaat-400.webp?v=20b6c3aa 400w, /rasoi-/assets/photos/aloo-tikki-chaat-800.webp?v=69f4a7e8 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/aloo-tikki-chaat/"><span data-l="en">Aloo Tikki Chaat</span><span data-l="hi" lang="hi">आलू टिक्की चाट</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:SWAROOP_RAHUL" rel="noopener" target="_blank">SWAROOP RAHUL</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Aloo_Mutter_tikki_chaat_(1).JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Aloo Mutter tikki chaat (1).JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="appam">
+          <a class="credit-thumb" href="/rasoi-/recipe/appam/"><img class="dish-photo" src="/rasoi-/assets/photos/appam-400.webp?v=4cdc1d03" srcset="/rasoi-/assets/photos/appam-400.webp?v=4cdc1d03 400w, /rasoi-/assets/photos/appam-800.webp?v=0cbfb13e 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/appam/"><span data-l="en">Appam</span><span data-l="hi" lang="hi">अप्पम</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:VinPrasad" rel="noopener" target="_blank">VinPrasad</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Appam_-_%E0%AE%85%E0%AE%AA%E0%AF%8D%E0%AE%AA%E0%AE%AE%E0%AF%8D.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Appam - அப்பம்.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="avial">
+          <a class="credit-thumb" href="/rasoi-/recipe/avial/"><img class="dish-photo" src="/rasoi-/assets/photos/avial-400.webp?v=d993f723" srcset="/rasoi-/assets/photos/avial-400.webp?v=d993f723 400w, /rasoi-/assets/photos/avial-800.webp?v=1fec67c5 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/avial/"><span data-l="en">Avial</span><span data-l="hi" lang="hi">अवियल</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Samphotography" rel="noopener" target="_blank">Samphotography</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Ayiyal.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Ayiyal.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="begun-bhaja">
+          <a class="credit-thumb" href="/rasoi-/recipe/begun-bhaja/"><img class="dish-photo" src="/rasoi-/assets/photos/begun-bhaja-400.webp?v=2bb3553e" srcset="/rasoi-/assets/photos/begun-bhaja-400.webp?v=2bb3553e 400w, /rasoi-/assets/photos/begun-bhaja-800.webp?v=ef222ca6 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/begun-bhaja/"><span data-l="en">Begun Bhaja</span><span data-l="hi" lang="hi">बेगुन भाजा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Atudu" rel="noopener" target="_blank">Atudu</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Begun_Bhaja.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Begun Bhaja.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="besan-ladoo">
+          <a class="credit-thumb" href="/rasoi-/recipe/besan-ladoo/"><img class="dish-photo" src="/rasoi-/assets/photos/besan-ladoo-400.webp?v=a550ca06" srcset="/rasoi-/assets/photos/besan-ladoo-400.webp?v=a550ca06 400w, /rasoi-/assets/photos/besan-ladoo-800.webp?v=c6a0cede 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/besan-ladoo/"><span data-l="en">Besan Ladoo</span><span data-l="hi" lang="hi">बेसन के लड्डू</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Tinkesh29" rel="noopener" target="_blank">Tinkesh ; cropped by Off-shell</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Besan_Laddu_cropped.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Besan Laddu cropped.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="bisi-bele-bath">
+          <a class="credit-thumb" href="/rasoi-/recipe/bisi-bele-bath/"><img class="dish-photo" src="/rasoi-/assets/photos/bisi-bele-bath-400.webp?v=b55318a0" srcset="/rasoi-/assets/photos/bisi-bele-bath-400.webp?v=b55318a0 400w, /rasoi-/assets/photos/bisi-bele-bath-800.webp?v=e655f37d 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/bisi-bele-bath/"><span data-l="en">Bisi Bele Bath</span><span data-l="hi" lang="hi">बिसी बेले भात</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Gd.techie" rel="noopener" target="_blank">Food and Remedy, LLC</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="license noopener" target="_blank">CC BY-SA 3.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Bisi_Bele_Bath_(Bisibelebath).JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Bisi Bele Bath (Bisibelebath).JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="butter-chicken">
+          <a class="credit-thumb" href="/rasoi-/recipe/butter-chicken/"><img class="dish-photo" src="/rasoi-/assets/photos/butter-chicken-400.webp?v=d742f497" srcset="/rasoi-/assets/photos/butter-chicken-400.webp?v=d742f497 400w, /rasoi-/assets/photos/butter-chicken-800.webp?v=d14bb9b3 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/butter-chicken/"><span data-l="en">Butter Chicken (Murgh Makhani)</span><span data-l="hi" lang="hi">बटर चिकन (मुर्ग़ मखनी)</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://www.flickr.com/photos/35034346243@N01" rel="noopener" target="_blank">stu_spivack</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/2.0" rel="license noopener" target="_blank">CC BY-SA 2.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Chicken_makhani.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Chicken makhani.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="chawal-ki-kheer">
+          <a class="credit-thumb" href="/rasoi-/recipe/chawal-ki-kheer/"><img class="dish-photo" src="/rasoi-/assets/photos/chawal-ki-kheer-400.webp?v=3b99a31c" srcset="/rasoi-/assets/photos/chawal-ki-kheer-400.webp?v=3b99a31c 400w, /rasoi-/assets/photos/chawal-ki-kheer-800.webp?v=62a2bcd2 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/chawal-ki-kheer/"><span data-l="en">Chawal ki Kheer</span><span data-l="hi" lang="hi">चावल की खीर</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Miansari66" rel="noopener" target="_blank">Miansari66</a></span> <span aria-hidden="true">·</span> Public domain <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Kheer_Special.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Kheer Special.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="chicken-chettinad">
+          <a class="credit-thumb" href="/rasoi-/recipe/chicken-chettinad/"><img class="dish-photo" src="/rasoi-/assets/photos/chicken-chettinad-400.webp?v=304aa9cf" srcset="/rasoi-/assets/photos/chicken-chettinad-400.webp?v=304aa9cf 400w, /rasoi-/assets/photos/chicken-chettinad-800.webp?v=a44c6288 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/chicken-chettinad/"><span data-l="en">Chicken Chettinad</span><span data-l="hi" lang="hi">चिकन चेट्टिनाड</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Onthewings" rel="noopener" target="_blank">Andy Li</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" rel="license noopener" target="_blank">CC0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:CHICKEN_CHETTINAD_-_Mini_Madras_2026-03-13.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">CHICKEN CHETTINAD - Mini Madras 2026-03-13.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="chicken-momos">
+          <a class="credit-thumb" href="/rasoi-/recipe/chicken-momos/"><img class="dish-photo" src="/rasoi-/assets/photos/chicken-momos-400.webp?v=5179775f" srcset="/rasoi-/assets/photos/chicken-momos-400.webp?v=5179775f 400w, /rasoi-/assets/photos/chicken-momos-800.webp?v=f9c4b7aa 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/chicken-momos/"><span data-l="en">Chicken Momos</span><span data-l="hi" lang="hi">चिकन मोमो</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Gaurav_Dhwaj_Khadka" rel="noopener" target="_blank">Gaurav Dhwaj Khadka</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Buff_Momo_5.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Buff Momo 5.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="chicken-thukpa">
+          <a class="credit-thumb" href="/rasoi-/recipe/chicken-thukpa/"><img class="dish-photo" src="/rasoi-/assets/photos/chicken-thukpa-400.webp?v=6790369c" srcset="/rasoi-/assets/photos/chicken-thukpa-400.webp?v=6790369c 400w, /rasoi-/assets/photos/chicken-thukpa-800.webp?v=01ddeb2b 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/chicken-thukpa/"><span data-l="en">Chicken Thukpa</span><span data-l="hi" lang="hi">चिकन थुकपा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Amanbedi1" rel="noopener" target="_blank">Amanbedi1</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Thukpa,_Manali,_Himachal_Pradesh.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Thukpa, Manali, Himachal Pradesh.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="chicken-xacuti">
+          <a class="credit-thumb" href="/rasoi-/recipe/chicken-xacuti/"><img class="dish-photo" src="/rasoi-/assets/photos/chicken-xacuti-400.webp?v=9bdc6050" srcset="/rasoi-/assets/photos/chicken-xacuti-400.webp?v=9bdc6050 400w, /rasoi-/assets/photos/chicken-xacuti-800.webp?v=6cdfa48e 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/chicken-xacuti/"><span data-l="en">Chicken Xacuti</span><span data-l="hi" lang="hi">चिकन शकुती</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Kugelblintz" rel="noopener" target="_blank">Kugelblintz</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Xacuti-2.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Xacuti-2.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="cholar-dal">
+          <a class="credit-thumb" href="/rasoi-/recipe/cholar-dal/"><img class="dish-photo" src="/rasoi-/assets/photos/cholar-dal-400.webp?v=a9daf1eb" srcset="/rasoi-/assets/photos/cholar-dal-400.webp?v=a9daf1eb 400w, /rasoi-/assets/photos/cholar-dal-800.webp?v=52f7ca68 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/cholar-dal/"><span data-l="en">Cholar Dal</span><span data-l="hi" lang="hi">छोलार डाल</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Pkd2512" rel="noopener" target="_blank">Pkd2512</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Cholar_daal_-_Kolkata_-_West_Bengal.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Cholar daal - Kolkata - West Bengal.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="chole">
+          <a class="credit-thumb" href="/rasoi-/recipe/chole/"><img class="dish-photo" src="/rasoi-/assets/photos/chole-400.webp?v=675b3cf3" srcset="/rasoi-/assets/photos/chole-400.webp?v=675b3cf3 400w, /rasoi-/assets/photos/chole-800.webp?v=019bc886 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/chole/"><span data-l="en">Chole (Punjabi Chana Masala)</span><span data-l="hi" lang="hi">छोले</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und">Gaurav Dhwaj Khadka</span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Chole_Bhature_1.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Chole Bhature 1.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="coconut-chutney">
+          <a class="credit-thumb" href="/rasoi-/recipe/coconut-chutney/"><img class="dish-photo" src="/rasoi-/assets/photos/coconut-chutney-400.webp?v=e2674b66" srcset="/rasoi-/assets/photos/coconut-chutney-400.webp?v=e2674b66 400w, /rasoi-/assets/photos/coconut-chutney-800.webp?v=6eedcd97 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/coconut-chutney/"><span data-l="en">Coconut Chutney</span><span data-l="hi" lang="hi">नारियल चटनी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Mailz2kumar" rel="noopener" target="_blank">Mailz2kumar</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Coconut_Chutney_-_Home_Made.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Coconut Chutney - Home Made.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="dal-baati-churma">
+          <a class="credit-thumb" href="/rasoi-/recipe/dal-baati-churma/"><img class="dish-photo" src="/rasoi-/assets/photos/dal-baati-churma-400.webp?v=de32e81a" srcset="/rasoi-/assets/photos/dal-baati-churma-400.webp?v=de32e81a 400w, /rasoi-/assets/photos/dal-baati-churma-800.webp?v=a9c7bbfe 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/dal-baati-churma/"><span data-l="en">Dal Baati Churma</span><span data-l="hi" lang="hi">दाल बाटी चूरमा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Mahi_Tatavarty" rel="noopener" target="_blank">Mahi Tatavarty</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:%22Delectable_Dal_Baati_Churma%22.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">&quot;Delectable Dal Baati Churma&quot;.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="dal-makhani">
+          <a class="credit-thumb" href="/rasoi-/recipe/dal-makhani/"><img class="dish-photo" src="/rasoi-/assets/photos/dal-makhani-400.webp?v=1dfe842a" srcset="/rasoi-/assets/photos/dal-makhani-400.webp?v=1dfe842a 400w, /rasoi-/assets/photos/dal-makhani-800.webp?v=83d786c8 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/dal-makhani/"><span data-l="en">Dal Makhani</span><span data-l="hi" lang="hi">दाल मखनी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und">Charles Haynes</span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/2.0" rel="license noopener" target="_blank">CC BY-SA 2.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Dal_Makhani.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Dal Makhani.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="dalma">
+          <a class="credit-thumb" href="/rasoi-/recipe/dalma/"><img class="dish-photo" src="/rasoi-/assets/photos/dalma-400.webp?v=70cf25aa" srcset="/rasoi-/assets/photos/dalma-400.webp?v=70cf25aa 400w, /rasoi-/assets/photos/dalma-800.webp?v=46db9772 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/dalma/"><span data-l="en">Dalma</span><span data-l="hi" lang="hi">डालमा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und">Sibani</span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Dalma(dish).jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Dalma(dish).jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="double-ka-meetha">
+          <a class="credit-thumb" href="/rasoi-/recipe/double-ka-meetha/"><img class="dish-photo" src="/rasoi-/assets/photos/double-ka-meetha-400.webp?v=3439a9f1" srcset="/rasoi-/assets/photos/double-ka-meetha-400.webp?v=3439a9f1 400w, /rasoi-/assets/photos/double-ka-meetha-800.webp?v=ed8c9f91 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/double-ka-meetha/"><span data-l="en">Double ka Meetha</span><span data-l="hi" lang="hi">डबल का मीठा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Miansari66" rel="noopener" target="_blank">Miansari66</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" rel="license noopener" target="_blank">CC0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Double_Ka_Meetha.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Double Ka Meetha.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="filter-coffee">
+          <a class="credit-thumb" href="/rasoi-/recipe/filter-coffee/"><img class="dish-photo" src="/rasoi-/assets/photos/filter-coffee-400.webp?v=ae23fef8" srcset="/rasoi-/assets/photos/filter-coffee-400.webp?v=ae23fef8 400w, /rasoi-/assets/photos/filter-coffee-800.webp?v=f1e86f76 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/filter-coffee/"><span data-l="en">Filter Coffee</span><span data-l="hi" lang="hi">फ़िल्टर कॉफ़ी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Nizil_Shah" rel="noopener" target="_blank">Nizil Shah</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:South_Indian_Filter_Kaapi_aka_Coffee_04.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">South Indian Filter Kaapi aka Coffee 04.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="gajar-ka-halwa">
+          <a class="credit-thumb" href="/rasoi-/recipe/gajar-ka-halwa/"><img class="dish-photo" src="/rasoi-/assets/photos/gajar-ka-halwa-400.webp?v=1b415d79" srcset="/rasoi-/assets/photos/gajar-ka-halwa-400.webp?v=1b415d79 400w, /rasoi-/assets/photos/gajar-ka-halwa-800.webp?v=a79afe34 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/gajar-ka-halwa/"><span data-l="en">Gajar ka Halwa</span><span data-l="hi" lang="hi">गाजर का हलवा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Sharvarism" rel="noopener" target="_blank">Sharvarism</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Delicious_Gajar_Ka_Halwa.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Delicious Gajar Ka Halwa.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="gatte-ki-sabzi">
+          <a class="credit-thumb" href="/rasoi-/recipe/gatte-ki-sabzi/"><img class="dish-photo" src="/rasoi-/assets/photos/gatte-ki-sabzi-400.webp?v=fe34515c" srcset="/rasoi-/assets/photos/gatte-ki-sabzi-400.webp?v=fe34515c 400w, /rasoi-/assets/photos/gatte-ki-sabzi-800.webp?v=145ef4f1 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/gatte-ki-sabzi/"><span data-l="en">Gatte ki Sabzi</span><span data-l="hi" lang="hi">गट्टे की सब्ज़ी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:EAT%26ART_TARO" rel="noopener" target="_blank">EAT&amp;ART TARO</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Besan_Gatta_curry03.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Besan Gatta curry03.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="goan-prawn-curry">
+          <a class="credit-thumb" href="/rasoi-/recipe/goan-prawn-curry/"><img class="dish-photo" src="/rasoi-/assets/photos/goan-prawn-curry-400.webp?v=67fe586a" srcset="/rasoi-/assets/photos/goan-prawn-curry-400.webp?v=67fe586a 400w, /rasoi-/assets/photos/goan-prawn-curry-800.webp?v=758c1bee 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/goan-prawn-curry/"><span data-l="en">Goan Prawn Curry</span><span data-l="hi" lang="hi">गोअन झींगा करी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://www.flickr.com/people/51547452@N02" rel="noopener" target="_blank">Joegoaukfishcurry2</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/2.0" rel="license noopener" target="_blank">CC BY-SA 2.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Goan_Prawn_Curry_Rice_(6981331924).jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Goan Prawn Curry Rice (6981331924).jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="gujarati-kadhi">
+          <a class="credit-thumb" href="/rasoi-/recipe/gujarati-kadhi/"><img class="dish-photo" src="/rasoi-/assets/photos/gujarati-kadhi-400.webp?v=20a7ff80" srcset="/rasoi-/assets/photos/gujarati-kadhi-400.webp?v=20a7ff80 400w, /rasoi-/assets/photos/gujarati-kadhi-800.webp?v=1cc82dcd 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/gujarati-kadhi/"><span data-l="en">Gujarati Kadhi</span><span data-l="hi" lang="hi">गुजराती कढ़ी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Mowglee" rel="noopener" target="_blank">Mowglee</a></span> <span aria-hidden="true">·</span> Public domain <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Gujaratikadhi.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Gujaratikadhi.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="gujiya">
+          <a class="credit-thumb" href="/rasoi-/recipe/gujiya/"><img class="dish-photo" src="/rasoi-/assets/photos/gujiya-400.webp?v=e5796dc3" srcset="/rasoi-/assets/photos/gujiya-400.webp?v=e5796dc3 400w, /rasoi-/assets/photos/gujiya-800.webp?v=d57b7ba4 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/gujiya/"><span data-l="en">Gujiya</span><span data-l="hi" lang="hi">गुजिया</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://hi.wikipedia.org/wiki/User:%E0%A4%AA%E0%A4%BE%E0%A4%AF%E0%A4%B2_%E0%A4%B6%E0%A4%B0%E0%A5%8D%E0%A4%AE%E0%A4%BE" rel="noopener" target="_blank">पायल शर्मा at hi.wikipedia</a></span> <span aria-hidden="true">·</span> Public domain <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Gujhiya.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Gujhiya.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="hyderabadi-chicken-dum-biryani">
+          <a class="credit-thumb" href="/rasoi-/recipe/hyderabadi-chicken-dum-biryani/"><img class="dish-photo" src="/rasoi-/assets/photos/hyderabadi-chicken-dum-biryani-400.webp?v=577b5426" srcset="/rasoi-/assets/photos/hyderabadi-chicken-dum-biryani-400.webp?v=577b5426 400w, /rasoi-/assets/photos/hyderabadi-chicken-dum-biryani-800.webp?v=fd480495 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/hyderabadi-chicken-dum-biryani/"><span data-l="en">Hyderabadi Chicken Dum Biryani</span><span data-l="hi" lang="hi">हैदराबादी चिकन दम बिरयानी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Dheerajk88" rel="noopener" target="_blank">Dheerajk88</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Chicken_Hyderabadi_Biryani.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Chicken Hyderabadi Biryani.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="idli">
+          <a class="credit-thumb" href="/rasoi-/recipe/idli/"><img class="dish-photo" src="/rasoi-/assets/photos/idli-400.webp?v=f854dd85" srcset="/rasoi-/assets/photos/idli-400.webp?v=f854dd85 400w, /rasoi-/assets/photos/idli-800.webp?v=abad3413 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/idli/"><span data-l="en">Idli</span><span data-l="hi" lang="hi">इडली</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://en.wikipedia.org/wiki/User:Soumya_dey" rel="noopener" target="_blank">Soumya dey at English Wikipedia</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="license noopener" target="_blank">CC BY-SA 3.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Idli_Sambar.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Idli Sambar.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="imli-chutney">
+          <a class="credit-thumb" href="/rasoi-/recipe/imli-chutney/"><img class="dish-photo" src="/rasoi-/assets/photos/imli-chutney-400.webp?v=15e19532" srcset="/rasoi-/assets/photos/imli-chutney-400.webp?v=15e19532 400w, /rasoi-/assets/photos/imli-chutney-800.webp?v=e947a775 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/imli-chutney/"><span data-l="en">Imli Chutney (Saunth)</span><span data-l="hi" lang="hi">इमली की चटनी (सोंठ)</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Nithyasrm" rel="noopener" target="_blank">Nithyasrm</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Meetha_chutney_tamarind_dates_chutney.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Meetha chutney tamarind dates chutney.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="jadoh">
+          <a class="credit-thumb" href="/rasoi-/recipe/jadoh/"><img class="dish-photo" src="/rasoi-/assets/photos/jadoh-400.webp?v=02e11c70" srcset="/rasoi-/assets/photos/jadoh-400.webp?v=02e11c70 400w, /rasoi-/assets/photos/jadoh-800.webp?v=bf6c32e2 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/jadoh/"><span data-l="en">Jadoh</span><span data-l="hi" lang="hi">जादोह</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Real_Sovan" rel="noopener" target="_blank">Real Sovan</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Jadoh_(Meghalaya.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Jadoh (Meghalaya.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="kaju-katli">
+          <a class="credit-thumb" href="/rasoi-/recipe/kaju-katli/"><img class="dish-photo" src="/rasoi-/assets/photos/kaju-katli-400.webp?v=0ec1d68a" srcset="/rasoi-/assets/photos/kaju-katli-400.webp?v=0ec1d68a 400w, /rasoi-/assets/photos/kaju-katli-800.webp?v=634667bc 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/kaju-katli/"><span data-l="en">Kaju Katli</span><span data-l="hi" lang="hi">काजू कतली</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Unknomics" rel="noopener" target="_blank">Unknomics</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="license noopener" target="_blank">CC BY-SA 3.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Kaju_katli_dessert_-_top_view.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Kaju katli dessert - top view.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="kanda-poha">
+          <a class="credit-thumb" href="/rasoi-/recipe/kanda-poha/"><img class="dish-photo" src="/rasoi-/assets/photos/kanda-poha-400.webp?v=b9155316" srcset="/rasoi-/assets/photos/kanda-poha-400.webp?v=b9155316 400w, /rasoi-/assets/photos/kanda-poha-800.webp?v=23ea0149 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/kanda-poha/"><span data-l="en">Kanda Poha</span><span data-l="hi" lang="hi">कांदा पोहा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://www.flickr.com/people/70522326@N00" rel="noopener" target="_blank">rovingI</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by/2.0" rel="license noopener" target="_blank">CC BY 2.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Poha,_a_snack_made_of_flattened_rice.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Poha, a snack made of flattened rice.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="kashmiri-dum-aloo">
+          <a class="credit-thumb" href="/rasoi-/recipe/kashmiri-dum-aloo/"><img class="dish-photo" src="/rasoi-/assets/photos/kashmiri-dum-aloo-400.webp?v=d965c8f7" srcset="/rasoi-/assets/photos/kashmiri-dum-aloo-400.webp?v=d965c8f7 400w, /rasoi-/assets/photos/kashmiri-dum-aloo-800.webp?v=ba5c08e9 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/kashmiri-dum-aloo/"><span data-l="en">Kashmiri Dum Aloo</span><span data-l="hi" lang="hi">कश्मीरी दम आलू</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Shayeri_Rakshit" rel="noopener" target="_blank">Shayeri Rakshit</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Aloor_dum_-_xen_suites.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Aloor dum - xen suites.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="kashmiri-kahwa">
+          <a class="credit-thumb" href="/rasoi-/recipe/kashmiri-kahwa/"><img class="dish-photo" src="/rasoi-/assets/photos/kashmiri-kahwa-400.webp?v=3dcc76f2" srcset="/rasoi-/assets/photos/kashmiri-kahwa-400.webp?v=3dcc76f2 400w, /rasoi-/assets/photos/kashmiri-kahwa-800.webp?v=55d144f0 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/kashmiri-kahwa/"><span data-l="en">Kashmiri Kahwa</span><span data-l="hi" lang="hi">कश्मीरी कहवा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Antara_Sarkar" rel="noopener" target="_blank">Antara Sarkar</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Kashmir%27s_Kahwah_Tea.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Kashmir&#039;s Kahwah Tea.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="kerala-egg-roast">
+          <a class="credit-thumb" href="/rasoi-/recipe/kerala-egg-roast/"><img class="dish-photo" src="/rasoi-/assets/photos/kerala-egg-roast-400.webp?v=984ec5bb" srcset="/rasoi-/assets/photos/kerala-egg-roast-400.webp?v=984ec5bb 400w, /rasoi-/assets/photos/kerala-egg-roast-800.webp?v=856ff2f9 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/kerala-egg-roast/"><span data-l="en">Kerala Egg Roast</span><span data-l="hi" lang="hi">केरल अंडा रोस्ट</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Dr._Chinchu_C." rel="noopener" target="_blank">Dr. Chinchu C.</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Egg_roast_Kerala.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Egg roast Kerala.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="kerala-fish-curry">
+          <a class="credit-thumb" href="/rasoi-/recipe/kerala-fish-curry/"><img class="dish-photo" src="/rasoi-/assets/photos/kerala-fish-curry-400.webp?v=6ffacb53" srcset="/rasoi-/assets/photos/kerala-fish-curry-400.webp?v=6ffacb53 400w, /rasoi-/assets/photos/kerala-fish-curry-800.webp?v=1fed647a 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/kerala-fish-curry/"><span data-l="en">Kerala Fish Curry (Meen Curry)</span><span data-l="hi" lang="hi">केरल मछली करी (मीन करी)</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://en.wikipedia.org/wiki/ml:User:Kalakki" rel="noopener" target="_blank">Kalakki at Malayalam Wikipedia</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/2.5" rel="license noopener" target="_blank">CC BY-SA 2.5</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Meen_curry_2.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Meen curry 2.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="kerala-vegetable-stew">
+          <a class="credit-thumb" href="/rasoi-/recipe/kerala-vegetable-stew/"><img class="dish-photo" src="/rasoi-/assets/photos/kerala-vegetable-stew-400.webp?v=ea9a51e8" srcset="/rasoi-/assets/photos/kerala-vegetable-stew-400.webp?v=ea9a51e8 400w, /rasoi-/assets/photos/kerala-vegetable-stew-800.webp?v=9e514f83 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/kerala-vegetable-stew/"><span data-l="en">Kerala Vegetable Stew</span><span data-l="hi" lang="hi">केरल वेजिटेबल स्टू</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Naithik_Shetty" rel="noopener" target="_blank">Naithik Shetty</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Veg_Steve.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Veg Steve.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="khaman-dhokla">
+          <a class="credit-thumb" href="/rasoi-/recipe/khaman-dhokla/"><img class="dish-photo" src="/rasoi-/assets/photos/khaman-dhokla-400.webp?v=98d2c196" srcset="/rasoi-/assets/photos/khaman-dhokla-400.webp?v=98d2c196 400w, /rasoi-/assets/photos/khaman-dhokla-800.webp?v=d7f3168d 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/khaman-dhokla/"><span data-l="en">Khaman Dhokla</span><span data-l="hi" lang="hi">खमण ढोकला</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Manasi_nafde" rel="noopener" target="_blank">Manasi nafde</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Khaman_Dhokla.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Khaman Dhokla.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="khandvi">
+          <a class="credit-thumb" href="/rasoi-/recipe/khandvi/"><img class="dish-photo" src="/rasoi-/assets/photos/khandvi-400.webp?v=16523c27" srcset="/rasoi-/assets/photos/khandvi-400.webp?v=16523c27 400w, /rasoi-/assets/photos/khandvi-800.webp?v=225f2d8e 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/khandvi/"><span data-l="en">Khandvi</span><span data-l="hi" lang="hi">खांडवी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://www.flickr.com/people/22598380@N07" rel="noopener" target="_blank">Kirti Poddar</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by/2.0" rel="license noopener" target="_blank">CC BY 2.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Khandvi,_Gujarati_snack.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Khandvi, Gujarati snack.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="kuttu-ki-puri">
+          <a class="credit-thumb" href="/rasoi-/recipe/kuttu-ki-puri/"><img class="dish-photo" src="/rasoi-/assets/photos/kuttu-ki-puri-400.webp?v=ab70af10" srcset="/rasoi-/assets/photos/kuttu-ki-puri-400.webp?v=ab70af10 400w, /rasoi-/assets/photos/kuttu-ki-puri-800.webp?v=9136d543 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/kuttu-ki-puri/"><span data-l="en">Kuttu ki Puri</span><span data-l="hi" lang="hi">कुट्टू की पूरी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Shaili22" rel="noopener" target="_blank">Shaili Sharma</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Aaloo_ki_sabji_%26_Kuttu_ki_puri_-_Gujarat_-_SHAILI_016.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Aaloo ki sabji &amp; Kuttu ki puri - Gujarat - SHAILI 016.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="laal-maas">
+          <a class="credit-thumb" href="/rasoi-/recipe/laal-maas/"><img class="dish-photo" src="/rasoi-/assets/photos/laal-maas-400.webp?v=dba5ef6f" srcset="/rasoi-/assets/photos/laal-maas-400.webp?v=dba5ef6f 400w, /rasoi-/assets/photos/laal-maas-800.webp?v=a52369bc 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/laal-maas/"><span data-l="en">Laal Maas</span><span data-l="hi" lang="hi">लाल मांस</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Hamzaghanchi" rel="noopener" target="_blank">Hamzaghanchi</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="license noopener" target="_blank">CC BY-SA 3.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Laal-Maans.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Laal-Maans.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="lemon-rice">
+          <a class="credit-thumb" href="/rasoi-/recipe/lemon-rice/"><img class="dish-photo" src="/rasoi-/assets/photos/lemon-rice-400.webp?v=6fc92f1f" srcset="/rasoi-/assets/photos/lemon-rice-400.webp?v=6fc92f1f 400w, /rasoi-/assets/photos/lemon-rice-800.webp?v=3dc200d1 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/lemon-rice/"><span data-l="en">Lemon Rice (Chitranna)</span><span data-l="hi" lang="hi">नींबू चावल (चित्रान्न)</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Ganeshgore555" rel="noopener" target="_blank">Ganesh Gore</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Lemon_Rice_in_Kerala.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Lemon Rice in Kerala.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="litti-chokha">
+          <a class="credit-thumb" href="/rasoi-/recipe/litti-chokha/"><img class="dish-photo" src="/rasoi-/assets/photos/litti-chokha-400.webp?v=8e66eb0e" srcset="/rasoi-/assets/photos/litti-chokha-400.webp?v=8e66eb0e 400w, /rasoi-/assets/photos/litti-chokha-800.webp?v=64609ca6 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/litti-chokha/"><span data-l="en">Litti Chokha</span><span data-l="hi" lang="hi">लिट्टी चोखा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Lakshya420" rel="noopener" target="_blank">Lakshya420</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:A_ROYAL_DISH_LITTI_CHOKHA_PRIDE_OF_BIHAR.png" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">A ROYAL DISH LITTI CHOKHA PRIDE OF BIHAR.png</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="luchi">
+          <a class="credit-thumb" href="/rasoi-/recipe/luchi/"><img class="dish-photo" src="/rasoi-/assets/photos/luchi-400.webp?v=7d15bfaf" srcset="/rasoi-/assets/photos/luchi-400.webp?v=7d15bfaf 400w, /rasoi-/assets/photos/luchi-800.webp?v=6a071b92 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/luchi/"><span data-l="en">Luchi</span><span data-l="hi" lang="hi">लूची</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:SaranikaC" rel="noopener" target="_blank">SaranikaC</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Luchi_Alur_Dam.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Luchi Alur Dam.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="machher-jhol">
+          <a class="credit-thumb" href="/rasoi-/recipe/machher-jhol/"><img class="dish-photo" src="/rasoi-/assets/photos/machher-jhol-400.webp?v=ef153ec3" srcset="/rasoi-/assets/photos/machher-jhol-400.webp?v=ef153ec3 400w, /rasoi-/assets/photos/machher-jhol-800.webp?v=33f300d6 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/machher-jhol/"><span data-l="en">Machher Jhol (Bengali Fish Curry)</span><span data-l="hi" lang="hi">माछेर झोल</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Atudu" rel="noopener" target="_blank">Atudu</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Bata_machher_jhol_DSCN2820.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Bata machher jhol DSCN2820.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="makhana-kheer">
+          <a class="credit-thumb" href="/rasoi-/recipe/makhana-kheer/"><img class="dish-photo" src="/rasoi-/assets/photos/makhana-kheer-400.webp?v=f841d1f3" srcset="/rasoi-/assets/photos/makhana-kheer-400.webp?v=f841d1f3 400w, /rasoi-/assets/photos/makhana-kheer-800.webp?v=54ba0d30 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/makhana-kheer/"><span data-l="en">Makhana Kheer</span><span data-l="hi" lang="hi">मखाना खीर</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Smartwaqar442" rel="noopener" target="_blank">Smartwaqar442</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Makhana_kheer.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Makhana kheer.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="makki-di-roti">
+          <a class="credit-thumb" href="/rasoi-/recipe/makki-di-roti/"><img class="dish-photo" src="/rasoi-/assets/photos/makki-di-roti-400.webp?v=d4456d04" srcset="/rasoi-/assets/photos/makki-di-roti-400.webp?v=d4456d04 400w, /rasoi-/assets/photos/makki-di-roti-800.webp?v=95f1e095 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/makki-di-roti/"><span data-l="en">Makki di Roti</span><span data-l="hi" lang="hi">मक्की की रोटी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Garvit_arya" rel="noopener" target="_blank">Garvit arya</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Makki_ki_Roti_%26_Sarso_ka_Saag.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Makki ki Roti &amp; Sarso ka Saag.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="mango-lassi">
+          <a class="credit-thumb" href="/rasoi-/recipe/mango-lassi/"><img class="dish-photo" src="/rasoi-/assets/photos/mango-lassi-400.webp?v=1f535c5d" srcset="/rasoi-/assets/photos/mango-lassi-400.webp?v=1f535c5d 400w, /rasoi-/assets/photos/mango-lassi-800.webp?v=8acfd31c 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/mango-lassi/"><span data-l="en">Mango Lassi</span><span data-l="hi" lang="hi">आम की लस्सी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Nithyasrm" rel="noopener" target="_blank">Nithyasrm</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Tasty_Mango_lassi_picture.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Tasty Mango lassi picture.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="masala-chai">
+          <a class="credit-thumb" href="/rasoi-/recipe/masala-chai/"><img class="dish-photo" src="/rasoi-/assets/photos/masala-chai-400.webp?v=bc44cb73" srcset="/rasoi-/assets/photos/masala-chai-400.webp?v=bc44cb73 400w, /rasoi-/assets/photos/masala-chai-800.webp?v=2443b4ce 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/masala-chai/"><span data-l="en">Masala Chai</span><span data-l="hi" lang="hi">मसाला चाय</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Miansari66" rel="noopener" target="_blank">Miansari66</a></span> <span aria-hidden="true">·</span> Public domain <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Masala_Chai.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Masala Chai.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="masala-dosa">
+          <a class="credit-thumb" href="/rasoi-/recipe/masala-dosa/"><img class="dish-photo" src="/rasoi-/assets/photos/masala-dosa-400.webp?v=b773a7c7" srcset="/rasoi-/assets/photos/masala-dosa-400.webp?v=b773a7c7 400w, /rasoi-/assets/photos/masala-dosa-800.webp?v=9a0d0302 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/masala-dosa/"><span data-l="en">Masala Dosa</span><span data-l="hi" lang="hi">मसाला डोसा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Marajozkee" rel="noopener" target="_blank">Marajozkee</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Masala_dosa_01.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Masala dosa 01.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="masor-tenga">
+          <a class="credit-thumb" href="/rasoi-/recipe/masor-tenga/"><img class="dish-photo" src="/rasoi-/assets/photos/masor-tenga-400.webp?v=cb657a96" srcset="/rasoi-/assets/photos/masor-tenga-400.webp?v=cb657a96 400w, /rasoi-/assets/photos/masor-tenga-800.webp?v=5cb06fd6 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/masor-tenga/"><span data-l="en">Masor Tenga (Assamese Sour Fish Curry)</span><span data-l="hi" lang="hi">मासोर टेंगा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Rupak76" rel="noopener" target="_blank">Rupak76</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Masor_Tenga.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Masor Tenga.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="medu-vada">
+          <a class="credit-thumb" href="/rasoi-/recipe/medu-vada/"><img class="dish-photo" src="/rasoi-/assets/photos/medu-vada-400.webp?v=2edad46c" srcset="/rasoi-/assets/photos/medu-vada-400.webp?v=2edad46c 400w, /rasoi-/assets/photos/medu-vada-800.webp?v=62bc3f23 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/medu-vada/"><span data-l="en">Medu Vada</span><span data-l="hi" lang="hi">मेदु वड़ा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Mdsmds0" rel="noopener" target="_blank">Mdsmds0</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Medu_Vadas.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Medu Vadas.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="methi-thepla">
+          <a class="credit-thumb" href="/rasoi-/recipe/methi-thepla/"><img class="dish-photo" src="/rasoi-/assets/photos/methi-thepla-400.webp?v=4a10034a" srcset="/rasoi-/assets/photos/methi-thepla-400.webp?v=4a10034a 400w, /rasoi-/assets/photos/methi-thepla-800.webp?v=8d4716ac 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/methi-thepla/"><span data-l="en">Methi Thepla</span><span data-l="hi" lang="hi">मेथी थेपला</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Yakshitha" rel="noopener" target="_blank">Yakshitha</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Thepla_2.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Thepla 2.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="mirchi-ka-salan">
+          <a class="credit-thumb" href="/rasoi-/recipe/mirchi-ka-salan/"><img class="dish-photo" src="/rasoi-/assets/photos/mirchi-ka-salan-400.webp?v=05af0956" srcset="/rasoi-/assets/photos/mirchi-ka-salan-400.webp?v=05af0956 400w, /rasoi-/assets/photos/mirchi-ka-salan-800.webp?v=ab5c7371 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/mirchi-ka-salan/"><span data-l="en">Mirchi ka Salan</span><span data-l="hi" lang="hi">मिर्ची का सालन</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Miansari66" rel="noopener" target="_blank">Miansari66</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" rel="license noopener" target="_blank">CC0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Hyderabadi_Hari_Mirchi_Ka_Salan.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Hyderabadi Hari Mirchi Ka Salan.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="misal-pav">
+          <a class="credit-thumb" href="/rasoi-/recipe/misal-pav/"><img class="dish-photo" src="/rasoi-/assets/photos/misal-pav-400.webp?v=f4020640" srcset="/rasoi-/assets/photos/misal-pav-400.webp?v=f4020640 400w, /rasoi-/assets/photos/misal-pav-800.webp?v=8f5ba688 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/misal-pav/"><span data-l="en">Misal Pav</span><span data-l="hi" lang="hi">मिसल पाव</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Dheerajk88" rel="noopener" target="_blank">Dheerajk88</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Misal_Pav_from_Maharashtra.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Misal Pav from Maharashtra.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="mishti-doi">
+          <a class="credit-thumb" href="/rasoi-/recipe/mishti-doi/"><img class="dish-photo" src="/rasoi-/assets/photos/mishti-doi-400.webp?v=a28d7b0b" srcset="/rasoi-/assets/photos/mishti-doi-400.webp?v=a28d7b0b 400w, /rasoi-/assets/photos/mishti-doi-800.webp?v=e2ef2e1a 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/mishti-doi/"><span data-l="en">Mishti Doi</span><span data-l="hi" lang="hi">मिष्टी दोई</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://www.flickr.com/photos/22598380@N07" rel="noopener" target="_blank">Kirti Poddar</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by/2.0" rel="license noopener" target="_blank">CC BY 2.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Mishti_Doi.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Mishti Doi.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="moong-dal-khichdi">
+          <a class="credit-thumb" href="/rasoi-/recipe/moong-dal-khichdi/"><img class="dish-photo" src="/rasoi-/assets/photos/moong-dal-khichdi-400.webp?v=db6d67a3" srcset="/rasoi-/assets/photos/moong-dal-khichdi-400.webp?v=db6d67a3 400w, /rasoi-/assets/photos/moong-dal-khichdi-800.webp?v=c8e81290 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/moong-dal-khichdi/"><span data-l="en">Moong Dal Khichdi</span><span data-l="hi" lang="hi">मूंग दाल खिचड़ी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und">Rajeeb Dutta</span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:%E0%A6%96%E0%A6%BF%E0%A6%9A%E0%A7%81%E0%A6%A1%E0%A6%BC%E0%A6%BF_(Khichuri)-MA18.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">খিচুড়ি (Khichuri)-MA18.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="mysore-pak">
+          <a class="credit-thumb" href="/rasoi-/recipe/mysore-pak/"><img class="dish-photo" src="/rasoi-/assets/photos/mysore-pak-400.webp?v=069585d7" srcset="/rasoi-/assets/photos/mysore-pak-400.webp?v=069585d7 400w, /rasoi-/assets/photos/mysore-pak-800.webp?v=34c178c0 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/mysore-pak/"><span data-l="en">Mysore Pak</span><span data-l="hi" lang="hi">मैसूर पाक</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://www.flickr.com/photos/87232391@N00" rel="noopener" target="_blank">Charles Haynes</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/2.0" rel="license noopener" target="_blank">CC BY-SA 2.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Mysore_pak.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Mysore pak.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="naga-pork-with-bamboo-shoot">
+          <a class="credit-thumb" href="/rasoi-/recipe/naga-pork-with-bamboo-shoot/"><img class="dish-photo" src="/rasoi-/assets/photos/naga-pork-with-bamboo-shoot-400.webp?v=a80a0e69" srcset="/rasoi-/assets/photos/naga-pork-with-bamboo-shoot-400.webp?v=a80a0e69 400w, /rasoi-/assets/photos/naga-pork-with-bamboo-shoot-800.webp?v=e2c5f3dd 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/naga-pork-with-bamboo-shoot/"><span data-l="en">Naga Pork with Bamboo Shoot</span><span data-l="hi" lang="hi">नागा पोर्क बांस करील</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Satdeep_Gill" rel="noopener" target="_blank">Satdeep Gill</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Naga_style_smoked_Pork_ribs_with_bamboo_shoots_and_rice.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Naga style smoked Pork ribs with bamboo shoots and rice.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="pal-payasam">
+          <a class="credit-thumb" href="/rasoi-/recipe/pal-payasam/"><img class="dish-photo" src="/rasoi-/assets/photos/pal-payasam-400.webp?v=9b158277" srcset="/rasoi-/assets/photos/pal-payasam-400.webp?v=9b158277 400w, /rasoi-/assets/photos/pal-payasam-800.webp?v=ad543f1f 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/pal-payasam/"><span data-l="en">Pal Payasam</span><span data-l="hi" lang="hi">पाल पायसम</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Ross_thres" rel="noopener" target="_blank">Ross thres</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Paal_payasam.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Paal payasam.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="palak-paneer">
+          <a class="credit-thumb" href="/rasoi-/recipe/palak-paneer/"><img class="dish-photo" src="/rasoi-/assets/photos/palak-paneer-400.webp?v=432ea542" srcset="/rasoi-/assets/photos/palak-paneer-400.webp?v=432ea542 400w, /rasoi-/assets/photos/palak-paneer-800.webp?v=ec47d2b0 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/palak-paneer/"><span data-l="en">Palak Paneer</span><span data-l="hi" lang="hi">पालक पनीर</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Akash128" rel="noopener" target="_blank">Akash128</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Yummy_Palak_Paneer.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Yummy Palak Paneer.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="paneer-butter-masala">
+          <a class="credit-thumb" href="/rasoi-/recipe/paneer-butter-masala/"><img class="dish-photo" src="/rasoi-/assets/photos/paneer-butter-masala-400.webp?v=ee677577" srcset="/rasoi-/assets/photos/paneer-butter-masala-400.webp?v=ee677577 400w, /rasoi-/assets/photos/paneer-butter-masala-800.webp?v=3693cf84 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/paneer-butter-masala/"><span data-l="en">Paneer Butter Masala</span><span data-l="hi" lang="hi">पनीर बटर मसाला</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Ganesh_Mohan_T" rel="noopener" target="_blank">Ganesh Mohan T</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Rotti_and_Paneer_Butter_Masala_2.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Rotti and Paneer Butter Masala 2.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="pav-bhaji">
+          <a class="credit-thumb" href="/rasoi-/recipe/pav-bhaji/"><img class="dish-photo" src="/rasoi-/assets/photos/pav-bhaji-400.webp?v=dcb7a1aa" srcset="/rasoi-/assets/photos/pav-bhaji-400.webp?v=dcb7a1aa 400w, /rasoi-/assets/photos/pav-bhaji-800.webp?v=ab74d2fe 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/pav-bhaji/"><span data-l="en">Pav Bhaji</span><span data-l="hi" lang="hi">पाव भाजी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Nundhaa" rel="noopener" target="_blank">Nundhaa</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Pav_Bhaji_at_Home.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Pav Bhaji at Home.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="pesarattu">
+          <a class="credit-thumb" href="/rasoi-/recipe/pesarattu/"><img class="dish-photo" src="/rasoi-/assets/photos/pesarattu-400.webp?v=5c8e6ebd" srcset="/rasoi-/assets/photos/pesarattu-400.webp?v=5c8e6ebd 400w, /rasoi-/assets/photos/pesarattu-800.webp?v=1db56196 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/pesarattu/"><span data-l="en">Pesarattu</span><span data-l="hi" lang="hi">पेसरट्टू</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://en.wikipedia.org/wiki/User:Ryallabandi" rel="noopener" target="_blank">Ryallabandi at en.wikipedia</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="license noopener" target="_blank">CC BY-SA 3.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Pesarattu.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Pesarattu.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="pork-vindaloo">
+          <a class="credit-thumb" href="/rasoi-/recipe/pork-vindaloo/"><img class="dish-photo" src="/rasoi-/assets/photos/pork-vindaloo-400.webp?v=0f13586d" srcset="/rasoi-/assets/photos/pork-vindaloo-400.webp?v=0f13586d 400w, /rasoi-/assets/photos/pork-vindaloo-800.webp?v=ccf9f34f 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/pork-vindaloo/"><span data-l="en">Pork Vindaloo</span><span data-l="hi" lang="hi">पोर्क विंदालू</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://en.wikipedia.org/wiki/it:User:Elitre" rel="noopener" target="_blank">namit_in_us (Flickr), uploaded by Elitre</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by/2.0" rel="license noopener" target="_blank">CC BY 2.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Vindaloo_goa.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Vindaloo goa.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="pudina-chutney">
+          <a class="credit-thumb" href="/rasoi-/recipe/pudina-chutney/"><img class="dish-photo" src="/rasoi-/assets/photos/pudina-chutney-400.webp?v=74e43ff5" srcset="/rasoi-/assets/photos/pudina-chutney-400.webp?v=74e43ff5 400w, /rasoi-/assets/photos/pudina-chutney-800.webp?v=1a32c34f 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/pudina-chutney/"><span data-l="en">Pudina Chutney</span><span data-l="hi" lang="hi">पुदीना चटनी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://www.flickr.com/people/39107352@N08" rel="noopener" target="_blank">Ramesh NG</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/2.0" rel="license noopener" target="_blank">CC BY-SA 2.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Pudina_Chutney.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Pudina Chutney.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="punjabi-samosa">
+          <a class="credit-thumb" href="/rasoi-/recipe/punjabi-samosa/"><img class="dish-photo" src="/rasoi-/assets/photos/punjabi-samosa-400.webp?v=f2f704d6" srcset="/rasoi-/assets/photos/punjabi-samosa-400.webp?v=f2f704d6 400w, /rasoi-/assets/photos/punjabi-samosa-800.webp?v=f6a79743 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/punjabi-samosa/"><span data-l="en">Punjabi Samosa</span><span data-l="hi" lang="hi">पंजाबी समोसा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Swathi_sri_srinivasa_raghavan" rel="noopener" target="_blank">Swathi sri srinivasa raghavan</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" rel="license noopener" target="_blank">CC0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Samosa_with_sweet_chutney.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Samosa with sweet chutney.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="puran-poli">
+          <a class="credit-thumb" href="/rasoi-/recipe/puran-poli/"><img class="dish-photo" src="/rasoi-/assets/photos/puran-poli-400.webp?v=aae46c2a" srcset="/rasoi-/assets/photos/puran-poli-400.webp?v=aae46c2a 400w, /rasoi-/assets/photos/puran-poli-800.webp?v=3438f01b 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/puran-poli/"><span data-l="en">Puran Poli</span><span data-l="hi" lang="hi">पूरन पोली</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Pamri" rel="noopener" target="_blank">Pamri</a></span> <span aria-hidden="true">·</span> Public domain <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Coconut_holige.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Coconut holige.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="rajma-masala">
+          <a class="credit-thumb" href="/rasoi-/recipe/rajma-masala/"><img class="dish-photo" src="/rasoi-/assets/photos/rajma-masala-400.webp?v=2b0871e4" srcset="/rasoi-/assets/photos/rajma-masala-400.webp?v=2b0871e4 400w, /rasoi-/assets/photos/rajma-masala-800.webp?v=5f360902 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/rajma-masala/"><span data-l="en">Rajma Masala</span><span data-l="hi" lang="hi">राजमा मसाला</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Monali.mishra" rel="noopener" target="_blank">Monali.mishra</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Rajmamasala.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Rajmamasala.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="rasgulla">
+          <a class="credit-thumb" href="/rasoi-/recipe/rasgulla/"><img class="dish-photo" src="/rasoi-/assets/photos/rasgulla-400.webp?v=1645754e" srcset="/rasoi-/assets/photos/rasgulla-400.webp?v=1645754e 400w, /rasoi-/assets/photos/rasgulla-800.webp?v=ce41d76b 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/rasgulla/"><span data-l="en">Rasgulla</span><span data-l="hi" lang="hi">रसगुल्ला</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:HrichikHv" rel="noopener" target="_blank">HrichikHv</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Rasgulla.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Rasgulla.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="rava-upma">
+          <a class="credit-thumb" href="/rasoi-/recipe/rava-upma/"><img class="dish-photo" src="/rasoi-/assets/photos/rava-upma-400.webp?v=5a627aa4" srcset="/rasoi-/assets/photos/rava-upma-400.webp?v=5a627aa4 400w, /rasoi-/assets/photos/rava-upma-800.webp?v=0f1148dd 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/rava-upma/"><span data-l="en">Rava Upma</span><span data-l="hi" lang="hi">रवा उपमा</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Intodustin" rel="noopener" target="_blank">Intodustin</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Upma_South_India.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Upma South India.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="rogan-josh">
+          <a class="credit-thumb" href="/rasoi-/recipe/rogan-josh/"><img class="dish-photo" src="/rasoi-/assets/photos/rogan-josh-400.webp?v=50ff1c44" srcset="/rasoi-/assets/photos/rogan-josh-400.webp?v=50ff1c44 400w, /rasoi-/assets/photos/rogan-josh-800.webp?v=115a012d 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/rogan-josh/"><span data-l="en">Rogan Josh</span><span data-l="hi" lang="hi">रोगन जोश</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Miansari66" rel="noopener" target="_blank">Miansari66</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" rel="license noopener" target="_blank">CC0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Rogan_Josh.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Rogan Josh.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="sabudana-khichdi">
+          <a class="credit-thumb" href="/rasoi-/recipe/sabudana-khichdi/"><img class="dish-photo" src="/rasoi-/assets/photos/sabudana-khichdi-400.webp?v=99749a4b" srcset="/rasoi-/assets/photos/sabudana-khichdi-400.webp?v=99749a4b 400w, /rasoi-/assets/photos/sabudana-khichdi-800.webp?v=ac022049 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/sabudana-khichdi/"><span data-l="en">Sabudana Khichdi</span><span data-l="hi" lang="hi">साबूदाना खिचड़ी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Rahul_rahangdale02" rel="noopener" target="_blank">Rahul rahangdale02</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Sabudana_Khichdi.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Sabudana Khichdi.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="sambar">
+          <a class="credit-thumb" href="/rasoi-/recipe/sambar/"><img class="dish-photo" src="/rasoi-/assets/photos/sambar-400.webp?v=36cf40e3" srcset="/rasoi-/assets/photos/sambar-400.webp?v=36cf40e3 400w, /rasoi-/assets/photos/sambar-800.webp?v=c0a3b8b1 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/sambar/"><span data-l="en">Sambar</span><span data-l="hi" lang="hi">सांभर</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Samphotography" rel="noopener" target="_blank">Samphotography</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Indian_Sambar.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Indian Sambar.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="sandesh">
+          <a class="credit-thumb" href="/rasoi-/recipe/sandesh/"><img class="dish-photo" src="/rasoi-/assets/photos/sandesh-400.webp?v=9ce3fb56" srcset="/rasoi-/assets/photos/sandesh-400.webp?v=9ce3fb56 400w, /rasoi-/assets/photos/sandesh-800.webp?v=2ca32f5e 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/sandesh/"><span data-l="en">Sandesh</span><span data-l="hi" lang="hi">संदेश</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Billjones94" rel="noopener" target="_blank">Billjones94</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Sandesh_(confectionery),_popular_dessert_from_West_Bengal,_India,_photographed_by_Yogabrata_Chakraborty,_on_April_11,_2023.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Sandesh (confectionery), popular dessert from West Bengal, India, photographed by Yogabrata Chakraborty, on April 11, 2023.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="sarson-da-saag">
+          <a class="credit-thumb" href="/rasoi-/recipe/sarson-da-saag/"><img class="dish-photo" src="/rasoi-/assets/photos/sarson-da-saag-400.webp?v=1b7f83bb" srcset="/rasoi-/assets/photos/sarson-da-saag-400.webp?v=1b7f83bb 400w, /rasoi-/assets/photos/sarson-da-saag-800.webp?v=3f3d55fb 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/sarson-da-saag/"><span data-l="en">Sarson da Saag</span><span data-l="hi" lang="hi">सरसों का साग</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://en.wikipedia.org/wiki/en:User:Lokantha" rel="noopener" target="_blank">Lokantha</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/3.0" rel="license noopener" target="_blank">CC BY-SA 3.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Saagroti.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Saagroti.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="shikanji">
+          <a class="credit-thumb" href="/rasoi-/recipe/shikanji/"><img class="dish-photo" src="/rasoi-/assets/photos/shikanji-400.webp?v=3c06aa37" srcset="/rasoi-/assets/photos/shikanji-400.webp?v=3c06aa37 400w, /rasoi-/assets/photos/shikanji-800.webp?v=fc6e3051 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/shikanji/"><span data-l="en">Shikanji</span><span data-l="hi" lang="hi">शिकंजी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Archa.joshi" rel="noopener" target="_blank">Archana Joshi</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Nimbu_pani.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Nimbu pani.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="shorshe-maach">
+          <a class="credit-thumb" href="/rasoi-/recipe/shorshe-maach/"><img class="dish-photo" src="/rasoi-/assets/photos/shorshe-maach-400.webp?v=189b4221" srcset="/rasoi-/assets/photos/shorshe-maach-400.webp?v=189b4221 400w, /rasoi-/assets/photos/shorshe-maach-800.webp?v=cfc31147 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/shorshe-maach/"><span data-l="en">Shorshe Maach (Fish in Mustard Gravy)</span><span data-l="hi" lang="hi">सरसों माछ</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:%E0%A6%B0%E0%A6%BF%E0%A6%9C%E0%A6%93%E0%A6%AF%E0%A6%BC%E0%A6%BE%E0%A6%A8_%E0%A6%86%E0%A6%B9%E0%A6%AE%E0%A7%87%E0%A6%A6" rel="noopener" target="_blank">রিজওয়ান আহমেদ</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:%E0%A6%90%E0%A6%A4%E0%A6%BF%E0%A6%B9%E0%A7%8D%E0%A6%AF%E0%A6%AC%E0%A6%BE%E0%A6%B9%E0%A7%80_%E0%A6%B8%E0%A6%B0%E0%A7%8D%E0%A6%B7%E0%A7%87_%E0%A6%87%E0%A6%B2%E0%A6%BF%E0%A6%B6.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">ঐতিহ্যবাহী সর্ষে ইলিশ.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="shrikhand">
+          <a class="credit-thumb" href="/rasoi-/recipe/shrikhand/"><img class="dish-photo" src="/rasoi-/assets/photos/shrikhand-400.webp?v=82ad1a68" srcset="/rasoi-/assets/photos/shrikhand-400.webp?v=82ad1a68 400w, /rasoi-/assets/photos/shrikhand-800.webp?v=2b277788 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/shrikhand/"><span data-l="en">Shrikhand</span><span data-l="hi" lang="hi">श्रीखंड</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Miansari66" rel="noopener" target="_blank">Miansari66</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.en" rel="license noopener" target="_blank">CC0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Shrikhand.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Shrikhand.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="sol-kadhi">
+          <a class="credit-thumb" href="/rasoi-/recipe/sol-kadhi/"><img class="dish-photo" src="/rasoi-/assets/photos/sol-kadhi-400.webp?v=c50f1e30" srcset="/rasoi-/assets/photos/sol-kadhi-400.webp?v=c50f1e30 400w, /rasoi-/assets/photos/sol-kadhi-800.webp?v=83c5918b 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/sol-kadhi/"><span data-l="en">Sol Kadhi</span><span data-l="hi" lang="hi">सोल कढ़ी</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Bhagyashree1501" rel="noopener" target="_blank">Bhagyashree1501</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Sol_kadhi.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Sol kadhi.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="thandai">
+          <a class="credit-thumb" href="/rasoi-/recipe/thandai/"><img class="dish-photo" src="/rasoi-/assets/photos/thandai-400.webp?v=85223be9" srcset="/rasoi-/assets/photos/thandai-400.webp?v=85223be9 400w, /rasoi-/assets/photos/thandai-800.webp?v=db412092 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/thandai/"><span data-l="en">Thandai</span><span data-l="hi" lang="hi">ठंडाई</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Raksanand" rel="noopener" target="_blank">Raksanand</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Thandai_high.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Thandai high.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="tomato-rasam">
+          <a class="credit-thumb" href="/rasoi-/recipe/tomato-rasam/"><img class="dish-photo" src="/rasoi-/assets/photos/tomato-rasam-400.webp?v=26276446" srcset="/rasoi-/assets/photos/tomato-rasam-400.webp?v=26276446 400w, /rasoi-/assets/photos/tomato-rasam-800.webp?v=6a62d793 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/tomato-rasam/"><span data-l="en">Tomato Rasam</span><span data-l="hi" lang="hi">टमाटर रसम</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Miansari66" rel="noopener" target="_blank">Miansari66</a></span> <span aria-hidden="true">·</span> Public domain <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Rasam.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Rasam.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="ukadiche-modak">
+          <a class="credit-thumb" href="/rasoi-/recipe/ukadiche-modak/"><img class="dish-photo" src="/rasoi-/assets/photos/ukadiche-modak-400.webp?v=3597fdee" srcset="/rasoi-/assets/photos/ukadiche-modak-400.webp?v=3597fdee 400w, /rasoi-/assets/photos/ukadiche-modak-800.webp?v=f71bf95d 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/ukadiche-modak/"><span data-l="en">Ukadiche Modak</span><span data-l="hi" lang="hi">उकडीचे मोदक</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Yakshitha" rel="noopener" target="_blank">Yakshitha</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Sweet_Modak_4.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Sweet Modak 4.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="vada-pav">
+          <a class="credit-thumb" href="/rasoi-/recipe/vada-pav/"><img class="dish-photo" src="/rasoi-/assets/photos/vada-pav-400.webp?v=d356fffa" srcset="/rasoi-/assets/photos/vada-pav-400.webp?v=d356fffa 400w, /rasoi-/assets/photos/vada-pav-800.webp?v=5dae408d 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/vada-pav/"><span data-l="en">Vada Pav</span><span data-l="hi" lang="hi">वड़ा पाव</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Deepeshmd" rel="noopener" target="_blank">Deepeshmd</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by/3.0" rel="license noopener" target="_blank">CC BY 3.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Vada_Pav.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Vada Pav.jpg</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="ven-pongal">
+          <a class="credit-thumb" href="/rasoi-/recipe/ven-pongal/"><img class="dish-photo" src="/rasoi-/assets/photos/ven-pongal-400.webp?v=dab66244" srcset="/rasoi-/assets/photos/ven-pongal-400.webp?v=dab66244 400w, /rasoi-/assets/photos/ven-pongal-800.webp?v=ec54a957 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/ven-pongal/"><span data-l="en">Ven Pongal</span><span data-l="hi" lang="hi">वेन पोंगल</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:BennyWikipedian" rel="noopener" target="_blank">BennyWikipedian</a></span> <span aria-hidden="true">·</span> Public domain <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Pongal_Dish.JPG" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Pongal Dish.JPG</p>
+          </div>
+        </li>
+              <li class="credit-item" data-credit="vrat-wale-aloo">
+          <a class="credit-thumb" href="/rasoi-/recipe/vrat-wale-aloo/"><img class="dish-photo" src="/rasoi-/assets/photos/vrat-wale-aloo-400.webp?v=9c0e0ff5" srcset="/rasoi-/assets/photos/vrat-wale-aloo-400.webp?v=9c0e0ff5 400w, /rasoi-/assets/photos/vrat-wale-aloo-800.webp?v=585c61cd 800w" sizes="(min-width: 75rem) 340px, (min-width: 48rem) 30vw, 50vw" width="400" height="300" alt="" loading="lazy" decoding="async"></a>
+          <div class="credit-text">
+            <p class="credit-dish"><a href="/rasoi-/recipe/vrat-wale-aloo/"><span data-l="en">Vrat wale Aloo</span><span data-l="hi" lang="hi">व्रत वाले आलू</span></a></p>
+            <p class="credit-line"><span class="pc-label"><span data-l="en">Photo</span><span data-l="hi" lang="hi">फ़ोटो</span>:</span> <span class="pc-author" lang="und"><a href="https://commons.wikimedia.org/wiki/User:Gaurav_Dhwaj_Khadka" rel="noopener" target="_blank">Gaurav Dhwaj Khadka</a></span> <span aria-hidden="true">·</span> <a href="https://creativecommons.org/licenses/by-sa/4.0" rel="license noopener" target="_blank">CC BY-SA 4.0</a> <span aria-hidden="true">·</span> <a href="https://commons.wikimedia.org/wiki/File:Aalu_Jeera.jpg" rel="noopener" target="_blank"><span data-l="en">Wikimedia Commons</span><span data-l="hi" lang="hi">विकिमीडिया कॉमन्स</span></a></p>
+            <p class="credit-file" lang="und">Aalu Jeera.jpg</p>
+          </div>
+        </li>
+          </ul>
+          <h3 class="credits-sub"><span data-l="en">Still illustrated</span><span data-l="hi" lang="hi">अभी चित्र ही</span></h3>
+      <p><span data-l="en">These dishes keep their drawn brass-thali plate because no freely licensed photo of that dish could be found:</span><span data-l="hi" lang="hi">इन व्यंजनों के लिए कोई मुक्त-लाइसेंस फ़ोटो नहीं मिली, इसलिए इनकी थाली वाली तस्वीर ही है:</span></p>
+      <ul class="fallback-list">
+                  <li><a href="/rasoi-/recipe/aloo-pitika/">Aloo Pitika</a>: <span lang="en">Commons only has Assamese thalis and a plate of soft rice where the aloo pitika is a small side, not a photo of the mash itself.</span></li>
+                  <li><a href="/rasoi-/recipe/kosha-mangsho/">Kosha Mangsho</a>: <span lang="en">No free photo on Commons clearly shows Bengali kosha mangsho (the candidates are Nepali or Odia mutton curries with thin gravy).</span></li>
+                  <li><a href="/rasoi-/recipe/nadru-yakhni/">Nadru Yakhni</a>: <span lang="en">Commons has nadru monji (fried lotus-stem fritters) but no photo of nadru yakhni, the yogurt gravy.</span></li>
+              </ul>
+      </section>
+
+  <section class="panel credits-block" aria-labelledby="cr-ai">
+    <h2 id="cr-ai" class="panel-title"><span data-l="en">On-device AI</span><span data-l="hi" lang="hi">ऑन-डिवाइस AI</span></h2>
+    <p lang="en">The optional fridge-photo scan and voice cook mode run on <a href="https://github.com/cactus-compute/cactus" rel="noopener" target="_blank">Cactus</a> by Cactus Compute, release 4.0.0 (WebAssembly build, <code>cactus.js</code> and <code>cactus.wasm</code>, served from this site), with the Mirage vision model and the Whistle speech model, downloaded from Hugging Face only when you turn the feature on. All are licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license noopener" target="_blank">Apache License 2.0</a>; see <a href="/rasoi-/assets/vendor/cactus/4.0.0/NOTICE">NOTICE</a> and <a href="/rasoi-/assets/vendor/cactus/4.0.0/LICENSE">LICENSE</a>. <a href="/rasoi-/ai/">On-device AI settings</a>.</p>
+  </section>
+
+  <section class="panel credits-block" aria-labelledby="cr-other">
+    <h2 id="cr-other" class="panel-title"><span data-l="en">Fonts and data</span><span data-l="hi" lang="hi">फ़ॉन्ट और आंकड़े</span></h2>
+    <ul lang="en">
+      <li>Fonts: <a href="https://fonts.google.com/specimen/Eczar" rel="noopener" target="_blank">Eczar</a> (Rosetta Type, Vaibhav Singh) and <a href="https://fonts.google.com/specimen/Hind" rel="noopener" target="_blank">Hind</a> (Indian Type Foundry), SIL Open Font License 1.1.</li>
+      <li>Nutrition reference values: Indian Food Composition Tables 2017 (NIN, ICMR) and USDA FoodData Central, rounded.</li>
+      <li>Code: MIT licence, <a href="https://github.com/aicodedecode/rasoi-" rel="noopener" target="_blank">github.com/aicodedecode/rasoi-</a>.</li>
+    </ul>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <p>Rasoi — <span data-l="en">home-style recipes from across India. Grocery links open store searches; prices and stock are theirs. Nutrition figures are approximate.</span><span data-l="hi" lang="hi">पूरे भारत के घर जैसे व्यंजन। किराना लिंक दुकानों की खोज खोलते हैं; दाम और स्टॉक उन्हीं के हैं। पोषण के आंकड़े अनुमानित हैं।</span></p>
+    <p class="footer-links"><a href="/rasoi-/credits/"><span data-l="en">Photo credits</span><span data-l="hi" lang="hi">फ़ोटो श्रेय</span></a> <span aria-hidden="true">·</span> <a href="/rasoi-/ai/"><span data-l="en">On-device AI</span><span data-l="hi" lang="hi">ऑन-डिवाइस AI</span></a></p>
+        <p class="static-note"><span data-l="en">Static edition; full version with reviews &amp; admin runs on PHP hosting.</span><span data-l="hi" lang="hi">स्टैटिक संस्करण; समीक्षाओं और एडमिन वाला पूरा संस्करण PHP होस्टिंग पर चलता है।</span></p>
+      </div>
+</footer>
+<svg class="art-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs><symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"/><path d="M2 10h2M20 10h2M9 6.5c0-1 1-1.5 1-2.5M14 6.5c0-1 1-1.5 1-2.5"/></symbol><symbol id="i-jar" viewBox="0 0 24 24"><path d="M8 3.5h8M8.5 3.5v2.5L6.5 8.5v9.5a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V8.5L15.5 6V3.5"/><path d="M6.5 12h11"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2M8 17h2"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10Z"/></symbol><symbol id="i-basket" viewBox="0 0 24 24"><path d="M4 10h16l-1.6 8.3a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z"/><path d="m8.5 10 3-5.5M15.5 10l-3-5.5M9.5 14v2.5M14.5 14v2.5"/></symbol><symbol id="i-language" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.5 3-2.5 6-6 8"/><path d="m13 20 3.5-8.5L20 20M14.2 17h4.6"/></symbol></defs></svg><div class="toast-zone" aria-live="polite" aria-atomic="true" data-toast></div>
+<script type="application/json" id="i18n-data">{"toast.added":["Added {1} ingredients for {2} servings","{2} सर्विंग के लिए {1} चीज़ें जोड़ीं"],"toast.removed":["{1} removed from your list","{1} सूची से हटाया"],"toast.onlist":["{1} added to your list","{1} सूची में जोड़ा"],"toast.gone":["{1} removed","{1} हटाया"],"toast.cleared":["List cleared","सूची साफ़"],"toast.saved":["Saved to your recipes","आपके व्यंजनों में सहेजा"],"toast.unsaved":["Removed from saved","सहेजे से हटाया"],"toast.planned":["{1} → {2}, {3}","{1} → {2}, {3}"],"save.on":["Saved","सहेजा"],"save.off":["Save","सहेजें"]}</script><script src="/rasoi-/assets/js/core.js?v=9bd9f2fb" defer></script>
+<script src="/rasoi-/assets/js/app.js?v=9e6610c0" defer></script>
+<script src="/rasoi-/assets/js/static.js?v=d4f4de83" defer></script></body>
+</html>

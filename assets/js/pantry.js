@@ -96,6 +96,16 @@
 
   function render() { renderHave(); renderResults(); }
 
+  // For the fridge-photo scan (assets/js/ai.js): the pantry's ingredient index, what is ticked, and a way to add.
+  R.Pantry = {
+    data: function () { return data; },
+    have: function () { return state.have.slice(); },
+    add: function (keys) {
+      (keys || []).forEach(function (k) { if (typeof k === 'string' && data && data.keys[k] !== undefined && state.have.indexOf(k) === -1) state.have.push(k); });
+      save(); render();
+    }
+  };
+
   root.querySelector('[data-pantry-add]').addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (!data) return;

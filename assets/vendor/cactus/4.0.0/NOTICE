@@ -1,0 +1,18 @@
+Cactus runtime 4.0.0 (WebAssembly build: cactus.js, cactus.wasm)
+Copyright the Cactus Compute authors (see the source repository).
+Licensed under the Apache License, Version 2.0 (see LICENSE in this folder).
+
+Source:   https://github.com/cactus-compute/cactus
+Release:  https://huggingface.co/Cactus-Compute/cactus/tree/main/releases/4.0.0/wasm
+          (revision 1a028f5a3972b67dd8d8752f882113d475e7ec4c, tag v4.0.0; source commit
+          d6a669a59f43ffc8f50425fe5043dc61dd457f6f per releases/4.0.0/manifest.json)
+SHA-256:  cactus.js   bb61bcf0c48712bfb9cd0ade8f0748889dfde9944ac308220f42afbc605f82bc
+          cactus.wasm 4198b30795ded7739fe6c9e80bf26d5a844767c081574d40c8dc0487cde8b4b6
+The files are redistributed unmodified.
+
+Model weights used by Rasoi (downloaded from Hugging Face by the visitor's browser, only after
+they turn on on-device AI; not redistributed here), each licensed Apache-2.0 by Cactus Compute:
+  Mirage   https://huggingface.co/Cactus-Compute/mirage   revision 3d03cee88c0acbe4e71b94b567ab14e6e55f40c9, mirage.cact
+           SHA-256 4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237 (21,611,043 bytes)
+  Whistle  https://huggingface.co/Cactus-Compute/whistle  revision 88cb00eeb8928ddbcd410b491584f938ba030b07, whistle.cact
+           SHA-256 b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb (16,919,407 bytes)

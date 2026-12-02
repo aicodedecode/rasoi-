@@ -6,12 +6,16 @@
    - The pages cache does NOT change name with VERSION, so a new deploy never wipes what you saved for offline
      reading; caches from older versions are folded into it on activate.
    - Assets: versioned URLs, cache first; offline falls back to any cached copy.
+   - Recipe photos (assets/photos/) are NOT precached: each one is cached the first time it is shown, in its own
+     cache (PHOTOS, at most MAX_PHOTOS files, oldest dropped first) that also survives deploys.
+   - The on-device AI models live in Cache Storage under "cactus-models-…" (written by assets/js/ai-worker.js);
+     this worker never touches that cache and never intercepts the cross-origin model download.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-static-2e07c1fd9a';
-var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, NET_TIMEOUT = 4000;
+var VERSION = 'rasoi-static-6c788787fb';
+var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, PHOTOS = 'rasoi-photos', MAX_PHOTOS = 150, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
-var PRECACHE = ["/rasoi-/","/rasoi-/saved/","/rasoi-/offline/","/rasoi-/list/","/rasoi-/planner/","/rasoi-/pantry/","/rasoi-/api/recipes.json","/rasoi-/manifest.webmanifest","/rasoi-/assets/css/app.css?v=93d05883","/rasoi-/assets/js/lang.js?v=8444b461","/rasoi-/assets/js/core.js?v=9bd9f2fb","/rasoi-/assets/js/app.js?v=9e6610c0","/rasoi-/assets/js/static.js?v=d4f4de83","/rasoi-/assets/js/recipe.js?v=709b031b","/rasoi-/assets/js/list.js?v=b5f9cbe5","/rasoi-/assets/js/cook.js?v=5205602f","/rasoi-/assets/js/catalogue.js?v=88132f27","/rasoi-/assets/js/pantry.js?v=6456d547","/rasoi-/assets/js/planner.js?v=d9f83ae7","/rasoi-/assets/img/favicon.svg?v=840f78f7","/rasoi-/assets/fonts/eczar-latin.woff2","/rasoi-/assets/fonts/hind-400.woff2","/rasoi-/assets/fonts/hind-500.woff2","/rasoi-/assets/fonts/hind-600.woff2","/rasoi-/assets/fonts/hind-devanagari-400.woff2","/rasoi-/assets/fonts/hind-devanagari-600.woff2","/rasoi-/assets/img/icon-192.png"];
+var PRECACHE = ["/rasoi-/","/rasoi-/saved/","/rasoi-/offline/","/rasoi-/list/","/rasoi-/planner/","/rasoi-/pantry/","/rasoi-/api/recipes.json","/rasoi-/manifest.webmanifest","/rasoi-/assets/css/app.css?v=18e6d39d","/rasoi-/assets/js/lang.js?v=8444b461","/rasoi-/assets/js/core.js?v=9bd9f2fb","/rasoi-/assets/js/app.js?v=9e6610c0","/rasoi-/assets/js/static.js?v=d4f4de83","/rasoi-/assets/js/recipe.js?v=709b031b","/rasoi-/assets/js/list.js?v=b5f9cbe5","/rasoi-/assets/js/cook.js?v=17188a7a","/rasoi-/assets/js/catalogue.js?v=88132f27","/rasoi-/assets/js/pantry.js?v=07208aeb","/rasoi-/assets/js/planner.js?v=d9f83ae7","/rasoi-/assets/img/favicon.svg?v=840f78f7","/rasoi-/assets/fonts/eczar-latin.woff2","/rasoi-/assets/fonts/hind-400.woff2","/rasoi-/assets/fonts/hind-500.woff2","/rasoi-/assets/fonts/hind-600.woff2","/rasoi-/assets/fonts/hind-devanagari-400.woff2","/rasoi-/assets/fonts/hind-devanagari-600.woff2","/rasoi-/assets/img/icon-192.png"];
 
 function isOurs(name) { return name.indexOf('rasoi-') === 0; }
 
@@ -35,18 +39,22 @@ function migrate(oldName) {
 
 self.addEventListener('activate', function (ev) {
   ev.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.filter(function (k) { return isOurs(k) && k !== SHELL && k !== PAGES; }).map(function (k) {
+    return Promise.all(keys.filter(function (k) { return isOurs(k) && k !== SHELL && k !== PAGES && k !== PHOTOS; }).map(function (k) {
       return /-pages$/.test(k) ? migrate(k) : caches.delete(k);
     }));
-  }).then(function () { return trim(PAGES); }).then(function () { return self.clients.claim(); }));
+  }).then(function () { return trim(PAGES); }).then(function () { return trim(PHOTOS, MAX_PHOTOS); }).then(function () { return self.clients.claim(); }));
 });
 
 function cacheable(res) {
   return res && res.ok && res.type !== 'opaqueredirect' && !/no-store/.test((res.headers && res.headers.get('Cache-Control')) || '');
 }
-function trim(cacheName) {
+function trim(cacheName, max) {
+  max = max || MAX_PAGES;
   return caches.open(cacheName).then(function (c) {
-    return c.keys().then(function (keys) { if (keys.length > MAX_PAGES) return c.delete(keys[0]).then(function () { return trim(cacheName); }); });
+    return c.keys().then(function (keys) {
+      if (keys.length <= max) return;
+      return Promise.all(keys.slice(0, keys.length - max).map(function (k) { return c.delete(k); }));
+    });
   });
 }
 function inScope(url) {
@@ -111,6 +119,20 @@ self.addEventListener('fetch', function (ev) {
       if (cacheable(res)) { var copy = res.clone(); caches.open(SHELL).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () { return caches.match(req); }));
+    return;
+  }
+
+  // Recipe photos: cache on view (never precached), capped; offline → any cached copy of that photo.
+  if (url.pathname.indexOf(SCOPE + 'assets/photos/') === 0) {
+    ev.respondWith(caches.open(PHOTOS).then(function (c) {
+      return c.match(req).then(function (hit) {
+        if (hit) return hit;
+        return fetch(req).then(function (res) {
+          if (cacheable(res)) { var copy = res.clone(); c.put(req, copy).then(function () { return trim(PHOTOS, MAX_PHOTOS); }); }
+          return res;
+        }).catch(function () { return c.match(req, { ignoreSearch: true }); });
+      });
+    }));
     return;
   }
 

@@ -60,6 +60,11 @@
     root.classList.toggle('is-finished', i === last);
     try { history.replaceState(null, '', location.search + '#step-' + i); } catch (e) {}
     tick();
+    try { document.dispatchEvent(new CustomEvent('rasoi:cookstep', { detail: { index: i, text: stepText(i), moved: !!dir } })); } catch (e) {}
+  }
+  function stepText(i) {
+    var s = screens[i], p = s && s.querySelector('.cook-text'), h = s && s.querySelector('h1, h2');
+    return ((h && i !== 0 && i !== last ? (h.textContent || '').replace(/\s+/g, ' ').trim() + '. ' : '') + (p ? p.textContent : (h ? h.textContent : ''))).trim();
   }
 
   prev.addEventListener('click', function () { show(cur - 1, -1); });
@@ -138,6 +143,24 @@
   }
 
   timers.forEach(paint);
+  // Voice cook mode (assets/js/ai.js) drives the same controls as the buttons.
+  R.Cook = {
+    next: function () { if (cur < last) show(cur + 1, 1); },
+    back: function () { if (cur > 0) show(cur - 1, -1); },
+    index: function () { return cur; },
+    text: function () { return stepText(cur); },
+    startTimer: function () {
+      var x = timers.filter(function (y) { return y.step === String(cur); })[0];
+      if (!x) return false;
+      if (!x.running) start(x);
+      return true;
+    },
+    stopTimer: function () {
+      var any = false;
+      timers.forEach(function (x) { if (x.running) { pause(x); any = true; } });
+      return any;
+    }
+  };
   // Restore timers saved before a reload, a tab kill or a trip to a grocery app.
   (function restore() {
     var saved = load()[slug] || {};
