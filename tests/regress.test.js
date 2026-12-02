@@ -226,6 +226,24 @@ test('time', async (p) => {
   ok('D4 facts show the soak/ferment time', /soak/i.test(await p.eval('document.querySelector(".facts").innerText')), await p.eval('document.querySelector(".facts").innerText'));
 });
 
+// ------------------------------------------------------------------ B15 dark contrast, U8 tablet
+test('dark contrast', async (p) => {
+  await p.go(PREFIX + '/recipe/chole/');
+  await p.eval('localStorage.setItem("rasoi.saved.v1", "[" + document.querySelector(".recipe-actions [data-save]").getAttribute("data-save") + "]")');
+  await p.go(PREFIX + '/recipe/chole/');
+  ok('B15 Saved button is pressed', await p.eval('document.querySelector(".recipe-actions [data-save]").getAttribute("aria-pressed")') === 'true');
+  const c = await p.eval('(() => { const b = document.querySelector(".recipe-actions [data-save]"); const s = getComputedStyle(b); return [s.color, s.backgroundColor]; })()');
+  ok('B15 dark mode: pressed Saved button text ≥ 4.5:1', contrast(c[0], c[1]) >= 4.5, [c, contrast(c[0], c[1]).toFixed(2)]);
+  const e = await p.eval('(() => { const d = document.createElement("p"); d.className = "field-error"; d.textContent = "x"; document.querySelector("main").appendChild(d); return [getComputedStyle(d).color, getComputedStyle(document.body).backgroundColor]; })()');
+  ok('B15 dark mode: error text on paper ≥ 4.5:1', contrast(e[0], e[1]) >= 4.5, [e, contrast(e[0], e[1]).toFixed(2)]);
+});
+test('tablet', async (p) => {
+  await p.go(PREFIX + '/recipe/butter-chicken/', 768, 1024);
+  const top = await p.eval('Math.round(document.querySelector(".ingredients").getBoundingClientRect().top + scrollY)');
+  ok('U8 tablet (768px): ingredients start in the first screen, above 600px', top < 600, top);
+  ok('U8 no horizontal overflow at 768', await p.eval('document.documentElement.scrollWidth <= innerWidth'));
+});
+
 (async () => {
   const server = staticServer(DIR, PREFIX);
   await new Promise(r => server.listen(0, '127.0.0.1', r));
