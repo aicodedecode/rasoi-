@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Cooking: Nadru Yakhni · Rasoi</title>
 <meta name="description" content="Real Indian recipes from every region, with a servings scaler, one-tap grocery links, a pantry matcher, a weekly planner and a step-by-step cook mode.">
@@ -13,117 +13,120 @@
 <link rel="apple-touch-icon" href="/rasoi-/assets/img/icon-192.png">
 <link rel="manifest" href="/rasoi-/manifest.webmanifest">
 <link rel="preload" href="/rasoi-/assets/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=26bdcbca">
+<link rel="preload" href="/rasoi-/assets/fonts/hind-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/rasoi-/assets/fonts/hind-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/rasoi-/assets/fonts/hind-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=93d05883">
 <script src="/rasoi-/assets/js/lang.js?v=8444b461"></script>
 </head>
 <body class="app cook-body" data-base="/rasoi-" data-sw="/rasoi-/sw.js">
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="cook" data-cook data-total="7">
-  <script type="application/json" id="recipe-data">{"id":75,"slug":"nadru-yakhni","title":"Nadru Yakhni","hi":"नदरू यख़नी","url":"\/rasoi-\/recipe\/nadru-yakhni\/","servings":4,"ingredients":[{"id":798,"name":"Lotus stem (nadru \/ kamal kakdi)","qty":300,"unit":"g","note":"peeled, sliced diagonally","search":"lotus stem"},{"id":799,"name":"Curd (dahi)","qty":1.5,"unit":"cup","note":"full-fat, whisked","search":"curd"},{"id":800,"name":"Ghee","qty":3,"unit":"tbsp","note":"","search":"Ghee"},{"id":801,"name":"Fennel powder (saunf)","qty":2,"unit":"tsp","note":"","search":"saunf powder"},{"id":802,"name":"Dry ginger powder (sonth)","qty":1,"unit":"tsp","note":"","search":"sonth"},{"id":803,"name":"Green cardamom","qty":4,"unit":"","note":"","search":"elaichi"},{"id":804,"name":"Black cardamom","qty":1,"unit":"","note":"","search":"badi elaichi"},{"id":805,"name":"Cloves","qty":3,"unit":"","note":"","search":"laung"},{"id":806,"name":"Bay leaf","qty":1,"unit":"","note":"","search":"Bay leaf"},{"id":807,"name":"Asafoetida (hing)","qty":1,"unit":"pinch","note":"","search":"hing"},{"id":808,"name":"Dried mint","qty":1,"unit":"tsp","note":"","search":"dried mint"},{"id":809,"name":"Salt","qty":1,"unit":"tsp","note":"","search":"Salt"}],"steps":[{"text":"Boil the lotus stem slices in salted water until tender but still crunchy.","timer":900},{"text":"Heat ghee, add whole spices and hing.","timer":60},{"text":"Lower the heat, add the curd and stir constantly in one direction until it comes to a boil without splitting.","timer":360},{"text":"Add fennel, dry ginger, salt and the lotus stem with ½ cup of its water. Simmer until creamy.","timer":600},{"text":"Finish with crushed dried mint.","timer":null}]}</script>
+  <script type="application/json" id="recipe-data">{"id":75,"slug":"nadru-yakhni","title":"Nadru Yakhni","hi":"नदरू यख़नी","url":"\/rasoi-\/recipe\/nadru-yakhni\/","servings":4,"ingredients":[{"id":800,"name":"Lotus stem (nadru \/ kamal kakdi)","qty":300,"unit":"g","note":"peeled, sliced diagonally","search":"lotus stem","key":"lotus stem","staple":false},{"id":801,"name":"Curd (dahi)","qty":1.5,"unit":"cup","note":"full-fat, whisked","search":"curd","key":"curd","staple":false},{"id":802,"name":"Ghee","qty":3,"unit":"tbsp","note":"","search":"Ghee","key":"ghee","staple":true},{"id":803,"name":"Fennel powder (saunf)","qty":2,"unit":"tsp","note":"","search":"saunf powder","key":"fennel","staple":false},{"id":804,"name":"Dry ginger powder (sonth)","qty":1,"unit":"tsp","note":"","search":"sonth","key":"dry ginger","staple":false},{"id":805,"name":"Green cardamom","qty":4,"unit":"","note":"","search":"elaichi","key":"cardamom","staple":false},{"id":806,"name":"Black cardamom","qty":1,"unit":"","note":"","search":"badi elaichi","key":"black cardamom","staple":false},{"id":807,"name":"Cloves","qty":3,"unit":"","note":"","search":"laung","key":"cloves","staple":false},{"id":808,"name":"Bay leaf","qty":1,"unit":"","note":"","search":"Bay leaf","key":"bay leaf","staple":false},{"id":809,"name":"Asafoetida (hing)","qty":1,"unit":"pinch","note":"use gluten-free hing","search":"hing","key":"asafoetida","staple":true},{"id":810,"name":"Dried mint","qty":1,"unit":"tsp","note":"","search":"dried mint","key":"mint","staple":false},{"id":811,"name":"Salt","qty":1,"unit":"tsp","note":"","search":"Salt","key":"salt","staple":true}],"steps":[{"text":"Boil the lotus stem slices in salted water until tender but still crunchy.","timer":900},{"text":"Heat ghee, add whole spices and hing.","timer":60},{"text":"Lower the heat, add the curd and stir constantly in one direction until it comes to a boil without splitting.","timer":360},{"text":"Add fennel, dry ginger, salt and the lotus stem with ½ cup of its water. Simmer until creamy.","timer":600},{"text":"Finish with crushed dried mint.","timer":null}]}</script>
   <header class="cook-bar">
-    <a class="icon-btn" href="/rasoi-/recipe/nadru-yakhni/" aria-label="Leave cook mode"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg></a>
+    <a class="icon-btn" href="/rasoi-/recipe/nadru-yakhni/" aria-label="Leave cook mode" data-aria-label-en="Leave cook mode" data-aria-label-hi="कुकिंग मोड से बाहर"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-close"/></svg></a>
     <div class="cook-bar-title">
-      <p class="cook-dish">Nadru Yakhni</p>
+      <p class="cook-dish"><span data-l="en">Nadru Yakhni</span><span data-l="hi" lang="hi">नदरू यख़नी</span></p>
       <p class="cook-pos" data-cook-pos aria-live="polite">Get ready</p>
     </div>
-    <span class="cook-timers" data-running-timers hidden></span>
+    <div class="cook-timers" data-running-timers hidden></div>
+    <p class="visually-hidden" data-timer-live aria-live="assertive" aria-atomic="true"></p>
   </header>
-  <div class="cook-progress" role="progressbar" aria-label="Recipe progress" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" data-progress><span data-progress-fill></span></div>
+  <div class="cook-progress" role="progressbar" aria-label="Recipe progress" data-aria-label-en="Recipe progress" data-aria-label-hi="व्यंजन की प्रगति" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" data-progress><span data-progress-fill></span></div>
 
   <main id="main" class="cook-stage">
     <section class="cook-screen" data-screen="0" aria-labelledby="s0-title">
-      <h1 id="s0-title" class="cook-heading">Get everything ready</h1>
-      <p class="cook-sub">For 4 servings. Tick things off as you lay them out.</p>
+      <h1 id="s0-title" class="cook-heading"><span data-l="en">Get everything ready</span><span data-l="hi" lang="hi">सब सामान तैयार करें</span></h1>
+      <p class="cook-sub"><span data-l="en">For </span><span data-l="hi" lang="hi">इतने लोगों के लिए: </span><span data-cook-servings>4</span><span data-l="en"> servings. Tick things off as you lay them out.</span><span data-l="hi" lang="hi">। जो चीज़ें रख लें, उन पर टिक करें।</span></p>
             <ul class="mise">
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">300 g</span> <span>Lotus stem (nadru / kamal kakdi)<span class="ing-note">, peeled, sliced diagonally</span></span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">1½ cups</span> <span>Curd (dahi)<span class="ing-note">, full-fat, whisked</span></span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">3 tbsp</span> <span>Ghee</span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">2 tsp</span> <span>Fennel powder (saunf)</span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">1 tsp</span> <span>Dry ginger powder (sonth)</span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">4</span> <span>Green cardamom</span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">1</span> <span>Black cardamom</span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">3</span> <span>Cloves</span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">1</span> <span>Bay leaf</span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">1 pinch</span> <span>Asafoetida (hing)</span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">1 tsp</span> <span>Dried mint</span></label></li>
-                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty">1 tsp</span> <span>Salt</span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>300 g</span> <span lang="en">Lotus stem (nadru / kamal kakdi)<span class="ing-note">, peeled, sliced diagonally</span></span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>1½ cups</span> <span lang="en">Curd (dahi)<span class="ing-note">, full-fat, whisked</span></span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>3 tbsp</span> <span lang="en">Ghee</span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>2 tsp</span> <span lang="en">Fennel powder (saunf)</span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>1 tsp</span> <span lang="en">Dry ginger powder (sonth)</span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>4</span> <span lang="en">Green cardamom</span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>1</span> <span lang="en">Black cardamom</span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>3</span> <span lang="en">Cloves</span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>1</span> <span lang="en">Bay leaf</span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>1 pinch</span> <span lang="en">Asafoetida (hing)<span class="ing-note">, use gluten-free hing</span></span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>1 tsp</span> <span lang="en">Dried mint</span></label></li>
+                  <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty>1 tsp</span> <span lang="en">Salt</span></label></li>
               </ul>
     </section>
 
           <section class="cook-screen" data-screen="1" aria-labelledby="s1-title">
-        <h2 id="s1-title" class="cook-step-num">Step 1 <span>of 5</span></h2>
-        <p class="cook-text">Boil the lotus stem slices in salted water until tender but still crunchy.</p>
+         <h2 id="s1-title" class="cook-step-num"><span data-l="en">Step</span><span data-l="hi" lang="hi">क़दम</span> 1 <span><span data-l="en">of</span><span data-l="hi" lang="hi">/</span> 5</span></h2>
+        <p class="cook-text" lang="en" data-step-text="0">Boil the lotus stem slices in salted water until tender but still crunchy.</p>
                   <div class="timer" data-timer="900" data-step="1">
-            <p class="timer-face"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.3M10 3h4M12 3v3.5"/></svg><span class="timer-read" data-timer-read>15:00</span></p>
+            <p class="timer-face"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-timer"/></svg><span class="timer-read" data-timer-read>15:00</span></p>
             <div class="timer-ctrl">
               <button type="button" class="btn btn-ink" data-timer-toggle>Start timer</button>
-              <button type="button" class="btn btn-quiet" data-timer-reset>Reset</button>
+              <button type="button" class="btn btn-quiet" data-timer-reset><span data-l="en">Reset</span><span data-l="hi" lang="hi">फिर से</span></button>
             </div>
-            <p class="timer-done" data-timer-done hidden role="status">Time's up. Check the pan.</p>
+            <p class="timer-done" data-timer-done hidden><span data-l="en">Time's up. Check the pan.</span><span data-l="hi" lang="hi">समय पूरा। बर्तन देखें।</span></p>
           </div>
               </section>
           <section class="cook-screen" data-screen="2" aria-labelledby="s2-title">
-        <h2 id="s2-title" class="cook-step-num">Step 2 <span>of 5</span></h2>
-        <p class="cook-text">Heat ghee, add whole spices and hing.</p>
+         <h2 id="s2-title" class="cook-step-num"><span data-l="en">Step</span><span data-l="hi" lang="hi">क़दम</span> 2 <span><span data-l="en">of</span><span data-l="hi" lang="hi">/</span> 5</span></h2>
+        <p class="cook-text" lang="en" data-step-text="1">Heat ghee, add whole spices and hing.</p>
                   <div class="timer" data-timer="60" data-step="2">
-            <p class="timer-face"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.3M10 3h4M12 3v3.5"/></svg><span class="timer-read" data-timer-read>1:00</span></p>
+            <p class="timer-face"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-timer"/></svg><span class="timer-read" data-timer-read>1:00</span></p>
             <div class="timer-ctrl">
               <button type="button" class="btn btn-ink" data-timer-toggle>Start timer</button>
-              <button type="button" class="btn btn-quiet" data-timer-reset>Reset</button>
+              <button type="button" class="btn btn-quiet" data-timer-reset><span data-l="en">Reset</span><span data-l="hi" lang="hi">फिर से</span></button>
             </div>
-            <p class="timer-done" data-timer-done hidden role="status">Time's up. Check the pan.</p>
+            <p class="timer-done" data-timer-done hidden><span data-l="en">Time's up. Check the pan.</span><span data-l="hi" lang="hi">समय पूरा। बर्तन देखें।</span></p>
           </div>
               </section>
           <section class="cook-screen" data-screen="3" aria-labelledby="s3-title">
-        <h2 id="s3-title" class="cook-step-num">Step 3 <span>of 5</span></h2>
-        <p class="cook-text">Lower the heat, add the curd and stir constantly in one direction until it comes to a boil without splitting.</p>
+         <h2 id="s3-title" class="cook-step-num"><span data-l="en">Step</span><span data-l="hi" lang="hi">क़दम</span> 3 <span><span data-l="en">of</span><span data-l="hi" lang="hi">/</span> 5</span></h2>
+        <p class="cook-text" lang="en" data-step-text="2">Lower the heat, add the curd and stir constantly in one direction until it comes to a boil without splitting.</p>
                   <div class="timer" data-timer="360" data-step="3">
-            <p class="timer-face"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.3M10 3h4M12 3v3.5"/></svg><span class="timer-read" data-timer-read>6:00</span></p>
+            <p class="timer-face"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-timer"/></svg><span class="timer-read" data-timer-read>6:00</span></p>
             <div class="timer-ctrl">
               <button type="button" class="btn btn-ink" data-timer-toggle>Start timer</button>
-              <button type="button" class="btn btn-quiet" data-timer-reset>Reset</button>
+              <button type="button" class="btn btn-quiet" data-timer-reset><span data-l="en">Reset</span><span data-l="hi" lang="hi">फिर से</span></button>
             </div>
-            <p class="timer-done" data-timer-done hidden role="status">Time's up. Check the pan.</p>
+            <p class="timer-done" data-timer-done hidden><span data-l="en">Time's up. Check the pan.</span><span data-l="hi" lang="hi">समय पूरा। बर्तन देखें।</span></p>
           </div>
               </section>
           <section class="cook-screen" data-screen="4" aria-labelledby="s4-title">
-        <h2 id="s4-title" class="cook-step-num">Step 4 <span>of 5</span></h2>
-        <p class="cook-text">Add fennel, dry ginger, salt and the lotus stem with ½ cup of its water. Simmer until creamy.</p>
+         <h2 id="s4-title" class="cook-step-num"><span data-l="en">Step</span><span data-l="hi" lang="hi">क़दम</span> 4 <span><span data-l="en">of</span><span data-l="hi" lang="hi">/</span> 5</span></h2>
+        <p class="cook-text" lang="en" data-step-text="3">Add fennel, dry ginger, salt and the lotus stem with ½ cup of its water. Simmer until creamy.</p>
                   <div class="timer" data-timer="600" data-step="4">
-            <p class="timer-face"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.3M10 3h4M12 3v3.5"/></svg><span class="timer-read" data-timer-read>10:00</span></p>
+            <p class="timer-face"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-timer"/></svg><span class="timer-read" data-timer-read>10:00</span></p>
             <div class="timer-ctrl">
               <button type="button" class="btn btn-ink" data-timer-toggle>Start timer</button>
-              <button type="button" class="btn btn-quiet" data-timer-reset>Reset</button>
+              <button type="button" class="btn btn-quiet" data-timer-reset><span data-l="en">Reset</span><span data-l="hi" lang="hi">फिर से</span></button>
             </div>
-            <p class="timer-done" data-timer-done hidden role="status">Time's up. Check the pan.</p>
+            <p class="timer-done" data-timer-done hidden><span data-l="en">Time's up. Check the pan.</span><span data-l="hi" lang="hi">समय पूरा। बर्तन देखें।</span></p>
           </div>
               </section>
           <section class="cook-screen" data-screen="5" aria-labelledby="s5-title">
-        <h2 id="s5-title" class="cook-step-num">Step 5 <span>of 5</span></h2>
-        <p class="cook-text">Finish with crushed dried mint.</p>
+         <h2 id="s5-title" class="cook-step-num"><span data-l="en">Step</span><span data-l="hi" lang="hi">क़दम</span> 5 <span><span data-l="en">of</span><span data-l="hi" lang="hi">/</span> 5</span></h2>
+        <p class="cook-text" lang="en" data-step-text="4">Finish with crushed dried mint.</p>
               </section>
     
     <section class="cook-screen cook-finish" data-screen="6" aria-labelledby="fin-title">
-      <div class="finish-art"><svg class="dish-art dish-art-hero" viewBox="0 0 320 240" role="img" aria-label="Illustration of Nadru Yakhni" preserveAspectRatio="xMidYMid slice"><rect width="320" height="240" class="art-bg"/><circle cx="10" cy="10" r="2.2" class="art-dot"/><circle cx="10" cy="230" r="2.2" class="art-dot"/><circle cx="30" cy="10" r="2.2" class="art-dot"/><circle cx="30" cy="230" r="2.2" class="art-dot"/><circle cx="50" cy="10" r="2.2" class="art-dot"/><circle cx="50" cy="230" r="2.2" class="art-dot"/><circle cx="70" cy="10" r="2.2" class="art-dot"/><circle cx="70" cy="230" r="2.2" class="art-dot"/><circle cx="90" cy="10" r="2.2" class="art-dot"/><circle cx="90" cy="230" r="2.2" class="art-dot"/><circle cx="110" cy="10" r="2.2" class="art-dot"/><circle cx="110" cy="230" r="2.2" class="art-dot"/><circle cx="130" cy="10" r="2.2" class="art-dot"/><circle cx="130" cy="230" r="2.2" class="art-dot"/><circle cx="150" cy="10" r="2.2" class="art-dot"/><circle cx="150" cy="230" r="2.2" class="art-dot"/><circle cx="170" cy="10" r="2.2" class="art-dot"/><circle cx="170" cy="230" r="2.2" class="art-dot"/><circle cx="190" cy="10" r="2.2" class="art-dot"/><circle cx="190" cy="230" r="2.2" class="art-dot"/><circle cx="210" cy="10" r="2.2" class="art-dot"/><circle cx="210" cy="230" r="2.2" class="art-dot"/><circle cx="230" cy="10" r="2.2" class="art-dot"/><circle cx="230" cy="230" r="2.2" class="art-dot"/><circle cx="250" cy="10" r="2.2" class="art-dot"/><circle cx="250" cy="230" r="2.2" class="art-dot"/><circle cx="270" cy="10" r="2.2" class="art-dot"/><circle cx="270" cy="230" r="2.2" class="art-dot"/><circle cx="290" cy="10" r="2.2" class="art-dot"/><circle cx="290" cy="230" r="2.2" class="art-dot"/><circle cx="310" cy="10" r="2.2" class="art-dot"/><circle cx="310" cy="230" r="2.2" class="art-dot"/><ellipse cx="160" cy="214" rx="128" ry="14" class="art-shadow"/><circle cx="160" cy="124" r="96" class="art-brass"/><circle cx="160" cy="124" r="84" class="art-brass-inner"/><circle cx="250" cy="124" r="1.6" class="art-engrave"/><circle cx="246.9" cy="147.3" r="1.6" class="art-engrave"/><circle cx="237.9" cy="169" r="1.6" class="art-engrave"/><circle cx="223.6" cy="187.6" r="1.6" class="art-engrave"/><circle cx="205" cy="201.9" r="1.6" class="art-engrave"/><circle cx="183.3" cy="210.9" r="1.6" class="art-engrave"/><circle cx="160" cy="214" r="1.6" class="art-engrave"/><circle cx="136.7" cy="210.9" r="1.6" class="art-engrave"/><circle cx="115" cy="201.9" r="1.6" class="art-engrave"/><circle cx="96.4" cy="187.6" r="1.6" class="art-engrave"/><circle cx="82.1" cy="169" r="1.6" class="art-engrave"/><circle cx="73.1" cy="147.3" r="1.6" class="art-engrave"/><circle cx="70" cy="124" r="1.6" class="art-engrave"/><circle cx="73.1" cy="100.7" r="1.6" class="art-engrave"/><circle cx="82.1" cy="79" r="1.6" class="art-engrave"/><circle cx="96.4" cy="60.4" r="1.6" class="art-engrave"/><circle cx="115" cy="46.1" r="1.6" class="art-engrave"/><circle cx="136.7" cy="37.1" r="1.6" class="art-engrave"/><circle cx="160" cy="34" r="1.6" class="art-engrave"/><circle cx="183.3" cy="37.1" r="1.6" class="art-engrave"/><circle cx="205" cy="46.1" r="1.6" class="art-engrave"/><circle cx="223.6" cy="60.4" r="1.6" class="art-engrave"/><circle cx="237.9" cy="79" r="1.6" class="art-engrave"/><circle cx="246.9" cy="100.7" r="1.6" class="art-engrave"/><circle cx="160" cy="124" r="50" class="art-katori"/><circle cx="160" cy="124" r="37" fill="#E8E0C8"/><path d="M130 112c10-10 30-14 46-6" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><ellipse cx="142" cy="133" rx="4.5" ry="2.4" transform="rotate(102 142 133)" class="art-leaf"/><ellipse cx="140.7" cy="138.8" rx="4.5" ry="2.4" transform="rotate(61 140.7 138.8)" class="art-leaf"/><ellipse cx="152.7" cy="138.3" rx="4.5" ry="2.4" transform="rotate(10 152.7 138.3)" class="art-leaf"/><ellipse cx="154.6" cy="112.8" rx="4.5" ry="2.4" transform="rotate(23 154.6 112.8)" class="art-leaf"/><ellipse cx="163.1" cy="139.7" rx="4.5" ry="2.4" transform="rotate(176 163.1 139.7)" class="art-leaf"/><circle cx="118.3" cy="78.1" r="17" class="art-katori"/><circle cx="118.3" cy="78.1" r="12.6" class="art-raita"/><circle cx="208.8" cy="82.5" r="14" class="art-katori"/><circle cx="208.8" cy="82.5" r="10.4" fill="#B3261E"/><path d="M92 168a34 34 0 0 1 54 8l-50 4Z" class="art-roti"/><ellipse cx="214" cy="172" rx="24" ry="13" class="art-rice"/></svg></div>
-      <h2 id="fin-title" class="cook-heading">Finished! Your Nadru Yakhni is ready.</h2>
-              <div class="serve"><h3>Plating &amp; serving</h3><p>Serve with plain rice. Garnish with a pinch of dried mint.</p></div>
+      <div class="finish-art"><svg class="dish-art dish-art-hero" viewBox="0 0 320 240" role="img" aria-label="Illustration of Nadru Yakhni" preserveAspectRatio="xMidYMid slice"><use href="#art-frame" width="320" height="240"/><use href="#art-thali" width="320" height="240"/><circle cx="160" cy="124" r="50" class="art-katori"/><circle cx="160" cy="124" r="37" fill="#E8E0C8"/><path d="M130 112c10-10 30-14 46-6" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/><ellipse cx="142" cy="133" rx="4.5" ry="2.4" transform="rotate(102 142 133)" class="art-leaf"/><ellipse cx="140.7" cy="138.8" rx="4.5" ry="2.4" transform="rotate(61 140.7 138.8)" class="art-leaf"/><ellipse cx="152.7" cy="138.3" rx="4.5" ry="2.4" transform="rotate(10 152.7 138.3)" class="art-leaf"/><ellipse cx="154.6" cy="112.8" rx="4.5" ry="2.4" transform="rotate(23 154.6 112.8)" class="art-leaf"/><ellipse cx="163.1" cy="139.7" rx="4.5" ry="2.4" transform="rotate(176 163.1 139.7)" class="art-leaf"/><circle cx="118.3" cy="78.1" r="17" class="art-katori"/><circle cx="118.3" cy="78.1" r="12.6" class="art-raita"/><circle cx="208.8" cy="82.5" r="14" class="art-katori"/><circle cx="208.8" cy="82.5" r="10.4" fill="#B3261E"/><path d="M92 168a34 34 0 0 1 54 8l-50 4Z" class="art-roti"/><ellipse cx="214" cy="172" rx="24" ry="13" class="art-rice"/></svg></div>
+      <h2 id="fin-title" class="cook-heading"><span data-l="en">Finished! Your Nadru Yakhni is ready.</span><span data-l="hi" lang="hi">तैयार! आपका नदरू यख़नी बन गया।</span></h2>
+              <div class="serve"><h3><span data-l="en">Plating &amp; serving</span><span data-l="hi" lang="hi">परोसने का तरीका</span></h3><p lang="en">Serve with plain rice. Garnish with a pinch of dried mint.</p></div>
             <div class="finish-actions">
-        <button type="button" class="btn btn-outline-ink" data-save="75" aria-pressed="false"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10Z"/></svg><span data-save-label>Save</span></button>
-        <a class="btn btn-ink" href="/rasoi-/recipe/nadru-yakhni/">Back to recipe</a>
-        <a class="btn btn-quiet" href="/rasoi-/">Find the next dish</a>
+        <button type="button" class="btn btn-outline-ink" data-save="75" data-warm="/rasoi-/recipe/nadru-yakhni/ /rasoi-/cook/nadru-yakhni/?servings=4" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg><span data-save-label>Save</span></button>
+        <a class="btn btn-ink" href="/rasoi-/recipe/nadru-yakhni/"><span data-l="en">Back to recipe</span><span data-l="hi" lang="hi">व्यंजन पर लौटें</span></a>
+        <a class="btn btn-quiet" href="/rasoi-/"><span data-l="en">Find the next dish</span><span data-l="hi" lang="hi">अगला व्यंजन खोजें</span></a>
       </div>
     </section>
   </main>
 
-  <nav class="cook-nav" aria-label="Steps">
-    <button type="button" class="btn btn-outline-ink cook-prev" data-cook-prev disabled><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>Back</button>
-    <button type="button" class="btn btn-chilli cook-next" data-cook-next>Start<svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg></button>
+  <nav class="cook-nav" aria-label="Steps" data-aria-label-en="Steps" data-aria-label-hi="क़दम">
+    <button type="button" class="btn btn-outline-ink cook-prev" data-cook-prev disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-left"/></svg><span data-l="en">Back</span><span data-l="hi" lang="hi">पीछे</span></button>
+    <button type="button" class="btn btn-chilli cook-next" data-cook-next><span data-next-label>Start cooking</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-right"/></svg></button>
   </nav>
 </div>
-<div class="toast-zone" aria-live="polite" aria-atomic="true" data-toast></div>
-<script src="/rasoi-/assets/js/core.js?v=3845883a"></script>
-<script src="/rasoi-/assets/js/app.js?v=23d8c51f"></script>
-<script src="/rasoi-/assets/js/static.js?v=f5a3788e"></script><script src="/rasoi-/assets/js/cook.js?v=c597d927"></script>
+<svg class="art-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs><symbol id="art-frame" viewBox="0 0 320 240"><rect width="320" height="240" class="art-bg"/><circle cx="10" cy="10" r="2.2" class="art-dot"/><circle cx="10" cy="230" r="2.2" class="art-dot"/><circle cx="30" cy="10" r="2.2" class="art-dot"/><circle cx="30" cy="230" r="2.2" class="art-dot"/><circle cx="50" cy="10" r="2.2" class="art-dot"/><circle cx="50" cy="230" r="2.2" class="art-dot"/><circle cx="70" cy="10" r="2.2" class="art-dot"/><circle cx="70" cy="230" r="2.2" class="art-dot"/><circle cx="90" cy="10" r="2.2" class="art-dot"/><circle cx="90" cy="230" r="2.2" class="art-dot"/><circle cx="110" cy="10" r="2.2" class="art-dot"/><circle cx="110" cy="230" r="2.2" class="art-dot"/><circle cx="130" cy="10" r="2.2" class="art-dot"/><circle cx="130" cy="230" r="2.2" class="art-dot"/><circle cx="150" cy="10" r="2.2" class="art-dot"/><circle cx="150" cy="230" r="2.2" class="art-dot"/><circle cx="170" cy="10" r="2.2" class="art-dot"/><circle cx="170" cy="230" r="2.2" class="art-dot"/><circle cx="190" cy="10" r="2.2" class="art-dot"/><circle cx="190" cy="230" r="2.2" class="art-dot"/><circle cx="210" cy="10" r="2.2" class="art-dot"/><circle cx="210" cy="230" r="2.2" class="art-dot"/><circle cx="230" cy="10" r="2.2" class="art-dot"/><circle cx="230" cy="230" r="2.2" class="art-dot"/><circle cx="250" cy="10" r="2.2" class="art-dot"/><circle cx="250" cy="230" r="2.2" class="art-dot"/><circle cx="270" cy="10" r="2.2" class="art-dot"/><circle cx="270" cy="230" r="2.2" class="art-dot"/><circle cx="290" cy="10" r="2.2" class="art-dot"/><circle cx="290" cy="230" r="2.2" class="art-dot"/><circle cx="310" cy="10" r="2.2" class="art-dot"/><circle cx="310" cy="230" r="2.2" class="art-dot"/></symbol><symbol id="art-thali" viewBox="0 0 320 240"><ellipse cx="160" cy="214" rx="128" ry="14" class="art-shadow"/><circle cx="160" cy="124" r="96" class="art-brass"/><circle cx="160" cy="124" r="84" class="art-brass-inner"/><circle cx="250" cy="124" r="1.6" class="art-engrave"/><circle cx="246.9" cy="147.3" r="1.6" class="art-engrave"/><circle cx="237.9" cy="169" r="1.6" class="art-engrave"/><circle cx="223.6" cy="187.6" r="1.6" class="art-engrave"/><circle cx="205" cy="201.9" r="1.6" class="art-engrave"/><circle cx="183.3" cy="210.9" r="1.6" class="art-engrave"/><circle cx="160" cy="214" r="1.6" class="art-engrave"/><circle cx="136.7" cy="210.9" r="1.6" class="art-engrave"/><circle cx="115" cy="201.9" r="1.6" class="art-engrave"/><circle cx="96.4" cy="187.6" r="1.6" class="art-engrave"/><circle cx="82.1" cy="169" r="1.6" class="art-engrave"/><circle cx="73.1" cy="147.3" r="1.6" class="art-engrave"/><circle cx="70" cy="124" r="1.6" class="art-engrave"/><circle cx="73.1" cy="100.7" r="1.6" class="art-engrave"/><circle cx="82.1" cy="79" r="1.6" class="art-engrave"/><circle cx="96.4" cy="60.4" r="1.6" class="art-engrave"/><circle cx="115" cy="46.1" r="1.6" class="art-engrave"/><circle cx="136.7" cy="37.1" r="1.6" class="art-engrave"/><circle cx="160" cy="34" r="1.6" class="art-engrave"/><circle cx="183.3" cy="37.1" r="1.6" class="art-engrave"/><circle cx="205" cy="46.1" r="1.6" class="art-engrave"/><circle cx="223.6" cy="60.4" r="1.6" class="art-engrave"/><circle cx="237.9" cy="79" r="1.6" class="art-engrave"/><circle cx="246.9" cy="100.7" r="1.6" class="art-engrave"/></symbol></defs></svg><svg class="art-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.3M10 3h4M12 3v3.5"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10Z"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol></defs></svg><div class="toast-zone" aria-live="polite" aria-atomic="true" data-toast></div>
+<script type="application/json" id="i18n-data">{"toast.added":["Added {1} ingredients for {2} servings","{2} सर्विंग के लिए {1} चीज़ें जोड़ीं"],"toast.removed":["{1} removed from your list","{1} सूची से हटाया"],"toast.onlist":["{1} added to your list","{1} सूची में जोड़ा"],"toast.gone":["{1} removed","{1} हटाया"],"toast.cleared":["List cleared","सूची साफ़"],"toast.saved":["Saved to your recipes","आपके व्यंजनों में सहेजा"],"toast.unsaved":["Removed from saved","सहेजे से हटाया"],"toast.planned":["{1} → {2}, {3}","{1} → {2}, {3}"],"save.on":["Saved","सहेजा"],"save.off":["Save","सहेजें"],"c.leave":["Leave cook mode","कुकिंग मोड से बाहर"],"c.ready":["Get ready","तैयारी"],"c.readyh":["Get everything ready","सब सामान तैयार करें"],"c.step":["Step {1} of {2}","क़दम {1} \/ {2}"],"c.stepn":["Step","क़दम"],"c.of":["of","\/"],"c.finished":["Finished","तैयार"],"c.start":["Start cooking","पकाना शुरू करें"],"c.next":["Next step","अगला क़दम"],"c.finish":["Finish","पूरा करें"],"c.back":["Back","पीछे"],"c.steps":["Steps","क़दम"],"c.progress":["Recipe progress","व्यंजन की प्रगति"],"c.tstart":["Start timer","टाइमर शुरू करें"],"c.tpause":["Pause","रोकें"],"c.tresume":["Resume","जारी रखें"],"c.treset":["Reset","फिर से"],"c.tdone":["Time\u0027s up. Check the pan.","समय पूरा। बर्तन देखें।"],"c.tstarted":["Step {1} timer started: {2}","क़दम {1} का टाइमर शुरू: {2}"],"c.tpaused":["Step {1} timer paused at {2}","क़दम {1} का टाइमर {2} पर रुका"],"c.tfinished":["Step {1} timer is done","क़दम {1} का टाइमर पूरा"],"c.taway":["Step {1} timer finished while you were away","क़दम {1} का टाइमर आपके दूर रहते पूरा हुआ"],"c.pill":["Step {1} · {2}","क़दम {1} · {2}"],"c.goto":["Go to step {1} (timer {2})","क़दम {1} पर जाएँ (टाइमर {2})"],"c.notify":["Rasoi timer","रसोई टाइमर"],"c.done":["Finished! Your {1} is ready.","तैयार! आपका {1} बन गया।"],"c.plating":["Plating \u0026 serving","परोसने का तरीका"],"c.backrecipe":["Back to recipe","व्यंजन पर लौटें"],"c.nextdish":["Find the next dish","अगला व्यंजन खोजें"]}</script><script src="/rasoi-/assets/js/core.js?v=9bd9f2fb" defer></script>
+<script src="/rasoi-/assets/js/app.js?v=9e6610c0" defer></script>
+<script src="/rasoi-/assets/js/static.js?v=d4f4de83" defer></script><script src="/rasoi-/assets/js/cook.js?v=5205602f" defer></script>
 </body>
 </html>

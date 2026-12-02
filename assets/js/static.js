@@ -1,13 +1,12 @@
 /* Static edition only (GitHub Pages, built by tools/build_static.php): there is no PHP at runtime, so
    - the catalogue's search, region/diet/festival chips and filters run here, over the pre-rendered cards,
      with the same rules as find_recipes() in includes/repo.php and the same ?q=&region=… URLs;
-   - cook mode rescales its "Get ready" checklist from ?servings= (the PHP version does this on the server). */
+   (cook mode rescales itself from ?servings= in assets/js/cook.js, in both editions). */
 (function () {
   'use strict';
   var R = window.Rasoi;
   if (!R) return;
   function ready(fn) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn); else fn(); }
-  function fold(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
   function bi(el, en, hi) {
     el.textContent = '';
     var a = document.createElement('span'); a.setAttribute('data-l', 'en'); a.textContent = en;
@@ -25,7 +24,7 @@
     var savedOnly = grid.hasAttribute('data-saved-only');
     var form = document.querySelector('form.finder');
     var byId = {}, cuisines = {};
-    data.recipes.forEach(function (r) { r.folded = fold(r.text); byId[r.id] = r; if (r.cuisine) cuisines[r.cuisine] = true; });
+    data.recipes.forEach(function (r) { byId[r.id] = r; if (r.cuisine) cuisines[r.cuisine] = true; });
     var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-recipe-id]'));
     var KEYS = ['q', 'region', 'diet', 'category', 'time', 'tag', 'spice', 'cuisine'];
 
@@ -46,7 +45,7 @@
     }
     function has(f) { return KEYS.some(function (k) { return f[k] !== ''; }); }
     function match(r, f) {
-      if (f.q !== '' && r.folded.indexOf(fold(f.q)) < 0) return false;
+      if (f.q !== '' && !R.searchMatch(f.q, r.text, data.syn)) return false;
       if (f.region && r.region !== f.region) return false;
       if (f.diet && r.diet !== f.diet) return false;
       if (f.category && r.category !== f.category) return false;
@@ -140,20 +139,4 @@
     apply(cur);
   });
 
-  // ------------------------------------------------------------------ cook mode: ?servings=
-  var cook = document.querySelector('[data-cook]'), recipeEl = cook && document.getElementById('recipe-data');
-  if (recipeEl) {
-    var recipe;
-    try { recipe = JSON.parse(recipeEl.textContent); } catch (e) { recipe = null; }
-    var s = parseInt(new URLSearchParams(location.search).get('servings'), 10);
-    if (recipe && s >= 1 && s <= 50 && s !== recipe.servings) {
-      var rows = cook.querySelectorAll('.mise li');
-      recipe.ingredients.forEach(function (ing, i) {
-        var q = rows[i] && rows[i].querySelector('.ing-qty');
-        if (q) q.textContent = R.qtyText(R.scaleQty(ing.qty, recipe.servings, s), ing.unit);
-      });
-      var sub = cook.querySelector('.cook-sub');
-      if (sub) sub.textContent = sub.textContent.replace(/^For \d+ servings?/, 'For ' + s + ' ' + (s === 1 ? 'serving' : 'servings'));
-    }
-  }
 })();

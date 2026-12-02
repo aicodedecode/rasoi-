@@ -16,6 +16,14 @@
     setTimeout(function () { el.remove(); }, 2900);
   };
 
+  /** Ask the service worker to keep pages for offline use (cook mode of an opened recipe, saved recipes). */
+  R.warm = function (urls) {
+    if (!('serviceWorker' in navigator) || !urls || !urls.length) return;
+    navigator.serviceWorker.ready.then(function (reg) {
+      if (reg.active) reg.active.postMessage({ type: 'warm', urls: urls });
+    }).catch(function () {});
+  };
+
   R.refreshCount = function () {
     var n = R.mergeList(R.List.items()).length;
     document.querySelectorAll('[data-list-count]').forEach(function (el) {
@@ -30,7 +38,7 @@
       var on = R.Saved.has(btn.getAttribute('data-save'));
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       var label = btn.querySelector('[data-save-label]');
-      if (label) label.textContent = on ? 'Saved' : 'Save';
+      if (label) { label.textContent = R.t(on ? 'save.on' : 'save.off'); if (R.lang() === 'hi') label.lang = 'hi'; else label.removeAttribute('lang'); }
     });
   };
 
@@ -40,18 +48,29 @@
     ev.preventDefault();
     var on = R.Saved.toggle(btn.getAttribute('data-save'));
     R.paintSaved();
-    R.toast(on ? 'Saved to your recipes' : 'Removed from saved');
+    if (on && btn.getAttribute('data-warm')) R.warm(btn.getAttribute('data-warm').split(' '));   // saved = readable offline (U12)
+    R.toast(R.t(on ? 'toast.saved' : 'toast.unsaved'));
     document.dispatchEvent(new CustomEvent('rasoi:saved'));
   });
 
   // Keep tabs in sync.
   window.addEventListener('storage', function () { R.refreshCount(); R.paintSaved(); });
+  document.addEventListener('rasoi:lang', function () { R.paintSaved(); });
 
   // Page dictionary (only on pages that render JS text): R.t('key') in the current language.
   var dict = {};
   try { var d = document.getElementById('i18n-data'); if (d) dict = JSON.parse(d.textContent); } catch (e) { dict = {}; }
   R.lang = function () { return document.documentElement.getAttribute('data-lang') === 'hi' ? 'hi' : 'en'; };
   R.t = function (key) { var p = dict[key]; return p ? p[R.lang() === 'hi' ? 1 : 0] : key; };
+  /** R.fmt('{1} of {2}', a, b) */
+  R.fmt = function (str) { var a = arguments; return String(str).replace(/\{(\d)\}/g, function (m, n) { return a[+n] === undefined ? '' : String(a[+n]); }); };
+  /** An element whose text is in the page language; Hindi gets lang="hi" so it renders in the Devanagari face (B11). */
+  R.el = function (tag, cls, text) {
+    var el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) { el.textContent = text; if (R.lang() === 'hi' && /[\u0900-\u097F]/.test(text)) el.lang = 'hi'; }
+    return el;
+  };
   R.base = document.body.getAttribute('data-base') || '';
 
   // Print buttons (recipe card, list)

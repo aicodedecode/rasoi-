@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Shopping list · Rasoi</title>
 <meta name="description" content="Real Indian recipes from every region, with a servings scaler, one-tap grocery links, a pantry matcher, a weekly planner and a step-by-step cook mode.">
@@ -13,8 +13,10 @@
 <link rel="apple-touch-icon" href="/rasoi-/assets/img/icon-192.png">
 <link rel="manifest" href="/rasoi-/manifest.webmanifest">
 <link rel="preload" href="/rasoi-/assets/fonts/eczar-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=26bdcbca">
+<link rel="preload" href="/rasoi-/assets/fonts/hind-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/rasoi-/assets/fonts/hind-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/rasoi-/assets/fonts/hind-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=93d05883">
 <script src="/rasoi-/assets/js/lang.js?v=8444b461"></script>
 </head>
 <body class="app" data-base="/rasoi-" data-sw="/rasoi-/sw.js">
@@ -26,13 +28,13 @@
       <span class="brand-word">Rasoi</span>
           </a>
         <nav class="main-nav" aria-label="Main">
-      <a href="/rasoi-/" ><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"/><path d="M2 10h2M20 10h2M9 6.5c0-1 1-1.5 1-2.5M14 6.5c0-1 1-1.5 1-2.5"/></svg><span><span data-l="en">Recipes</span><span data-l="hi" lang="hi">व्यंजन</span></span></a>
-      <a href="/rasoi-/pantry/" ><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3.5h8M8.5 3.5v2.5L6.5 8.5v9.5a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V8.5L15.5 6V3.5"/><path d="M6.5 12h11"/></svg><span><span data-l="en">Pantry</span><span data-l="hi" lang="hi">भंडार</span></span></a>
-      <a href="/rasoi-/planner/" ><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2M8 17h2"/></svg><span><span data-l="en">Planner</span><span data-l="hi" lang="hi">योजना</span></span></a>
-      <a href="/rasoi-/saved/" ><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10Z"/></svg><span><span data-l="en">Saved</span><span data-l="hi" lang="hi">सहेजे</span></span></a>
-      <a href="/rasoi-/list/" aria-current="page"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10h16l-1.6 8.3a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z"/><path d="m8.5 10 3-5.5M15.5 10l-3-5.5M9.5 14v2.5M14.5 14v2.5"/></svg><span><span data-l="en">List</span><span data-l="hi" lang="hi">सूची</span></span><span class="nav-count" data-list-count hidden></span></a>
+      <a href="/rasoi-/" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pot"/></svg><span><span data-l="en">Recipes</span><span data-l="hi" lang="hi">व्यंजन</span></span></a>
+      <a href="/rasoi-/pantry/" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-jar"/></svg><span><span data-l="en">Pantry</span><span data-l="hi" lang="hi">भंडार</span></span></a>
+      <a href="/rasoi-/planner/" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-calendar"/></svg><span><span data-l="en">Planner</span><span data-l="hi" lang="hi">योजना</span></span></a>
+      <a href="/rasoi-/saved/" ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-heart"/></svg><span><span data-l="en">Saved</span><span data-l="hi" lang="hi">सहेजे</span></span></a>
+      <a href="/rasoi-/list/" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-basket"/></svg><span><span data-l="en">List</span><span data-l="hi" lang="hi">सूची</span></span><span class="nav-count" data-list-count hidden></span></a>
     </nav>
-    <button type="button" class="lang-btn" data-lang-toggle aria-label="Switch to Hindi" data-aria-label-en="Switch to Hindi" data-aria-label-hi="अंग्रेज़ी में देखें"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.5 3-2.5 6-6 8"/><path d="m13 20 3.5-8.5L20 20M14.2 17h4.6"/></svg><span><span data-l="en">हिंदी</span><span data-l="hi" lang="hi">English</span></span></button>
+        <button type="button" class="lang-btn" data-lang-toggle title="Switch to Hindi" data-title-en="Switch to Hindi" data-title-hi="अंग्रेज़ी में देखें"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-language"/></svg><span><span data-l="en" lang="hi">हिंदी</span><span data-l="hi" lang="en">English</span></span></button>
       </div>
 </header>
 <main id="main" class="wrap list-page">
@@ -42,8 +44,8 @@
       <p class="lede"><span data-l="en">Everything you ticked, with matching items merged. Tap a store to search it there.</span><span data-l="hi" lang="hi">जो भी आपने चुना, एक जैसी चीज़ें मिलाकर। दुकान पर टैप करके वहाँ खोजें।</span></p>
     </div>
     <div class="list-tools" data-list-tools hidden>
-      <a class="btn btn-whatsapp" data-share href="https://wa.me/" target="_blank" rel="noopener noreferrer"><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4.5 19.5 5.6 16A7.5 7.5 0 1 1 8.4 18.6Z"/><path d="M9.3 9.2c.2 2.3 2.7 4.7 5 5l1-1.2-1.6-1-.8.7a4.3 4.3 0 0 1-2-2l.7-.8-1-1.6Z"/></svg><span data-l="en">Share on WhatsApp</span><span data-l="hi" lang="hi">व्हाट्सऐप पर भेजें</span></a>
-      <button type="button" class="btn btn-outline-ink" data-print><svg class="icon " viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7.5" rx="1.5"/><path d="M7 14h10v6H7Z"/></svg><span data-l="en">Print</span><span data-l="hi" lang="hi">प्रिंट</span></button>
+      <a class="btn btn-whatsapp" data-share href="https://wa.me/" target="_blank" rel="noopener noreferrer"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-whatsapp"/></svg><span data-l="en">Share on WhatsApp</span><span data-l="hi" lang="hi">व्हाट्सऐप पर भेजें</span></a>
+      <button type="button" class="btn btn-outline-ink" data-print><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-print"/></svg><span data-l="en">Print</span><span data-l="hi" lang="hi">प्रिंट</span></button>
     </div>
   </section>
 
@@ -53,9 +55,9 @@
 
   <template id="tpl-empty">
     <div class="empty">
-      <svg class="icon empty-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 10h16l-1.6 8.3a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z"/><path d="m8.5 10 3-5.5M15.5 10l-3-5.5M9.5 14v2.5M14.5 14v2.5"/></svg>      <h2>Your list is empty</h2>
-      <p>Open a recipe and tick the ingredients you need, or add the whole recipe at once.</p>
-      <a class="btn btn-ink" href="/rasoi-/">Browse recipes</a> <a class="btn btn-quiet" href="/rasoi-/planner/">Plan the week</a>
+      <svg class="icon empty-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-basket"/></svg>      <h2><span data-l="en">Your list is empty</span><span data-l="hi" lang="hi">आपकी सूची ख़ाली है</span></h2>
+      <p><span data-l="en">Open a recipe and tap “List” on what you need, or add the rest of a recipe at once.</span><span data-l="hi" lang="hi">कोई व्यंजन खोलें और जो चाहिए उस पर “सूची” दबाएँ, या बाक़ी सब एक साथ जोड़ें।</span></p>
+      <a class="btn btn-ink" href="/rasoi-/"><span data-l="en">Browse recipes</span><span data-l="hi" lang="hi">व्यंजन देखें</span></a> <a class="btn btn-quiet" href="/rasoi-/planner/"><span data-l="en">Plan the week</span><span data-l="hi" lang="hi">हफ़्ते की योजना</span></a>
     </div>
   </template>
 </main>
@@ -65,9 +67,9 @@
         <p class="static-note"><span data-l="en">Static edition; full version with reviews &amp; admin runs on PHP hosting.</span><span data-l="hi" lang="hi">स्टैटिक संस्करण; समीक्षाओं और एडमिन वाला पूरा संस्करण PHP होस्टिंग पर चलता है।</span></p>
       </div>
 </footer>
-<div class="toast-zone" aria-live="polite" aria-atomic="true" data-toast></div>
-<script src="/rasoi-/assets/js/core.js?v=3845883a"></script>
-<script src="/rasoi-/assets/js/app.js?v=23d8c51f"></script>
-<script src="/rasoi-/assets/js/static.js?v=f5a3788e"></script><script src="/rasoi-/assets/js/list.js?v=7909dd55"></script>
+<svg class="art-sprite" width="0" height="0" aria-hidden="true" focusable="false"><defs><symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"/><path d="M2 10h2M20 10h2M9 6.5c0-1 1-1.5 1-2.5M14 6.5c0-1 1-1.5 1-2.5"/></symbol><symbol id="i-jar" viewBox="0 0 24 24"><path d="M8 3.5h8M8.5 3.5v2.5L6.5 8.5v9.5a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V8.5L15.5 6V3.5"/><path d="M6.5 12h11"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2M8 17h2"/></symbol><symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7a4.2 4.2 0 0 1 7.5 2.5c0 5.6-7.5 10-7.5 10Z"/></symbol><symbol id="i-basket" viewBox="0 0 24 24"><path d="M4 10h16l-1.6 8.3a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z"/><path d="m8.5 10 3-5.5M15.5 10l-3-5.5M9.5 14v2.5M14.5 14v2.5"/></symbol><symbol id="i-language" viewBox="0 0 24 24"><path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.5 3-2.5 6-6 8"/><path d="m13 20 3.5-8.5L20 20M14.2 17h4.6"/></symbol><symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4.5 19.5 5.6 16A7.5 7.5 0 1 1 8.4 18.6Z"/><path d="M9.3 9.2c.2 2.3 2.7 4.7 5 5l1-1.2-1.6-1-.8.7a4.3 4.3 0 0 1-2-2l.7-.8-1-1.6Z"/></symbol><symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7.5" rx="1.5"/><path d="M7 14h10v6H7Z"/></symbol></defs></svg><div class="toast-zone" aria-live="polite" aria-atomic="true" data-toast></div>
+<script type="application/json" id="i18n-data">{"r.buy":["Buy","ख़रीदें"],"l.title":["Shopping list","ख़रीदारी सूची"],"l.lede":["Everything you ticked, with matching items merged. Tap a store to search it there.","जो भी आपने चुना, एक जैसी चीज़ें मिलाकर। दुकान पर टैप करके वहाँ खोजें।"],"l.share":["Share on WhatsApp","व्हाट्सऐप पर भेजें"],"l.print":["Print","प्रिंट"],"l.summary":["{1} items · {2} in the basket","{1} चीज़ें · {2} टोकरी में"],"l.for":["for {1}","{1} के लिए"],"l.asneeded":["as needed","ज़रूरत भर"],"l.recipes":["Recipes on this list","इस सूची के व्यंजन"],"l.serves":["serves {1}","{1} लोगों के लिए"],"l.meals":["{1} meals","{1} बार"],"l.clear":["Clear the whole list","पूरी सूची साफ़ करें"],"l.confirm":["Clear every item from your shopping list?","ख़रीदारी सूची की सारी चीज़ें हटा दें?"],"l.got":["In the basket","टोकरी में"],"l.empty":["Your list is empty","आपकी सूची ख़ाली है"],"l.emptytext":["Open a recipe and tap “List” on what you need, or add the rest of a recipe at once.","कोई व्यंजन खोलें और जो चाहिए उस पर “सूची” दबाएँ, या बाक़ी सब एक साथ जोड़ें।"],"l.browse":["Browse recipes","व्यंजन देखें"],"l.plan":["Plan the week","हफ़्ते की योजना"],"buy.aria":["Buy {1} online","{1} ऑनलाइन ख़रीदें"],"x.remove":["Remove {1}","{1} हटाएँ"],"x.removelist":["Remove {1} from list","{1} सूची से हटाएँ"],"toast.added":["Added {1} ingredients for {2} servings","{2} सर्विंग के लिए {1} चीज़ें जोड़ीं"],"toast.removed":["{1} removed from your list","{1} सूची से हटाया"],"toast.onlist":["{1} added to your list","{1} सूची में जोड़ा"],"toast.gone":["{1} removed","{1} हटाया"],"toast.cleared":["List cleared","सूची साफ़"],"toast.saved":["Saved to your recipes","आपके व्यंजनों में सहेजा"],"toast.unsaved":["Removed from saved","सहेजे से हटाया"],"toast.planned":["{1} → {2}, {3}","{1} → {2}, {3}"],"save.on":["Saved","सहेजा"],"save.off":["Save","सहेजें"]}</script><script src="/rasoi-/assets/js/core.js?v=9bd9f2fb" defer></script>
+<script src="/rasoi-/assets/js/app.js?v=9e6610c0" defer></script>
+<script src="/rasoi-/assets/js/static.js?v=d4f4de83" defer></script><script src="/rasoi-/assets/js/list.js?v=b5f9cbe5" defer></script>
 </body>
 </html>

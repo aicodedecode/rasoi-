@@ -11,6 +11,7 @@
   function formatQty(q) {
     if (q === null || q === undefined || isNaN(q)) return '';
     q = Number(q);
+    if (q === 0) return '0';
     if (q >= 20) return String(Math.round(q));
     var whole = Math.floor(q), frac = q - whole, best = '0', bestDist = 2;
     FRACTIONS.forEach(function (f) {
@@ -22,20 +23,65 @@
     return (whole > 0 ? String(whole) : '') + best;
   }
 
+  // Snap to what a cook measures: whole numbers, or a whole plus ¼ ⅓ ½ ⅔ ¾ (never a ¼ that should be ⅓).
+  var SNAPS = [0, 0.25, 1 / 3, 0.5, 2 / 3, 0.75, 1];
+  function snap(v) {
+    if (v >= 100) return Math.round(v / 5) * 5;
+    if (v >= 10) return Math.round(v);
+    var whole = Math.floor(v), frac = v - whole, best = 0, d = 2;
+    SNAPS.forEach(function (f) { var x = Math.abs(frac - f); if (x < d - 1e-9) { d = x; best = f; } });
+    return whole + best;
+  }
+
   // PHP round() rounds half away from zero; Math.round rounds half up. Same for positive numbers.
   function scaleQty(q, from, to) {
     if (q === null || q === undefined) return null;
-    if (!(from > 0) || !(to > 0)) return q;
+    if (!(from > 0) || !(to > 0) || from === to) return q;
+    return Math.max(snap(q * to / from), 0.25);
+  }
+
+  // Things you count, not measure: never "¼ cardamom" or "1¼ pinches".
+  var WHOLE_UNITS = /^(pinch|pinches|sprigs?|cloves?|pcs|pieces?|sticks?|slices?)$/;
+  var WHOLE_NAMES = /cardamom|elaichi|\bcloves?\b|laung|bay lea|tej patta|star anise|dried red chill|whole red chill|peppercorn|\beggs?\b|tea bag|green chill|kokum|cinnamon stick|bread slice|\bpav\b/i;
+  function isWhole(unit, name) { return WHOLE_UNITS.test(unit || '') || (!unit && WHOLE_NAMES.test(name || '')); }
+
+  /** Scale one ingredient: {qty, unit}. Small spoon amounts step down (cup → tbsp → tsp → pinch) instead of sticking at ¼. */
+  function scaleIngredient(q, unit, name, from, to) {
+    unit = unit || '';
+    if (q === null || q === undefined) return { qty: null, unit: unit };
+    if (!(from > 0) || !(to > 0) || from === to) return { qty: q, unit: unit };
     var v = q * to / from;
-    if (v >= 100) return Math.round(v / 5) * 5;
-    if (v >= 10) return Math.round(v);
-    return Math.max(Math.round(v * 4) / 4, 0.25);
+    if (isWhole(unit, name)) return { qty: Math.max(1, Math.round(v)), unit: unit };
+    if (unit === 'cup' && v < 0.25) { v *= 16; unit = 'tbsp'; }
+    if (unit === 'tbsp' && v < 0.25) { v *= 3; unit = 'tsp'; }
+    if (unit === 'tsp' && v < 0.2) return { qty: Math.max(1, Math.round(v * 16)), unit: 'pinch' };
+    return { qty: Math.max(snap(v), 0.25), unit: unit };
+  }
+
+  /** Scale measured amounts written in step text ("1 tsp chilli", "½–1 cup water"); times and counts stay. */
+  var GLYPH = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
+  var NUM = '(?:\\d+(?:\\.\\d+)?\\s?[¼½¾⅓⅔]?|[¼½¾⅓⅔])';
+  var TEXT_RE = new RegExp('(' + NUM + ')(?:(\\s?(?:–|-|to)\\s?)(' + NUM + '))?(\\s)(tsp|tbsp|cups?|g|kg|ml|l|litres?|liters?)(?![A-Za-z])', 'g');
+  function parseNum(s) {
+    s = s.replace(/\s/g, '');
+    var m = /^(\d+(?:\.\d+)?)?([¼½¾⅓⅔])?$/.exec(s);
+    return (m[1] ? parseFloat(m[1]) : 0) + (m[2] ? GLYPH[m[2]] : 0);
+  }
+  function scaleText(text, from, to) {
+    text = String(text || '');
+    if (!(from > 0) || !(to > 0) || from === to) return text;
+    return text.replace(TEXT_RE, function (all, a, sep, b, sp, unit) {
+      var x = scaleQty(parseNum(a), from, to), y = b ? scaleQty(parseNum(b), from, to) : null;
+      var top = y === null ? x : y;
+      if (/^cups?$/.test(unit)) unit = top > 1 ? 'cups' : 'cup';
+      return formatQty(x) + (b ? sep + formatQty(y) : '') + sp + unit;
+    });
   }
 
   var PLURAL = { cup: 'cups', bunch: 'bunches', sprig: 'sprigs', pinch: 'pinches', inch: 'inches' };
   function unitLabel(unit, qty) {
     unit = unit || '';
-    return (qty !== null && qty > 1 && PLURAL[unit]) ? PLURAL[unit] : unit;
+    return (qty !== null && qty > 1 && PLURAL[unit] && formatQty(qty) !== '1') ? PLURAL[unit] : unit;
   }
 
   function qtyText(qty, unit) {
@@ -66,27 +112,84 @@
 
   function norm(s) { return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
 
-  /** Merge list items with the same ingredient name + unit. */
+  // Units that convert into each other: spoons/cups in tsp, mass in g, volume in ml. Anything else only merges with itself.
+  var FAMILY = { tsp: ['vol', 1], tbsp: ['vol', 3], cup: ['vol', 48], cups: ['vol', 48], g: ['mass', 1], kg: ['mass', 1000], ml: ['ml', 1], l: ['ml', 1000] };
+  function family(unit) { var f = FAMILY[norm(unit)]; return f ? f[0] : 'u:' + norm(unit); }
+  function toBase(qty, unit) { var f = FAMILY[norm(unit)]; return f ? qty * f[1] : qty; }
+  function fromBase(base, fam) {
+    if (fam === 'vol') return base >= 24 ? [base / 48, 'cup'] : (base >= 3 ? [base / 3, 'tbsp'] : [base, 'tsp']);
+    if (fam === 'mass') return base >= 1000 ? [base / 1000, 'kg'] : [base, 'g'];
+    if (fam === 'ml') return base >= 1000 ? [base / 1000, 'l'] : [base, 'ml'];
+    return null;
+  }
+  function r2(x) { return Math.round(x * 100) / 100; }
+
+  /**
+   * Merge list items that are the same ingredient (canonical key, else the name) in convertible units:
+   * 1 tbsp + 1 tsp kasuri methi → 1⅓ tbsp, 750 g + ½ kg paneer → 1¼ kg. Counted tomatoes and cups of purée stay apart.
+   * m.base is the total in the family's base unit (tsp, g, ml) so a tick can tell when more is needed.
+   */
   function mergeList(items) {
     var map = {}, order = [];
     (items || []).forEach(function (it) {
-      var key = norm(it.name) + '|' + norm(it.unit);
+      var fam = family(it.unit), key = norm(it.key || it.name) + '|' + fam;
       var m = map[key];
       if (!m) {
-        m = map[key] = { key: key, name: String(it.name).trim(), unit: it.unit || '', qty: null, plusExtra: false,
-                         recipes: [], ids: [], search: it.search || it.name };
+        m = map[key] = { key: key, name: String(it.name).trim(), unit: it.unit || '', qty: null, base: null, plusExtra: false,
+                         recipes: [], ids: [], units: {}, fam: fam, search: it.search || it.name };
         order.push(key);
       }
       if (it.qty === null || it.qty === undefined) {
-        if (m.qty !== null) m.plusExtra = true; else m.unknown = true;
+        if (m.base !== null) m.plusExtra = true; else m.unknown = true;
       } else {
         if (m.unknown) { m.plusExtra = true; m.unknown = false; }
-        m.qty = Math.round(((m.qty || 0) + Number(it.qty)) * 100) / 100;
+        m.base = (m.base || 0) + toBase(Number(it.qty), it.unit);
+        m.units[norm(it.unit)] = 1;
       }
       if (it.recipeTitle && m.recipes.indexOf(it.recipeTitle) === -1) m.recipes.push(it.recipeTitle);
       m.ids.push(it.id);
     });
-    return order.map(function (k) { return map[k]; });
+    return order.map(function (k) {
+      var m = map[k], units = Object.keys(m.units);
+      if (m.base !== null) {
+        var conv = units.length > 1 ? fromBase(m.base, m.fam) : null;
+        if (conv) { m.qty = r2(conv[0]); m.unit = conv[1]; }
+        else { m.qty = r2(m.base / (FAMILY[units[0]] ? FAMILY[units[0]][1] : 1)); }
+        m.base = r2(m.base);
+      }
+      delete m.units; delete m.fam;
+      return m;
+    });
+  }
+
+  /** What a tick records: the amount that was in the basket when it was ticked. */
+  function gotValue(m) { return { q: m.base === undefined ? (m.qty === undefined ? null : m.qty) : m.base }; }
+  /** Ticked, and the tick still covers what the list needs now (B5: more salt added → unticked). */
+  function isGot(m, got) {
+    var v = (got || {})[m.key];
+    if (v === undefined || v === null || v === 0) return false;
+    if (typeof v !== 'object') return true;            // ticks saved before amounts were recorded
+    var need = m.base === undefined ? m.qty : m.base;
+    return v.q === null || need === null || need === undefined || v.q + 1e-9 >= need;
+  }
+
+  /** Worth putting on a shopping list? Never water or ice; not "salt to taste" when it is a kitchen basic. */
+  function shoppable(ing) {
+    if (ing.key === 'water') return false;
+    if ((ing.qty === null || ing.qty === undefined) && ing.staple) return false;
+    return true;
+  }
+
+  /** Recipes on the list with their servings summed over planner meals (and a hand-added batch). */
+  function listRecipes(items) {
+    var by = {}, order = [];
+    (items || []).forEach(function (it) {
+      var id = String(it.recipeId), r = by[id];
+      if (!r) { r = by[id] = { recipeId: it.recipeId, title: it.recipeTitle, slug: it.recipeSlug, url: it.recipeUrl, servings: 0, meals: 0, src: {} }; order.push(id); }
+      var src = String(it.id).indexOf('p:') === 0 ? 'p:' + (it.entry || String(it.id).split(':').slice(1, 4).join(':')) : 'manual';
+      if (!r.src[src]) { r.src[src] = 1; r.meals++; r.servings += Number(it.servings) || 0; }
+    });
+    return order.map(function (id) { var r = by[id]; delete r.src; return r; });
   }
 
   function listText(merged, appName) {
@@ -143,41 +246,71 @@
       d.items = d.items.filter(function (x) { return Number(x.recipeId) !== Number(recipeId); });
       List.save(d);
     },
-    setGot: function (key, val) { var d = List.data(); if (val) d.got[key] = 1; else delete d.got[key]; List.save(d); },
+    setGot: function (key, val, q) { var d = List.data(); if (val) d.got[key] = { q: q === undefined ? null : q }; else delete d.got[key]; List.save(d); },
     clear: function () { List.save({ items: [], got: {} }); }
   };
 
-  /** Replace every planner-generated item (ids starting "p:") with a fresh set. */
+  /** Replace every planner-generated item (ids starting "p:") with a fresh set. Hand-added items of a recipe
+      the plan now covers go too, so the same dish is never counted twice (B8). */
   List.replacePlan = function (items) {
-    var d = List.data();
-    d.items = d.items.filter(function (x) { return String(x.id).indexOf('p:') !== 0; }).concat(items);
+    var d = List.data(), planned = {};
+    (items || []).forEach(function (x) { planned[String(x.recipeId)] = 1; });
+    d.items = d.items.filter(function (x) { return String(x.id).indexOf('p:') !== 0 && !planned[String(x.recipeId)]; }).concat(items);
     List.save(d);
   };
 
   // ---------- pantry matcher ----------
   function normKey(s) { return norm(s).replace(/[^a-z\u0900-\u097f -]/g, '').trim(); }
 
-  /** Map typed text to a known ingredient key: exact, Hindi name, then best partial match (most used first). */
-  function matchKey(typed, keyCounts, hiMap) {
+  function lev(a, b) {
+    if (a === b) return 0;
+    var prev = [], cur, i, j;
+    for (j = 0; j <= b.length; j++) prev[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  /** Typos allowed for a word of this length: none under 4 letters, 1 for 4, 2 from 5. */
+  function slack(n) { return n < 4 ? 0 : (n < 5 ? 1 : 2); }
+
+  /**
+   * Map typed text to a known ingredient key: exact, plural, Hindi, Hinglish alias, partial (most used first),
+   * then the closest spelling within a couple of typos ("tamatr" → tomato).
+   */
+  function matchKey(typed, keyCounts, hiMap, alias) {
     var t = normKey(typed);
     if (!t) return null;
-    var keys = Object.keys(keyCounts || {});
-    if (keys.indexOf(t) !== -1) return t;
-    var sing = t.replace(/ies$/, 'y').replace(/(?:es|s)$/, '');
-    if (keys.indexOf(sing) !== -1) return sing;
-    for (var k in (hiMap || {})) { if (norm(hiMap[k]) === t) return k; }
-    var best = null, bestN = -1;
+    keyCounts = keyCounts || {}; alias = alias || {};
+    var keys = Object.keys(keyCounts);
+    var forms = [t, t.replace(/ies$/, 'y'), t.replace(/ies$/, 'i'), t.replace(/es$/, ''), t.replace(/s$/, '')];
+    var i, k;
+    for (i = 0; i < forms.length; i++) if (keys.indexOf(forms[i]) !== -1) return forms[i];
+    for (k in (hiMap || {})) { if (norm(hiMap[k]) === t) return k; }
+    for (i = 0; i < forms.length; i++) if (alias[forms[i]]) return alias[forms[i]];
+    var sing = forms[4], best = null, bestN = -1;
     keys.forEach(function (k) {
       if ((k.indexOf(t) !== -1 || (sing.length > 2 && k.indexOf(sing) !== -1)) && keyCounts[k] > bestN) { best = k; bestN = keyCounts[k]; }
+    });
+    if (best) return best;
+    var bestD = slack(t.length) + 1;
+    keys.concat(Object.keys(alias)).forEach(function (k) {
+      if (Math.abs(k.length - t.length) > 2) return;
+      var d = lev(t, k), key = keyCounts[k] !== undefined ? k : alias[k];
+      if (d < bestD || (d === bestD && best && (keyCounts[key] || 0) > (keyCounts[best] || 0))) { if (d <= slack(t.length)) { bestD = d; best = key; } }
     });
     return best;
   }
 
   /**
-   * Rank recipes by the share of their (non-staple) ingredients the cook already has.
-   * recipes: [{id, diet, time, ing: [[id, name, qty, unit, search, key], ...]}]
+   * Rank recipes for what the cook has. Each ingredient row may carry a weight (row[6]: 3 main, 2 supporting,
+   * 1 seasoning; default 1), so a dish built on your chicken and tomatoes beats a three-item recipe that
+   * happens to use your curd. pct = weighted share you have; score = weight you have × (½ + ½ share).
+   * recipes: [{id, diet, time, ing: [[id, name, qty, unit, search, key, weight], ...]}]
    * opts: {basics: bool, staples: [keys], vegOnly: bool}
-   * Returns [{recipe, pct, have: [keys], missing: [ing rows]}] best first; recipes with no match are left out.
+   * Returns [{recipe, pct, score, have: [keys], missing: [ing rows]}] best first; recipes with no match are left out.
    */
   function pantryMatch(recipes, have, opts) {
     opts = opts || {};
@@ -187,22 +320,48 @@
     var out = [];
     (recipes || []).forEach(function (r) {
       if (opts.vegOnly && r.diet !== 'veg') return;
-      var seen = {}, need = [], got = [], missing = [];
+      var seen = {}, needW = 0, gotW = 0, got = [], missing = [];
       r.ing.forEach(function (row) {
-        var k = row[5];
-        if (seen[k]) return;
-        seen[k] = 1;
-        if (k === 'water' || (opts.basics && staple[k])) return;
-        need.push(k);
-        if (haveSet[k]) got.push(k); else missing.push(row);
+        var k = row[5], w = row[6] || 1;
+        if (seen[k]) { seen[k].w = Math.max(seen[k].w, w); return; }
+        if (k === 'water' || (opts.basics && staple[k])) { seen[k] = { w: 0 }; return; }
+        seen[k] = { w: w, row: row };
       });
-      if (!got.length || !need.length) return;
-      out.push({ recipe: r, pct: Math.round(got.length * 100 / need.length), have: got, missing: missing });
+      Object.keys(seen).forEach(function (k) {
+        var x = seen[k];
+        if (!x.row) return;
+        needW += x.w;
+        if (haveSet[k]) { gotW += x.w; got.push(k); } else missing.push(x.row);
+      });
+      if (!got.length || !needW) return;
+      var share = gotW / needW;
+      out.push({ recipe: r, pct: Math.round(share * 100), score: Math.round(gotW * (0.5 + 0.5 * share) * 100) / 100, have: got, missing: missing });
     });
     out.sort(function (a, b) {
-      return b.pct - a.pct || a.missing.length - b.missing.length || (a.recipe.time || 0) - (b.recipe.time || 0) || a.recipe.id - b.recipe.id;
+      return b.score - a.score || b.pct - a.pct || a.missing.length - b.missing.length || (a.recipe.time || 0) - (b.recipe.time || 0) || a.recipe.id - b.recipe.id;
     });
     return out;
+  }
+
+  // ---------- catalogue search (mirrors search_matches() in includes/helpers.php) ----------
+  function searchFold(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim();
+  }
+  function searchSlack(w) { return /[^a-z]/.test(w) ? 0 : (w.length < 5 ? 0 : (w.length < 7 ? 1 : 2)); }
+  /** Every query word found, in any order: substring, synonym (aloo ↔ potato) or within a typo or two (biriyani). */
+  function searchMatch(q, text, syn) {
+    var tokens = searchFold(q).split(' ').filter(Boolean);
+    if (!tokens.length) return true;
+    var hay = ' ' + searchFold(text) + ' ', words = hay.split(' ').filter(Boolean);
+    return tokens.every(function (tok) {
+      var alts = [tok];
+      (syn || []).forEach(function (g) { if (g.indexOf(tok) !== -1) alts = alts.concat(g); });
+      return alts.some(function (a) {
+        if (hay.indexOf(a.length < 3 ? ' ' + a : a) !== -1) return true;
+        var sl = searchSlack(a);
+        return sl > 0 && words.some(function (w) { return Math.abs(w.length - a.length) <= sl && lev(a, w) <= sl; });
+      });
+    });
   }
 
   // ---------- weekly planner ----------
@@ -241,16 +400,17 @@
         if (!r) return;
         r.ing.forEach(function (row) {
           if (row[5] === 'water') return;
+          var sc = scaleIngredient(row[2], row[3], row[1], r.servings, entry.servings);
           items.push({ id: 'p:' + slot + ':' + n + ':' + row[0], recipeId: r.id, recipeTitle: r.title, recipeSlug: r.slug, recipeUrl: r.url,
-                       name: row[1], qty: scaleQty(row[2], r.servings, entry.servings), unit: row[3], search: row[4], servings: entry.servings });
+                       name: row[1], key: row[5], qty: sc.qty, unit: sc.unit, search: row[4], servings: entry.servings, entry: slot + ':' + n });
         });
       });
     });
     return items;
   }
 
-  return { formatQty: formatQty, scaleQty: scaleQty, unitLabel: unitLabel, qtyText: qtyText,
-           storeLinks: storeLinks, mergeList: mergeList, listText: listText, whatsappUrl: whatsappUrl,
-           matchKey: matchKey, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
+  return { formatQty: formatQty, scaleQty: scaleQty, scaleIngredient: scaleIngredient, scaleText: scaleText, isWhole: isWhole, unitLabel: unitLabel, qtyText: qtyText,
+           storeLinks: storeLinks, mergeList: mergeList, gotValue: gotValue, isGot: isGot, shoppable: shoppable, listRecipes: listRecipes, listText: listText, whatsappUrl: whatsappUrl,
+           matchKey: matchKey, searchMatch: searchMatch, searchFold: searchFold, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
            Saved: Saved, List: List, Plan: Plan };
 });
