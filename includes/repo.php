@@ -1,6 +1,8 @@
 <?php
 // Data access. Every query uses bound parameters; whitelisted values only for ORDER BY etc.
 declare(strict_types=1);
+require_once __DIR__ . '/ingredients.php';
+require_once __DIR__ . '/reviews.php';
 
 /** Normalise GET filters to known values only. */
 function read_filters(array $src): array
@@ -11,6 +13,9 @@ function read_filters(array $src): array
         'diet'     => array_key_exists($src['diet'] ?? '', DIETS) ? $src['diet'] : '',
         'category' => array_key_exists($src['category'] ?? '', CATEGORIES) ? $src['category'] : '',
         'time'     => array_key_exists($src['time'] ?? '', TIME_BUCKETS) ? (string)$src['time'] : '',
+        'tag'      => array_key_exists($src['tag'] ?? '', TAGS) ? $src['tag'] : '',
+        'spice'    => in_array($src['spice'] ?? '', ['0', '1', '2', '3'], true) ? $src['spice'] : '',
+        'cuisine'  => is_string($src['cuisine'] ?? null) && preg_match('/^[\p{L} ()\/.-]{1,60}$/u', $src['cuisine']) ? $src['cuisine'] : '',
         'saved'    => ($src['saved'] ?? '') === '1' ? '1' : '',
     ];
     return $f;
@@ -22,11 +27,13 @@ function find_recipes(PDO $pdo, array $f): array
     $args = [];
     if ($f['q'] !== '') {
         // Search title, description and ingredient names.
-        $where[] = '(r.title LIKE :q1 OR r.description LIKE :q2 OR EXISTS (SELECT 1 FROM ingredients i WHERE i.recipe_id = r.id AND i.name LIKE :q3))';
+        $where[] = '(r.title LIKE :q1 OR r.title_hi LIKE :q4 OR r.cuisine LIKE :q5 OR r.description LIKE :q2 OR EXISTS (SELECT 1 FROM ingredients i WHERE i.recipe_id = r.id AND i.name LIKE :q3))';
         $like = '%' . addcslashes($f['q'], '\\%_') . '%';
         $args[':q1'] = $like;
         $args[':q2'] = $like;
         $args[':q3'] = $like;
+        $args[':q4'] = $like;
+        $args[':q5'] = $like;
     }
     if ($f['region'] !== '') {
         $where[] = 'r.region = :region';
@@ -44,8 +51,23 @@ function find_recipes(PDO $pdo, array $f): array
         $where[] = '(r.prep_minutes + r.cook_minutes) <= :maxtime';
         $args[':maxtime'] = (int)$f['time'];
     }
-    $sql = 'SELECT r.id, r.slug, r.title, r.region, r.category, r.diet, r.prep_minutes, r.cook_minutes, r.servings, r.accent, r.description
-            FROM recipes r' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY r.title';
+    if (($f['tag'] ?? '') !== '') {
+        $where[] = 'FIND_IN_SET(:tag, r.tags) > 0';
+        $args[':tag'] = $f['tag'];
+    }
+    if (($f['spice'] ?? '') !== '') {
+        $where[] = 'r.spice <= :spice';
+        $args[':spice'] = (int)$f['spice'];
+    }
+    if (($f['cuisine'] ?? '') !== '') {
+        $where[] = 'r.cuisine = :cuisine';
+        $args[':cuisine'] = $f['cuisine'];
+    }
+    $sql = 'SELECT r.id, r.slug, r.title, r.title_hi, r.region, r.cuisine, r.category, r.diet, r.spice, r.tags, r.prep_minutes, r.cook_minutes, r.servings, r.accent, r.description,
+                   rs.avg_rating, COALESCE(rs.review_count, 0) AS review_count
+            FROM recipes r
+            LEFT JOIN (SELECT recipe_id, AVG(rating) AS avg_rating, COUNT(*) AS review_count FROM reviews WHERE status = \'approved\' GROUP BY recipe_id) rs ON rs.recipe_id = r.id'
+            . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY r.title';
     $st = $pdo->prepare($sql);
     $st->execute($args);
     return $st->fetchAll();
@@ -74,6 +96,7 @@ function hydrate_recipe(PDO $pdo, array $r): array
     $r['ingredients'] = array_map(static function (array $i): array {
         $i['quantity'] = $i['quantity'] === null ? null : (float)$i['quantity'];
         $i['search'] = ($i['search_term'] ?? '') !== '' ? $i['search_term'] : $i['name'];
+        $i['key'] = ingredient_key($i['name'], $i['search_term']);
         return $i;
     }, $st->fetchAll());
     $st = $pdo->prepare('SELECT id, instruction, timer_seconds FROM steps WHERE recipe_id = ? ORDER BY position, id');
@@ -103,6 +126,8 @@ function recipe_client_json(array $r): string
         'id'       => (int)$r['id'],
         'slug'     => $r['slug'],
         'title'    => $r['title'],
+        'hi'       => $r['title_hi'] ?? null,
+        'url'      => recipe_url($r['slug']),
         'servings' => (int)$r['servings'],
         'ingredients' => array_map(static fn(array $i): array => [
             'id' => (int)$i['id'], 'name' => $i['name'], 'qty' => $i['quantity'],
@@ -114,4 +139,109 @@ function recipe_client_json(array $r): string
     ];
     // JSON_HEX_* keeps "</script>" and quotes inert inside a <script type="application/json"> block.
     return json_encode($data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+}
+
+/** Distinct cuisines with recipe counts, for the filter. */
+function cuisine_options(PDO $pdo): array
+{
+    $rows = $pdo->query("SELECT cuisine, COUNT(*) n FROM recipes WHERE cuisine <> '' GROUP BY cuisine ORDER BY cuisine")->fetchAll();
+    $out = [];
+    foreach ($rows as $r) {
+        $out[$r['cuisine']] = $r['cuisine'] . ' (' . (int)$r['n'] . ')';
+    }
+    return $out;
+}
+
+/**
+ * Light index of every recipe with its ingredient list (for the pantry matcher, planner, similar recipes).
+ * Ingredient rows: [name, qty, unit, search, key].
+ */
+function recipe_index(PDO $pdo): array
+{
+    $recipes = [];
+    foreach ($pdo->query('SELECT id, slug, title, title_hi, region, cuisine, category, diet, spice, tags, servings, accent, prep_minutes, cook_minutes FROM recipes ORDER BY title') as $r) {
+        $r['id'] = (int)$r['id'];
+        $r['ing'] = [];
+        $recipes[$r['id']] = $r;
+    }
+    foreach ($pdo->query('SELECT recipe_id, id, name, quantity, unit, search_term FROM ingredients ORDER BY recipe_id, position, id') as $i) {
+        $rid = (int)$i['recipe_id'];
+        if (!isset($recipes[$rid])) {
+            continue;
+        }
+        $recipes[$rid]['ing'][] = [
+            'id' => (int)$i['id'], 'name' => $i['name'], 'qty' => $i['quantity'] === null ? null : (float)$i['quantity'],
+            'unit' => $i['unit'], 'search' => ($i['search_term'] ?? '') !== '' ? $i['search_term'] : $i['name'],
+            'key' => ingredient_key($i['name'], $i['search_term']),
+        ];
+    }
+    return array_values($recipes);
+}
+
+/** Compact JSON for the browser (pantry + planner). Cached by the service worker for offline use. */
+function recipe_index_json(array $index): string
+{
+    $out = ['recipes' => [], 'staples' => staple_keys(), 'hi' => []];
+    $keys = [];
+    foreach ($index as $r) {
+        $out['recipes'][] = [
+            'id' => $r['id'], 'slug' => $r['slug'], 'url' => recipe_url($r['slug']), 'title' => $r['title'], 'hi' => $r['title_hi'],
+            'region' => $r['region'], 'category' => $r['category'], 'diet' => $r['diet'], 'spice' => (int)$r['spice'],
+            'tags' => parse_tags($r['tags']), 'servings' => (int)$r['servings'], 'time' => (int)$r['prep_minutes'] + (int)$r['cook_minutes'],
+            'ing' => array_map(static fn($i) => [$i['id'], $i['name'], $i['qty'], $i['unit'], $i['search'], $i['key']], $r['ing']),
+        ];
+        foreach ($r['ing'] as $i) {
+            $keys[$i['key']] = ($keys[$i['key']] ?? 0) + 1;
+        }
+    }
+    arsort($keys);
+    $out['keys'] = $keys;                       // ingredient key => number of recipes using it
+    foreach (array_keys($keys) as $k) {
+        if ($h = ingredient_hi($k)) {
+            $out['hi'][$k] = $h;
+        }
+    }
+    return json_encode($out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+}
+
+// ---------------------------------------------------------------- reviews
+
+function rating_summary(PDO $pdo, int $recipeId): array
+{
+    $st = $pdo->prepare("SELECT COUNT(*) n, AVG(rating) a FROM reviews WHERE recipe_id = ? AND status = 'approved'");
+    $st->execute([$recipeId]);
+    $r = $st->fetch();
+    return ['count' => (int)$r['n'], 'avg' => $r['n'] ? round((float)$r['a'], 1) : null];
+}
+
+function approved_reviews(PDO $pdo, int $recipeId, int $limit = 20): array
+{
+    $st = $pdo->prepare("SELECT id, author, rating, body, created_at FROM reviews WHERE recipe_id = ? AND status = 'approved' ORDER BY created_at DESC, id DESC LIMIT " . max(1, min(100, $limit)));
+    $st->execute([$recipeId]);
+    return $st->fetchAll();
+}
+
+/** [submissions in the last 10 minutes, in the last 24 hours] for one visitor hash. */
+function recent_review_counts(PDO $pdo, string $visitor): array
+{
+    $st = $pdo->prepare('SELECT SUM(created_at > (NOW() - INTERVAL 10 MINUTE)) a, COUNT(*) b FROM reviews WHERE ip_hash = ? AND created_at > (NOW() - INTERVAL 1 DAY)');
+    $st->execute([$visitor]);
+    $r = $st->fetch();
+    return [(int)$r['a'], (int)$r['b']];
+}
+
+function insert_review(PDO $pdo, int $recipeId, array $d, string $visitor): int
+{
+    $pdo->prepare('INSERT INTO reviews (recipe_id, author, rating, body, ip_hash) VALUES (?, ?, ?, ?, ?)')
+        ->execute([$recipeId, $d['author'], $d['rating'], $d['body'], $visitor]);
+    return (int)$pdo->lastInsertId();
+}
+
+/** Similar recipes for the recipe page, from the light index. */
+function similar_for(PDO $pdo, array $r, int $n = 4): array
+{
+    $all = array_map(static fn($x) => $x + ['keys' => array_column($x['ing'], 'key')], recipe_index($pdo));
+    $target = ['id' => (int)$r['id'], 'category' => $r['category'], 'region' => $r['region'], 'diet' => $r['diet'],
+               'keys' => array_column($r['ingredients'], 'key')];
+    return similar_recipes($target, $all, $n, staple_keys());
 }

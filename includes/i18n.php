@@ -1,0 +1,186 @@
+<?php
+// English / Hindi UI labels. Pages render both languages; CSS shows one, picked by
+// <html data-lang> which assets/js/lang.js sets from localStorage before first paint.
+// No cookies, no separate URLs, works offline from the service-worker cache.
+declare(strict_types=1);
+
+function i18n_dict(): array
+{
+    static $d = null;
+    if ($d !== null) {
+        return $d;
+    }
+    $d = [
+        // nav & chrome
+        'nav.recipes' => ['Recipes', 'व्यंजन'],
+        'nav.pantry' => ['Pantry', 'भंडार'],
+        'nav.planner' => ['Planner', 'योजना'],
+        'nav.saved' => ['Saved', 'सहेजे'],
+        'nav.list' => ['List', 'सूची'],
+        'lang.switch' => ['हिंदी', 'English'],
+        'lang.switch.label' => ['Switch to Hindi', 'अंग्रेज़ी में देखें'],
+        'footer.about' => ['home-style recipes from across India. Grocery links open store searches; prices and stock are theirs. Nutrition figures are approximate.', 'पूरे भारत के घर जैसे व्यंजन। किराना लिंक दुकानों की खोज खोलते हैं; दाम और स्टॉक उन्हीं के हैं। पोषण के आंकड़े अनुमानित हैं।'],
+        'footer.admin' => ['Kitchen office', 'रसोई दफ़्तर'],
+        // catalogue
+        'home.title' => ["What's cooking today?", 'आज क्या पक रहा है?'],
+        'home.lede' => ['Home-style recipes from Amritsar to Alleppey and Shillong to Surat. Scale the servings, send the ingredients to your grocery app, then cook it step by step.', 'अमृतसर से अलप्पुझा और शिलांग से सूरत तक के घरेलू व्यंजन। सर्विंग बदलें, सामग्री किराना ऐप में भेजें, और क़दम-दर-क़दम पकाएँ।'],
+        'saved.title' => ['Your saved recipes', 'आपके सहेजे व्यंजन'],
+        'saved.lede' => ['Dishes you hearted, kept on this device.', 'जिन व्यंजनों को आपने पसंद किया, इसी डिवाइस पर।'],
+        'search.label' => ['Search recipes or ingredients', 'व्यंजन या सामग्री खोजें'],
+        'search.ph' => ['Paneer, dosa, biryani…', 'पनीर, डोसा, बिरयानी…'],
+        'search.btn' => ['Search', 'खोजें'],
+        'region.all' => ['All India', 'पूरा भारत'],
+        'region.North' => ['North', 'उत्तर'],
+        'region.South' => ['South', 'दक्षिण'],
+        'region.East' => ['East', 'पूर्व'],
+        'region.West' => ['West', 'पश्चिम'],
+        'region.North-East' => ['North-East', 'पूर्वोत्तर'],
+        'filters' => ['Filters', 'फ़िल्टर'],
+        'filters.on' => ['on', 'चालू'],
+        'f.region' => ['Region', 'क्षेत्र'],
+        'f.cuisine' => ['Cuisine', 'व्यंजन शैली'],
+        'f.diet' => ['Veg / non-veg', 'शाकाहारी / मांसाहारी'],
+        'f.category' => ['Course', 'प्रकार'],
+        'f.time' => ['Total time', 'कुल समय'],
+        'f.tag' => ['Diet or festival', 'आहार या त्योहार'],
+        'f.spice' => ['Spice', 'तीखापन'],
+        'f.any' => ['Any', 'कोई भी'],
+        'f.apply' => ['Apply', 'लागू करें'],
+        'f.clear' => ['Clear all', 'सब हटाएँ'],
+        'results.one' => ['recipe', 'व्यंजन'],
+        'results.many' => ['recipes', 'व्यंजन'],
+        'results.match' => ['match', 'मिले'],
+        'empty.title' => ['Nothing in the pot', 'बर्तन ख़ाली है'],
+        'empty.text' => ['No recipe matches those filters. Try a broader search, or clear the filters.', 'इन फ़िल्टर से कोई व्यंजन नहीं मिला। खोज बदलें या फ़िल्टर हटाएँ।'],
+        'empty.all' => ['Show all recipes', 'सभी व्यंजन देखें'],
+        'serves' => ['Serves', 'परोसें'],
+        // recipe page
+        'r.all' => ['All recipes', 'सभी व्यंजन'],
+        'r.prep' => ['Prep', 'तैयारी'],
+        'r.cook' => ['Cook', 'पकाना'],
+        'r.total' => ['Total', 'कुल'],
+        'r.nocook' => ['No cooking', 'पकाना नहीं'],
+        'r.start' => ['Start cooking', 'पकाना शुरू करें'],
+        'r.save' => ['Save', 'सहेजें'],
+        'r.plan' => ['Add to planner', 'योजना में जोड़ें'],
+        'r.print' => ['Print card', 'कार्ड प्रिंट करें'],
+        'r.ahead' => ['Plan ahead.', 'पहले से तैयारी।'],
+        'r.ingredients' => ['Ingredients', 'सामग्री'],
+        'r.servings' => ['servings', 'सर्विंग'],
+        'r.tick' => ['Tick what you need to buy and it goes straight to your shopping list.', 'जो ख़रीदना है उस पर टिक करें, वह सीधे आपकी सूची में जाएगा।'],
+        'r.addall' => ['Add all to list', 'सब सूची में जोड़ें'],
+        'r.openlist' => ['Open list', 'सूची खोलें'],
+        'r.buy' => ['Buy', 'ख़रीदें'],
+        'r.method' => ['Method', 'विधि'],
+        'r.serve' => ['To serve', 'परोसने के लिए'],
+        'r.cookstep' => ['Cook this step by step', 'क़दम-दर-क़दम पकाएँ'],
+        'r.nutrition' => ['Nutrition per serving', 'प्रति सर्विंग पोषण'],
+        'r.approx' => ['Approximate', 'अनुमानित'],
+        'r.kcal' => ['Energy', 'ऊर्जा'],
+        'r.protein' => ['Protein', 'प्रोटीन'],
+        'r.carbs' => ['Carbs', 'कार्ब्स'],
+        'r.fat' => ['Fat', 'वसा'],
+        'r.subs' => ['Swaps & tips', 'बदलाव और सुझाव'],
+        'r.similar' => ['You might also cook', 'ये भी बना सकते हैं'],
+        'r.reviews' => ['Reviews', 'समीक्षाएँ'],
+        'r.noreviews' => ['No reviews yet. Cooked it? Be the first to say how it went.', 'अभी कोई समीक्षा नहीं। बनाया है? सबसे पहले बताइए।'],
+        'r.writereview' => ['Write a review', 'समीक्षा लिखें'],
+        'r.yourname' => ['Your name', 'आपका नाम'],
+        'r.rating' => ['Your rating', 'आपकी रेटिंग'],
+        'r.review' => ['How did it turn out?', 'कैसा बना?'],
+        'r.send' => ['Send review', 'समीक्षा भेजें'],
+        'r.moderated' => ['Reviews appear after a quick check by the kitchen office.', 'समीक्षाएँ रसोई दफ़्तर की जाँच के बाद दिखती हैं।'],
+        'spice.0' => ['No heat', 'बिना तीखा'],
+        'spice.1' => ['Mild', 'हल्का तीखा'],
+        'spice.2' => ['Medium', 'मध्यम तीखा'],
+        'spice.3' => ['Hot', 'बहुत तीखा'],
+        // pantry
+        'p.title' => ['What can I cook?', 'मैं क्या बना सकता हूँ?'],
+        'p.lede' => ['Pick what is in your kitchen. Recipes are ranked by how much of each one you already have, with the missing items one tap from your grocery app.', 'अपनी रसोई में मौजूद चीज़ें चुनें। व्यंजन इस हिसाब से दिखेंगे कि आपके पास कितना सामान है, और जो कम है वह एक टैप में मँगवाएँ।'],
+        'p.add' => ['Add an ingredient', 'सामग्री जोड़ें'],
+        'p.addph' => ['Type: paneer, rice, curd…', 'लिखें: पनीर, चावल, दही…'],
+        'p.addbtn' => ['Add', 'जोड़ें'],
+        'p.common' => ['Common in Indian kitchens', 'भारतीय रसोई में आम'],
+        'p.basics' => ['I have the basics (salt, sugar, oil, water, turmeric, chilli powder, cumin, mustard seeds, hing)', 'बुनियादी चीज़ें हैं (नमक, चीनी, तेल, पानी, हल्दी, मिर्च, जीरा, राई, हींग)'],
+        'p.have' => ['You have', 'आपके पास'],
+        'p.clear' => ['Clear', 'हटाएँ'],
+        'p.veg' => ['Vegetarian only', 'केवल शाकाहारी'],
+        // planner
+        'pl.title' => ['Plan the week', 'हफ़्ते की योजना'],
+        'pl.lede' => ['Put a recipe on each day and meal, then turn the whole week into one merged shopping list. Your plan stays on this device.', 'हर दिन और भोजन के लिए व्यंजन चुनें, फिर पूरे हफ़्ते की एक सूची बनाएँ। योजना इसी डिवाइस पर रहती है।'],
+        'pl.makelist' => ['Make shopping list', 'ख़रीदारी सूची बनाएँ'],
+        'pl.clear' => ['Clear week', 'हफ़्ता साफ़ करें'],
+        'pl.empty' => ['Nothing planned yet', 'अभी कुछ तय नहीं'],
+        'meal.breakfast' => ['Breakfast', 'नाश्ता'],
+        'meal.lunch' => ['Lunch', 'दोपहर का खाना'],
+        'meal.dinner' => ['Dinner', 'रात का खाना'],
+        // list
+        'l.title' => ['Shopping list', 'ख़रीदारी सूची'],
+        'l.lede' => ['Everything you ticked, with matching items merged. Tap a store to search it there.', 'जो भी आपने चुना, एक जैसी चीज़ें मिलाकर। दुकान पर टैप करके वहाँ खोजें।'],
+        'l.share' => ['Share on WhatsApp', 'व्हाट्सऐप पर भेजें'],
+        'l.print' => ['Print', 'प्रिंट'],
+        'offline.title' => ['You are offline', 'आप ऑफ़लाइन हैं'],
+        'offline.text' => ['This page has not been saved on this device yet. Recipes you have opened before still work, as do your list and planner.', 'यह पेज अभी इस डिवाइस पर सहेजा नहीं गया है। पहले खोले गए व्यंजन, आपकी सूची और योजना काम करेंगे।'],
+    ];
+    foreach (CATEGORIES as $k => $v) {
+        $d['cat.' . $k] = [$v, ['main' => 'मुख्य व्यंजन और करी', 'rice' => 'चावल और बिरयानी', 'breakfast' => 'नाश्ता', 'bread' => 'रोटियाँ',
+            'street' => 'स्ट्रीट फ़ूड', 'snack' => 'स्नैक्स', 'side' => 'चटनी और साइड', 'sweet' => 'मिठाइयाँ', 'drink' => 'पेय'][$k] ?? $v];
+    }
+    foreach (TAGS as $k => $v) {
+        $d['tag.' . $k] = [$v, ['vegan' => 'वीगन', 'jain' => 'जैन', 'no-onion-garlic' => 'बिना प्याज़-लहसुन', 'gluten-free' => 'ग्लूटेन-फ़्री',
+            'navratri' => 'नवरात्रि व्रत', 'diwali' => 'दिवाली', 'holi' => 'होली', 'eid' => 'ईद', 'durga-puja' => 'दुर्गा पूजा', 'onam' => 'ओणम',
+            'pongal' => 'पोंगल', 'ganesh-chaturthi' => 'गणेश चतुर्थी', 'christmas' => 'क्रिसमस'][$k] ?? $v];
+    }
+    $d['diet.veg'] = ['Vegetarian', 'शाकाहारी'];
+    $d['diet.non-veg'] = ['Non-vegetarian', 'मांसाहारी'];
+    foreach (TIME_BUCKETS as $k => $v) {
+        $d['time.' . $k] = [$v, ['30' => '30 मिनट से कम', '60' => '1 घंटे से कम', '120' => '2 घंटे से कम'][$k] ?? $v];
+    }
+    $days = [['Mon', 'सोम'], ['Tue', 'मंगल'], ['Wed', 'बुध'], ['Thu', 'गुरु'], ['Fri', 'शुक्र'], ['Sat', 'शनि'], ['Sun', 'रवि']];
+    foreach ($days as $n => $pair) {
+        $d['day.' . $n] = $pair;
+    }
+    return $d;
+}
+
+/** Plain string in one language (for attributes, titles, JSON). */
+function tr(string $key, string $lang = 'en'): string
+{
+    $p = i18n_dict()[$key] ?? [$key, $key];
+    return $lang === 'hi' ? $p[1] : $p[0];
+}
+
+/** Both languages as sibling spans; CSS shows the active one. */
+function bi(string $en, ?string $hi): string
+{
+    if ($hi === null || $hi === '' || $hi === $en) {
+        return e_text($en);
+    }
+    return '<span data-l="en">' . e_text($en) . '</span><span data-l="hi" lang="hi">' . e_text($hi) . '</span>';
+}
+
+function t(string $key): string
+{
+    $p = i18n_dict()[$key] ?? [$key, null];
+    return bi($p[0], $p[1]);
+}
+
+/** placeholder / aria-label in both languages; lang.js swaps the live attribute. */
+function t_attr(string $attr, string $key): string
+{
+    return $attr . '="' . e(tr($key)) . '" data-' . $attr . '-en="' . e(tr($key)) . '" data-' . $attr . '-hi="' . e(tr($key, 'hi')) . '"';
+}
+
+/** Dictionary subset for page scripts: {key: [en, hi]}. */
+function i18n_json(array $prefixes): string
+{
+    $out = [];
+    foreach (i18n_dict() as $k => $v) {
+        foreach ($prefixes as $p) {
+            if (str_starts_with($k, $p)) {
+                $out[$k] = $v;
+            }
+        }
+    }
+    return json_encode($out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+}

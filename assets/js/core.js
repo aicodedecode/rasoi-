@@ -147,7 +147,110 @@
     clear: function () { List.save({ items: [], got: {} }); }
   };
 
+  /** Replace every planner-generated item (ids starting "p:") with a fresh set. */
+  List.replacePlan = function (items) {
+    var d = List.data();
+    d.items = d.items.filter(function (x) { return String(x.id).indexOf('p:') !== 0; }).concat(items);
+    List.save(d);
+  };
+
+  // ---------- pantry matcher ----------
+  function normKey(s) { return norm(s).replace(/[^a-z\u0900-\u097f -]/g, '').trim(); }
+
+  /** Map typed text to a known ingredient key: exact, Hindi name, then best partial match (most used first). */
+  function matchKey(typed, keyCounts, hiMap) {
+    var t = normKey(typed);
+    if (!t) return null;
+    var keys = Object.keys(keyCounts || {});
+    if (keys.indexOf(t) !== -1) return t;
+    var sing = t.replace(/ies$/, 'y').replace(/(?:es|s)$/, '');
+    if (keys.indexOf(sing) !== -1) return sing;
+    for (var k in (hiMap || {})) { if (norm(hiMap[k]) === t) return k; }
+    var best = null, bestN = -1;
+    keys.forEach(function (k) {
+      if ((k.indexOf(t) !== -1 || (sing.length > 2 && k.indexOf(sing) !== -1)) && keyCounts[k] > bestN) { best = k; bestN = keyCounts[k]; }
+    });
+    return best;
+  }
+
+  /**
+   * Rank recipes by the share of their (non-staple) ingredients the cook already has.
+   * recipes: [{id, diet, time, ing: [[id, name, qty, unit, search, key], ...]}]
+   * opts: {basics: bool, staples: [keys], vegOnly: bool}
+   * Returns [{recipe, pct, have: [keys], missing: [ing rows]}] best first; recipes with no match are left out.
+   */
+  function pantryMatch(recipes, have, opts) {
+    opts = opts || {};
+    var haveSet = {}, staple = {};
+    (have || []).forEach(function (k) { haveSet[k] = 1; });
+    (opts.staples || []).forEach(function (k) { staple[k] = 1; });
+    var out = [];
+    (recipes || []).forEach(function (r) {
+      if (opts.vegOnly && r.diet !== 'veg') return;
+      var seen = {}, need = [], got = [], missing = [];
+      r.ing.forEach(function (row) {
+        var k = row[5];
+        if (seen[k]) return;
+        seen[k] = 1;
+        if (k === 'water' || (opts.basics && staple[k])) return;
+        need.push(k);
+        if (haveSet[k]) got.push(k); else missing.push(row);
+      });
+      if (!got.length || !need.length) return;
+      out.push({ recipe: r, pct: Math.round(got.length * 100 / need.length), have: got, missing: missing });
+    });
+    out.sort(function (a, b) {
+      return b.pct - a.pct || a.missing.length - b.missing.length || (a.recipe.time || 0) - (b.recipe.time || 0) || a.recipe.id - b.recipe.id;
+    });
+    return out;
+  }
+
+  // ---------- weekly planner ----------
+  var PLAN_KEY = 'rasoi.plan.v1', MEALS = ['breakfast', 'lunch', 'dinner'];
+  var Plan = {
+    data: function () {
+      var d = read(PLAN_KEY, null);
+      if (!d || typeof d.slots !== 'object' || d.slots === null) d = { slots: {} };
+      return d;
+    },
+    slot: function (day, meal) { return Plan.data().slots[day + ':' + meal] || []; },
+    add: function (day, meal, id, servings) {
+      day = Number(day); if (!(day >= 0 && day <= 6) || MEALS.indexOf(meal) === -1) return false;
+      var d = Plan.data(), k = day + ':' + meal;
+      (d.slots[k] = d.slots[k] || []).push({ id: Number(id), servings: Math.max(1, Math.min(50, Number(servings) || 1)) });
+      return write(PLAN_KEY, d);
+    },
+    setServings: function (day, meal, idx, servings) {
+      var d = Plan.data(), s = d.slots[day + ':' + meal];
+      if (s && s[idx]) { s[idx].servings = Math.max(1, Math.min(50, Number(servings) || 1)); write(PLAN_KEY, d); }
+    },
+    remove: function (day, meal, idx) {
+      var d = Plan.data(), s = d.slots[day + ':' + meal];
+      if (s) { s.splice(idx, 1); if (!s.length) delete d.slots[day + ':' + meal]; write(PLAN_KEY, d); }
+    },
+    count: function () { var n = 0, s = Plan.data().slots; for (var k in s) n += s[k].length; return n; },
+    clear: function () { write(PLAN_KEY, { slots: {} }); }
+  };
+
+  /** Turn the week plan into shopping-list items, scaled per entry. Same recipe twice = summed by mergeList. */
+  function planToListItems(plan, byId) {
+    var items = [];
+    Object.keys(plan.slots || {}).sort().forEach(function (slot) {
+      (plan.slots[slot] || []).forEach(function (entry, n) {
+        var r = byId[entry.id];
+        if (!r) return;
+        r.ing.forEach(function (row) {
+          if (row[5] === 'water') return;
+          items.push({ id: 'p:' + slot + ':' + n + ':' + row[0], recipeId: r.id, recipeTitle: r.title, recipeSlug: r.slug, recipeUrl: r.url,
+                       name: row[1], qty: scaleQty(row[2], r.servings, entry.servings), unit: row[3], search: row[4], servings: entry.servings });
+        });
+      });
+    });
+    return items;
+  }
+
   return { formatQty: formatQty, scaleQty: scaleQty, unitLabel: unitLabel, qtyText: qtyText,
            storeLinks: storeLinks, mergeList: mergeList, listText: listText, whatsappUrl: whatsappUrl,
-           Saved: Saved, List: List };
+           matchKey: matchKey, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
+           Saved: Saved, List: List, Plan: Plan };
 });

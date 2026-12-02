@@ -7,77 +7,105 @@ require __DIR__ . '/includes/layout.php';
 $pdo = db_or_fail();
 $f = read_filters($_GET);
 $recipes = find_recipes($pdo, $f);
-$hasFilters = $f['q'] !== '' || $f['region'] !== '' || $f['diet'] !== '' || $f['category'] !== '' || $f['time'] !== '';
+$hasFilters = $f['q'] !== '' || $f['region'] !== '' || $f['diet'] !== '' || $f['category'] !== '' || $f['time'] !== ''
+    || $f['tag'] !== '' || $f['spice'] !== '' || $f['cuisine'] !== '';
 $saved = $f['saved'] === '1';
+$n = count($recipes);
 
-render_header($saved ? 'Saved recipes' : 'Indian recipes from every region', ['active' => $saved ? 'saved' : 'recipes', 'scripts' => ['catalogue.js']]);
+render_header($saved ? 'Saved recipes' : 'Indian recipes from every region', [
+    'active' => $saved ? 'saved' : 'recipes',
+    'scripts' => ['catalogue.js'],
+    'canonical' => $saved || $hasFilters ? null : url(''),
+    'noindex' => $saved,
+    'description' => $n . ' home-style Indian recipes from every region: Punjabi, Bengali, Kerala, Gujarati, Goan, Kashmiri, North-East and more. Vegan, Jain and festival dishes with a pantry matcher, meal planner and cook mode.',
+]);
 
-function select_field(string $name, string $label, array $options, string $current): void
+/** Filter <select> with bilingual option labels (the live label follows the page language via lang.js). */
+function select_field(string $name, string $labelKey, array $options, string $current, string $prefix = ''): void
 {
-    echo '<div class="field"><label for="f-' . e($name) . '">' . e($label) . '</label><select class="form-select" id="f-' . e($name) . '" name="' . e($name) . '">';
-    echo '<option value="">Any</option>';
+    echo '<div class="field"><label for="f-' . e($name) . '">' . t($labelKey) . '</label><select class="form-select" id="f-' . e($name) . '" name="' . e($name) . '">';
+    echo '<option value="" data-text-hi="' . e(tr('f.any', 'hi')) . '">' . e(tr('f.any')) . '</option>';
     foreach ($options as $value => $text) {
         $value = (string)$value;
-        echo '<option value="' . e($value) . '"' . ($value === $current ? ' selected' : '') . '>' . e($text) . '</option>';
+        $hi = $prefix !== '' ? tr($prefix . $value, 'hi') : $text;
+        echo '<option value="' . e($value) . '"' . ($value === $current ? ' selected' : '') . ' data-text-hi="' . e($hi) . '">' . e($text) . '</option>';
     }
     echo '</select></div>';
 }
+$keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved'],
+                      'tag' => $f['tag'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine']]);
 ?>
 <main id="main" class="wrap">
   <section class="intro" aria-labelledby="page-title">
     <?php if ($saved): ?>
-      <h1 id="page-title">Your saved recipes</h1>
-      <p class="lede">Dishes you hearted, kept on this device.</p>
+      <h1 id="page-title"><?= t('saved.title') ?></h1>
+      <p class="lede"><?= t('saved.lede') ?></p>
     <?php else: ?>
-      <h1 id="page-title">What's cooking today?</h1>
-      <p class="lede">Home-style recipes from Amritsar to Alleppey. Scale the servings, send the ingredients to your grocery app, then cook it step by step.</p>
+      <h1 id="page-title"><?= t('home.title') ?></h1>
+      <p class="lede"><?= t('home.lede') ?></p>
+      <p class="intro-links">
+        <a class="btn btn-outline-ink" href="<?= e(url('pantry.php')) ?>"><?= icon('jar') ?><?= t('p.title') ?></a>
+        <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>"><?= icon('calendar') ?><?= t('pl.title') ?></a>
+      </p>
     <?php endif; ?>
   </section>
 
   <form class="finder" method="get" action="<?= e(url('index.php')) ?>" role="search">
     <?php if ($saved): ?><input type="hidden" name="saved" value="1"><?php endif; ?>
     <div class="finder-search">
-      <label for="f-q" class="visually-hidden">Search recipes or ingredients</label>
+      <label for="f-q" class="visually-hidden"><?= t('search.label') ?></label>
       <?= icon('search', 'finder-icon') ?>
-      <input class="form-control" type="search" id="f-q" name="q" value="<?= e($f['q']) ?>" placeholder="Paneer, dosa, biryani…" maxlength="80" autocomplete="off">
-      <button class="btn btn-chilli" type="submit">Search</button>
+      <input class="form-control" type="search" id="f-q" name="q" value="<?= e($f['q']) ?>" <?= t_attr('placeholder', 'search.ph') ?> maxlength="80" autocomplete="off">
+      <button class="btn btn-chilli" type="submit"><?= t('search.btn') ?></button>
     </div>
     <nav class="quick" aria-label="Browse by region">
       <?php
-      $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved']]);
-      echo '<a class="qchip" href="' . e(url('index.php', $keep)) . '"' . ($f['region'] === '' ? ' aria-current="true"' : '') . '>All India</a>';
+      $noRegion = $keep;
+      echo '<a class="qchip" href="' . e(url('index.php', $noRegion)) . '"' . ($f['region'] === '' ? ' aria-current="true"' : '') . '>' . t('region.all') . '</a>';
       foreach (REGIONS as $g) {
-          echo '<a class="qchip" href="' . e(url('index.php', $keep + ['region' => $g])) . '"' . ($f['region'] === $g ? ' aria-current="true"' : '') . '>' . e($g) . '</a>';
+          echo '<a class="qchip" href="' . e(url('index.php', $noRegion + ['region' => $g])) . '"' . ($f['region'] === $g ? ' aria-current="true"' : '') . '>' . t('region.' . $g) . '</a>';
+      }
+      ?>
+    </nav>
+    <nav class="quick quick-tags" aria-label="Browse by diet or festival">
+      <?php
+      $noTag = array_filter(['q' => $f['q'], 'region' => $f['region'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine']]);
+      foreach (['vegan', 'jain', 'gluten-free', 'navratri', 'diwali', 'holi', 'eid', 'onam'] as $tg) {
+          $on = $f['tag'] === $tg;
+          echo '<a class="tchip tchip-' . e($tg) . '" href="' . e(url('index.php', $on ? $noTag : $noTag + ['tag' => $tg])) . '"' . ($on ? ' aria-current="true"' : '') . '>' . t('tag.' . $tg) . '</a>';
       }
       ?>
     </nav>
     <details class="finder-filters" <?= $hasFilters ? 'open' : '' ?>>
-      <summary><?= icon('filter') ?> Filters<?php if ($hasFilters): ?> <span class="pill">on</span><?php endif; ?></summary>
+      <summary><?= icon('filter') ?> <?= t('filters') ?><?php if ($hasFilters): ?> <span class="pill"><?= t('filters.on') ?></span><?php endif; ?></summary>
       <div class="filter-grid">
         <?php
-        select_field('region', 'Region', array_combine(REGIONS, REGIONS), $f['region']);
-        select_field('diet', 'Veg / non-veg', DIETS, $f['diet']);
-        select_field('category', 'Course', CATEGORIES, $f['category']);
-        select_field('time', 'Total time', TIME_BUCKETS, $f['time']);
+        select_field('region', 'f.region', array_combine(REGIONS, REGIONS), $f['region'], 'region.');
+        select_field('cuisine', 'f.cuisine', cuisine_options($pdo), $f['cuisine']);
+        select_field('diet', 'f.diet', DIETS, $f['diet'], 'diet.');
+        select_field('category', 'f.category', CATEGORIES, $f['category'], 'cat.');
+        select_field('tag', 'f.tag', TAGS, $f['tag'], 'tag.');
+        select_field('spice', 'f.spice', ['0' => 'No heat', '1' => 'Mild or less', '2' => 'Medium or less', '3' => 'Any heat'], $f['spice'], 'spice.');
+        select_field('time', 'f.time', TIME_BUCKETS, $f['time'], 'time.');
         ?>
         <div class="filter-actions">
-          <button class="btn btn-ink" type="submit">Apply</button>
-          <?php if ($hasFilters): ?><a class="btn btn-quiet" href="<?= e(url('index.php', $saved ? ['saved' => '1'] : [])) ?>">Clear all</a><?php endif; ?>
+          <button class="btn btn-ink" type="submit"><?= t('f.apply') ?></button>
+          <?php if ($hasFilters): ?><a class="btn btn-quiet" href="<?= e(url('index.php', $saved ? ['saved' => '1'] : [])) ?>"><?= t('f.clear') ?></a><?php endif; ?>
         </div>
       </div>
     </details>
   </form>
 
   <div class="results-bar">
-    <p class="results-count" data-results-count aria-live="polite"><?= count($recipes) ?> <?= count($recipes) === 1 ? 'recipe' : 'recipes' ?><?= $hasFilters ? ' match' : '' ?></p>
+    <p class="results-count" data-results-count aria-live="polite"><?= bi($n . ' ' . ($n === 1 ? 'recipe' : 'recipes') . ($hasFilters ? ' match' : ''), $n . ' व्यंजन' . ($hasFilters ? ' मिले' : '')) ?></p>
   </div>
 
   <?php if (!$recipes): ?>
     <div class="empty">
       <?= icon('pan', 'empty-icon') ?>
-      <h2>Nothing in the pot</h2>
-      <p>No recipe matches those filters. Try a broader search, or clear the filters.</p>
-      <a class="btn btn-ink" href="<?= e(url('index.php')) ?>">Show all recipes</a>
+      <h2><?= t('empty.title') ?></h2>
+      <p><?= t('empty.text') ?></p>
+      <a class="btn btn-ink" href="<?= e(url('')) ?>"><?= t('empty.all') ?></a>
     </div>
   <?php else: ?>
     <ul class="rgrid" data-grid <?= $saved ? 'data-saved-only' : '' ?>>
@@ -88,7 +116,7 @@ function select_field(string $name, string $label, array $options, string $curre
         <?= icon('heart', 'empty-icon') ?>
         <h2>No saved recipes yet</h2>
         <p>Tap the heart on any recipe to keep it here.</p>
-        <a class="btn btn-ink" href="<?= e(url('index.php')) ?>">Browse recipes</a>
+        <a class="btn btn-ink" href="<?= e(url('')) ?>">Browse recipes</a>
       </div>
       <noscript><p class="note">Saved recipes are stored in your browser and need JavaScript.</p></noscript>
     <?php endif; ?>

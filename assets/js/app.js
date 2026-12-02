@@ -47,6 +47,23 @@
   // Keep tabs in sync.
   window.addEventListener('storage', function () { R.refreshCount(); R.paintSaved(); });
 
+  // Page dictionary (only on pages that render JS text): R.t('key') in the current language.
+  var dict = {};
+  try { var d = document.getElementById('i18n-data'); if (d) dict = JSON.parse(d.textContent); } catch (e) { dict = {}; }
+  R.lang = function () { return document.documentElement.getAttribute('data-lang') === 'hi' ? 'hi' : 'en'; };
+  R.t = function (key) { var p = dict[key]; return p ? p[R.lang() === 'hi' ? 1 : 0] : key; };
+  R.base = document.body.getAttribute('data-base') || '';
+
+  // Print buttons (recipe card, list)
+  document.addEventListener('click', function (ev) { if (ev.target.closest('[data-print]')) window.print(); });
+
+  // Offline support: register the service worker (scope = app root).
+  if ('serviceWorker' in navigator && document.body.getAttribute('data-sw') && location.protocol !== 'file:') {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register(document.body.getAttribute('data-sw'), { scope: R.base + '/' }).catch(function () { /* offline mode is optional */ });
+    });
+  }
+
   R.paintSaved();
   R.refreshCount();
 })();

@@ -25,6 +25,15 @@ return [
     // Optional: your domain (e.g. 'recipes.example.in'). Used for the HTTPS redirect instead of the request's Host header.
     'canonical_host' => null,
 
+    // Clean recipe URLs (/recipe/paneer-butter-masala). Needs mod_rewrite (on by default at Hostinger).
+    // Set to false if links 404 on your host; the app then uses recipe.php?r=… URLs.
+    'pretty_urls' => true,
+
+    // Secret used to sign review forms and hash visitor IPs. Paste 64 random hex characters, e.g. from:
+    //   php -r "echo bin2hex(random_bytes(32));"
+    // If left null, a key derived from the database credentials is used.
+    'app_secret' => null,
+
     // Never enable on a live site: shows PHP errors to visitors.
     'debug' => false,
 ];

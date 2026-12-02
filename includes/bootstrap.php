@@ -58,6 +58,50 @@ function url(string $path = '', array $query = []): string
     return $u;
 }
 
+/** Public recipe URL: /recipe/<slug> with pretty URLs (default), recipe.php?r=<slug> otherwise. */
+function recipe_url(string $slug, array $query = []): string
+{
+    if (cfg('pretty_urls', true)) {
+        return url('recipe/' . rawurlencode($slug), $query);
+    }
+    return url('recipe.php', ['r' => $slug] + $query);
+}
+
+function cook_url(string $slug, array $query = []): string
+{
+    if (cfg('pretty_urls', true)) {
+        return url('cook/' . rawurlencode($slug), $query);
+    }
+    return url('cook.php', ['r' => $slug] + $query);
+}
+
+/** scheme://host for absolute links (sitemap, canonical, OpenGraph). Never trusts a malformed Host. */
+function site_origin(): string
+{
+    $host = (string)(cfg('canonical_host') ?: ($_SERVER['HTTP_HOST'] ?? 'localhost'));
+    if (!preg_match('/^[A-Za-z0-9.-]{1,253}(:\d{1,5})?$/', $host)) {
+        $host = 'localhost';
+    }
+    return ((is_https() || cfg('force_https', false)) ? 'https' : 'http') . '://' . $host;
+}
+
+function absolute_url(string $path): string
+{
+    return site_origin() . $path;
+}
+
+/** Server-side secret for signing review tokens and hashing visitor IPs. */
+function app_secret(): string
+{
+    $s = cfg('app_secret');
+    if (is_string($s) && strlen($s) >= 32) {
+        return $s;
+    }
+    // Fallback: derived from the DB credentials, which only the server knows.
+    $d = (array)cfg('db', []);
+    return hash('sha256', 'rasoi-v2|' . ($d['pass'] ?? '') . '|' . ($d['name'] ?? '') . '|' . ($d['user'] ?? ''));
+}
+
 function asset(string $path): string
 {
     $file = APP_ROOT . '/assets/' . $path;
@@ -76,7 +120,7 @@ function send_security_headers(): void
     if (headers_sent()) {
         return;
     }
-    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
+    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: DENY');
@@ -153,7 +197,7 @@ function fail_page(int $code, string $title, string $message): never
     require_once __DIR__ . '/layout.php';
     render_header($title);
     echo '<main id="main" class="page-narrow"><h1>' . e($title) . '</h1><p class="lede">' . e($message) . '</p>';
-    echo '<p><a class="btn btn-ink" href="' . e(url('index.php')) . '">Back to all recipes</a></p></main>';
+    echo '<p><a class="btn btn-ink" href="' . e(url('')) . '">Back to all recipes</a></p></main>';
     render_footer();
     exit;
 }

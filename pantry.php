@@ -1,0 +1,53 @@
+<?php
+// "What can I cook?" — pantry matcher. Works in the browser from api.php data (and offline from cache).
+declare(strict_types=1);
+require __DIR__ . '/includes/bootstrap.php';
+require __DIR__ . '/includes/layout.php';
+
+render_header('What can I cook? Pantry matcher', [
+    'active' => 'pantry',
+    'scripts' => ['pantry.js'],
+    'canonical' => url('pantry.php'),
+    'description' => 'Tell Rasoi what is in your kitchen and get Indian recipes ranked by how many ingredients you already have, with one-tap grocery links for the rest.',
+    'i18n' => ['p.', 'cat.', 'tag.', 'r.buy', 'r.addall'],
+]);
+$common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta', 'besan', 'chicken', 'egg', 'ginger', 'garlic',
+           'green chilli', 'coriander leaves', 'ghee', 'coconut', 'toor dal', 'moong dal', 'chana dal', 'urad dal', 'lemon',
+           'garam masala', 'coriander seeds', 'curry leaves', 'cashews', 'spinach', 'green peas', 'fish', 'mutton'];
+?>
+<main id="main" class="wrap pantry" data-pantry data-api="<?= e(url('api.php', ['v' => 'recipes'])) ?>">
+  <section class="intro intro-tight">
+    <h1><?= t('p.title') ?></h1>
+    <p class="lede"><?= t('p.lede') ?></p>
+  </section>
+
+  <div class="pantry-layout">
+    <section class="panel pantry-pick" aria-labelledby="pick-title">
+      <h2 id="pick-title" class="panel-title"><?= t('p.have') ?></h2>
+      <form class="pantry-add" data-pantry-add>
+        <label for="pantry-input" class="visually-hidden"><?= t('p.add') ?></label>
+        <input class="form-control" id="pantry-input" list="pantry-keys" autocomplete="off" maxlength="40" <?= t_attr('placeholder', 'p.addph') ?>>
+        <datalist id="pantry-keys"></datalist>
+        <button class="btn btn-ink" type="submit"><?= icon('plus') ?><?= t('p.addbtn') ?></button>
+      </form>
+      <ul class="chip-list" data-pantry-have aria-live="polite"></ul>
+      <p class="hint" data-pantry-none><?= t('p.common') ?>:</p>
+      <div class="pick-grid" data-pantry-common>
+        <?php foreach ($common as $k): ?>
+          <button type="button" class="pick" data-pick="<?= e($k) ?>" aria-pressed="false"><?= bi($k, ingredient_hi_safe($k)) ?></button>
+        <?php endforeach; ?>
+      </div>
+      <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-pantry-basics checked> <span><?= t('p.basics') ?></span></label>
+      <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-pantry-veg> <span><?= t('p.veg') ?></span></label>
+      <button type="button" class="btn btn-quiet btn-sm" data-pantry-clear><?= t('p.clear') ?></button>
+    </section>
+
+    <section class="pantry-results" aria-labelledby="res-title">
+      <h2 id="res-title" class="visually-hidden">Matching recipes</h2>
+      <p class="results-count" data-pantry-count aria-live="polite">Loading recipes…</p>
+      <ol class="match-list" data-pantry-results></ol>
+      <noscript><p class="note">The pantry matcher runs in your browser and needs JavaScript.</p></noscript>
+    </section>
+  </div>
+</main>
+<?php render_footer();

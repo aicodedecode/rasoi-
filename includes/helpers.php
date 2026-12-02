@@ -8,6 +8,12 @@ function e($value): string
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Escape for HTML text nodes only (quotes may stay literal). */
+function e_text($value): string
+{
+    return htmlspecialchars((string)($value ?? ''), ENT_NOQUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
 /** Kitchen-friendly quantity: 1.5 -> "1½", 0.33 -> "⅓", 250 -> "250". */
 function format_qty(?float $q): string
 {
@@ -127,10 +133,81 @@ const CATEGORIES = [
     'main'      => 'Mains & curries',
     'rice'      => 'Rice & biryani',
     'breakfast' => 'Breakfast',
+    'bread'     => 'Breads',
     'street'    => 'Street food',
     'snack'     => 'Snacks',
+    'side'      => 'Chutneys & sides',
     'sweet'     => 'Sweets',
     'drink'     => 'Drinks',
 ];
 const DIETS = ['veg' => 'Vegetarian', 'non-veg' => 'Non-vegetarian'];
 const TIME_BUCKETS = ['30' => 'Under 30 min', '60' => 'Under 1 hour', '120' => 'Under 2 hours'];
+
+/** Diet and festival tags (stored comma-separated in recipes.tags). Order = display order. */
+const TAGS = [
+    'vegan'            => 'Vegan',
+    'jain'             => 'Jain',
+    'no-onion-garlic'  => 'No onion-garlic',
+    'gluten-free'      => 'Gluten-free',
+    'navratri'         => 'Navratri vrat',
+    'diwali'           => 'Diwali',
+    'holi'             => 'Holi',
+    'eid'              => 'Eid',
+    'durga-puja'       => 'Durga Puja',
+    'onam'             => 'Onam',
+    'pongal'           => 'Pongal',
+    'ganesh-chaturthi' => 'Ganesh Chaturthi',
+    'christmas'        => 'Christmas',
+];
+const DIET_TAGS = ['vegan', 'jain', 'no-onion-garlic', 'gluten-free'];
+const SPICE_LEVELS = [0 => 'No heat', 1 => 'Mild', 2 => 'Medium', 3 => 'Hot'];
+const MEALS = ['breakfast' => 'Breakfast', 'lunch' => 'Lunch', 'dinner' => 'Dinner'];
+
+/** Comma list -> whitelisted, de-duplicated tag keys in canonical order. */
+function parse_tags($value): array
+{
+    $in = is_array($value) ? $value : explode(',', (string)$value);
+    $in = array_map(static fn($t) => strtolower(trim((string)$t)), $in);
+    return array_values(array_filter(array_keys(TAGS), static fn($k) => in_array($k, $in, true)));
+}
+
+/** Minutes -> ISO 8601 duration for schema.org (PT1H20M). */
+function iso_duration(int $minutes): string
+{
+    $minutes = max(0, $minutes);
+    $h = intdiv($minutes, 60);
+    $m = $minutes % 60;
+    return 'PT' . ($h ? $h . 'H' : '') . ($m || !$h ? $m . 'M' : '');
+}
+
+/** Substitutions text (one tip per line) -> list of non-empty lines. */
+function tip_lines(?string $text): array
+{
+    return array_values(array_filter(array_map('trim', preg_split('/\R/', (string)$text) ?: []), static fn($l) => $l !== ''));
+}
+
+/**
+ * Rank other recipes by likeness to $target.
+ * Each recipe: ['id', 'category', 'region', 'diet', 'keys' => [ingredient keys]].
+ * Score: shared ingredients (Jaccard, ignoring staples) weighs most, then course, region and diet.
+ */
+function similar_recipes(array $target, array $all, int $n = 4, array $ignore = []): array
+{
+    $tk = array_values(array_diff(array_unique($target['keys'] ?? []), $ignore));
+    $scored = [];
+    foreach ($all as $r) {
+        if ((int)$r['id'] === (int)$target['id']) {
+            continue;
+        }
+        $rk = array_values(array_diff(array_unique($r['keys'] ?? []), $ignore));
+        $union = count(array_unique(array_merge($tk, $rk)));
+        $jac = $union ? count(array_intersect($tk, $rk)) / $union : 0;
+        $score = $jac * 10
+            + ($r['category'] === $target['category'] ? 3 : 0)
+            + ($r['region'] === $target['region'] ? 1.5 : 0)
+            + ($r['diet'] === $target['diet'] ? 1 : 0);
+        $scored[] = [$score, $r];
+    }
+    usort($scored, static fn($a, $b) => $b[0] <=> $a[0] ?: (int)$a[1]['id'] <=> (int)$b[1]['id']);
+    return array_map(static fn($x) => $x[1], array_slice($scored, 0, $n));
+}

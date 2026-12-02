@@ -19,6 +19,10 @@ function validate_recipe_input(array $in): array
     $err = [];
     $d = [
         'title'        => str_field($in, 'title', 160),
+        'title_hi'     => str_field($in, 'title_hi', 160),
+        'cuisine'      => str_field($in, 'cuisine', 60),
+        'tags'         => parse_tags($in['tags'] ?? []),
+        'substitutions'=> str_field($in, 'substitutions', 3000),
         'slug'         => str_field($in, 'slug', 120),
         'region'       => str_field($in, 'region', 20),
         'category'     => str_field($in, 'category', 20),
@@ -28,10 +32,16 @@ function validate_recipe_input(array $in): array
         'serving_tips' => str_field($in, 'serving_tips', 2000),
         'accent'       => valid_hex_color($in['accent'] ?? '', '#B45309'),
     ];
-    foreach (['prep_minutes' => [0, 1440], 'cook_minutes' => [0, 1440], 'servings' => [1, 50]] as $k => [$min, $max]) {
+    // Spice is optional on older forms/CSVs: default to mild.
+    $in['spice'] = ($in['spice'] ?? '') === '' ? '1' : $in['spice'];
+    foreach (['prep_minutes' => [0, 1440], 'cook_minutes' => [0, 1440], 'servings' => [1, 50], 'spice' => [0, 3]] as $k => [$min, $max]) {
         $v = filter_var($in[$k] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => $min, 'max_range' => $max]]);
         if ($v === false) {
-            $err[$k] = $k === 'servings' ? 'Servings must be between 1 and 50.' : 'Enter minutes between 0 and 1440.';
+            $err[$k] = match ($k) {
+                'servings' => 'Servings must be between 1 and 50.',
+                'spice' => 'Spice level must be 0 (none) to 3 (hot).',
+                default => 'Enter minutes between 0 and 1440.',
+            };
             $v = $min;
         }
         $d[$k] = $v;
@@ -107,21 +117,24 @@ function validate_recipe_input(array $in): array
 }
 
 /** Save a validated recipe (insert or update) in one transaction. Returns the recipe id. */
-function save_recipe(PDO $pdo, array $d, ?int $id): int
+function save_recipe(PDO $pdo, array $d, ?int $id, bool $ownTransaction = true): int
 {
-    $pdo->beginTransaction();
+    if ($ownTransaction) {
+        $pdo->beginTransaction();
+    }
     try {
         $d['slug'] = unique_slug($pdo, $d['slug'], $id);
-        $fields = [$d['slug'], $d['title'], $d['region'], $d['category'], $d['diet'], $d['prep_minutes'], $d['cook_minutes'],
+        $fields = [$d['slug'], $d['title'], $d['title_hi'] === '' ? null : $d['title_hi'], $d['region'], $d['cuisine'], $d['category'], $d['diet'],
+                   $d['spice'], implode(',', $d['tags']), $d['prep_minutes'], $d['cook_minutes'],
                    $d['servings'], $d['accent'], $d['description'], $d['advance_prep'] === '' ? null : $d['advance_prep'],
-                   $d['serving_tips'] === '' ? null : $d['serving_tips']];
+                   $d['serving_tips'] === '' ? null : $d['serving_tips'], $d['substitutions'] === '' ? null : $d['substitutions']];
         if ($id) {
-            $st = $pdo->prepare('UPDATE recipes SET slug=?, title=?, region=?, category=?, diet=?, prep_minutes=?, cook_minutes=?, servings=?, accent=?, description=?, advance_prep=?, serving_tips=? WHERE id=?');
+            $st = $pdo->prepare('UPDATE recipes SET slug=?, title=?, title_hi=?, region=?, cuisine=?, category=?, diet=?, spice=?, tags=?, prep_minutes=?, cook_minutes=?, servings=?, accent=?, description=?, advance_prep=?, serving_tips=?, substitutions=? WHERE id=?');
             $st->execute([...$fields, $id]);
             $pdo->prepare('DELETE FROM ingredients WHERE recipe_id = ?')->execute([$id]);
             $pdo->prepare('DELETE FROM steps WHERE recipe_id = ?')->execute([$id]);
         } else {
-            $st = $pdo->prepare('INSERT INTO recipes (slug, title, region, category, diet, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)');
+            $st = $pdo->prepare('INSERT INTO recipes (slug, title, title_hi, region, cuisine, category, diet, spice, tags, prep_minutes, cook_minutes, servings, accent, description, advance_prep, serving_tips, substitutions) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)');
             $st->execute($fields);
             $id = (int)$pdo->lastInsertId();
         }
@@ -133,10 +146,14 @@ function save_recipe(PDO $pdo, array $d, ?int $id): int
         foreach ($d['steps'] as $p => $s) {
             $ss->execute([$id, $p + 1, $s['instruction'], $s['timer_seconds']]);
         }
-        $pdo->commit();
+        if ($ownTransaction) {
+            $pdo->commit();
+        }
         return $id;
     } catch (Throwable $ex) {
-        $pdo->rollBack();
+        if ($ownTransaction) {
+            $pdo->rollBack();
+        }
         throw $ex;
     }
 }

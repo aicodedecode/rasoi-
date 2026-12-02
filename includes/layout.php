@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/icons.php';
+require_once __DIR__ . '/i18n.php';
 
 const BOOTSTRAP_CSS = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css';
 const BOOTSTRAP_CSS_SRI = 'sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH';
@@ -11,53 +12,81 @@ function app_name(): string
 }
 
 /**
- * @param array $o  active: nav key; body: extra body class; description: meta; admin: bool; scripts: list of js files
+ * @param array $o  active: nav key; body: extra body class; description: meta; admin: bool; scripts: list of js files;
+ *                  canonical: path for <link rel=canonical> + og:url; og_type; jsonld: JSON string; i18n: dictionary prefixes for JS
  */
 function render_header(string $title, array $o = []): void
 {
     $active = $o['active'] ?? '';
     $bodyClass = trim('app ' . ($o['body'] ?? ''));
-    $desc = $o['description'] ?? 'Real Indian recipes from every region, with a servings scaler, one-tap grocery links and a step-by-step cook mode.';
+    $desc = $o['description'] ?? 'Real Indian recipes from every region, with a servings scaler, one-tap grocery links, a pantry matcher, a weekly planner and a step-by-step cook mode.';
     $GLOBALS['__page_scripts'] = $o['scripts'] ?? [];
     $GLOBALS['__page_admin'] = !empty($o['admin']);
     $GLOBALS['__page_bare'] = !empty($o['bare']);
+    $GLOBALS['__page_i18n'] = $o['i18n'] ?? [];
+    $fullTitle = $title . ' · ' . app_name();
+    $canonical = isset($o['canonical']) ? absolute_url($o['canonical']) : null;
+    $isPublic = empty($o['admin']) && empty($o['noindex']);
     ?>
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title><?= e($title) ?> · <?= e(app_name()) ?></title>
+<title><?= e($fullTitle) ?></title>
 <meta name="description" content="<?= e($desc) ?>">
 <meta name="theme-color" content="#FBF5E9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1C130D" media="(prefers-color-scheme: dark)">
 <?php if (!empty($o['noindex'])): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
+<?php if ($canonical): ?><link rel="canonical" href="<?= e($canonical) ?>"><?php endif; ?>
+<?php if ($isPublic): ?>
+<meta property="og:site_name" content="<?= e(app_name()) ?>">
+<meta property="og:title" content="<?= e($title) ?>">
+<meta property="og:description" content="<?= e($desc) ?>">
+<meta property="og:type" content="<?= e($o['og_type'] ?? 'website') ?>">
+<meta property="og:locale" content="en_IN">
+<meta property="og:image" content="<?= e(absolute_url(url('assets/img/og-card.png'))) ?>">
+<?php if ($canonical): ?><meta property="og:url" content="<?= e($canonical) ?>"><?php endif; ?>
+<meta name="twitter:card" content="summary_large_image">
+<?php endif; ?>
 <link rel="icon" href="<?= e(asset('img/favicon.svg')) ?>" type="image/svg+xml">
+<link rel="apple-touch-icon" href="<?= e(url('assets/img/icon-192.png')) ?>">
+<link rel="manifest" href="<?= e(url('manifest.webmanifest')) ?>">
 <link rel="preload" href="<?= e(url('assets/fonts/eczar-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= BOOTSTRAP_CSS ?>" integrity="<?= BOOTSTRAP_CSS_SRI ?>" crossorigin="anonymous">
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+<script src="<?= e(asset('js/lang.js')) ?>"></script>
+<?php if (!empty($o['jsonld'])): ?><script type="application/ld+json"><?= $o['jsonld'] ?></script><?php endif; ?>
 </head>
-<body class="<?= e($bodyClass) ?>">
+<body class="<?= e($bodyClass) ?>" data-base="<?= e(base_path()) ?>" data-sw="<?= e(url('sw.js')) ?>">
 <a class="skip-link" href="#main">Skip to content</a>
 <?php if (empty($o['bare'])): ?>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="<?= e(url($GLOBALS['__page_admin'] ? 'admin/index.php' : 'index.php')) ?>" aria-label="<?= e(app_name()) ?> home">
+    <a class="brand" href="<?= e(url($GLOBALS['__page_admin'] ? 'admin/index.php' : '')) ?>" aria-label="<?= e(app_name()) ?> home">
       <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" class="bm-rim"/><circle cx="20" cy="20" r="7" class="bm-c"/><circle cx="20" cy="8.5" r="4" class="bm-1"/><circle cx="31.5" cy="20" r="4" class="bm-2"/><circle cx="20" cy="31.5" r="4" class="bm-3"/><circle cx="8.5" cy="20" r="4" class="bm-4"/></svg>
       <span class="brand-word"><?= e(app_name()) ?></span>
       <?php if ($GLOBALS['__page_admin']): ?><span class="brand-tag">Kitchen office</span><?php endif; ?>
     </a>
-    <nav class="main-nav" aria-label="Main">
-      <?php if ($GLOBALS['__page_admin']): ?>
-        <a href="<?= e(url('admin/index.php')) ?>" <?= $active === 'recipes' ? 'aria-current="page"' : '' ?>>Recipes</a>
-        <a href="<?= e(url('admin/password.php')) ?>" <?= $active === 'password' ? 'aria-current="page"' : '' ?>>Password</a>
-        <a href="<?= e(url('index.php')) ?>">Site</a>
-      <?php else: ?>
-        <a href="<?= e(url('index.php')) ?>" <?= $active === 'recipes' ? 'aria-current="page"' : '' ?>><?= icon('pot') ?><span>Recipes</span></a>
-        <a href="<?= e(url('index.php', ['saved' => '1'])) ?>" <?= $active === 'saved' ? 'aria-current="page"' : '' ?>><?= icon('heart') ?><span>Saved</span></a>
-        <a href="<?= e(url('list.php')) ?>" <?= $active === 'list' ? 'aria-current="page"' : '' ?>><?= icon('basket') ?><span>List</span><span class="nav-count" data-list-count hidden></span></a>
-      <?php endif; ?>
+    <?php if ($GLOBALS['__page_admin']): ?>
+    <nav class="admin-nav" aria-label="Kitchen office">
+      <a href="<?= e(url('admin/dashboard.php')) ?>" <?= $active === 'dashboard' ? 'aria-current="page"' : '' ?>>Dashboard</a>
+      <a href="<?= e(url('admin/index.php')) ?>" <?= $active === 'recipes' ? 'aria-current="page"' : '' ?>>Recipes</a>
+      <a href="<?= e(url('admin/reviews.php')) ?>" <?= $active === 'reviews' ? 'aria-current="page"' : '' ?>>Reviews</a>
+      <a href="<?= e(url('admin/csv.php')) ?>" <?= $active === 'csv' ? 'aria-current="page"' : '' ?>>CSV</a>
+      <a href="<?= e(url('admin/password.php')) ?>" <?= $active === 'password' ? 'aria-current="page"' : '' ?>>Password</a>
+      <a href="<?= e(url('')) ?>">Site</a>
     </nav>
+    <?php else: ?>
+    <nav class="main-nav" aria-label="Main">
+      <a href="<?= e(url('')) ?>" <?= $active === 'recipes' ? 'aria-current="page"' : '' ?>><?= icon('pot') ?><span><?= t('nav.recipes') ?></span></a>
+      <a href="<?= e(url('pantry.php')) ?>" <?= $active === 'pantry' ? 'aria-current="page"' : '' ?>><?= icon('jar') ?><span><?= t('nav.pantry') ?></span></a>
+      <a href="<?= e(url('planner.php')) ?>" <?= $active === 'planner' ? 'aria-current="page"' : '' ?>><?= icon('calendar') ?><span><?= t('nav.planner') ?></span></a>
+      <a href="<?= e(url('index.php', ['saved' => '1'])) ?>" <?= $active === 'saved' ? 'aria-current="page"' : '' ?>><?= icon('heart') ?><span><?= t('nav.saved') ?></span></a>
+      <a href="<?= e(url('list.php')) ?>" <?= $active === 'list' ? 'aria-current="page"' : '' ?>><?= icon('basket') ?><span><?= t('nav.list') ?></span><span class="nav-count" data-list-count hidden></span></a>
+    </nav>
+    <button type="button" class="lang-btn" data-lang-toggle <?= t_attr('aria-label', 'lang.switch.label') ?>><?= icon('language') ?><span><?= t('lang.switch') ?></span></button>
+    <?php endif; ?>
   </div>
 </header>
 <?php endif; ?>
@@ -70,12 +99,13 @@ function render_footer(): void
 <?php if (empty($GLOBALS['__page_admin']) && empty($GLOBALS['__page_bare'])): ?>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p><?= e(app_name()) ?> — home-style recipes from across India. Grocery links open store searches; prices and stock are theirs.</p>
-    <p><a href="<?= e(url('admin/login.php')) ?>">Kitchen office</a></p>
+    <p><?= e(app_name()) ?> — <?= t('footer.about') ?></p>
+    <p><a href="<?= e(url('admin/login.php')) ?>"><?= t('footer.admin') ?></a></p>
   </div>
 </footer>
 <?php endif; ?>
 <div class="toast-zone" aria-live="polite" aria-atomic="true" data-toast></div>
+<?php if (!empty($GLOBALS['__page_i18n'])): ?><script type="application/json" id="i18n-data"><?= i18n_json($GLOBALS['__page_i18n']) ?></script><?php endif; ?>
 <script src="<?= e(asset('js/core.js')) ?>"></script>
 <script src="<?= e(asset('js/app.js')) ?>"></script>
 <?php foreach ($GLOBALS['__page_scripts'] ?? [] as $s): ?>
@@ -86,29 +116,79 @@ function render_footer(): void
 <?php
 }
 
-/** Recipe card used on the catalogue. */
-function recipe_card(array $r): string
+/** Chilli marks for the spice level (0–3), with a text label for screen readers. */
+function spice_mark(int $level): string
+{
+    $level = max(0, min(3, $level));
+    $o = '<span class="spice spice-' . $level . '" title="' . e(SPICE_LEVELS[$level]) . '">';
+    for ($i = 1; $i <= 3; $i++) {
+        $o .= '<svg class="chilli' . ($i <= $level ? ' on' : '') . '" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M15.5 6.5c-2.5 0-3.5 2-4.5 4.5S8 17 4.5 18.5c5 2 11.5-.5 13-6 .5-2 0-4-2-6Z"/></svg>';
+    }
+    return $o . '<span class="visually-hidden">' . e(SPICE_LEVELS[$level]) . '</span></span>';
+}
+
+/** Small star rating, e.g. ★ 4.5 (12). */
+function rating_mark(?float $avg, int $count): string
+{
+    if (!$count || $avg === null) {
+        return '';
+    }
+    return '<span class="rating" aria-label="Rated ' . e(number_format($avg, 1)) . ' out of 5 from ' . $count . ' reviews">'
+        . icon('star', 'star-on') . '<span>' . e(number_format($avg, 1)) . '</span><span class="rating-n">(' . $count . ')</span></span>';
+}
+
+/** Diet tag chips (vegan, Jain, gluten-free…) for a recipe. */
+function tag_chips(array $tags, bool $dietOnly = false, int $max = 99): string
+{
+    $o = '';
+    $n = 0;
+    foreach ($tags as $t) {
+        if (($dietOnly && !in_array($t, DIET_TAGS, true)) || ($t === 'no-onion-garlic' && in_array('jain', $tags, true) && $dietOnly)) {
+            continue;
+        }
+        if ($n++ >= $max) {
+            break;
+        }
+        $o .= '<span class="tag tag-' . e($t) . '">' . t('tag.' . $t) . '</span>';
+    }
+    return $o;
+}
+
+/** Recipe card used on the catalogue and in "similar recipes". */
+function recipe_card(array $r, string $tag = 'li'): string
 {
     $total = (int)$r['prep_minutes'] + (int)$r['cook_minutes'];
-    $href = url('recipe.php', ['r' => $r['slug']]);
+    $href = recipe_url($r['slug']);
+    $tags = parse_tags($r['tags'] ?? '');
+    $hi = $r['title_hi'] ?? null;
     ob_start(); ?>
-<li class="rcard" data-recipe-id="<?= (int)$r['id'] ?>">
+<<?= $tag ?> class="rcard" data-recipe-id="<?= (int)$r['id'] ?>">
   <a class="rcard-link" href="<?= e($href) ?>">
     <div class="rcard-art"><?= dish_art($r) ?></div>
     <div class="rcard-body">
-      <h2 class="rcard-title"><?= e($r['title']) ?></h2>
+      <h2 class="rcard-title"><?= bi($r['title'], $hi) ?></h2>
+      <?php if ($hi): ?><p class="rcard-alt"><span data-l="en" lang="hi"><?= e_text($hi) ?></span><span data-l="hi"><?= e_text($r['title']) ?></span></p><?php endif; ?>
       <p class="rcard-meta">
         <?= diet_mark($r['diet']) ?>
-        <span><?= e($r['region']) ?></span>
+        <span><?= !empty($r['cuisine']) ? e($r['cuisine']) : t('region.' . $r['region']) ?></span>
         <span aria-hidden="true">·</span>
-        <span><?= e(CATEGORIES[$r['category']] ?? $r['category']) ?></span>
+        <span><?= t('cat.' . $r['category']) ?></span>
+        <?= spice_mark((int)($r['spice'] ?? 1)) ?>
       </p>
       <p class="rcard-desc"><?= e($r['description']) ?></p>
-      <p class="rcard-time"><?= icon('clock') ?><span><?= e(format_minutes($total)) ?></span><?= icon('people') ?><span>Serves <?= (int)$r['servings'] ?></span></p>
+      <p class="rcard-time"><?= icon('clock') ?><span><?= e(format_minutes($total)) ?></span><?= icon('people') ?><span><?= t('serves') ?> <?= (int)$r['servings'] ?></span><?= rating_mark(isset($r['avg_rating']) ? (float)$r['avg_rating'] : null, (int)($r['review_count'] ?? 0)) ?></p>
+      <?php if ($chips = tag_chips($tags, true, 2)): ?><p class="rcard-tags"><?= $chips ?></p><?php endif; ?>
     </div>
   </a>
   <button type="button" class="save-btn" data-save="<?= (int)$r['id'] ?>" aria-pressed="false" aria-label="Save <?= e($r['title']) ?>"><?= icon('heart') ?></button>
-</li>
+</<?= $tag ?>>
 <?php
     return (string)ob_get_clean();
+}
+
+/** Hindi label for a pantry key (falls back to the key) without loading the catalogue on every page. */
+function ingredient_hi_safe(string $key): ?string
+{
+    require_once __DIR__ . '/ingredients.php';
+    return ingredient_hi($key);
 }

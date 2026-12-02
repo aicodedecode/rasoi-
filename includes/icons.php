@@ -28,6 +28,16 @@ function icon(string $name, string $class = ''): string
         'edit'     => '<path d="M5 19h4L19 9l-4-4L5 15Z"/><path d="m13 7 4 4"/>',
         'logout'   => '<path d="M14 5H6v14h8M10 12h10M17 9l3 3-3 3"/>',
         'whatsapp' => '<path d="M4.5 19.5 5.6 16A7.5 7.5 0 1 1 8.4 18.6Z"/><path d="M9.3 9.2c.2 2.3 2.7 4.7 5 5l1-1.2-1.6-1-.8.7a4.3 4.3 0 0 1-2-2l.7-.8-1-1.6Z"/>',
+        'calendar' => '<rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8 14h2M14 14h2M8 17h2"/>',
+        'jar'      => '<path d="M8 3.5h8M8.5 3.5v2.5L6.5 8.5v9.5a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V8.5L15.5 6V3.5"/><path d="M6.5 12h11"/>',
+        'star'     => '<path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4L12 16l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6Z"/>',
+        'chilli'   => '<path d="M15.5 6.5c-2.5 0-3.5 2-4.5 4.5S8 17 4.5 18.5c5 2 11.5-.5 13-6 .5-2 0-4-2-6Z"/><path d="M15.5 6.5c.2-1.4 1.2-2.4 2.5-2.7"/>',
+        'leaf'     => '<path d="M5 19c0-8 5-13.5 14-14-.5 9-6 14-14 14Z"/><path d="M5 19 13 11"/>',
+        'chart'    => '<path d="M4 20h16M7 16v-5M12 16V7M17 16v-8"/>',
+        'upload'   => '<path d="M12 15V4.5M8 8.5l4-4 4 4"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/>',
+        'download' => '<path d="M12 4.5V15M8 11l4 4 4-4"/><path d="M5 14v4.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V14"/>',
+        'message'  => '<path d="M5 5.5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4.5 3.5v-3.5H5a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/>',
+        'language' => '<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.5 3-2.5 6-6 8"/><path d="m13 20 3.5-8.5L20 20M14.2 17h4.6"/>',
         'sparkle'  => '<path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2.3 2.3M15.2 15.2l2.3 2.3M17.5 6.5l-2.3 2.3M8.8 15.2l-2.3 2.3"/>',
     ];
     $d = $paths[$name] ?? '';
@@ -52,6 +62,12 @@ function art_shape(array $r): string
         'chai' => 'kulhad', 'lassi' => 'glass', 'dosa' => 'dosa', 'paratha' => 'flatbread', 'poli' => 'flatbread',
         'biryani' => 'mound', 'rice' => 'mound', 'poha' => 'mound', 'upma' => 'mound', 'rasgulla' => 'balls',
         'momo' => 'momos', 'dhokla' => 'dhokla', 'pav' => 'pav', 'tikki' => 'patties', 'kheer' => 'sweetbowl', 'halwa' => 'sweetbowl',
+        'idli' => 'idli', 'medu-vada' => 'vada', 'samosa' => 'samosa', 'katli' => 'barfi', 'mysore-pak' => 'barfi', 'ladoo' => 'balls',
+        'sandesh' => 'balls', 'modak' => 'modak', 'gujiya' => 'samosa', 'coffee' => 'kulhad', 'kahwa' => 'kulhad', 'thandai' => 'glass',
+        'sol-kadhi' => 'glass', 'shikanji' => 'glass', 'chutney' => 'chutney', 'pitika' => 'chutney', 'thepla' => 'flatbread', 'roti' => 'flatbread',
+        'luchi' => 'puri', 'puri' => 'puri', 'appam' => 'appam', 'pesarattu' => 'dosa', 'khandvi' => 'rolls', 'litti' => 'balls', 'baati' => 'balls',
+        'pongal' => 'mound', 'khichdi' => 'mound', 'jadoh' => 'mound', 'bisi-bele' => 'mound', 'payasam' => 'sweetbowl', 'doi' => 'sweetbowl',
+        'shrikhand' => 'sweetbowl', 'meetha' => 'sweetbowl', 'thukpa' => 'curry',
     ];
     foreach ($map as $needle => $shape) {
         if (str_contains($slug, $needle)) {
@@ -60,6 +76,7 @@ function art_shape(array $r): string
     }
     return match ($r['category'] ?? '') {
         'drink' => 'glass', 'rice' => 'mound', 'sweet' => 'sweetbowl', 'street' => 'patties', 'snack' => 'dhokla', 'breakfast' => 'flatbread',
+        'bread' => 'puri', 'side' => 'chutney',
         default => 'curry',
     };
 }
@@ -203,6 +220,74 @@ function dish_art(array $r, string $size = 'card'): string
                 $y = 106 + $rand() * 38;
                 $c = $i % 3 === 0 ? '#8DB255' : ($i % 3 === 1 ? '#F3E3C3' : '#C98A4B');
                 $o .= '<rect x="' . $f($x) . '" y="' . $f($y) . '" width="8" height="3.5" rx="1.5" fill="' . $c . '" transform="rotate(' . (int)($rand() * 180) . ' ' . $f($x + 4) . ' ' . $f($y + 2) . ')"/>';
+            }
+            break;
+        case 'idli':
+            $o .= $katori($side1[0], $side1[1], 18, '.art-raita') . $katori($side2[0], $side2[1], 16, '#C2410C');
+            foreach ([[128, 128], [168, 116], [200, 146], [152, 160]] as [$ix, $iy]) {
+                $o .= '<ellipse cx="' . $ix . '" cy="' . ($iy + 4) . '" rx="24" ry="9" fill="#D9CFBD"/><ellipse cx="' . $ix . '" cy="' . $iy . '" rx="24" ry="11" fill="#FBF8F0"/>';
+                $o .= '<circle cx="' . ($ix - 6) . '" cy="' . ($iy - 2) . '" r="1.4" fill="#E2D8C4"/><circle cx="' . ($ix + 7) . '" cy="' . ($iy + 1) . '" r="1.2" fill="#E2D8C4"/>';
+            }
+            break;
+        case 'vada':
+            $o .= $katori($side1[0], $side1[1], 18, '.art-raita') . $katori($side2[0], $side2[1], 17, '#C2410C');
+            foreach ([[132, 132], [184, 124], [158, 164]] as [$vx, $vy]) {
+                $o .= '<circle cx="' . $vx . '" cy="' . $vy . '" r="25" fill="' . $accent . '"/><circle cx="' . $vx . '" cy="' . $vy . '" r="8" class="art-brass-inner"/>';
+                $o .= '<path d="M' . ($vx - 17) . ' ' . ($vy - 8) . 'q8-9 20-6" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>';
+            }
+            $o .= $leaves(3, 160, 140, 70);
+            break;
+        case 'samosa':
+            $o .= $katori($side1[0], $side1[1], 17, '#3F7D32') . $katori($side2[0], $side2[1], 15, '#6B2A14');
+            foreach ([[126, 154, -8], [170, 150, 6], [150, 112, -2]] as [$sx, $sy, $rot]) {
+                $o .= '<path d="M' . ($sx - 28) . ' ' . ($sy + 14) . 'L' . $sx . ' ' . ($sy - 30) . 'L' . ($sx + 28) . ' ' . ($sy + 14) . 'Q' . $sx . ' ' . ($sy + 22) . ' ' . ($sx - 28) . ' ' . ($sy + 14) . 'Z" fill="' . $accent . '" transform="rotate(' . $rot . ' ' . $sx . ' ' . $sy . ')"/>';
+                for ($i = 0; $i < 4; $i++) {
+                    $o .= '<circle cx="' . $f($sx - 12 + $rand() * 24) . '" cy="' . $f($sy - 8 + $rand() * 16) . '" r="1.6" fill="#fff" opacity=".35"/>';
+                }
+            }
+            break;
+        case 'barfi':
+            foreach ([[124, 110], [164, 104], [204, 112], [138, 148], [178, 146]] as [$bx, $by]) {
+                $o .= '<path d="M' . $bx . ' ' . ($by - 18) . 'L' . ($bx + 20) . ' ' . $by . 'L' . $bx . ' ' . ($by + 18) . 'L' . ($bx - 20) . ' ' . $by . 'Z" fill="' . $accent . '" stroke="#C9B9A0" stroke-width="1.2"/>';
+                $o .= '<path d="M' . ($bx - 8) . ' ' . ($by - 4) . 'L' . $bx . ' ' . ($by - 12) . 'L' . ($bx + 8) . ' ' . ($by - 4) . '" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>';
+            }
+            break;
+        case 'modak':
+            foreach ([[126, 140], [160, 120], [194, 140], [160, 164]] as [$mx, $my]) {
+                $o .= '<path d="M' . ($mx - 20) . ' ' . ($my + 10) . 'Q' . ($mx - 22) . ' ' . ($my - 12) . ' ' . $mx . ' ' . ($my - 26) . 'Q' . ($mx + 22) . ' ' . ($my - 12) . ' ' . ($mx + 20) . ' ' . ($my + 10) . 'Q' . $mx . ' ' . ($my + 18) . ' ' . ($mx - 20) . ' ' . ($my + 10) . 'Z" fill="' . $accent . '" stroke="#D8CDBB" stroke-width="1.5"/>';
+                $o .= '<path d="M' . ($mx - 10) . ' ' . ($my + 8) . 'Q' . ($mx - 4) . ' ' . ($my - 8) . ' ' . $mx . ' ' . ($my - 22) . 'M' . ($mx + 10) . ' ' . ($my + 8) . 'Q' . ($mx + 4) . ' ' . ($my - 8) . ' ' . $mx . ' ' . ($my - 22) . '" fill="none" stroke="#D8CDBB" stroke-width="1.5"/>';
+            }
+            break;
+        case 'chutney':
+            $o .= $katori(150, 128, 44, $accent);
+            $o .= '<path d="M124 118c8-8 24-12 38-6" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="5" stroke-linecap="round"/>';
+            $o .= $leaves(3, 150, 128, 30);
+            $o .= $katori($side2[0] + 6, $side2[1] + 4, 16, '#B3261E');
+            $o .= '<path d="M196 168c10-18 30-20 44-6l-6 12H200Z" class="art-roti"/>';
+            break;
+        case 'puri':
+            $o .= $katori($side1[0], $side1[1], 18, $accent === '#F1D9A0' ? '#D9A33A' : '#C2410C') . $katori($side2[0], $side2[1], 15, '.art-raita');
+            foreach ([[136, 140, 30], [178, 128, 32], [150, 104, 26]] as [$px, $py, $pr]) {
+                $o .= '<circle cx="' . $px . '" cy="' . $py . '" r="' . $pr . '" fill="' . $accent . '" stroke="#C08A3E" stroke-width="2"/>';
+                $o .= '<ellipse cx="' . ($px - 6) . '" cy="' . ($py - 8) . '" rx="' . ($pr * .45) . '" ry="' . ($pr * .25) . '" fill="#fff" opacity=".3"/>';
+            }
+            break;
+        case 'appam':
+            $o .= $katori($side2[0], $side2[1], 18, '#EEE3C2');
+            $o .= '<circle cx="150" cy="130" r="56" fill="#E9C98E"/><circle cx="150" cy="130" r="46" fill="' . $accent . '"/><circle cx="150" cy="130" r="22" fill="#FBF6EA"/>';
+            for ($i = 0; $i < 14; $i++) {
+                $a = $i * 25.7;
+                $o .= '<circle cx="' . $f(150 + cos(deg2rad($a)) * 36) . '" cy="' . $f(130 + sin(deg2rad($a)) * 36) . '" r="2.2" fill="#D9B77A" opacity=".8"/>';
+            }
+            break;
+        case 'rolls':
+            $o .= $katori($side2[0], $side2[1], 15, '#3F7D32');
+            foreach ([[122, 112], [158, 108], [194, 114], [138, 148], [176, 150]] as [$rx, $ry]) {
+                $o .= '<circle cx="' . $rx . '" cy="' . $ry . '" r="15" fill="' . $accent . '"/><path d="M' . $rx . ' ' . $ry . 'm-8 0a8 8 0 1 0 8-8a5 5 0 1 0 5 5" fill="none" stroke="#B9852B" stroke-width="2"/>';
+            }
+            $o .= $leaves(5, 160, 128, 80);
+            for ($i = 0; $i < 10; $i++) {
+                $o .= '<circle cx="' . $f(110 + $rand() * 100) . '" cy="' . $f(96 + $rand() * 70) . '" r="1.6" fill="#2B1A10"/>';
             }
             break;
         default: // curry

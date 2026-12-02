@@ -14,9 +14,9 @@ $base = (int)$r['servings'];
 $servings = filter_var($_GET['servings'] ?? $base, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 50]]) ?: $base;
 $steps = $r['steps'];
 $count = count($steps);
-$back = url('recipe.php', ['r' => $r['slug']]);
+$back = recipe_url($r['slug']);
 
-render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js']]);
+render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js'], 'noindex' => true]);
 ?>
 <div class="cook" data-cook data-total="<?= $count + 2 ?>">
   <header class="cook-bar">
@@ -69,7 +69,7 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
       <div class="finish-actions">
         <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
         <a class="btn btn-ink" href="<?= e($back) ?>">Back to recipe</a>
-        <a class="btn btn-quiet" href="<?= e(url('index.php')) ?>">Find the next dish</a>
+        <a class="btn btn-quiet" href="<?= e(url('')) ?>">Find the next dish</a>
       </div>
     </section>
   </main>

@@ -68,14 +68,15 @@
 
     // Recipes on the list
     var recipes = {};
-    data.items.forEach(function (it) { recipes[it.recipeId] = { title: it.recipeTitle, slug: it.recipeSlug, servings: it.servings }; });
+    data.items.forEach(function (it) { recipes[it.recipeId] = { title: it.recipeTitle, slug: it.recipeSlug, url: it.recipeUrl, servings: it.servings }; });
     var sec = h('section', 'list-recipes');
     sec.appendChild(h('h2', '', 'Recipes on this list'));
     var rl = h('ul', 'chip-list');
     Object.keys(recipes).forEach(function (rid) {
       var r = recipes[rid], li = h('li', 'chip');
       var a = h('a', '', r.title + (r.servings ? ' · serves ' + r.servings : ''));
-      a.href = 'recipe.php?r=' + encodeURIComponent(r.slug) + (r.servings ? '&servings=' + encodeURIComponent(r.servings) : '');
+      var href = r.url || (R.base + '/recipe.php?r=' + encodeURIComponent(r.slug));
+      a.href = href + (r.servings ? (href.indexOf('?') === -1 ? '?' : '&') + 'servings=' + encodeURIComponent(r.servings) : '');
       var x = h('button', 'chip-x'); x.type = 'button'; x.innerHTML = ICON_X;
       x.setAttribute('aria-label', 'Remove ' + r.title + ' from list');
       x.addEventListener('click', function () { R.List.removeRecipe(rid); R.toast(r.title + ' removed'); render(); });
@@ -97,8 +98,6 @@
     }
   }
 
-  var printBtn = document.querySelector('[data-print]');
-  if (printBtn) printBtn.addEventListener('click', function () { window.print(); });
   window.addEventListener('storage', render);
   render();
 })();

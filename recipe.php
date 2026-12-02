@@ -12,39 +12,111 @@ if (!$r) {
 }
 $total = (int)$r['prep_minutes'] + (int)$r['cook_minutes'];
 $servings = (int)$r['servings'];
+$tags = parse_tags($r['tags'] ?? '');
+$nutri = recipe_nutrition($r['ingredients'], $servings);
+$subs = tip_lines($r['substitutions'] ?? '');
+$similar = similar_for($pdo, $r, 4);
+$rating = rating_summary($pdo, (int)$r['id']);
+$reviews = approved_reviews($pdo, (int)$r['id']);
+$visitor = visitor_hash((string)($_SERVER['REMOTE_ADDR'] ?? ''), app_secret());
+$token = review_token(app_secret(), (int)$r['id'], $visitor, time());
+$notice = is_string($_GET['review'] ?? null) ? $_GET['review'] : '';
+$canonical = recipe_url($r['slug']);
+
+// ---- schema.org Recipe (JSON-LD) for rich results
+$ld = [
+    '@context' => 'https://schema.org',
+    '@type' => 'Recipe',
+    'name' => $r['title'],
+    'alternateName' => $r['title_hi'] ?: null,
+    'description' => $r['description'],
+    'url' => absolute_url($canonical),
+    'image' => [absolute_url(url('assets/img/og-card.png'))],
+    'author' => ['@type' => 'Organization', 'name' => app_name()],
+    'recipeCuisine' => trim('Indian' . (!empty($r['cuisine']) ? ', ' . $r['cuisine'] : '')),
+    'recipeCategory' => CATEGORIES[$r['category']] ?? $r['category'],
+    'keywords' => implode(', ', array_merge([$r['region'] . ' Indian'], array_map(static fn($t) => TAGS[$t], $tags))),
+    'prepTime' => iso_duration((int)$r['prep_minutes']),
+    'cookTime' => iso_duration((int)$r['cook_minutes']),
+    'totalTime' => iso_duration($total),
+    'recipeYield' => $servings . ' servings',
+    'recipeIngredient' => array_map(static fn($i) => trim(trim(format_qty($i['quantity']) . ' ' . unit_label($i['unit'], $i['quantity'])) . ' ' . $i['name'] . ($i['note'] !== '' ? ', ' . $i['note'] : '')), $r['ingredients']),
+    'recipeInstructions' => array_map(static fn($s) => ['@type' => 'HowToStep', 'text' => $s['instruction']], $r['steps']),
+    'nutrition' => ['@type' => 'NutritionInformation', 'calories' => $nutri['kcal'] . ' kcal', 'proteinContent' => $nutri['protein'] . ' g',
+                    'carbohydrateContent' => $nutri['carbs'] . ' g', 'fatContent' => $nutri['fat'] . ' g', 'servingSize' => '1 serving (approximate)'],
+];
+$diets = array_filter([$r['diet'] === 'veg' ? 'https://schema.org/VegetarianDiet' : null, in_array('vegan', $tags, true) ? 'https://schema.org/VeganDiet' : null,
+                       in_array('gluten-free', $tags, true) ? 'https://schema.org/GlutenFreeDiet' : null]);
+if ($diets) {
+    $ld['suitableForDiet'] = array_values($diets);
+}
+if ($rating['count']) {
+    $ld['aggregateRating'] = ['@type' => 'AggregateRating', 'ratingValue' => $rating['avg'], 'ratingCount' => $rating['count'], 'bestRating' => 5, 'worstRating' => 1];
+}
+$ld = array_filter($ld, static fn($v) => $v !== null);
+$jsonld = json_encode($ld, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 
 render_header($r['title'], [
     'active' => 'recipes',
     'description' => $r['description'],
     'scripts' => ['recipe.js'],
+    'canonical' => $canonical,
+    'og_type' => 'article',
+    'jsonld' => $jsonld,
+    'i18n' => ['day.', 'meal.'],
 ]);
+$notices = [
+    'thanks' => ['ok-line', 'Thank you! Your review will appear once the kitchen office has had a look.'],
+    'invalid' => ['alert-line', 'Please add your name, a star rating and a few words, then send it again.'],
+    'expired' => ['alert-line', 'That form was open a long time. Please reload the page and send your review again.'],
+    'limited' => ['alert-line', 'You have sent several reviews in a short time. Please try again a little later.'],
+];
 ?>
 <main id="main" class="wrap recipe" data-recipe-page>
   <script type="application/json" id="recipe-data"><?= recipe_client_json($r) ?></script>
-  <p class="crumb"><a href="<?= e(url('index.php')) ?>"><?= icon('left') ?>All recipes</a></p>
+  <p class="crumb"><a href="<?= e(url('')) ?>"><?= icon('left') ?><?= t('r.all') ?></a></p>
 
-  <article>
+  <article class="recipe-card">
     <header class="recipe-head">
       <div class="recipe-art"><?= dish_art($r, 'hero') ?></div>
       <div class="recipe-intro">
         <p class="recipe-tags">
           <?= diet_mark($r['diet']) ?>
-          <a href="<?= e(url('index.php', ['region' => $r['region']])) ?>"><?= e($r['region']) ?> India</a>
+          <a href="<?= e(url('index.php', ['region' => $r['region']])) ?>"><?= bi($r['region'] . ' India', tr('region.' . $r['region'], 'hi') . ' भारत') ?></a>
+          <?php if (!empty($r['cuisine'])): ?><span aria-hidden="true">·</span><a href="<?= e(url('index.php', ['cuisine' => $r['cuisine']])) ?>"><?= e($r['cuisine']) ?></a><?php endif; ?>
           <span aria-hidden="true">·</span>
-          <a href="<?= e(url('index.php', ['category' => $r['category']])) ?>"><?= e(CATEGORIES[$r['category']] ?? $r['category']) ?></a>
+          <a href="<?= e(url('index.php', ['category' => $r['category']])) ?>"><?= t('cat.' . $r['category']) ?></a>
         </p>
-        <h1><?= e($r['title']) ?></h1>
+        <h1><?= bi($r['title'], $r['title_hi'] ?? null) ?></h1>
+        <?php if (!empty($r['title_hi'])): ?><p class="title-alt"><span data-l="en" lang="hi"><?= e_text($r['title_hi']) ?></span><span data-l="hi"><?= e_text($r['title']) ?></span></p><?php endif; ?>
         <p class="lede"><?= e($r['description']) ?></p>
+        <p class="recipe-badges">
+          <span class="badge-spice"><?= spice_mark((int)$r['spice']) ?><?= t('spice.' . (int)$r['spice']) ?></span>
+          <?php foreach ($tags as $tg): ?><a class="tag tag-<?= e($tg) ?>" href="<?= e(url('index.php', ['tag' => $tg])) ?>"><?= t('tag.' . $tg) ?></a><?php endforeach; ?>
+          <?php if ($rating['count']): ?><a class="rating rating-link" href="#reviews"><?= icon('star', 'star-on') ?><span><?= e(number_format((float)$rating['avg'], 1)) ?></span><span class="rating-n">(<?= $rating['count'] ?>)</span></a><?php endif; ?>
+        </p>
         <dl class="facts">
-          <div><dt>Prep</dt><dd><?= e(format_minutes((int)$r['prep_minutes'])) ?></dd></div>
-          <div><dt>Cook</dt><dd><?= e((int)$r['cook_minutes'] ? format_minutes((int)$r['cook_minutes']) : 'No cooking') ?></dd></div>
-          <div><dt>Total</dt><dd><?= e(format_minutes($total)) ?></dd></div>
-          <div><dt>Serves</dt><dd data-serves-label><?= $servings ?></dd></div>
+          <div><dt><?= t('r.prep') ?></dt><dd><?= e(format_minutes((int)$r['prep_minutes'])) ?></dd></div>
+          <div><dt><?= t('r.cook') ?></dt><dd><?= e((int)$r['cook_minutes'] ? format_minutes((int)$r['cook_minutes']) : 'No cooking') ?></dd></div>
+          <div><dt><?= t('r.total') ?></dt><dd><?= e(format_minutes($total)) ?></dd></div>
+          <div><dt><?= t('serves') ?></dt><dd data-serves-label><?= $servings ?></dd></div>
         </dl>
         <div class="recipe-actions">
-          <a class="btn btn-chilli btn-lg" data-cook-link href="<?= e(url('cook.php', ['r' => $r['slug'], 'servings' => $servings])) ?>"><?= icon('play') ?>Start cooking</a>
+          <a class="btn btn-chilli btn-lg" data-cook-link href="<?= e(cook_url($r['slug'], ['servings' => $servings])) ?>"><?= icon('play') ?><?= t('r.start') ?></a>
           <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
+          <button type="button" class="btn btn-outline-ink" data-plan-open hidden aria-expanded="false" aria-controls="plan-add"><?= icon('calendar') ?><?= t('r.plan') ?></button>
+          <button type="button" class="btn btn-quiet" data-print><?= icon('print') ?><?= t('r.print') ?></button>
         </div>
+        <form class="plan-add" id="plan-add" data-plan-form hidden>
+          <div class="field"><label for="plan-day">Day</label><select class="form-select" id="plan-day" name="day">
+            <?php for ($d = 0; $d < 7; $d++): ?><option value="<?= $d ?>" data-text-hi="<?= e(tr('day.' . $d, 'hi')) ?>"><?= e(tr('day.' . $d)) ?></option><?php endfor; ?>
+          </select></div>
+          <div class="field"><label for="plan-meal">Meal</label><select class="form-select" id="plan-meal" name="meal">
+            <?php foreach (MEALS as $mk => $mv): ?><option value="<?= e($mk) ?>"<?= ($mk === 'breakfast' && $r['category'] === 'breakfast') || ($mk === 'dinner' && $r['category'] !== 'breakfast') ? ' selected' : '' ?> data-text-hi="<?= e(tr('meal.' . $mk, 'hi')) ?>"><?= e($mv) ?></option><?php endforeach; ?>
+          </select></div>
+          <button class="btn btn-ink" type="submit"><?= icon('plus') ?>Add</button>
+          <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>">Open planner</a>
+        </form>
         <?php if (!empty($r['advance_prep'])): ?>
           <p class="callout"><?= icon('clock') ?><span><strong>Plan ahead.</strong> <?= e($r['advance_prep']) ?></span></p>
         <?php endif; ?>
@@ -52,16 +124,17 @@ render_header($r['title'], [
     </header>
 
     <div class="recipe-body">
+      <div class="recipe-side">
       <section class="panel ingredients" aria-labelledby="ing-title">
         <div class="panel-head">
-          <h2 id="ing-title">Ingredients</h2>
+          <h2 id="ing-title"><?= t('r.ingredients') ?></h2>
           <div class="scaler" role="group" aria-label="Servings">
             <button type="button" class="step-btn" data-scale="-1" aria-label="Fewer servings"><?= icon('minus') ?></button>
-            <output class="scaler-out" data-servings aria-live="polite"><span data-servings-num><?= $servings ?></span> <span class="scaler-unit">servings</span></output>
+            <output class="scaler-out" data-servings aria-live="polite"><span data-servings-num><?= $servings ?></span> <span class="scaler-unit"><?= t('r.servings') ?></span></output>
             <button type="button" class="step-btn" data-scale="1" aria-label="More servings"><?= icon('plus') ?></button>
           </div>
         </div>
-        <p class="hint">Tick what you need to buy and it goes straight to your shopping list.</p>
+        <p class="hint"><?= t('r.tick') ?></p>
         <ul class="ing-list">
           <?php foreach ($r['ingredients'] as $i):
               $qtyText = trim(format_qty($i['quantity']) . ' ' . unit_label($i['unit'], $i['quantity']));
@@ -73,7 +146,7 @@ render_header($r['title'], [
                 <span class="ing-name"><?= e($i['name']) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= e($i['note']) ?></span><?php endif; ?></span>
               </label>
               <details class="buy">
-                <summary aria-label="Buy <?= e($i['name']) ?> online"><?= icon('basket') ?><span>Buy</span></summary>
+                <summary aria-label="Buy <?= e($i['name']) ?> online"><?= icon('basket') ?><span><?= t('r.buy') ?></span></summary>
                 <ul class="buy-menu">
                   <?php foreach ($links as $key => $l): ?>
                     <li><a href="<?= e($l['url']) ?>" target="_blank" rel="noopener noreferrer" class="store store-<?= e($key) ?>"><?= e($l['name']) ?><?= icon('external') ?></a></li>
@@ -84,13 +157,28 @@ render_header($r['title'], [
           <?php endforeach; ?>
         </ul>
         <div class="panel-foot">
-          <button type="button" class="btn btn-ink" data-add-all><?= icon('basket') ?>Add all to list</button>
-          <a class="btn btn-quiet" href="<?= e(url('list.php')) ?>">Open list</a>
+          <button type="button" class="btn btn-ink" data-add-all><?= icon('basket') ?><?= t('r.addall') ?></button>
+          <a class="btn btn-quiet" href="<?= e(url('list.php')) ?>"><?= t('r.openlist') ?></a>
         </div>
       </section>
 
+      <section class="panel nutrition" aria-labelledby="nutri-title" data-nutrition>
+        <div class="panel-head">
+          <h2 id="nutri-title"><?= t('r.nutrition') ?></h2>
+          <span class="pill pill-approx"><?= t('r.approx') ?></span>
+        </div>
+        <dl class="nutri">
+          <div><dt><?= t('r.kcal') ?></dt><dd><?= $nutri['kcal'] ?> <span>kcal</span></dd></div>
+          <div><dt><?= t('r.protein') ?></dt><dd><?= $nutri['protein'] ?> <span>g</span></dd></div>
+          <div><dt><?= t('r.carbs') ?></dt><dd><?= $nutri['carbs'] ?> <span>g</span></dd></div>
+          <div><dt><?= t('r.fat') ?></dt><dd><?= $nutri['fat'] ?> <span>g</span></dd></div>
+        </dl>
+        <p class="hint">Approximate, per serving of <?= $servings ?>. Worked out from <?= $nutri['counted'] ?> of <?= $nutri['total'] ?> ingredients using average values (IFCT 2017, USDA); deep-frying oil counted as what the food absorbs. Not medical advice.</p>
+      </section>
+      </div>
+
       <section class="method" aria-labelledby="method-title">
-        <h2 id="method-title">Method</h2>
+        <h2 id="method-title"><?= t('r.method') ?></h2>
         <ol class="steps">
           <?php foreach ($r['steps'] as $n => $s): ?>
             <li>
@@ -101,13 +189,63 @@ render_header($r['title'], [
         </ol>
         <?php if (!empty($r['serving_tips'])): ?>
           <div class="serve">
-            <h3>To serve</h3>
+            <h3><?= t('r.serve') ?></h3>
             <p><?= e($r['serving_tips']) ?></p>
           </div>
         <?php endif; ?>
-        <p><a class="btn btn-chilli" data-cook-link href="<?= e(url('cook.php', ['r' => $r['slug'], 'servings' => $servings])) ?>"><?= icon('play') ?>Cook this step by step</a></p>
+        <?php if ($subs): ?>
+          <div class="subs" data-subs>
+            <h3><?= icon('leaf') ?><?= t('r.subs') ?></h3>
+            <ul><?php foreach ($subs as $tip): ?><li><?= e($tip) ?></li><?php endforeach; ?></ul>
+          </div>
+        <?php endif; ?>
+        <p class="no-print"><a class="btn btn-chilli" data-cook-link href="<?= e(cook_url($r['slug'], ['servings' => $servings])) ?>"><?= icon('play') ?><?= t('r.cookstep') ?></a></p>
       </section>
     </div>
   </article>
+
+  <?php if ($similar): ?>
+  <section class="similar no-print" aria-labelledby="similar-title">
+    <h2 id="similar-title"><?= t('r.similar') ?></h2>
+    <ul class="rgrid rgrid-compact"><?php foreach ($similar as $sr) { echo recipe_card($sr); } ?></ul>
+  </section>
+  <?php endif; ?>
+
+  <section class="reviews no-print" id="reviews" aria-labelledby="reviews-title">
+    <div class="reviews-head">
+      <h2 id="reviews-title"><?= t('r.reviews') ?></h2>
+      <?php if ($rating['count']): ?><p class="reviews-avg"><span class="stars" aria-hidden="true"><?= stars_text((float)$rating['avg']) ?></span> <strong><?= e(number_format((float)$rating['avg'], 1)) ?></strong> / 5 · <?= $rating['count'] ?> <?= $rating['count'] === 1 ? 'review' : 'reviews' ?></p><?php endif; ?>
+    </div>
+    <?php if (isset($notices[$notice])): ?><p class="<?= $notices[$notice][0] ?>" role="status"><?= e($notices[$notice][1]) ?></p><?php endif; ?>
+    <div class="reviews-grid">
+      <div>
+        <?php if (!$reviews): ?><p class="note"><?= t('r.noreviews') ?></p><?php endif; ?>
+        <ol class="review-list">
+          <?php foreach ($reviews as $rv): ?>
+            <li class="review">
+              <p class="review-meta"><span class="stars" aria-label="<?= (int)$rv['rating'] ?> out of 5"><?= stars_text((float)$rv['rating']) ?></span> <strong><?= e($rv['author']) ?></strong> <time datetime="<?= e(date('Y-m-d', strtotime($rv['created_at']))) ?>"><?= e(date('j M Y', strtotime($rv['created_at']))) ?></time></p>
+              <p class="review-body"><?= nl2br(e($rv['body'])) ?></p>
+            </li>
+          <?php endforeach; ?>
+        </ol>
+      </div>
+      <form class="panel review-form" method="post" action="<?= e(url('review.php')) ?>" data-review-form novalidate>
+        <h3><?= t('r.writereview') ?></h3>
+        <input type="hidden" name="recipe_id" value="<?= (int)$r['id'] ?>">
+        <input type="hidden" name="token" value="<?= e($token) ?>" data-review-token>
+        <div class="hp" aria-hidden="true"><label for="rv-website">Leave this empty</label><input id="rv-website" name="website" tabindex="-1" autocomplete="off"></div>
+        <fieldset class="field star-field"><legend><?= t('r.rating') ?></legend>
+          <div class="star-input">
+            <?php for ($s = 5; $s >= 1; $s--): ?><input type="radio" name="rating" value="<?= $s ?>" id="rv-<?= $s ?>"><label for="rv-<?= $s ?>" title="<?= $s ?> star<?= $s > 1 ? 's' : '' ?>"><?= icon('star') ?><span class="visually-hidden"><?= $s ?> star<?= $s > 1 ? 's' : '' ?></span></label><?php endfor; ?>
+          </div>
+        </fieldset>
+        <div class="field"><label for="rv-author"><?= t('r.yourname') ?></label><input class="form-control" id="rv-author" name="author" maxlength="60" required autocomplete="name"></div>
+        <div class="field"><label for="rv-body"><?= t('r.review') ?></label><textarea class="form-control" id="rv-body" name="body" rows="4" minlength="<?= REVIEW_BODY_MIN ?>" maxlength="<?= REVIEW_BODY_MAX ?>" required></textarea></div>
+        <p class="field-error" data-review-error role="alert" hidden></p>
+        <button class="btn btn-chilli" type="submit"><?= icon('message') ?><?= t('r.send') ?></button>
+        <p class="hint"><?= t('r.moderated') ?></p>
+      </form>
+    </div>
+  </section>
 </main>
 <?php render_footer();
