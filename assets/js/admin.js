@@ -40,3 +40,12 @@
     if (msg && !window.confirm(msg)) ev.preventDefault();
   });
 })();
+/* Dashboard bars (width set through CSSOM so the CSP needs no inline styles) and bulk-delete confirm. */
+(function () {
+  'use strict';
+  document.querySelectorAll('.bar > span[data-w]').forEach(function (b) { b.style.width = Math.max(0, Math.min(100, Number(b.getAttribute('data-w')))) + '%'; });
+  document.addEventListener('submit', function (ev) {
+    var msg = ev.target.getAttribute('data-confirm-delete');
+    if (msg && ev.submitter && ev.submitter.value === 'delete' && !window.confirm(msg)) ev.preventDefault();
+  });
+})();

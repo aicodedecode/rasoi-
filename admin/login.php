@@ -4,7 +4,7 @@ require __DIR__ . '/../includes/admin.php';
 
 $pdo = db_or_fail();
 if (current_admin()) {
-    header('Location: ' . url('admin/index.php'));
+    header('Location: ' . url('admin/dashboard.php'));
     exit;
 }
 
@@ -31,7 +31,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
                 $pdo->prepare('UPDATE admins SET password_hash = ? WHERE id = ?')->execute([password_hash($password, password_algo()), $row['id']]);
             }
             login_admin((int)$row['id']);
-            header('Location: ' . url('admin/index.php'));
+            header('Location: ' . url('admin/dashboard.php'));
             exit;
         }
         record_failed_attempt($pdo, $username);

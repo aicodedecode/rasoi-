@@ -4,7 +4,7 @@ require __DIR__ . '/../includes/admin.php';
 
 $admin = require_admin();
 $pdo = db_or_fail();
-$rows = $pdo->query('SELECT r.id, r.slug, r.title, r.region, r.category, r.diet, r.updated_at,
+$rows = $pdo->query('SELECT r.id, r.slug, r.title, r.title_hi, r.region, r.cuisine, r.category, r.diet, r.tags, r.updated_at,
         (SELECT COUNT(*) FROM ingredients i WHERE i.recipe_id = r.id) AS ing_count,
         (SELECT COUNT(*) FROM steps s WHERE s.recipe_id = r.id) AS step_count
         FROM recipes r ORDER BY r.title')->fetchAll();
@@ -20,6 +20,7 @@ render_header('Recipes', ['admin' => true, 'active' => 'recipes', 'noindex' => t
     </div>
     <div class="row-actions">
       <a class="btn btn-chilli" href="<?= e(url('admin/edit.php')) ?>"><?= icon('plus') ?>New recipe</a>
+      <a class="btn btn-outline-ink" href="<?= e(url('admin/csv.php')) ?>"><?= icon('upload') ?>CSV import / export</a>
       <form method="post" action="<?= e(url('admin/logout.php')) ?>"><?= csrf_field() ?><button class="btn btn-quiet" type="submit"><?= icon('logout') ?>Sign out</button></form>
     </div>
   </div>
@@ -31,8 +32,8 @@ render_header('Recipes', ['admin' => true, 'active' => 'recipes', 'noindex' => t
       <tbody>
       <?php foreach ($rows as $r): ?>
         <tr>
-          <th scope="row"><span class="cell-title"><?= diet_mark($r['diet']) ?><a href="<?= e(url('recipe.php', ['r' => $r['slug']])) ?>"><?= e($r['title']) ?></a></span></th>
-          <td><?= e($r['region']) ?></td>
+          <th scope="row"><span class="cell-title"><?= diet_mark($r['diet']) ?><a href="<?= e(recipe_url($r['slug'])) ?>"><?= e($r['title']) ?></a></span><?php if ($r['title_hi']): ?> <span class="opt" lang="hi"><?= e($r['title_hi']) ?></span><?php endif; ?></th>
+          <td><?= e($r['region']) ?><?php if ($r['cuisine']): ?> <span class="opt">· <?= e($r['cuisine']) ?></span><?php endif; ?></td>
           <td><?= e(CATEGORIES[$r['category']] ?? $r['category']) ?></td>
           <td class="num"><?= (int)$r['ing_count'] ?></td>
           <td class="num"><?= (int)$r['step_count'] ?></td>

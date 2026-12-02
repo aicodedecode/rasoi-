@@ -9,7 +9,7 @@ $pdo = db_or_fail();
 
 $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
 $errors = [];
-$blank = ['title' => '', 'slug' => '', 'region' => '', 'category' => '', 'diet' => 'veg', 'prep_minutes' => 10,
+$blank = ['title' => '', 'title_hi' => '', 'cuisine' => '', 'spice' => 1, 'tags' => [], 'substitutions' => '', 'slug' => '', 'region' => '', 'category' => '', 'diet' => 'veg', 'prep_minutes' => 10,
           'cook_minutes' => 20, 'servings' => 4, 'accent' => '#B45309', 'description' => '', 'advance_prep' => '',
           'serving_tips' => '', 'ingredients' => [], 'steps' => []];
 
@@ -39,6 +39,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 foreach ($blank as $k => $v) {
     $r[$k] = $r[$k] ?? $v;
 }
+$r['tags'] = parse_tags($r['tags']);
 // Always offer a few empty rows to type into.
 $ingRows = array_merge($r['ingredients'], array_fill(0, 3, ['name' => '', 'quantity' => null, 'unit' => '', 'note' => '', 'search_term' => null]));
 $stepRows = array_merge($r['steps'], array_fill(0, 2, ['instruction' => '', 'timer_seconds' => null]));
@@ -69,6 +70,8 @@ render_header($title, ['admin' => true, 'active' => 'recipes', 'noindex' => true
       <legend>Basics</legend>
       <div class="grid-2">
         <div class="field span-2"><label for="title">Title</label><input class="form-control" id="title" name="title" value="<?= e($r['title']) ?>" maxlength="160" required<?= invalid($errors, 'title') ?>><?= err_for($errors, 'title') ?></div>
+        <div class="field"><label for="title_hi">Hindi name <span class="opt">(optional, Devanagari)</span></label><input class="form-control" id="title_hi" name="title_hi" lang="hi" value="<?= e($r['title_hi']) ?>" maxlength="160"></div>
+        <div class="field"><label for="cuisine">Cuisine <span class="opt">(e.g. Bengali, Kerala)</span></label><input class="form-control" id="cuisine" name="cuisine" value="<?= e($r['cuisine']) ?>" maxlength="60"></div>
         <div class="field"><label for="slug">URL name <span class="opt">(optional)</span></label><input class="form-control" id="slug" name="slug" value="<?= e($r['slug']) ?>" maxlength="120" pattern="[a-z0-9-]*" aria-describedby="slug-hint"><p class="hint" id="slug-hint">Made from the title if left blank.</p></div>
         <div class="field"><label for="accent">Plate colour</label><input class="form-control form-control-color" type="color" id="accent" name="accent" value="<?= e($r['accent']) ?>"></div>
         <div class="field"><label for="region">Region</label><select class="form-select" id="region" name="region"<?= invalid($errors, 'region') ?>><option value="">Choose…</option><?php foreach (REGIONS as $g): ?><option<?= $g === $r['region'] ? ' selected' : '' ?>><?= e($g) ?></option><?php endforeach; ?></select><?= err_for($errors, 'region') ?></div>
@@ -77,12 +80,17 @@ render_header($title, ['admin' => true, 'active' => 'recipes', 'noindex' => true
           <?php foreach (DIETS as $k => $v): ?><label class="radio"><input class="form-check-input" type="radio" name="diet" value="<?= e($k) ?>"<?= $k === $r['diet'] ? ' checked' : '' ?>> <?= diet_mark($k) ?> <?= e($v) ?></label><?php endforeach; ?>
           <?= err_for($errors, 'diet') ?>
         </fieldset>
+        <div class="field"><label for="spice">Spice level</label><select class="form-select" id="spice" name="spice"<?= invalid($errors, 'spice') ?>><?php foreach (SPICE_LEVELS as $k => $v): ?><option value="<?= $k ?>"<?= (int)$r['spice'] === $k ? ' selected' : '' ?>><?= $k ?> · <?= e($v) ?></option><?php endforeach; ?></select><?= err_for($errors, 'spice') ?></div>
+        <fieldset class="field span-2 tag-checks"><legend>Diet &amp; festival tags</legend>
+          <?php foreach (TAGS as $k => $v): ?><label class="check"><input class="form-check-input" type="checkbox" name="tags[]" value="<?= e($k) ?>"<?= in_array($k, $r['tags'], true) ? ' checked' : '' ?>> <?= e($v) ?></label><?php endforeach; ?>
+        </fieldset>
         <div class="field"><label for="prep_minutes">Prep (minutes)</label><input class="form-control" type="number" inputmode="numeric" min="0" max="1440" id="prep_minutes" name="prep_minutes" value="<?= (int)$r['prep_minutes'] ?>"<?= invalid($errors, 'prep_minutes') ?>><?= err_for($errors, 'prep_minutes') ?></div>
         <div class="field"><label for="cook_minutes">Cook (minutes)</label><input class="form-control" type="number" inputmode="numeric" min="0" max="1440" id="cook_minutes" name="cook_minutes" value="<?= (int)$r['cook_minutes'] ?>"<?= invalid($errors, 'cook_minutes') ?>><?= err_for($errors, 'cook_minutes') ?></div>
         <div class="field"><label for="servings">Serves</label><input class="form-control" type="number" inputmode="numeric" min="1" max="50" id="servings" name="servings" value="<?= (int)$r['servings'] ?>"<?= invalid($errors, 'servings') ?>><?= err_for($errors, 'servings') ?></div>
         <div class="field span-2"><label for="description">Description</label><textarea class="form-control" id="description" name="description" rows="3" maxlength="2000"<?= invalid($errors, 'description') ?>><?= e($r['description']) ?></textarea><?= err_for($errors, 'description') ?></div>
         <div class="field span-2"><label for="advance_prep">Plan ahead <span class="opt">(optional — soaking, marinating, fermenting)</span></label><input class="form-control" id="advance_prep" name="advance_prep" value="<?= e($r['advance_prep']) ?>" maxlength="255"></div>
         <div class="field span-2"><label for="serving_tips">Plating &amp; serving tips</label><textarea class="form-control" id="serving_tips" name="serving_tips" rows="2" maxlength="2000"><?= e($r['serving_tips']) ?></textarea></div>
+        <div class="field span-2"><label for="substitutions">Swaps &amp; tips <span class="opt">(one per line)</span></label><textarea class="form-control" id="substitutions" name="substitutions" rows="3" maxlength="3000"><?= e($r['substitutions']) ?></textarea></div>
       </div>
     </fieldset>
 
