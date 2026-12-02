@@ -6,10 +6,10 @@ require __DIR__ . '/includes/layout.php';
 
 render_header('What can I cook? Pantry matcher', [
     'active' => 'pantry',
-    'scripts' => ['pantry.js'],
+    'scripts' => ['pantry.js', 'ai-core.js', 'ai.js'],
     'canonical' => url('pantry.php'),
     'description' => 'Tell Rasoi what is in your kitchen and get Indian recipes ranked by how many ingredients you already have, with one-tap grocery links for the rest.',
-    'i18n' => ['p.', 'cat.', 'tag.', 'r.buy', 'r.addall', 'buy.', 'diet.', 'u.'],
+    'i18n' => ['p.', 'cat.', 'tag.', 'r.buy', 'r.addall', 'buy.', 'diet.', 'u.', 'ai.'],
 ]);
 $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta', 'besan', 'chicken', 'egg', 'ginger', 'garlic',
            'green chilli', 'coriander leaves', 'ghee', 'coconut', 'toor dal', 'moong dal', 'chana dal', 'urad dal', 'lemon',
@@ -40,6 +40,29 @@ $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta'
       <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-pantry-basics checked> <span><?= t('p.basics') ?></span></label>
       <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-pantry-veg> <span><?= t('p.veg') ?></span></label>
       <button type="button" class="btn btn-quiet btn-sm" data-pantry-clear><?= t('p.clear') ?></button>
+
+      <section class="ai-panel" <?= ai_attrs('fridge') ?> aria-labelledby="ai-fridge-title">
+        <p class="hint"><?= t('ai.badge') ?></p>
+        <h3 id="ai-fridge-title"><?= t('ai.fridge.title') ?></h3>
+        <p><?= t('ai.fridge.lede') ?></p>
+        <div class="ai-row">
+          <button type="button" class="btn btn-outline-ink" data-ai-enable="mirage"><?= t('ai.enable') ?></button>
+          <label class="btn btn-ink" data-ai-use hidden><input type="file" accept="image/*" capture="environment" class="visually-hidden" data-ai-photo><?= t('ai.fridge.photo') ?></label>
+          <label class="btn btn-outline-ink" data-ai-use hidden><input type="file" accept="image/*" class="visually-hidden" data-ai-photo><?= t('ai.fridge.pick') ?></label>
+        </div>
+        <div data-ai-progress hidden><div class="ai-progress"><span></span></div><button type="button" class="btn btn-sm btn-quiet" data-ai-cancel><?= t('ai.cancel') ?></button></div>
+        <p class="ai-status" data-ai-status aria-live="polite"></p>
+        <img class="ai-photo" data-ai-preview hidden <?= t_attr('alt', 'ai.fridge.yourphoto') ?>>
+        <form data-ai-confirm hidden>
+          <ul class="ai-found" data-ai-found></ul>
+          <p class="hint" data-ai-also></p>
+          <div class="ai-row">
+            <button type="submit" class="btn btn-ink btn-sm"><?= t('ai.fridge.add') ?></button>
+            <button type="button" class="btn btn-quiet btn-sm" data-ai-discard><?= t('ai.fridge.discard') ?></button>
+          </div>
+        </form>
+        <p class="hint"><a href="<?= e(url('ai.php')) ?>"><?= t('ai.settings') ?></a></p>
+      </section>
     </section>
 
     <section class="pantry-results" aria-labelledby="res-title">

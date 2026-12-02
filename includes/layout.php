@@ -31,7 +31,7 @@ function render_header(string $title, array $o = []): void
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<?php if (is_static_site()): ?><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<?php if (is_static_site()): ?><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co; worker-src 'self'; media-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <?php endif; ?>
 <title><?= e($fullTitle) ?></title>
@@ -112,7 +112,7 @@ function render_footer(): void
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p><?= e(app_name()) ?> — <?= t('footer.about') ?></p>
-    <p class="footer-links"><a href="<?= e(url('credits.php')) ?>"><?= t('footer.credits') ?></a></p>
+    <p class="footer-links"><a href="<?= e(url('credits.php')) ?>"><?= t('footer.credits') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('ai.php')) ?>"><?= t('footer.ai') ?></a></p>
     <?php if (is_static_site()): ?>
     <p class="static-note"><?= t('footer.static') ?></p>
     <?php else: ?>
@@ -133,6 +133,16 @@ function render_footer(): void
 </body>
 </html>
 <?php
+}
+
+/**
+ * Attributes of an on-device AI panel (hidden until assets/js/ai.js finds the browser can run it).
+ * The worker, the shared logic and the pinned Cactus runtime get versioned URLs like every other asset.
+ */
+function ai_attrs(string $kind): string
+{
+    return 'data-ai="' . e($kind) . '" data-ai-worker="' . e(asset('js/ai-worker.js')) . '" data-ai-core="' . e(asset('js/ai-core.js'))
+        . '" data-ai-js="' . e(asset('vendor/cactus/4.0.0/cactus.js')) . '" data-ai-wasm="' . e(asset('vendor/cactus/4.0.0/cactus.wasm')) . '" hidden';
 }
 
 /** Chilli marks for the spice level (0–3), with a text label for screen readers. */

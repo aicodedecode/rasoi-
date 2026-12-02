@@ -7,6 +7,8 @@
    - Assets: versioned URLs, cache first; offline falls back to any cached copy.
    - Recipe photos (assets/photos/) are NOT precached: each one is cached the first time it is shown, in its own
      cache (PHOTOS, at most MAX_PHOTOS files, oldest dropped first) that also survives deploys.
+   - The on-device AI models live in Cache Storage under "cactus-models-…" (written by assets/js/ai-worker.js);
+     this worker never touches that cache and never intercepts the cross-origin model download.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
 var VERSION = 'rasoi-v2.3.0';

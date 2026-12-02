@@ -15,3 +15,5 @@ __pycache__/
 *.pyc
 # Static edition build output (published on the gh-pages branch)
 /static/
+# On-device AI weights fetched by tests/ai.browser.test.js (from Hugging Face, pinned + checksummed)
+/tests/.models/

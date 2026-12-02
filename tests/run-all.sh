@@ -20,6 +20,7 @@ run node tests/core.test.js
 run node tests/v2.test.js
 run node tests/sw.test.js
 run node tests/photos.test.js
+run node tests/ai.test.js
 run python3 tools/fetch_photos.py --check
 run python3 tests/seed_check.test.py
 # static web app (needs headless Chromium on :9222, no PHP server)
@@ -30,6 +31,8 @@ else
   run node tests/static.test.js static /rasoi-
 fi
 run node tests/regress.test.js static /rasoi-
+# photos + on-device AI in the browser (fetches the pinned model weights with curl into tests/.models/ for the end-to-end part)
+run node tests/ai.browser.test.js static /rasoi-
 # PHP edition (legacy): needs a running, freshly installed instance
 if [ -n "${ADMIN_USER:-}" ]; then
   run bash tests/smoke.sh "$BASE"

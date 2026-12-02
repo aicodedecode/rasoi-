@@ -16,7 +16,7 @@ $steps = $r['steps'];
 $count = count($steps);
 $back = recipe_url($r['slug']);
 
-render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js'], 'noindex' => true, 'i18n' => ['c.']]);
+render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js', 'ai-core.js', 'ai.js'], 'noindex' => true, 'i18n' => ['c.', 'ai.']]);
 ?>
 <div class="cook" data-cook data-total="<?= $count + 2 ?>">
   <script type="application/json" id="recipe-data"><?= recipe_client_json($r) ?></script>
@@ -30,6 +30,17 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
     <p class="visually-hidden" data-timer-live aria-live="assertive" aria-atomic="true"></p>
   </header>
   <div class="cook-progress" role="progressbar" <?= t_attr('aria-label', 'c.progress') ?> aria-valuemin="0" aria-valuemax="<?= $count ?>" aria-valuenow="0" data-progress><span data-progress-fill></span></div>
+  <div class="voice-bar" <?= ai_attrs('voice') ?> role="group" <?= t_attr('aria-label', 'ai.voice.title') ?>>
+    <button type="button" class="btn btn-sm btn-outline-ink" data-voice-read aria-pressed="false"><?= t('ai.voice.read') ?></button>
+    <button type="button" class="btn btn-sm btn-outline-ink" data-ai-enable="whistle" data-ai-label="ai.enablevoice"><?= t('ai.enablevoice') ?></button>
+    <button type="button" class="btn btn-sm btn-outline-ink" data-voice-ptt aria-pressed="false" hidden><?= t('ai.voice.ptt') ?></button>
+    <button type="button" class="btn btn-sm btn-outline-ink" data-voice-listen aria-pressed="false" hidden><?= t('ai.voice.listen') ?></button>
+    <span data-ai-progress hidden><span class="ai-progress"><span></span></span><button type="button" class="btn btn-sm btn-quiet" data-ai-cancel><?= t('ai.cancel') ?></button></span>
+    <p class="ai-status" data-ai-status aria-live="polite"></p>
+    <p class="ai-status voice-heard" data-voice-heard aria-live="polite"></p>
+    <p class="hint"><?= t('ai.voice.english') ?> <a href="<?= e(url('ai.php')) ?>"><?= t('ai.settings') ?></a></p>
+  </div>
+
   <main id="main" class="cook-stage">
     <section class="cook-screen" data-screen="0" aria-labelledby="s0-title">
       <h1 id="s0-title" class="cook-heading"><?= t('c.readyh') ?></h1>

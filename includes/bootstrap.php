@@ -62,7 +62,7 @@ function is_static_site(): bool
 
 /** Static edition: the PHP entry points become folders / files of the generated site. */
 const STATIC_PAGES = ['index.php' => '', 'pantry.php' => 'pantry/', 'planner.php' => 'planner/', 'list.php' => 'list/',
-                      'offline.php' => 'offline/', 'credits.php' => 'credits/', 'api.php' => 'api/recipes.json', 'sitemap.php' => 'sitemap.xml', 'robots.php' => 'robots.txt'];
+                      'offline.php' => 'offline/', 'credits.php' => 'credits/', 'ai.php' => 'ai/', 'api.php' => 'api/recipes.json', 'sitemap.php' => 'sitemap.xml', 'robots.php' => 'robots.txt'];
 
 function url(string $path = '', array $query = []): string
 {
@@ -155,7 +155,7 @@ function send_security_headers(): void
     if (headers_sent()) {
         return;
     }
-    header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
+    header("Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co; worker-src 'self'; media-src 'self' blob:; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: strict-origin-when-cross-origin');
     header('X-Frame-Options: DENY');

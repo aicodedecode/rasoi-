@@ -51,6 +51,11 @@ foreach ($recipes as $r) {
     <?php endif; ?>
   </section>
 
+  <section class="panel credits-block" aria-labelledby="cr-ai">
+    <h2 id="cr-ai" class="panel-title"><?= bi('On-device AI', 'ऑन-डिवाइस AI') ?></h2>
+    <p lang="en">The optional fridge-photo scan and voice cook mode run on <a href="https://github.com/cactus-compute/cactus" rel="noopener" target="_blank">Cactus</a> by Cactus Compute, release 4.0.0 (WebAssembly build, <code>cactus.js</code> and <code>cactus.wasm</code>, served from this site), with the Mirage vision model and the Whistle speech model, downloaded from Hugging Face only when you turn the feature on. All are licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license noopener" target="_blank">Apache License 2.0</a>; see <a href="<?= e(url('assets/vendor/cactus/4.0.0/NOTICE')) ?>">NOTICE</a> and <a href="<?= e(url('assets/vendor/cactus/4.0.0/LICENSE')) ?>">LICENSE</a>. <a href="<?= e(url('ai.php')) ?>">On-device AI settings</a>.</p>
+  </section>
+
   <section class="panel credits-block" aria-labelledby="cr-other">
     <h2 id="cr-other" class="panel-title"><?= bi('Fonts and data', 'फ़ॉन्ट और आंकड़े') ?></h2>
     <ul lang="en">
