@@ -42,7 +42,8 @@
   --art-brass: #C99A3B; --art-brass-in: #DDB862; --art-engrave: #A97D26; --art-katori: #D5D8DC;
   --art-raita: #F6F2E7; --art-pickle: #B3261E; --art-roti: #D7A257; --art-rice: #FBF8F0; --art-leaf: #2F7A2E; --art-glass: #EADFC9;
   /* type */
-  --font-display: "Eczar", "Iowan Old Style", Georgia, serif;
+  /* Eczar ships Latin only: Devanagari in headings falls through to Hind's Devanagari face (B11). */
+  --font-display: "Eczar", "Hind", "Iowan Old Style", Georgia, serif;
   --font-body: "Hind", "Segoe UI", system-ui, sans-serif;
   --step--1: .875rem;
   --step-0: 1.0625rem;

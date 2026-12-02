@@ -89,16 +89,16 @@ $notices = [
         </p>
         <h1><?= bi($r['title'], $r['title_hi'] ?? null) ?></h1>
         <?php if (!empty($r['title_hi'])): ?><p class="title-alt"><span data-l="en" lang="hi"><?= e_text($r['title_hi']) ?></span><span data-l="hi"><?= e_text($r['title']) ?></span></p><?php endif; ?>
-        <p class="lede"><?= e($r['description']) ?></p>
+        <p class="lede" lang="en"><?= e($r['description']) ?></p>
         <p class="recipe-badges">
           <span class="badge-spice"><?= spice_mark((int)$r['spice']) ?><?= t('spice.' . (int)$r['spice']) ?></span>
           <?php foreach ($tags as $tg): ?><a class="tag tag-<?= e($tg) ?>" href="<?= e(url('index.php', ['tag' => $tg])) ?>"><?= t('tag.' . $tg) ?></a><?php endforeach; ?>
           <?php if ($rating['count']): ?><a class="rating rating-link" href="#reviews"><?= icon('star', 'star-on') ?><span><?= e(number_format((float)$rating['avg'], 1)) ?></span><span class="rating-n">(<?= $rating['count'] ?>)</span></a><?php endif; ?>
         </p>
         <dl class="facts">
-          <div><dt><?= t('r.prep') ?></dt><dd><?= e(format_minutes((int)$r['prep_minutes'])) ?></dd></div>
-          <div><dt><?= t('r.cook') ?></dt><dd><?= e((int)$r['cook_minutes'] ? format_minutes((int)$r['cook_minutes']) : 'No cooking') ?></dd></div>
-          <div><dt><?= t('r.total') ?></dt><dd><?= e(format_minutes($total)) ?></dd></div>
+          <div><dt><?= t('r.prep') ?></dt><dd><?= bi(format_minutes((int)$r['prep_minutes']), format_minutes_hi((int)$r['prep_minutes'])) ?></dd></div>
+          <div><dt><?= t('r.cook') ?></dt><dd><?= (int)$r['cook_minutes'] ? bi(format_minutes((int)$r['cook_minutes']), format_minutes_hi((int)$r['cook_minutes'])) : t('r.nocook') ?></dd></div>
+          <div><dt><?= t('r.total') ?></dt><dd><?= bi(format_minutes($total), format_minutes_hi($total)) ?></dd></div>
           <div><dt><?= t('serves') ?></dt><dd data-serves-label><?= $servings ?></dd></div>
         </dl>
         <div class="recipe-actions">
@@ -108,17 +108,17 @@ $notices = [
           <button type="button" class="btn btn-quiet" data-print><?= icon('print') ?><?= t('r.print') ?></button>
         </div>
         <form class="plan-add" id="plan-add" data-plan-form hidden>
-          <div class="field"><label for="plan-day">Day</label><select class="form-select" id="plan-day" name="day">
+          <div class="field"><label for="plan-day"><?= t('r.day') ?></label><select class="form-select" id="plan-day" name="day">
             <?php for ($d = 0; $d < 7; $d++): ?><option value="<?= $d ?>" data-text-hi="<?= e(tr('day.' . $d, 'hi')) ?>"><?= e(tr('day.' . $d)) ?></option><?php endfor; ?>
           </select></div>
-          <div class="field"><label for="plan-meal">Meal</label><select class="form-select" id="plan-meal" name="meal">
+          <div class="field"><label for="plan-meal"><?= t('r.meal') ?></label><select class="form-select" id="plan-meal" name="meal">
             <?php foreach (MEALS as $mk => $mv): ?><option value="<?= e($mk) ?>"<?= ($mk === 'breakfast' && $r['category'] === 'breakfast') || ($mk === 'dinner' && $r['category'] !== 'breakfast') ? ' selected' : '' ?> data-text-hi="<?= e(tr('meal.' . $mk, 'hi')) ?>"><?= e($mv) ?></option><?php endforeach; ?>
           </select></div>
-          <button class="btn btn-ink" type="submit"><?= icon('plus') ?>Add</button>
-          <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>">Open planner</a>
+          <button class="btn btn-ink" type="submit"><?= icon('plus') ?><?= t('r.add') ?></button>
+          <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>"><?= t('r.openplanner') ?></a>
         </form>
         <?php if (!empty($r['advance_prep'])): ?>
-          <p class="callout"><?= icon('clock') ?><span><strong>Plan ahead.</strong> <?= e($r['advance_prep']) ?></span></p>
+          <p class="callout"><?= icon('clock') ?><span><strong><?= t('r.ahead') ?></strong> <span lang="en"><?= e($r['advance_prep']) ?></span></span></p>
         <?php endif; ?>
       </div>
     </header>
@@ -181,24 +181,24 @@ $notices = [
 
       <section class="method" aria-labelledby="method-title">
         <h2 id="method-title"><?= t('r.method') ?></h2>
-        <ol class="steps">
+        <ol class="steps" lang="en">
           <?php foreach ($r['steps'] as $n => $s): ?>
             <li>
               <p data-step-text="<?= (int)$n ?>"><?= e($s['instruction']) ?></p>
-              <?php if ($s['timer_seconds']): ?><p class="step-timer"><?= icon('timer') ?>About <?= e(format_minutes(max(1, intdiv((int)$s['timer_seconds'], 60)))) ?></p><?php endif; ?>
+              <?php if ($s['timer_seconds']): $tm = max(1, intdiv((int)$s['timer_seconds'], 60)); ?><p class="step-timer"><?= icon('timer') ?><?= bi(str_replace('{1}', format_minutes($tm), tr('r.about')), str_replace('{1}', format_minutes_hi($tm), tr('r.about', 'hi'))) ?></p><?php endif; ?>
             </li>
           <?php endforeach; ?>
         </ol>
         <?php if (!empty($r['serving_tips'])): ?>
           <div class="serve">
             <h3><?= t('r.serve') ?></h3>
-            <p><?= e($r['serving_tips']) ?></p>
+            <p lang="en"><?= e($r['serving_tips']) ?></p>
           </div>
         <?php endif; ?>
         <?php if ($subs): ?>
           <div class="subs" data-subs>
             <h3><?= icon('leaf') ?><?= t('r.subs') ?></h3>
-            <ul><?php foreach ($subs as $tip): ?><li><?= e($tip) ?></li><?php endforeach; ?></ul>
+            <ul lang="en"><?php foreach ($subs as $tip): ?><li><?= e($tip) ?></li><?php endforeach; ?></ul>
           </div>
         <?php endif; ?>
         <p class="no-print"><a class="btn btn-chilli" data-cook-link href="<?= e(cook_url($r['slug'], ['servings' => $servings])) ?>"><?= icon('play') ?><?= t('r.cookstep') ?></a></p>

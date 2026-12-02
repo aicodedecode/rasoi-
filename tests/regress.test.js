@@ -165,6 +165,43 @@ test('offline', async (p, BASE) => {
   await swOffline(false, state);
 });
 
+// ------------------------------------------------------------------ B11 / B12 / B16 / U13 Hindi
+test('hindi', async (p) => {
+  await p.go(PREFIX + '/');
+  const btn = await p.eval('(() => { const b = document.querySelector("[data-lang-toggle]"); return { label: b.getAttribute("aria-label"), text: b.innerText.trim() }; })()');
+  ok('B16 language button: accessible name contains its visible text', !btn.label || btn.label.includes(btn.text), btn);
+  ok('B16 visible "हिंदी" is marked lang="hi"', await p.eval('[...document.querySelectorAll("[data-lang-toggle] [lang=hi]")].some(e => e.offsetParent && e.textContent.trim() === "हिंदी")'));
+  ok('B11 headings fall back to the Devanagari face', /Hind/.test(await p.eval('getComputedStyle(document.querySelector("h1")).fontFamily')));
+  await p.eval('localStorage.setItem("rasoi.lang", "hi")');
+  await p.go(PREFIX + '/');
+  ok('U13 cards say "N लोगों के लिए", not "परोसें N"', await p.eval('document.querySelector(".rcard-time").innerText.includes("लोगों के लिए") && !document.querySelector(".rcard-time").innerText.includes("परोसें")'));
+  ok('B16 English recipe text is marked lang="en" in Hindi mode', await p.eval('document.querySelector(".rcard-desc").closest("[lang]").getAttribute("lang") === "en"'));
+  await p.go(PREFIX + '/recipe/masala-chai/');
+  ok('B16 steps marked lang="en"', await p.eval('document.querySelector(".steps").closest("[lang]").getAttribute("lang") === "en"'));
+  ok('B12 Save button in Hindi', await p.eval('document.querySelector(".recipe-actions [data-save-label]").textContent') === 'सहेजें');
+  await p.go(PREFIX + '/recipe/shikanji/');
+  ok('B12 "No cooking" is translated', !(await p.eval('document.querySelector(".facts").innerText.includes("No cooking")')), await p.eval('document.querySelector(".facts").innerText'));
+  // planner
+  await p.eval('localStorage.setItem("rasoi.plan.v1", JSON.stringify({slots: {"0:dinner": [{id: 1, servings: 4}]}}))');
+  await p.go(PREFIX + '/planner/');
+  await sleep(500);
+  ok('B11 planner day names carry lang="hi"', await p.eval('[...document.querySelectorAll(".day-name")].every(h => h.lang === "hi")'));
+  ok('B12 planner summary in Hindi', /[\u0900-\u097F]/.test(await p.eval('document.querySelector("[data-plan-summary]").textContent')) && !/planned this week/.test(await p.eval('document.querySelector("[data-plan-summary]").textContent')), await p.eval('document.querySelector("[data-plan-summary]").textContent'));
+  ok('B12 planner "+ dish" placeholder in Hindi', !/dish/.test(await p.eval('document.querySelector(".meal-add input").placeholder')));
+  // pantry
+  await p.eval('localStorage.setItem("rasoi.pantry.v1", JSON.stringify({have: ["chicken"], basics: true}))');
+  await p.go(PREFIX + '/pantry/');
+  for (let i = 0; i < 30 && !(await p.eval('document.querySelectorAll(".match").length')); i++) await sleep(100);
+  ok('B11 pantry match titles carry lang="hi"', await p.eval('[...document.querySelectorAll(".match-title")].slice(0, 5).every(a => a.lang === "hi" || !/[\u0900-\u097F]/.test(a.textContent))'));
+  const pantryText = await p.eval('document.querySelector("[data-pantry-results]").innerText + " " + document.querySelector("[data-pantry-count]").textContent');
+  ok('B12 pantry results have no English chrome', !/Missing|Add missing|recipes use|non-veg|\bveg\b| min\b/.test(pantryText), pantryText.slice(0, 200));
+  // list
+  await p.eval('localStorage.setItem("rasoi.list.v1", JSON.stringify({items: [{id: "1:1", recipeId: 1, recipeTitle: "Butter Chicken", name: "Butter", key: "butter", qty: 2, unit: "tbsp", servings: 4}], got: {}}))');
+  await p.go(PREFIX + '/list/');
+  const listText = await p.eval('document.querySelector("main").innerText');
+  ok('B12 list chrome in Hindi', !/in the basket|Recipes on this list|\bBuy\b|serves|Clear the whole list/.test(listText), listText.slice(0, 200));
+});
+
 (async () => {
   const server = staticServer(DIR, PREFIX);
   await new Promise(r => server.listen(0, '127.0.0.1', r));

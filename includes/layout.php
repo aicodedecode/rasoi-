@@ -88,7 +88,8 @@ function render_header(string $title, array $o = []): void
       <a href="<?= e(url('index.php', ['saved' => '1'])) ?>" <?= $active === 'saved' ? 'aria-current="page"' : '' ?>><?= icon('heart') ?><span><?= t('nav.saved') ?></span></a>
       <a href="<?= e(url('list.php')) ?>" <?= $active === 'list' ? 'aria-current="page"' : '' ?>><?= icon('basket') ?><span><?= t('nav.list') ?></span><span class="nav-count" data-list-count hidden></span></a>
     </nav>
-    <button type="button" class="lang-btn" data-lang-toggle <?= t_attr('aria-label', 'lang.switch.label') ?>><?= icon('language') ?><span><?= t('lang.switch') ?></span></button>
+    <?php // The visible word is the button's name (WCAG 2.5.3); the tooltip explains it in the current language. ?>
+    <button type="button" class="lang-btn" data-lang-toggle <?= t_attr('title', 'lang.switch.label') ?>><?= icon('language') ?><span><span data-l="en" lang="hi">हिंदी</span><span data-l="hi" lang="en">English</span></span></button>
     <?php endif; ?>
   </div>
 </header>
@@ -178,13 +179,13 @@ function recipe_card(array $r, string $tag = 'li'): string
       <?php if ($hi): ?><p class="rcard-alt"><span data-l="en" lang="hi"><?= e_text($hi) ?></span><span data-l="hi"><?= e_text($r['title']) ?></span></p><?php endif; ?>
       <p class="rcard-meta">
         <?= diet_mark($r['diet']) ?>
-        <span><?= !empty($r['cuisine']) ? e($r['cuisine']) : t('region.' . $r['region']) ?></span>
+        <span><?= !empty($r['cuisine']) ? '<span lang="en">' . e($r['cuisine']) . '</span>' : t('region.' . $r['region']) ?></span>
         <span aria-hidden="true">·</span>
         <span><?= t('cat.' . $r['category']) ?></span>
         <?= spice_mark((int)($r['spice'] ?? 1)) ?>
       </p>
-      <p class="rcard-desc"><?= e($r['description']) ?></p>
-      <p class="rcard-time"><?= icon('clock') ?><span><?= e(format_minutes($total)) ?></span><?= icon('people') ?><span><?= t('serves') ?> <?= (int)$r['servings'] ?></span><?= rating_mark(isset($r['avg_rating']) ? (float)$r['avg_rating'] : null, (int)($r['review_count'] ?? 0)) ?></p>
+      <p class="rcard-desc" lang="en"><?= e($r['description']) ?></p>
+      <p class="rcard-time"><?= icon('clock') ?><span><?= bi(format_minutes($total), format_minutes_hi($total)) ?></span><?= icon('people') ?><span><?= bi(str_replace('{1}', (string)(int)$r['servings'], tr('serves.n')), str_replace('{1}', (string)(int)$r['servings'], tr('serves.n', 'hi'))) ?></span><?= rating_mark(isset($r['avg_rating']) ? (float)$r['avg_rating'] : null, (int)($r['review_count'] ?? 0)) ?></p>
       <?php if ($chips = tag_chips($tags, true, 2)): ?><p class="rcard-tags"><?= $chips ?></p><?php endif; ?>
     </div>
   </a>

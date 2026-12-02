@@ -193,6 +193,17 @@ function format_minutes(int $m): string
     return $h . ' hr' . ($r ? ' ' . $r . ' min' : '');
 }
 
+/** "1 घंटा 20 मिनट" */
+function format_minutes_hi(int $m): string
+{
+    if ($m < 60) {
+        return $m . ' मिनट';
+    }
+    $h = intdiv($m, 60);
+    $r = $m % 60;
+    return $h . ' घंटे' . ($r ? ' ' . $r . ' मिनट' : '');
+}
+
 function csrf_token(): string
 {
     if (empty($_SESSION['csrf']) || !is_string($_SESSION['csrf'])) {

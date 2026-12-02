@@ -115,9 +115,9 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
     <?php if ($saved): ?>
       <div class="empty" data-saved-empty hidden>
         <?= icon('heart', 'empty-icon') ?>
-        <h2>No saved recipes yet</h2>
-        <p>Tap the heart on any recipe to keep it here.</p>
-        <a class="btn btn-ink" href="<?= e(url('')) ?>">Browse recipes</a>
+        <h2><?= t('saved.empty') ?></h2>
+        <p><?= t('saved.emptytext') ?></p>
+        <a class="btn btn-ink" href="<?= e(url('')) ?>"><?= t('l.browse') ?></a>
       </div>
       <noscript><p class="note">Saved recipes are stored in your browser and need JavaScript.</p></noscript>
     <?php endif; ?>

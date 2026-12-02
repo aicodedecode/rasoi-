@@ -10,14 +10,15 @@
   var listBtn = root.querySelector('[data-plan-list]'), clearBtn = root.querySelector('[data-plan-clear]');
   var byId = {}, byTitle = {}, recipes = [];
 
-  function h(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; }
+  var h = R.el, t = R.t, fmt = R.fmt;
+  function setText(el, text) { el.textContent = text; if (R.lang() === 'hi') el.lang = 'hi'; else el.removeAttribute('lang'); }
   function title(r) { return R.lang() === 'hi' && r.hi ? r.hi : r.title; }
   function todayIndex() { return (new Date().getDay() + 6) % 7; } // Monday = 0
 
   function render() {
     week.textContent = '';
     var plan = R.Plan.data(), n = R.Plan.count();
-    summary.textContent = n ? n + (n === 1 ? ' dish planned this week' : ' dishes planned this week') : R.t('pl.empty') + '. Type a dish into any meal, or use "Add to planner" on a recipe.';
+    setText(summary, n ? (n === 1 ? t('pl.count1') : fmt(t('pl.count'), n)) : t('pl.hint'));
     listBtn.disabled = !n; clearBtn.disabled = !n;
     for (var d = 0; d < 7; d++) {
       var day = h('section', 'day' + (d === todayIndex() ? ' is-today' : ''));
@@ -31,27 +32,27 @@
           var r = byId[entry.id];
           if (!r) return;
           var li = h('li', 'meal-item');
-          var a = h('a', 'meal-dish', title(r)); a.href = r.url + '?servings=' + entry.servings;
+          var a = h('a', 'meal-dish', title(r)); a.href = r.url + (r.url.indexOf('?') === -1 ? '?' : '&') + 'servings=' + entry.servings;   // B19
           var sv = h('label', 'meal-serv');
           var num = h('input', 'form-control form-control-sm'); num.type = 'number'; num.min = 1; num.max = 50; num.value = entry.servings; num.inputMode = 'numeric';
-          num.setAttribute('aria-label', 'Servings of ' + r.title);
+          num.setAttribute('aria-label', fmt(t('pl.servings'), title(r)));
           (function (dd, mm, ii) { num.addEventListener('change', function () { R.Plan.setServings(dd, mm, ii, num.value); render(); }); })(d, meal, idx);
-          sv.insertAdjacentHTML('afterbegin', ICON_PEOPLE); sv.appendChild(num); sv.title = 'Servings';
-          var x = h('button', 'icon-btn icon-btn-sm'); x.type = 'button'; x.innerHTML = ICON_X; x.setAttribute('aria-label', 'Remove ' + r.title);
+          sv.insertAdjacentHTML('afterbegin', ICON_PEOPLE); sv.appendChild(num); sv.title = t('pl.serv');
+          var x = h('button', 'icon-btn icon-btn-sm'); x.type = 'button'; x.innerHTML = ICON_X; x.setAttribute('aria-label', fmt(t('pl.remove'), title(r)));
           (function (dd, mm, ii) { x.addEventListener('click', function () { R.Plan.remove(dd, mm, ii); render(); }); })(d, meal, idx);
           li.appendChild(a); li.appendChild(sv); li.appendChild(x); ul.appendChild(li);
         });
         box.appendChild(ul);
         var form = h('form', 'meal-add');
-        var inp = h('input', 'form-control'); inp.setAttribute('list', 'plan-recipes'); inp.placeholder = '+ dish'; inp.maxLength = 160;
-        inp.setAttribute('aria-label', 'Add a dish for ' + R.t('meal.' + meal) + ', ' + R.t('day.' + d));
+        var inp = h('input', 'form-control'); inp.setAttribute('list', 'plan-recipes'); inp.placeholder = t('pl.dish'); inp.maxLength = 160;
+        inp.setAttribute('aria-label', fmt(t('pl.adddish'), t('meal.' + meal), t('day.' + d)));
         form.appendChild(inp);
         (function (dd, mm) {
           form.addEventListener('submit', function (ev) {
             ev.preventDefault();
             if (inp.dataset.done) return;
             var r = byTitle[inp.value.trim().toLowerCase()];
-            if (!r) { R.toast('Pick a dish from the suggestions'); return; }
+            if (!r) { R.toast(t('pl.pick')); return; }
             inp.dataset.done = '1';
             R.Plan.add(dd, mm, r.id, r.servings); render();
             var again = week.querySelector('[aria-label="' + R.t('day.' + dd) + '"]');
@@ -73,7 +74,7 @@
     location.href = root.getAttribute('data-list-url');
   });
   clearBtn.addEventListener('click', function () {
-    if (window.confirm('Clear the whole week?')) { R.Plan.clear(); render(); }
+    if (window.confirm(t('pl.confirm'))) { R.Plan.clear(); render(); }
   });
   document.addEventListener('rasoi:lang', function () { fillDatalist(); render(); });
   window.addEventListener('storage', render);
@@ -92,5 +93,5 @@
       fillDatalist();
       render();
     })
-    .catch(function () { summary.textContent = 'Could not load the recipes. Check your connection and reload.'; });
+    .catch(function () { setText(summary, t('pl.loadfail')); });
 })();

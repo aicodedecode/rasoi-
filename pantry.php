@@ -9,7 +9,7 @@ render_header('What can I cook? Pantry matcher', [
     'scripts' => ['pantry.js'],
     'canonical' => url('pantry.php'),
     'description' => 'Tell Rasoi what is in your kitchen and get Indian recipes ranked by how many ingredients you already have, with one-tap grocery links for the rest.',
-    'i18n' => ['p.', 'cat.', 'tag.', 'r.buy', 'r.addall'],
+    'i18n' => ['p.', 'cat.', 'tag.', 'r.buy', 'r.addall', 'buy.', 'diet.', 'u.'],
 ]);
 $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta', 'besan', 'chicken', 'egg', 'ginger', 'garlic',
            'green chilli', 'coriander leaves', 'ghee', 'coconut', 'toor dal', 'moong dal', 'chana dal', 'urad dal', 'lemon',
@@ -43,8 +43,8 @@ $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta'
     </section>
 
     <section class="pantry-results" aria-labelledby="res-title">
-      <h2 id="res-title" class="visually-hidden">Matching recipes</h2>
-      <p class="results-count" data-pantry-count aria-live="polite">Loading recipes…</p>
+      <h2 id="res-title" class="visually-hidden"><?= t('p.matching') ?></h2>
+      <p class="results-count" data-pantry-count aria-live="polite"><?= t('p.loading') ?></p>
       <ol class="match-list" data-pantry-results></ol>
       <noscript><p class="note">The pantry matcher runs in your browser and needs JavaScript.</p></noscript>
     </section>

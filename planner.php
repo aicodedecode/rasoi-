@@ -23,7 +23,7 @@ render_header('Weekly meal planner', [
       <button type="button" class="btn btn-quiet" data-plan-clear disabled><?= t('pl.clear') ?></button>
     </div>
   </section>
-  <p class="results-count" data-plan-summary aria-live="polite">Loading recipes…</p>
+  <p class="results-count" data-plan-summary aria-live="polite"><?= t('pl.loading') ?></p>
   <div class="week" data-week></div>
   <datalist id="plan-recipes"></datalist>
   <noscript><p class="note">The planner is saved in your browser and needs JavaScript.</p></noscript>

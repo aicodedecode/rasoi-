@@ -14,7 +14,8 @@
     return { have: Array.isArray(s.have) ? s.have.filter(function (k) { return typeof k === 'string'; }).slice(0, 80) : [], basics: s.basics !== false, veg: !!s.veg };
   })();
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* ignore */ } }
-  function h(tag, cls, text) { var el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; }
+  var h = R.el, t = R.t, fmt = R.fmt;
+  function setText(el, text) { el.textContent = text; if (R.lang() === 'hi') el.lang = 'hi'; else el.removeAttribute('lang'); }
   function label(k) { return R.lang() === 'hi' && data && data.hi[k] ? data.hi[k] : k; }
   function title(r) { return R.lang() === 'hi' && r.hi ? r.hi : r.title; }
 
@@ -30,7 +31,7 @@
     haveEl.textContent = '';
     state.have.forEach(function (k) {
       var li = h('li', 'chip'), sp = h('span', 'chip-text', label(k));
-      var x = h('button', 'chip-x'); x.type = 'button'; x.innerHTML = ICON_X; x.setAttribute('aria-label', 'Remove ' + k);
+      var x = h('button', 'chip-x'); x.type = 'button'; x.innerHTML = ICON_X; x.setAttribute('aria-label', fmt(t('p.remove'), label(k)));
       x.addEventListener('click', function () { removeKey(k); });
       li.appendChild(sp); li.appendChild(x); haveEl.appendChild(li);
     });
@@ -42,28 +43,29 @@
   function renderResults() {
     results.textContent = '';
     if (!data) return;
-    if (!state.have.length) { count.textContent = data.recipes.length + ' recipes ready to match. Pick a few ingredients to start.'; return; }
+    if (!state.have.length) { setText(count, fmt(t('p.ready'), data.recipes.length)); return; }
     var m = R.pantryMatch(data.recipes, state.have, { basics: state.basics, staples: data.staples, vegOnly: state.veg });
-    count.textContent = m.length ? m.length + (m.length === 1 ? ' recipe uses' : ' recipes use') + ' what you have' : 'No recipe uses those yet. Add a few more ingredients.';
+    setText(count, m.length ? (m.length === 1 ? t('p.count1') : fmt(t('p.count'), m.length)) : t('p.none'));
     m.slice(0, 30).forEach(function (x) {
       var r = x.recipe, li = h('li', 'match' + (x.pct === 100 ? ' is-full' : ''));
       li.setAttribute('data-score', x.score);
       var head = h('div', 'match-head');
       var a = h('a', 'match-title', title(r)); a.href = r.url;
       var pct = h('span', 'match-pct', x.pct + '%');
-      pct.setAttribute('aria-label', x.pct + ' percent of ingredients in your pantry');
+      pct.setAttribute('role', 'img');
+      pct.setAttribute('aria-label', fmt(t('p.pct'), x.pct));
       head.appendChild(a); head.appendChild(pct); li.appendChild(head);
       var bar = h('div', 'match-bar'); var fill = h('span'); fill.style.width = x.pct + '%'; bar.appendChild(fill); li.appendChild(bar);
-      li.appendChild(h('p', 'match-meta', R.t('cat.' + r.category) + ' · ' + r.time + ' min · ' + (r.diet === 'veg' ? 'veg' : 'non-veg')));
+      li.appendChild(h('p', 'match-meta', t('cat.' + r.category) + ' · ' + r.time + ' ' + t('u.min') + ' · ' + t(r.diet === 'veg' ? 'diet.vegshort' : 'diet.nonvegshort')));
       if (x.missing.length) {
         var miss = h('div', 'match-missing');
-        miss.appendChild(h('p', 'match-need', 'Missing ' + x.missing.length + ':'));
+        miss.appendChild(h('p', 'match-need', fmt(t('p.missing'), x.missing.length)));
         var ul = h('ul', 'miss-list');
         x.missing.forEach(function (row) {
           var mli = h('li', 'miss');
           var d = h('details', 'buy'), s = h('summary');
-          s.innerHTML = ICON_BASKET; s.appendChild(h('span', '', row[1]));
-          s.setAttribute('aria-label', 'Buy ' + row[1] + ' online');
+          s.innerHTML = ICON_BASKET; var nm = h('span', '', row[1]); nm.lang = 'en'; s.appendChild(nm);
+          s.setAttribute('aria-label', fmt(t('buy.aria'), row[1]));
           d.appendChild(s);
           var menu = h('ul', 'buy-menu');
           R.storeLinks(row[4] || row[1]).forEach(function (st) {
@@ -74,19 +76,19 @@
         });
         miss.appendChild(ul);
         var add = h('button', 'btn btn-sm btn-outline-ink'); add.type = 'button';
-        add.innerHTML = ICON_BASKET; add.appendChild(document.createTextNode(' Add missing to list'));
+        add.innerHTML = ICON_BASKET; add.appendChild(h('span', '', t('p.addmissing')));
         add.addEventListener('click', function () {
           x.missing.forEach(function (row) {
             R.List.upsert({ id: r.id + ':' + row[0], recipeId: r.id, recipeTitle: r.title, recipeSlug: r.slug, recipeUrl: r.url,
                             name: row[1], key: row[5], qty: row[2], unit: row[3], search: row[4], servings: r.servings });
           });
           R.refreshCount();
-          R.toast(x.missing.length + ' items added for ' + r.title);
+          R.toast(fmt(t('p.added'), x.missing.length, title(r)));
         });
         miss.appendChild(add);
         li.appendChild(miss);
       } else {
-        li.appendChild(h('p', 'match-ready', 'You have everything. Time to cook!'));
+        li.appendChild(h('p', 'match-ready', t('p.all')));
       }
       results.appendChild(li);
     });
@@ -98,7 +100,7 @@
     ev.preventDefault();
     if (!data) return;
     var k = R.matchKey(input.value, data.keys, data.hi, data.alias);
-    if (k) { addKey(k); input.value = ''; } else { R.toast('No recipe uses "' + input.value.trim() + '" yet'); }
+    if (k) { addKey(k); input.value = ''; } else { R.toast(fmt(t('p.unknown'), input.value.trim())); }
   });
   root.querySelectorAll('[data-pick]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -124,6 +126,6 @@
       });
       render();
     })
-    .catch(function () { count.textContent = 'Could not load the recipes. Check your connection and reload.'; });
+    .catch(function () { setText(count, t('p.loadfail')); });
   renderHave();
 })();
