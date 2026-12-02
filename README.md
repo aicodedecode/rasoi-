@@ -8,6 +8,8 @@ Home-style Indian recipes from every region, with a servings scaler, one-tap gro
 
 Repository: <https://github.com/aicodedecode/rasoi->
 
+Optional **on-device AI** (off until you turn it on): scan your fridge into the pantry from a photo, and cook hands-free with voice commands. It runs in your browser on the [Cactus](https://github.com/cactus-compute/cactus) WebAssembly runtime; nothing is uploaded.
+
 The repository also keeps the original **PHP + MySQL edition** (`*.php`, `admin/`, `database.sql`). It adds visitor reviews and an admin area. It is optional and legacy: it is still tested, but it is not how Rasoi is deployed. See [PHP edition (legacy, optional)](#php-edition-legacy-optional).
 
 ## Quick start (static web app)
@@ -33,7 +35,8 @@ To serve it from a domain root instead, build with `--base=/` and serve `static/
 - **Every course:** mains and curries (35), sweets (15), breakfast (10), drinks (7), chutneys and sides (6), rice (5), breads (4), street food (4) and snacks (4).
 - **Each recipe has** a Hindi name, its cuisine, a spice level (none, mild, medium or hot), veg/non-veg (FSSAI-style mark), prep and cook time, servings, plan-ahead notes (soaking, marinating, fermenting), plating tips and **swaps & tips** (substitutions such as "no kudampuli? use tamarind", or how to make it Jain or vegan).
 - **Diet and festival tags:** vegan (31), Jain (29), no onion-garlic (40), gluten-free (75), and Navratri vrat, Diwali, Holi, Eid, Durga Puja, Onam, Pongal, Ganesh Chaturthi and Christmas. `tools/build_seed.py` refuses to build if a tag contradicts the ingredient list (for example "vegan" with ghee, or "Jain" with onion, potato or ginger).
-- **Local illustrations, no hotlinked images.** Every dish gets a generated SVG brass-thali plate. Its composition follows the dish (curry katori, rice mound, dosa, idli, vada, samosa, barfi, modak, puri, appam, chutney, pav, sweets, chai kulhad, lassi glass) and its colour comes from the recipe.
+- **Real dish photos (87 of 90), self-hosted.** Each photo was picked by hand from Wikimedia Commons to show that dish, under a licence that allows reuse (CC0, public domain, CC BY or CC BY-SA). They are downloaded once by `tools/fetch_photos.py`, cropped to 4:3 and served from this site as WebP (800 and 400 px wide, each under 80 KB), never hotlinked. Every recipe page shows a credit line under its photo (author, licence link, source page), and [/credits](https://aicodedecode.github.io/rasoi-/credits/) lists them all. Photos are `<img srcset sizes width height>` (no layout shift), lazy on the catalogue and eager with `fetchpriority=high` as the recipe page's hero. They are the `og:image` (an 800×600 JPEG, for link previews that don't take WebP) and the JSON-LD `image`.
+- **SVG plate as the fallback.** Kosha mangsho, nadru yakhni and aloo pitika have no free photo that actually shows the dish, so they keep the generated brass-thali plate. Its composition follows the dish (curry katori, rice mound, dosa, idli, vada, samosa, barfi, modak, puri, appam, chutney, pav, sweets, chai kulhad, lassi glass) and its colour comes from the recipe.
 
 ### Cooking and shopping
 
@@ -52,10 +55,19 @@ To serve it from a domain root instead, build with `--base=/` and serve `static/
 - **Search and filters:** free-text search over English and Hindi names, cuisine, description and ingredients. Region chips, diet and festival chips, and filters for cuisine, veg/non-veg, course, tag, maximum spice and total time.
 - **Ratings and reviews** *(PHP edition only)*: visitors leave 1–5 stars and a few words. Reviews stay hidden until an admin publishes them. The form needs no account or cookie, and it is CSRF-protected, rate-limited and filtered for spam (see [SECURITY.md](SECURITY.md)).
 
+### On-device AI (optional)
+
+Both helpers are hidden in browsers that can't run them (no WebAssembly, Web Workers, Cache Storage or a secure context), and nothing about them loads until you use them: the home and recipe pages carry no AI code at all, and the pantry and cook pages only load a small script that shows an **Enable on-device AI (~N MB)** button.
+
+- **Scan your fridge** (pantry page, Mirage vision model, about 23 MB once): take a photo or pick one from the gallery. Mirage finds the objects and reads packet text; Rasoi maps what it saw through the pantry's own ingredient keys, Hindi names and Hinglish aliases ("pepper" → capsicum, "cherry tomatoes" → tomato, "Aashirvaad Atta" → atta, "दही" → curd), and shows ticks you confirm before anything is added. Things no recipe uses are listed separately, not ticked.
+- **Voice cook mode** (cook mode, Whistle speech model, about 18 MB once): hold **Hold to talk**, or turn on **Hands-free**, and say "next", "back"/"previous", "repeat", "start timer" or "stop timer". **Read steps aloud** speaks each step with the browser's own voice (Web Speech) and needs no download. Whistle understands English, German, French, Spanish, Italian, Dutch and Polish but **not Hindi**, so the commands are English only for now (the parser already knows agla, peeche, timer shuru, ruko and दोबारा for when a model can hear them).
+- **How it runs:** Cactus 4.0.0 (`cactus.js` 63 KB + `cactus.wasm` 1.24 MB, Apache-2.0, unmodified, under `assets/vendor/cactus/4.0.0/` with its LICENSE and a NOTICE) runs in a Web Worker (`assets/js/ai-worker.js`), one per model. The build is single-threaded without SharedArrayBuffer, so it works on GitHub Pages without COOP/COEP headers. The weights download from Hugging Face at pinned revisions (`Cactus-Compute/mirage@3d03cee`, `Cactus-Compute/whistle@88cb00e`; CORS allowed), with a progress bar and **Cancel**, are checked against their SHA-256, and are kept in Cache Storage (`cactus-models-4.0.0`) so later visits and offline use load them from the device. The **On-device AI** page (footer link, `/ai/`) shows what is saved and deletes it. Photos and audio never leave the device.
+- The optional natural-language search with Needle 3 was not built.
+
 ### Language and install
 
 - **English / हिंदी switch** in the header. It changes the labels and recipe names and is remembered on the device. Every page carries both languages and CSS shows one, so there is no flash and it also works offline. The Hind Devanagari font is self-hosted and only loads when Hindi text is shown.
-- **Installable PWA:** it has a web app manifest, maskable icons and app shortcuts (pantry, planner, list), so Android offers "Install app". A service worker precaches the app shell and keeps the last 120 recipes you opened, so they open **offline**, as do the list, planner and pantry. A page you have never opened shows a friendly offline screen. The service worker respects the strict CSP.
+- **Installable PWA:** it has a web app manifest, maskable icons and app shortcuts (pantry, planner, list), so Android offers "Install app". A service worker precaches the app shell and keeps the last 120 recipes you opened, so they open **offline**, as do the list, planner and pantry. Photos are cached as you view them (up to 150, oldest dropped first), not precached. A page you have never opened shows a friendly offline screen. The service worker respects the strict CSP.
 
 ### SEO
 
@@ -108,6 +120,9 @@ To regenerate the screenshots, start the app and headless Chromium, then run `no
 | `api/recipes.json` | the recipe index the pantry and planner read |
 | `data/recipes.json` | full export of every recipe: ingredients with buy links and Hindi names, steps and timers, nutrition, tags, swaps, similar recipes and the SVG plate. It is also the data source for the planned Android app |
 | `assets/art/<slug>.svg` | the card plates as small cacheable files, loaded lazily by the catalogue |
+| `assets/photos/<slug>-800.webp`, `-400.webp`, `-og.jpg` | the recipe photos (cached on view by the service worker, not precached) |
+| `credits/`, `ai/` | photo and software credits; on-device AI settings (models saved, delete) |
+| `assets/vendor/cactus/4.0.0/` | the Cactus WebAssembly runtime with its LICENSE and NOTICE |
 | `manifest.webmanifest`, `sw.js` | PWA, with the service worker scoped to the base path (`/rasoi-/`) |
 | `sitemap.xml`, `robots.txt`, `.nojekyll` | sitemap with `https://aicodedecode.github.io/rasoi-/` URLs |
 
@@ -136,6 +151,8 @@ git worktree add ../rasoi-gh-pages gh-pages
 rsync -a --delete --exclude .git static/ ../rasoi-gh-pages/
 cd ../rasoi-gh-pages && git add -A && git commit -m "Static build" && git push origin gh-pages
 ```
+
+**Photos:** the picks live in `tools/photos.json` (`"photos": {slug: {"file": "File:…"}}`, plus `"fallback": {slug: reason}`). To change one, set its Commons `file` (and optionally `focus_y`, 0–1, for where a tall photo is cropped), then run `python3 tools/fetch_photos.py`. It reads the author, licence and source page from the Commons API (`imageinfo` + `extmetadata`), refuses anything that isn't CC0, public domain, CC BY or CC BY-SA, and writes the three files to `assets/photos/`. `python3 tools/fetch_photos.py --check` verifies everything offline (it runs in `tests/run-all.sh`).
 
 `build_seed.py` refuses to write anything if a recipe breaks a data rule (for example "vegan" with ghee, a step timer that does not match its text, or a step that uses an ingredient that is not in the list).
 
@@ -201,11 +218,14 @@ There is **no default admin account or password**. You create the first admin du
 
 ```
 tools/           recipes.json (canonical data) <- recipes_data.py + recipes_more.py via build_seed.py;
+                 photos.json + fetch_photos.py (recipe photos from Wikimedia Commons);
                  build_static.php (the static web app); create_admin.php, dev-router.php, screenshots.js
 static/          build output (git-ignored), published to the gh-pages branch
-assets/          css/app.css, js/ (lang, core, app, static, catalogue, recipe, list, cook, pantry, planner, admin), fonts/, img/
+assets/          css/app.css, js/ (lang, core, app, static, catalogue, recipe, list, cook, pantry, planner, admin,
+                 ai-core, ai, ai-worker), fonts/, img/, photos/, vendor/cactus/4.0.0/
 tests/           unit.php, form.php, features.php, core.test.js, v2.test.js, regress.test.js, sw.test.js,
-                 seed_check.test.py, static.test.js, smoke.sh, browser.test.js, run-all.sh
+                 photos.test.js, ai.test.js, ai.browser.test.js, seed_check.test.py, static.test.js, smoke.sh,
+                 browser.test.js, run-all.sh
 
 PHP templates (rendered by build_static.php; served directly only by the PHP edition):
 index.php        catalogue: search, region + diet/festival chips, filters, saved view
@@ -214,6 +234,8 @@ cook.php         step-by-step cook mode with timers and Finished screen
 pantry.php       "What can I cook?" pantry matcher
 planner.php      weekly meal planner -> shopping list
 list.php         shopping list (localStorage), WhatsApp share, print
+credits.php      photo and software credits
+ai.php           on-device AI settings: what it does, models saved on this device, delete
 review.php       review endpoint (signed token, rate limit, moderation queue)
 api.php          read-only recipe index (JSON) for pantry + planner
 sitemap.php, robots.php, offline.php, manifest.webmanifest, sw.js
@@ -234,11 +256,14 @@ php tests/form.php                 # admin form validation
 php tests/features.php             # v2: tags, ingredient keys, nutrition (whole seed), similar, reviews, CSV, i18n
 node tests/core.test.js            # browser logic: scaling, list merge, WhatsApp text, store URLs
 node tests/v2.test.js              # pantry ranking, key matching, planner store, plan -> list
-node tests/sw.test.js              # service worker caches: deploys keep offline pages, cook mode warm-up
+node tests/sw.test.js              # service worker caches: deploys keep offline pages, cook mode warm-up, photos on view
+node tests/photos.test.js          # every recipe: a credited, freely licensed photo (files exist, sizes) or a listed fallback
+node tests/ai.test.js              # Mirage detections -> pantry keys, voice commands (English + Hindi), audio helpers
 python3 tests/seed_check.test.py   # build_seed.py rejects the known classes of data error
 # static web app: build, then test it under /rasoi-/ in headless Chromium
 # (start: chromium --headless --remote-debugging-port=9222 about:blank)
 php tools/build_static.php && node tests/static.test.js static /rasoi- && node tests/regress.test.js static /rasoi-
+node tests/ai.browser.test.js static /rasoi-   # photos + on-device AI in Chromium, end to end with the real runtime and models
 # PHP edition, with the app running and freshly installed:
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/smoke.sh http://127.0.0.1:8000
 node tests/browser.test.js http://127.0.0.1:8000
@@ -246,7 +271,9 @@ node tests/browser.test.js http://127.0.0.1:8000
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/run-all.sh http://127.0.0.1:8000
 ```
 
-The latest run (2026-12-02) was against PHP 8.4, MariaDB 11.8 and headless Chromium 156. It passed unit 75, form 17, features 224, core 65, v2 14, sw 3, seed_check 20, static 103, regress 77, smoke 175 and browser 90, for **863 checks**, 0 failures. The browser and static suites run in a throw-away browser context and really take the service worker offline to test offline reading; the static and regression suites serve `static/` themselves under `/rasoi-/`.
+The latest run (2026-12-02) was against PHP 8.4, MariaDB 11.8 and headless Chromium 156. It passed unit 75, form 17, features 224, core 65, v2 14, sw 7, photos 92, ai 20, seed_check 20, static 103, regress 77, ai-browser 39, smoke 175 and browser 90, for **1,018 checks**, 0 failures.
+
+`tests/ai.browser.test.js` runs the real worker, `cactus.wasm` and both models in Chromium: Mirage on a CC0 photo of a vegetable bin finds tomato and onion (about 2.4 s), and Whistle turns synthesised speech into "next" and "start timer" commands that move cook mode and start the step timer. It fetches the pinned weights with curl into `tests/.models/` (git-ignored) and points the page at that local copy (`window.__RASOI_AI_MODEL_BASE__`), because the test browser may have no internet; the Hugging Face download itself is the one step it does not exercise. If the weights can't be fetched, it skips the end-to-end part and says so. The browser and static suites run in a throw-away browser context and really take the service worker offline to test offline reading; the static and regression suites serve `static/` themselves under `/rasoi-/`.
 
 ## Notes
 
@@ -256,12 +283,14 @@ The latest run (2026-12-02) was against PHP 8.4, MariaDB 11.8 and headless Chrom
 - **Gluten-free** assumes gluten-free asafoetida (most Indian hing is cut with wheat flour). Recipes that use hing say so in their tips.
 - **Jain** means no onion, garlic or root vegetables (potato, carrot, ginger and similar). Some families also avoid fermented or yeasted foods, honey or eating after sunset; check against your own practice.
 - Hindi covers the interface labels and recipe names. The descriptions, ingredients and steps are still in English.
-- No CDN or third-party requests: the CSS (including the few Bootstrap Reboot rules the app relied on), JS, fonts and images are all self-hosted, so the CSP is `'self'` only.
+- No CDN or third-party requests: the CSS (including the few Bootstrap Reboot rules the app relied on), JS, fonts, photos and the AI runtime are all self-hosted. The one exception is the on-device AI weights, which the browser fetches from Hugging Face only after you tap Enable; the CSP allows that (`connect-src 'self' https://huggingface.co https://*.hf.co`) plus `'wasm-unsafe-eval'` for the WebAssembly runtime, and is otherwise `'self'` only.
 - The static build sets the service worker's cache version by itself. For the PHP edition, bump `VERSION` in `sw.js` after changing `sw.js` or any precached file.
 
 ## Credits & licence
 
 - Code: [MIT](LICENSE).
+- Recipe photos: Wikimedia Commons contributors, each under its own free licence (CC0, public domain, CC BY 2.0/3.0, CC BY-SA 2.0–4.0), credited under every photo and on `/credits/`. The metadata is in `tools/photos.json`. CC BY-SA photos stay CC BY-SA after resizing and cropping.
+- On-device AI: [Cactus](https://github.com/cactus-compute/cactus) runtime 4.0.0, and the Mirage and Whistle models, by Cactus Compute, Apache License 2.0 (`assets/vendor/cactus/4.0.0/LICENSE`, `NOTICE`).
 - Fonts: [Eczar](https://fonts.google.com/specimen/Eczar) (Rosetta Type, Vaibhav Singh) and [Hind](https://fonts.google.com/specimen/Hind), Latin and Devanagari (Indian Type Foundry), both under the SIL Open Font License 1.1. See `assets/fonts/OFL.txt`.
 - Nutrition reference values: Indian Food Composition Tables 2017 (NIN, ICMR) and USDA FoodData Central, rounded.
 - Recipes are home-style versions written for this project. Taste and adjust salt and chilli as you cook.
