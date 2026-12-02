@@ -257,8 +257,13 @@ set_exception_handler(static function (Throwable $ex): void {
 });
 
 /** Use for page-level DB access: turns a missing config / DB outage into a clear page. */
-function db_or_fail(): PDO
+function db_or_fail(): PDO|RecipeStore
 {
+    // Static web app build: recipes come from tools/recipes.json, no database.
+    if (is_string(cfg('data_file'))) {
+        require_once __DIR__ . '/store.php';
+        return RecipeStore::load(cfg('data_file'));
+    }
     try {
         return db();
     } catch (Throwable $ex) {

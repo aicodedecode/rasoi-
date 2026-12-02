@@ -64,6 +64,12 @@ function scale_qty(?float $q, int $from, int $to): ?float
     return (float)max($r, 0.25);
 }
 
+/** Catalogue search: does $q match $text? (Refined in the search commit; mirrors searchMatch() in core.js.) */
+function search_matches(string $q, string $text): bool
+{
+    return $q === '' || str_contains(mb_strtolower($text), mb_strtolower(trim($q)));
+}
+
 /** URL-safe slug. */
 function slugify(string $text): string
 {

@@ -1,9 +1,11 @@
 <?php
 // Build the STATIC edition of Rasoi (for GitHub Pages or any static host): no PHP or MySQL at runtime.
 //
-//   php tools/build_static.php [--out=static] [--base=/rasoi-] [--origin=https://aicodedecode.github.io]
+//   python3 tools/build_seed.py            # only after editing tools/recipes_*.py: refreshes tools/recipes.json
+//   php tools/build_static.php [--out=static] [--base=/rasoi-] [--origin=https://aicodedecode.github.io] [--data=tools/recipes.json]
 //
-// It reads the recipes from the database configured in config.php (import database.sql first) and renders
+// No database is needed: it reads the recipes from tools/recipes.json (or, with --from-db, from the MySQL database
+// configured in config.php, for the optional PHP edition) and renders
 // the real PHP pages (index, recipe, cook, pantry, planner, list, offline, 404) with the app's own templates,
 // CSS, JS and fonts, in "static_site" mode: links become folders under the base path
 // (/rasoi-/recipe/<slug>/, /rasoi-/cook/<slug>/, /rasoi-/pantry/ …), the catalogue's search and filters
@@ -20,7 +22,12 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-$opts = getopt('', ['out::', 'base::', 'origin::', 'render::', 'get::']);
+$opts = getopt('', ['out::', 'base::', 'origin::', 'render::', 'get::', 'data::', 'from-db']);
+$fromDb = isset($opts['from-db']);
+$dataFile = (string)($opts['data'] ?? dirname(__DIR__) . '/tools/recipes.json');
+if (!str_starts_with($dataFile, '/')) {
+    $dataFile = getcwd() . '/' . $dataFile;
+}
 $base = '/' . trim((string)($opts['base'] ?? '/rasoi-'), '/');
 $base = $base === '/' ? '' : $base;
 $origin = rtrim((string)($opts['origin'] ?? 'https://aicodedecode.github.io'), '/');
@@ -35,7 +42,7 @@ define('RASOI_CONFIG_OVERRIDE', [
     'force_https'    => str_starts_with($origin, 'https://'),
     'pretty_urls'    => true,
     'debug'          => false,
-]);
+] + ($fromDb ? [] : ['data_file' => $dataFile]));
 
 // ---------------------------------------------------------------- child mode: render one page to STDOUT
 if (isset($opts['render'])) {
@@ -75,7 +82,7 @@ if ($out === '' || $out === $root || realpath($out) === realpath($root) || $out 
     exit(2);
 }
 
-$pdo = db();
+$pdo = $fromDb ? db() : db_or_fail();
 $t0 = microtime(true);
 
 function rrmdir(string $dir): void
@@ -111,6 +118,7 @@ function render_pages(array $jobs, string $out): void
         while ($queue && count($running) < $max) {
             [$page, $get, $dest] = array_shift($queue);
             $cmd = [PHP_BINARY, $script, '--render=' . $page, '--get=' . json_encode($get, JSON_UNESCAPED_SLASHES), '--base=' . ($base === '' ? '/' : $base), '--origin=' . $origin];
+            $cmd = array_merge($cmd, $GLOBALS['fromDb'] ? ['--from-db'] : ['--data=' . $GLOBALS['dataFile']]);
             $p = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
             if (!is_resource($p)) {
                 throw new RuntimeException("cannot start renderer for $dest");
@@ -165,17 +173,26 @@ mkdir($out, 0775, true);
 
 // ---- data
 $all = [];
-foreach ($pdo->query('SELECT slug FROM recipes ORDER BY title') as $row) {
+foreach (find_recipes($pdo, read_filters([])) as $row) {   // ordered by title
     $all[] = find_recipe_by_slug($pdo, $row['slug']);
 }
+$byIdOrder = $all;
+usort($byIdOrder, static fn($a, $b) => (int)$a['id'] <=> (int)$b['id']);
 $index = recipe_index($pdo);
 $byId = [];
 foreach ($index as $x) {
     $byId[$x['id']] = $x;
 }
 $updated = [];
-foreach ($pdo->query('SELECT slug, updated_at FROM recipes') as $row) {
-    $updated[$row['slug']] = substr((string)$row['updated_at'], 0, 10);
+// JSON data has no per-recipe timestamps: use the date tools/recipes.json last changed in git.
+$dataDate = $fromDb ? '' : trim((string)@shell_exec('git -C ' . escapeshellarg($root) . ' log -1 --format=%cs -- tools/recipes.json 2>/dev/null'));
+foreach ($all as $row) {
+    if ($dataDate !== '' && preg_match('/^\d{4}-\d\d-\d\d$/', $dataDate)) {
+        $updated[$row['slug']] = $dataDate;
+    }
+    if (!empty($row['updated_at'])) {
+        $updated[$row['slug']] = substr((string)$row['updated_at'], 0, 10);
+    }
 }
 
 // api/recipes.json: the same index api.php serves to the pantry matcher and the planner.
@@ -267,7 +284,7 @@ put($out, 'sw.js', $sw);
 // ---- sitemap + robots
 $sm = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 $urls = [[url(''), null, '1.0'], [url('pantry.php'), null, '0.6'], [url('planner.php'), null, '0.5']];
-foreach ($pdo->query('SELECT slug FROM recipes ORDER BY id') as $row) {
+foreach ($byIdOrder as $row) {
     $urls[] = [recipe_url($row['slug']), $updated[$row['slug']] ?? null, '0.8'];
 }
 foreach ($urls as [$path, $mod, $prio]) {
