@@ -112,7 +112,7 @@ function art_shape(array $r): string
     }
     return match ($r['category'] ?? '') {
         'drink' => 'glass', 'rice' => 'mound', 'sweet' => 'sweetbowl', 'street' => 'patties', 'snack' => 'dhokla', 'breakfast' => 'flatbread',
-        'bread' => 'puri', 'side' => 'chutney',
+        'bread' => 'puri', 'side' => 'chutney', 'salad' => 'chutney', 'soup' => 'curry',
         default => 'curry',
     };
 }

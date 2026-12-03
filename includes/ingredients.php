@@ -73,6 +73,7 @@ function ingredient_catalogue(): array
         'besan'            => ['/besan|gram flour/', 'बेसन', [387, 22, 58, 6.7], ['cup' => 92, 'tbsp' => 7], false],
         'maida'            => ['/maida|all-purpose/', 'मैदा', [364, 10, 76, 1], ['cup' => 125, 'tbsp' => 8], false],
         'sooji'            => ['/sooji|suji|semolina|\brava\b/', 'सूजी', [360, 12.7, 73, 1], ['cup' => 170, 'tbsp' => 11], false],
+        'broken wheat'     => ['/broken wheat|cracked wheat|daliya|\bdalia\b(?!.*chana)|lapsi/', 'दलिया', [340, 11.8, 69, 1.5], ['cup' => 160, 'tbsp' => 10], false],
         'atta'             => ['/\batta\b|wheat flour/', 'गेहूं का आटा', [340, 12, 72, 1.7], ['cup' => 120, 'tbsp' => 8], false],
         'bread'            => ['/\bbread\b|\bpav\b/', 'ब्रेड / पाव', [265, 9, 49, 3.2], ['' => 35], false],
         'noodles'          => ['/noodle/', 'नूडल्स', [384, 14, 71, 4.4], [], false],
@@ -81,7 +82,7 @@ function ingredient_catalogue(): array
         // ---- pulses
         'chickpeas'        => ['/kabuli|chickpea/', 'काबुली चना', [364, 19, 61, 6], ['cup' => 200], false],
         'rajma'            => ['/rajma|kidney bean/', 'राजमा', [333, 24, 60, 0.8], ['cup' => 185], false],
-        'roasted chana'    => ['/roasted chana|dalia|roasted gram/', 'भुना चना', [369, 22, 58, 5.2], ['tbsp' => 9, 'cup' => 140], false],
+        'roasted chana'    => ['/roasted chana|roasted gram|bhuna chana|chutney dalia|chana dalia|dalia chana/', 'भुना चना', [369, 22, 58, 5.2], ['tbsp' => 9, 'cup' => 140], false],
         'chana dal'        => ['/chana dal/', 'चना दाल', [360, 20, 60, 5.6], ['cup' => 200, 'tbsp' => 12, 'tsp' => 4], false],
         'urad dal'         => ['/urad/', 'उड़द दाल', [341, 25, 59, 1.6], ['cup' => 200, 'tbsp' => 12, 'tsp' => 4], false],
         'moong dal'        => ['/moong/', 'मूंग दाल', [347, 24, 63, 1.2], ['cup' => 200, 'tbsp' => 12], false],

@@ -2039,7 +2039,7 @@
   },
   {
    "key": "broken wheat",
-   "match": "broken wheat|wheat dalia|daliya|wheat rava|lapsi|godhuma rava|bulgur|cracked wheat",
+   "match": "broken wheat|wheat dalia|daliya|^(?!.*(chana|gram)).*\\bdalia\\b|wheat rava|lapsi|godhuma rava|bulgur|cracked wheat",
    "per100": {
     "kcal": 342,
     "protein": 10.8,
@@ -2750,7 +2750,7 @@
   },
   {
    "key": "roasted chana",
-   "match": "roasted chana|bhuna chana|roasted gram|futana|pottukadalai|hurigadale|dalia|dalia\\b|putani",
+   "match": "roasted chana|bhuna chana|roasted gram|futana|pottukadalai|hurigadale|chutney dalia|putani",
    "per100": {
     "kcal": 369,
     "protein": 22,

@@ -324,7 +324,11 @@ const CATEGORIES = [
     'side'      => 'Chutneys & sides',
     'sweet'     => 'Sweets',
     'drink'     => 'Drinks',
+    'salad'     => 'Salads',
+    'soup'      => 'Soups',
 ];
+/** Static edition: cards rendered into the home page before "Show all" (the rest sit in a <template>). */
+const CATALOGUE_FIRST = 24;
 const DIETS = ['veg' => 'Vegetarian', 'non-veg' => 'Non-vegetarian'];
 const TIME_BUCKETS = ['30' => 'Under 30 min', '60' => 'Under 1 hour', '120' => 'Under 2 hours'];
 
@@ -343,6 +347,8 @@ const TAGS = [
     'pongal'           => 'Pongal',
     'ganesh-chaturthi' => 'Ganesh Chaturthi',
     'christmas'        => 'Christmas',
+    'easy-digest'      => 'Easy to digest',
+    'millet'           => 'Millet',
 ];
 const DIET_TAGS = ['vegan', 'jain', 'no-onion-garlic', 'gluten-free'];
 const SPICE_LEVELS = [0 => 'No heat', 1 => 'Mild', 2 => 'Medium', 3 => 'Hot'];
@@ -368,7 +374,7 @@ function iso_duration(int $minutes): string
 /** Substitutions text (one tip per line) -> list of non-empty lines. */
 function tip_lines(?string $text): array
 {
-    return array_values(array_filter(array_map('trim', preg_split('/\R/', (string)$text) ?: []), static fn($l) => $l !== ''));
+    return array_values(array_filter(array_map('trim', preg_split('/\R/u', (string)$text) ?: []), static fn($l) => $l !== ''));
 }
 
 /**

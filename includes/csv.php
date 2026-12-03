@@ -117,7 +117,7 @@ function csv_parse_recipes(string $csv): array
         $in['tags'] = parse_tags($row['tags'] ?? '');
         $in['accent'] = $row['accent'] ?? '#B45309';
         $in['ing'] = ['name' => [], 'quantity' => [], 'unit' => [], 'note' => [], 'search' => []];
-        foreach (preg_split('/\R/', (string)($row['ingredients'] ?? '')) ?: [] as $l) {
+        foreach (preg_split('/\R/u', (string)($row['ingredients'] ?? '')) ?: [] as $l) {
             if (trim($l) === '') {
                 continue;
             }
@@ -132,7 +132,7 @@ function csv_parse_recipes(string $csv): array
             $in['ing']['search'][] = $p[4];
         }
         $in['step'] = ['text' => [], 'timer' => []];
-        foreach (preg_split('/\R/', (string)($row['steps'] ?? '')) ?: [] as $l) {
+        foreach (preg_split('/\R/u', (string)($row['steps'] ?? '')) ?: [] as $l) {
             if (trim($l) === '') {
                 continue;
             }
