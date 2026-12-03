@@ -288,6 +288,8 @@ code { color: var(--chilli-text); background: var(--paper-sunk); padding: .05em 
 .diet-veg { color: var(--veg); } .diet-non-veg { color: var(--nonveg); }
 .diet svg rect { fill: var(--paper-raised); }
 
+.more-wrap { text-align: center; margin: var(--s-6) 0 var(--s-4); }
+.more-wrap .btn { min-height: 44px; }
 .empty { text-align: center; padding: var(--s-7) var(--s-4); max-width: 30rem; margin: 0 auto; }
 .empty-icon { width: 3.5rem; height: 3.5rem; color: var(--line-strong); margin-bottom: var(--s-3); }
 .empty h2 { margin-top: 0; font-size: var(--step-2); }

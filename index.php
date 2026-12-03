@@ -120,9 +120,20 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
       <a class="btn btn-ink" href="<?= e(url('')) ?>"><?= t('empty.all') ?></a>
     </div>
   <?php else: ?>
+    <?php
+    // Static edition: the first cards are in the page, the rest wait in a <template> (no DOM, layout or paint cost)
+    // until the visitor scrolls near the end, presses "Show all" or filters (assets/js/static.js). Keeps the home
+    // page light with 300+ recipes. The PHP edition filters on the server and renders every match.
+    $first = (is_static_site() && !$saved) ? array_slice($recipes, 0, CATALOGUE_FIRST) : $recipes;
+    $rest = array_slice($recipes, count($first));
+    ?>
     <ul class="rgrid" data-grid <?= $saved ? 'data-saved-only' : '' ?>>
-      <?php foreach ($recipes as $r) { echo recipe_card($r); } ?>
+      <?php foreach ($first as $r) { echo recipe_card($r); } ?>
     </ul>
+    <?php if ($rest): ?>
+      <template data-more-cards><?php foreach ($rest as $r) { echo recipe_card($r); } ?></template>
+      <p class="more-wrap"><button type="button" class="btn btn-quiet" data-more><?= bi('Show all ' . count($recipes) . ' recipes', 'सभी ' . count($recipes) . ' व्यंजन दिखाएँ') ?></button></p>
+    <?php endif; ?>
     <?php if ($saved): ?>
       <div class="empty" data-saved-empty hidden>
         <?= icon('heart', 'empty-icon') ?>

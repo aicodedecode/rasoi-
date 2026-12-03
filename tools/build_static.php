@@ -254,6 +254,17 @@ foreach ($all as $r) {
 }
 render_pages($jobs, $out);
 
+// ---- catalogue: the home page ships its first cards; the rest move to data/cards.html, fetched by assets/js/static.js
+// on "Show all", on scroll or when a filter is used (keeps the home document small with 300+ recipes).
+$home = (string)file_get_contents($out . '/index.html');
+$cardsUrl = null;
+if (preg_match('~<template data-more-cards>(.*?)</template>~s', $home, $m)) {
+    put($out, 'data/cards.html', $m[1]);
+    $cardsUrl = url('data/cards.html') . '?v=' . substr(md5($m[1]), 0, 10);
+    $home = str_replace($m[0], '<template data-more-cards data-src="' . e($cardsUrl) . '"></template>', $home);
+    put($out, 'index.html', $home);
+}
+
 // ---- assets (the admin script is not needed)
 $nAssets = copy_tree($root . '/assets', $out . '/assets', ['js/admin.js']);
 // Card plates as small cacheable .svg files, loaded lazily by the catalogue's <img> tags (see card_art()).
@@ -283,7 +294,7 @@ foreach (['fonts/eczar-latin.woff2', 'fonts/hind-400.woff2', 'fonts/hind-500.wof
           'fonts/hind-devanagari-600.woff2', 'img/icon-192.png'] as $a) {
     $assetUrls[] = url('assets/' . $a);
 }
-$precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'health/', 'api/recipes.json', 'manifest.webmanifest']), $assetUrls);
+$precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'health/', 'api/recipes.json', 'manifest.webmanifest']), $cardsUrl ? [$cardsUrl] : [], $assetUrls);
 $version = 'rasoi-static-' . substr(hash('sha256', $sw . json_encode($precache) . md5_file($out . '/api/recipes.json') . md5_file($out . '/index.html')), 0, 10);
 $replacements = [
     '/var VERSION = \'[^\']*\';/' => "var VERSION = '" . $version . "';",

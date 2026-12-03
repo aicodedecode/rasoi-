@@ -26,6 +26,42 @@
     var byId = {}, cuisines = {};
     data.recipes.forEach(function (r) { byId[r.id] = r; if (r.cuisine) cuisines[r.cuisine] = true; });
     var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-recipe-id]'));
+    // The home page ships its first cards only. The rest are in data/cards.html (static build: <template data-src>)
+    // or inline in the <template>, and are added on "Show all", on scrolling near the end, or when a filter is used.
+    var moreTpl = document.querySelector('template[data-more-cards]'), moreBtn = document.querySelector('[data-more]'), loading = null;
+    R.cardsReady = Promise.resolve();
+    function hydrate() {
+      if (!moreTpl) return R.cardsReady;
+      if (loading) return loading;
+      var src = moreTpl.getAttribute('data-src');
+      var got = src ? fetch(src).then(function (res) {
+        if (!res.ok) throw new Error('cards ' + res.status);
+        return res.text();
+      }).then(function (html) { var t = document.createElement('template'); t.innerHTML = html; return t.content; }) : Promise.resolve(moreTpl.content);
+      loading = got.then(function (frag) {
+        grid.appendChild(frag);
+        if (moreTpl.parentNode) moreTpl.parentNode.removeChild(moreTpl);
+        moreTpl = null;
+        if (moreBtn) { var w = moreBtn.closest('.more-wrap') || moreBtn; w.parentNode.removeChild(w); moreBtn = null; }
+        cards = Array.prototype.slice.call(grid.querySelectorAll('[data-recipe-id]'));
+        if (R.paintSaved) R.paintSaved();
+        try { document.dispatchEvent(new CustomEvent('rasoi:cards')); } catch (e) { /* old browsers */ }
+        apply(cur);
+      }, function () { loading = null; });   // offline and not cached: keep the button, try again on the next press
+      R.cardsReady = loading;
+      return loading;
+    }
+    R.showAllCards = hydrate;
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function () { hydrate(); });
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (es) {
+          if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); hydrate(); }
+        }, { rootMargin: '600px 0px' });
+        // Only once the visitor has scrolled: at load the button may already sit inside the margin on tall screens.
+        window.addEventListener('scroll', function once() { window.removeEventListener('scroll', once); if (moreBtn) io.observe(moreBtn); }, { passive: true });
+      }
+    }
     var KEYS = ['q', 'region', 'diet', 'category', 'time', 'tag', 'spice', 'cuisine', 'goal'];
 
     // Same normalisation as read_filters(): unknown values are ignored.
@@ -67,6 +103,7 @@
     var cur = read(new URLSearchParams(location.search));
     function apply(f) {
       cur = f;
+      if (has(f)) hydrate();
       var shown = 0, saved = 0;
       cards.forEach(function (c) {
         var id = c.getAttribute('data-recipe-id'), r = byId[id];
@@ -77,6 +114,7 @@
         if (on) shown++;
       });
       var filtered = has(f);
+      if (moreTpl && !filtered) shown = data.recipes.length;   // unfiltered, before "Show all": every recipe counts
       grid.hidden = shown === 0;
       var savedEmpty = document.querySelector('[data-saved-empty]');
       if (savedEmpty) savedEmpty.hidden = saved !== 0;
