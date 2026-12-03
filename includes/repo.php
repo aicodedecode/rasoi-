@@ -18,6 +18,7 @@ function read_filters(array $src): array
         'spice'    => in_array($src['spice'] ?? '', ['0', '1', '2', '3'], true) ? $src['spice'] : '',
         'cuisine'  => is_string($src['cuisine'] ?? null) && preg_match('/^[\p{L} ()\/.-]{1,60}$/u', $src['cuisine']) ? $src['cuisine'] : '',
         'saved'    => ($src['saved'] ?? '') === '1' ? '1' : '',
+        'goal'     => in_array($src['goal'] ?? '', HEALTH_GOALS, true) ? $src['goal'] : '',
     ];
     return $f;
 }
@@ -42,7 +43,8 @@ function recipe_passes_filters(array $r, array $f, array $ingredients): bool
         && (($f['time'] ?? '') === '' || recipe_total_minutes($r) <= (int)$f['time'])
         && (($f['tag'] ?? '') === '' || in_array($f['tag'], parse_tags($r['tags'] ?? ''), true))
         && (($f['spice'] ?? '') === '' || (int)$r['spice'] <= (int)$f['spice'])
-        && (($f['cuisine'] ?? '') === '' || $r['cuisine'] === $f['cuisine']);
+        && (($f['cuisine'] ?? '') === '' || $r['cuisine'] === $f['cuisine'])
+        && (($f['goal'] ?? '') === '' || in_array($f['goal'], recipe_goals($r + ['ingredients' => $ingredients]), true));
 }
 
 function find_recipes(PDO|RecipeStore $pdo, array $f): array
@@ -96,6 +98,10 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
     $st = $pdo->prepare($sql);
     $st->execute($args);
     $rows = $st->fetchAll();
+    if (($f['goal'] ?? '') !== '' && $rows) {
+        $health = recipe_health_index($pdo);
+        $rows = array_values(array_filter($rows, static fn($r) => in_array($f['goal'], $health[(int)$r['id']]['goals'] ?? [], true)));
+    }
     if ($f['q'] === '' || !$rows) {
         return $rows;
     }
@@ -349,14 +355,50 @@ function catalogue_static_json(PDO|RecipeStore $pdo, array $recipes): string
         }
     }
     $out = ['recipes' => [], 'regions' => REGIONS, 'diets' => array_keys(DIETS), 'categories' => array_keys(CATEGORIES),
-            'times' => array_map('strval', array_keys(TIME_BUCKETS)), 'tags' => array_keys(TAGS), 'syn' => search_synonyms()];
+            'times' => array_map('strval', array_keys(TIME_BUCKETS)), 'tags' => array_keys(TAGS), 'goals' => HEALTH_GOALS, 'syn' => search_synonyms()];
+    $health = recipe_health_index($pdo);
     foreach ($recipes as $r) {
         $id = (int)$r['id'];
         $out['recipes'][] = [
             'id' => $id, 'region' => $r['region'], 'cuisine' => $r['cuisine'], 'category' => $r['category'], 'diet' => $r['diet'],
             'spice' => (int)$r['spice'], 'time' => recipe_total_minutes($r), 'tags' => parse_tags($r['tags'] ?? ''),
+            'goals' => $health[$id]['goals'] ?? [],
             'text' => recipe_search_text($r, $names[$id] ?? []),
         ];
     }
     return json_encode($out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+}
+
+// ---------------------------------------------------------------- health goals (includes/nutrition.php)
+
+/** Every recipe's per-serving nutrition and health goals, keyed by id: [id => ['recipe' => row, 'n' => nutrition, 'goals' => [...]]]. */
+function recipe_health_index(PDO|RecipeStore $pdo): array
+{
+    static $cache = [];
+    $k = spl_object_id($pdo);
+    if (isset($cache[$k])) {
+        return $cache[$k];
+    }
+    $rows = $pdo instanceof RecipeStore ? $pdo->all() : array_filter(array_map(static fn($r) => find_recipe_by_id($pdo, (int)$r['id']), find_recipes($pdo, read_filters([]))));
+    $out = [];
+    foreach ($rows as $r) {
+        $n = recipe_nutrition($r['ingredients'], (int)$r['servings']);
+        $out[(int)$r['id']] = ['recipe' => $r, 'n' => $n, 'goals' => recipe_goals($r, $n)];
+    }
+    return $cache[$k] = $out;
+}
+
+/** Recipes meeting one goal, sorted by that goal's nutrient (health_goal_meta()), as [['recipe', 'n', 'goals'], ...]. */
+function recipes_for_goal(PDO|RecipeStore $pdo, string $goal): array
+{
+    $meta = health_goal_meta()[$goal] ?? null;
+    if (!$meta) {
+        return [];
+    }
+    $list = array_values(array_filter(recipe_health_index($pdo), static fn($x) => in_array($goal, $x['goals'], true)));
+    usort($list, static function ($a, $b) use ($meta) {
+        $c = ($a['n']['raw'][$meta['sort']] <=> $b['n']['raw'][$meta['sort']]) * $meta['dir'];
+        return $c ?: strcasecmp($a['recipe']['title'], $b['recipe']['title']);
+    });
+    return $list;
 }

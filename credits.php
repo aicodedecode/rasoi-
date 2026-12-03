@@ -60,7 +60,7 @@ foreach ($recipes as $r) {
     <h2 id="cr-other" class="panel-title"><?= bi('Fonts and data', 'फ़ॉन्ट और आंकड़े') ?></h2>
     <ul lang="en">
       <li>Fonts: <a href="https://fonts.google.com/specimen/Eczar" rel="noopener" target="_blank">Eczar</a> (Rosetta Type, Vaibhav Singh) and <a href="https://fonts.google.com/specimen/Hind" rel="noopener" target="_blank">Hind</a> (Indian Type Foundry), SIL Open Font License 1.1.</li>
-      <li>Nutrition reference values: Indian Food Composition Tables 2017 (NIN, ICMR) and USDA FoodData Central, rounded.</li>
+      <li>Nutrition reference values: Indian Food Composition Tables 2017 (Longvah et al., NIN, ICMR) and USDA FoodData Central, rounded. Health goal thresholds follow ICMR-NIN, WHO, DASH, ADA, RSSDI and ISSN guidance (see the <a href="<?= e(url('health.php')) ?>">health goals</a> page).</li>
       <li>Code: MIT licence, <a href="https://github.com/aicodedecode/rasoi-" rel="noopener" target="_blank">github.com/aicodedecode/rasoi-</a>.</li>
     </ul>
   </section>

@@ -7,7 +7,7 @@ require __DIR__ . '/includes/repo.php';
 $pdo = db_or_fail();
 header('Content-Type: application/xml; charset=utf-8');
 header('Cache-Control: public, max-age=3600');
-$urls = [[url(''), null, '1.0'], [url('pantry.php'), null, '0.6'], [url('planner.php'), null, '0.5']];
+$urls = [[url(''), null, '1.0'], [url('health.php'), null, '0.7'], [url('pantry.php'), null, '0.6'], [url('planner.php'), null, '0.5']];
 foreach ($pdo->query('SELECT slug, updated_at FROM recipes ORDER BY id') as $r) {
     $urls[] = [recipe_url($r['slug']), substr((string)$r['updated_at'], 0, 10), '0.8'];
 }

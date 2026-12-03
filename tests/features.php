@@ -122,8 +122,8 @@ $n = recipe_nutrition([
     ['name' => 'Mystery herb', 'quantity' => 1.0, 'unit' => 'sprig', 'note' => '', 'search_term' => null],
 ], 2);
 check('nutrition kcal per serving (rounded to 10)', 390, $n['kcal']);
-check('nutrition protein', 6, $n['protein']);
-check('nutrition carbs', 73, $n['carbs']);
+check('nutrition protein', 7, $n['protein']);   // IFCT 2017 rice: 7.9 g protein / 100 g
+check('nutrition carbs', 72, $n['carbs']);     // IFCT available carbohydrate
 check('nutrition fat', 7, $n['fat']);
 check('nutrition coverage counted', 3, $n['counted']);
 check('nutrition coverage total', 4, $n['total']);

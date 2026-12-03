@@ -112,7 +112,7 @@ function render_footer(): void
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p><?= e(app_name()) ?> — <?= t('footer.about') ?></p>
-    <p class="footer-links"><a href="<?= e(url('credits.php')) ?>"><?= t('footer.credits') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('ai.php')) ?>"><?= t('footer.ai') ?></a></p>
+    <p class="footer-links"><a href="<?= e(url('health.php')) ?>"><?= t('footer.health') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('credits.php')) ?>"><?= t('footer.credits') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('ai.php')) ?>"><?= t('footer.ai') ?></a></p>
     <?php if (is_static_site()): ?>
     <p class="static-note"><?= t('footer.static') ?></p>
     <?php else: ?>

@@ -62,7 +62,7 @@ function is_static_site(): bool
 
 /** Static edition: the PHP entry points become folders / files of the generated site. */
 const STATIC_PAGES = ['index.php' => '', 'pantry.php' => 'pantry/', 'planner.php' => 'planner/', 'list.php' => 'list/',
-                      'offline.php' => 'offline/', 'credits.php' => 'credits/', 'ai.php' => 'ai/', 'api.php' => 'api/recipes.json', 'sitemap.php' => 'sitemap.xml', 'robots.php' => 'robots.txt'];
+                      'offline.php' => 'offline/', 'credits.php' => 'credits/', 'ai.php' => 'ai/', 'health.php' => 'health/', 'api.php' => 'api/recipes.json', 'sitemap.php' => 'sitemap.xml', 'robots.php' => 'robots.txt'];
 
 function url(string $path = '', array $query = []): string
 {

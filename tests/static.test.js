@@ -90,7 +90,8 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
 
   // ---- files, without a browser
   const sitemap = fs.readFileSync(path.join(DIR, 'sitemap.xml'), 'utf8');
-  ok('sitemap lists home, pantry, planner, credits + 90 recipes', (sitemap.match(/<url>/g) || []).length === 94 && sitemap.includes('/rasoi-/credits/'));
+  const nRecipes = fs.readdirSync(path.join(DIR, 'recipe')).filter(d => fs.existsSync(path.join(DIR, 'recipe', d, 'index.html'))).length;
+  ok('sitemap lists home, health, pantry, planner, credits + every recipe', (sitemap.match(/<url>/g) || []).length === 5 + nRecipes && sitemap.includes('/rasoi-/credits/') && sitemap.includes('/rasoi-/health/'));
   ok('sitemap uses the GitHub Pages base', sitemap.includes('<loc>https://aicodedecode.github.io/rasoi-/recipe/butter-chicken/</loc>'));
   const recipesDirs = fs.readdirSync(path.join(DIR, 'recipe')).filter(d => fs.existsSync(path.join(DIR, 'recipe', d, 'index.html')));
   ok('90 pre-rendered recipe pages', recipesDirs.length === 90, recipesDirs.length);

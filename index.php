@@ -8,7 +8,7 @@ $pdo = db_or_fail();
 $f = read_filters($_GET);
 $recipes = find_recipes($pdo, $f);
 $hasFilters = $f['q'] !== '' || $f['region'] !== '' || $f['diet'] !== '' || $f['category'] !== '' || $f['time'] !== ''
-    || $f['tag'] !== '' || $f['spice'] !== '' || $f['cuisine'] !== '';
+    || $f['tag'] !== '' || $f['spice'] !== '' || $f['cuisine'] !== '' || $f['goal'] !== '';
 $saved = $f['saved'] === '1';
 $n = count($recipes);
 
@@ -33,7 +33,7 @@ function select_field(string $name, string $labelKey, array $options, string $cu
     echo '</select></div>';
 }
 $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved'],
-                      'tag' => $f['tag'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine']]);
+                      'tag' => $f['tag'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine'], 'goal' => $f['goal']]);
 ?>
 <main id="main" class="wrap">
   <section class="intro" aria-labelledby="page-title">
@@ -46,6 +46,7 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
       <p class="intro-links">
         <a class="btn btn-outline-ink" href="<?= e(url('pantry.php')) ?>"><?= icon('jar') ?><?= t('p.title') ?></a>
         <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>"><?= icon('calendar') ?><?= t('pl.title') ?></a>
+        <a class="btn btn-quiet" href="<?= e(url('health.php')) ?>" data-health-link><?= icon('pulse') ?><?= t('footer.health') ?></a>
       </p>
     <?php endif; ?>
   </section>
@@ -69,10 +70,19 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
     </nav>
     <nav class="quick quick-tags" aria-label="Browse by diet or festival">
       <?php
-      $noTag = array_filter(['q' => $f['q'], 'region' => $f['region'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine']]);
+      $noTag = array_filter(['q' => $f['q'], 'region' => $f['region'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine'], 'goal' => $f['goal']]);
       foreach (['vegan', 'jain', 'gluten-free', 'navratri', 'diwali', 'holi', 'eid', 'onam'] as $tg) {
           $on = $f['tag'] === $tg;
           echo '<a class="tchip tchip-' . e($tg) . '" href="' . e(url('index.php', $on ? $noTag : $noTag + ['tag' => $tg])) . '"' . ($on ? ' aria-current="true"' : '') . '>' . t('tag.' . $tg) . '</a>';
+      }
+      ?>
+    </nav>
+    <nav class="quick quick-goals" aria-label="Browse by health goal">
+      <?php
+      $noGoal = array_filter(['q' => $f['q'], 'region' => $f['region'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved'], 'tag' => $f['tag'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine']]);
+      foreach (HEALTH_GOALS as $gl) {
+          $on = $f['goal'] === $gl;
+          echo '<a class="gchip gchip-' . e($gl) . '" data-goal="' . e($gl) . '" href="' . e(url('index.php', $on ? $noGoal : $noGoal + ['goal' => $gl])) . '"' . ($on ? ' aria-current="true"' : '') . '>' . t('goal.' . $gl) . '</a>';
       }
       ?>
     </nav>
@@ -87,6 +97,7 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
         select_field('tag', 'f.tag', TAGS, $f['tag'], 'tag.');
         select_field('spice', 'f.spice', ['0' => 'No heat', '1' => 'Mild or less', '2' => 'Medium or less', '3' => 'Any heat'], $f['spice'], 'spice.');
         select_field('time', 'f.time', TIME_BUCKETS, $f['time'], 'time.');
+        select_field('goal', 'f.goal', array_combine(HEALTH_GOALS, array_map(static fn($g) => tr('goal.' . $g), HEALTH_GOALS)), $f['goal'], 'goal.');
         ?>
         <div class="filter-actions">
           <button class="btn btn-ink" type="submit"><?= t('f.apply') ?></button>

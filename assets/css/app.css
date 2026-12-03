@@ -780,3 +780,45 @@ a.stat:hover { border-color: var(--ink); }
 .voice-bar .hint { flex-basis: 100%; text-align: center; font-size: .78rem; }
 .voice-bar [data-ai-progress]:not([hidden]) { display: flex; flex-basis: 100%; align-items: center; gap: .5rem; }
 .ai-panel .ai-status:empty { display: none; }
+
+/* ---------------------------------------------------------------- health modes: nutrition panel extras, badges, hub (/health/) */
+.nutri-more { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; border-top: 0; }
+.nutri-more > div:nth-child(4) { border-left: 0; }
+.nutri-more > div:nth-child(n+4) { border-top: 1px solid var(--line); }
+.nutri-more dd { font-size: 1.05rem; }
+@media (max-width: 26rem) { .nutri-more { grid-template-columns: repeat(2, 1fr); } .nutri-more > div { border-left: 0 !important; } .nutri-more > div:nth-child(even) { border-left: 1px solid var(--line) !important; } .nutri-more > div:nth-child(n+3) { border-top: 1px solid var(--line); } }
+.hbadges { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: var(--s-3) 0 var(--s-2); }
+.hbadges-label { font-size: .85rem; font-weight: 600; color: var(--ink-soft); margin-right: .15rem; }
+.hbadge { display: inline-flex; align-items: center; min-height: 32px; padding: .15rem .7rem; border-radius: var(--radius-pill); background: var(--elaichi-tint); color: var(--ink); font-size: .85rem; font-weight: 600; text-decoration: none; border: 1px solid color-mix(in srgb, var(--elaichi) 40%, transparent); }
+.hbadge:hover { border-color: var(--elaichi); }
+.hbadge-diabetes, .hbadge-heart { background: var(--haldi-tint); border-color: color-mix(in srgb, var(--haldi) 55%, transparent); }
+.med-note, .health-note { display: flex; gap: .5rem; align-items: flex-start; margin: var(--s-2) 0; padding: .55rem .8rem; border-radius: var(--radius); background: var(--haldi-tint); color: var(--ink); font-size: .92rem; font-weight: 500; }
+.med-note .icon, .health-note .icon, .gym-line .icon { flex: none; width: 18px; height: 18px; margin-top: .15rem; }
+.gym-line { display: flex; gap: .5rem; align-items: flex-start; margin: var(--s-2) 0; font-size: .95rem; color: var(--ink); }
+.health-jump { margin-top: var(--s-3); }
+.health-grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); align-items: start; margin-bottom: var(--s-5); }
+.hcard { scroll-margin-top: 5rem; }
+.hcard .panel-head h2 { margin: 0; }
+.hrule { margin: var(--s-2) 0; }
+.htip { margin: var(--s-3) 0; padding: .65rem .85rem; border-left: 3px solid var(--elaichi); background: var(--elaichi-tint); border-radius: 0 var(--radius) var(--radius) 0; font-size: .95rem; }
+.htip p { margin: 0; }
+.hlist { list-style: none; margin: var(--s-3) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.hrow { border-bottom: 1px solid var(--line); }
+.hrow a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .25rem .75rem; min-height: 44px; padding: .45rem .1rem; color: var(--ink); text-decoration: none; }
+.hrow a:hover .hrow-title { text-decoration: underline; }
+.hrow-title { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; min-width: 0; }
+.hrow-figs { display: inline-flex; gap: .6rem; font-size: .85rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.hfig b { color: var(--ink); font-weight: 700; }
+.hcard-foot { margin: var(--s-3) 0 0; }
+.protein-calc { margin: var(--s-3) 0; padding: var(--s-3); border: 1.5px dashed var(--line-strong); border-radius: var(--radius); }
+.hcalc-title { margin: 0 0 var(--s-2); font-size: 1.05rem; }
+.hcalc-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.hcalc-row .form-control { width: 6.5rem; min-height: 44px; }
+.hcalc-out { margin: var(--s-2) 0 .25rem; font-weight: 600; }
+.source-list { margin: var(--s-2) 0 0; padding-left: 1.2rem; font-size: .92rem; }
+.source-list li { margin: .2rem 0; }
+.quick-goals { margin-top: -.25rem; }
+.gchip { flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: .25rem .8rem; border-radius: var(--radius-pill); border: 1.5px dashed var(--line-strong); color: var(--ink-soft); font-size: .92rem; font-weight: 500; text-decoration: none; background: transparent; }
+.gchip:hover { border-color: var(--ink); color: var(--ink); }
+.gchip[aria-current="true"] { background: var(--elaichi); border-color: var(--elaichi); border-style: solid; color: var(--on-dark); font-weight: 600; }
+@media print { .hbadges, .gym-line, .med-note { break-inside: avoid; } .hbadge { border: 1px solid #000; } }

@@ -47,7 +47,7 @@ define('RASOI_CONFIG_OVERRIDE', [
 // ---------------------------------------------------------------- child mode: render one page to STDOUT
 if (isset($opts['render'])) {
     $page = (string)$opts['render'];
-    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'planner.php', 'list.php', 'offline.php', 'credits.php', 'ai.php', '404'];
+    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'planner.php', 'list.php', 'offline.php', 'credits.php', 'ai.php', 'health.php', '404'];
     if (!in_array($page, $allowed, true)) {
         fwrite(STDERR, "unknown page $page\n");
         exit(2);
@@ -195,6 +195,11 @@ foreach ($all as $row) {
     }
 }
 
+// Nutrition check (warn, never fail): ingredients tools/nutrients.json has no row for are left out of the numbers.
+foreach (nutrition_unknown_report($all) as $name => $cnt) {
+    fwrite(STDERR, "warning: no nutrient data for \"$name\" ($cnt recipe" . ($cnt === 1 ? '' : 's') . "): add a row to tools/make_nutrients.py\n");
+}
+
 // api/recipes.json: the same index api.php serves to the pantry matcher and the planner.
 put($out, 'api/recipes.json', recipe_index_json($index));
 
@@ -216,7 +221,8 @@ foreach ($all as $r) {
             'buy' => array_values(array_map(static fn($l) => $l['url'], store_links($i['search']))),
         ], $r['ingredients']),
         'steps' => array_map(static fn($s) => ['text' => $s['instruction'], 'timer_seconds' => $s['timer_seconds'] === null ? null : (int)$s['timer_seconds']], $r['steps']),
-        'nutrition_per_serving' => recipe_nutrition($r['ingredients'], (int)$r['servings']),
+        'nutrition_per_serving' => array_diff_key(recipe_nutrition($r['ingredients'], (int)$r['servings']), ['raw' => 1, 'share' => 1, 'fried_parts' => 1]),
+        'health_goals' => recipe_goals($r),
         'similar' => array_map(static fn($s) => $s['slug'], $similar),
         'svg' => dish_art($r, 'hero', true),
         'photo' => ($ph = recipe_photo($r['slug'])) ? [
@@ -239,6 +245,7 @@ $jobs = [
     ['offline.php', [], 'offline/index.html'],
     ['credits.php', [], 'credits/index.html'],
     ['ai.php', [], 'ai/index.html'],
+    ['health.php', [], 'health/index.html'],
     ['404', [], '404.html'],
 ];
 foreach ($all as $r) {
@@ -269,14 +276,14 @@ put($out, 'manifest.webmanifest', json_encode($manifest, JSON_UNESCAPED_SLASHES 
 $sw = (string)file_get_contents($root . '/sw.js');
 $assetUrls = [];
 foreach (['css/app.css', 'js/lang.js', 'js/core.js', 'js/app.js', 'js/static.js', 'js/recipe.js', 'js/list.js', 'js/cook.js', 'js/catalogue.js',
-          'js/pantry.js', 'js/planner.js', 'img/favicon.svg'] as $a) {
+          'js/pantry.js', 'js/planner.js', 'js/health.js', 'img/favicon.svg'] as $a) {
     $assetUrls[] = asset($a);   // exactly the versioned URLs the pages use
 }
 foreach (['fonts/eczar-latin.woff2', 'fonts/hind-400.woff2', 'fonts/hind-500.woff2', 'fonts/hind-600.woff2', 'fonts/hind-devanagari-400.woff2',
           'fonts/hind-devanagari-600.woff2', 'img/icon-192.png'] as $a) {
     $assetUrls[] = url('assets/' . $a);
 }
-$precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'api/recipes.json', 'manifest.webmanifest']), $assetUrls);
+$precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'health/', 'api/recipes.json', 'manifest.webmanifest']), $assetUrls);
 $version = 'rasoi-static-' . substr(hash('sha256', $sw . json_encode($precache) . md5_file($out . '/api/recipes.json') . md5_file($out . '/index.html')), 0, 10);
 $replacements = [
     '/var VERSION = \'[^\']*\';/' => "var VERSION = '" . $version . "';",
@@ -295,7 +302,7 @@ put($out, 'sw.js', $sw);
 
 // ---- sitemap + robots
 $sm = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
-$urls = [[url(''), null, '1.0'], [url('pantry.php'), null, '0.6'], [url('planner.php'), null, '0.5'], [url('credits.php'), null, '0.2']];
+$urls = [[url(''), null, '1.0'], [url('health.php'), null, '0.7'], [url('pantry.php'), null, '0.6'], [url('planner.php'), null, '0.5'], [url('credits.php'), null, '0.2']];
 foreach ($byIdOrder as $row) {
     $urls[] = [recipe_url($row['slug']), $updated[$row['slug']] ?? null, '0.8'];
 }

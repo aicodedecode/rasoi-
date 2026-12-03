@@ -26,7 +26,7 @@
     var byId = {}, cuisines = {};
     data.recipes.forEach(function (r) { byId[r.id] = r; if (r.cuisine) cuisines[r.cuisine] = true; });
     var cards = Array.prototype.slice.call(grid.querySelectorAll('[data-recipe-id]'));
-    var KEYS = ['q', 'region', 'diet', 'category', 'time', 'tag', 'spice', 'cuisine'];
+    var KEYS = ['q', 'region', 'diet', 'category', 'time', 'tag', 'spice', 'cuisine', 'goal'];
 
     // Same normalisation as read_filters(): unknown values are ignored.
     function read(src) {
@@ -39,7 +39,8 @@
         time: data.times.indexOf(g('time')) >= 0 ? g('time') : '',
         tag: data.tags.indexOf(g('tag')) >= 0 ? g('tag') : '',
         spice: ['0', '1', '2', '3'].indexOf(g('spice')) >= 0 ? g('spice') : '',
-        cuisine: cuisines[g('cuisine')] ? g('cuisine') : ''
+        cuisine: cuisines[g('cuisine')] ? g('cuisine') : '',
+        goal: (data.goals || []).indexOf(g('goal')) >= 0 ? g('goal') : ''
       };
       return f;
     }
@@ -53,6 +54,7 @@
       if (f.tag && r.tags.indexOf(f.tag) < 0) return false;
       if (f.spice && r.spice > Number(f.spice)) return false;
       if (f.cuisine && r.cuisine !== f.cuisine) return false;
+      if (f.goal && (r.goals || []).indexOf(f.goal) < 0) return false;
       return true;
     }
     function href(f, extra) {
@@ -104,6 +106,13 @@
         if (!a) return;
         var on = f.tag === tg;
         a.href = href(f, { tag: on ? '' : tg });
+        if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+      });
+      (data.goals || []).forEach(function (gl) {
+        var a = document.querySelector('.quick-goals .gchip-' + gl);
+        if (!a) return;
+        var on = f.goal === gl;
+        a.href = href(f, { goal: on ? '' : gl });
         if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
       });
     }

@@ -1,11 +1,13 @@
 <?php
-// Ingredient catalogue: canonical keys (pantry matcher), Hindi labels and approximate nutrition.
+// Ingredient catalogue: canonical keys (pantry matcher), Hindi labels and unit weights for pantry ranking.
+// Nutrition itself comes from includes/nutrition.php and tools/nutrients.json (IFCT 2017).
 // Pure functions, no database. Unit-tested in tests/unit.php and tests/nutrition.php.
 //
 // Nutrition figures are per 100 g of the ingredient as bought (raw dal, raw rice, uncooked meat),
 // rounded from USDA FoodData Central and the Indian Food Composition Tables (IFCT 2017).
 // They are approximate on purpose: home recipes vary, and labels on the site say so.
 declare(strict_types=1);
+require_once __DIR__ . '/nutrition.php';   // recipe_nutrition(), health goals (tools/nutrients.json)
 
 const SPICE_NUTRI = [300, 12, 50, 9];   // generic dry spice / masala blend, per 100 g
 
@@ -310,40 +312,4 @@ function ingredient_grams(string|array $key, ?float $qty, string $unit, string $
         $g *= 0.1;
     }
     return $g;
-}
-
-/**
- * Approximate nutrition per serving.
- * $ingredients: [['name','quantity','unit','note','search_term'], ...]
- * Returns kcal, protein, carbs, fat (per serving) and coverage: how many ingredients were counted.
- */
-function recipe_nutrition(array $ingredients, int $servings): array
-{
-    $tot = [0.0, 0.0, 0.0, 0.0];
-    $known = 0;
-    foreach ($ingredients as $i) {
-        [, $row] = ingredient_match((string)$i['name'], $i['search_term'] ?? null);
-        if (!$row || $row[2] === null) {
-            continue;
-        }
-        $q = $i['quantity'] === null ? null : (float)$i['quantity'];
-        $g = ingredient_grams($row, $q, (string)($i['unit'] ?? ''), (string)($i['note'] ?? ''));
-        if ($g === null) {
-            continue;
-        }
-        $n = $row[2] === 'spice' ? SPICE_NUTRI : $row[2];
-        for ($k = 0; $k < 4; $k++) {
-            $tot[$k] += $n[$k] * $g / 100;
-        }
-        $known++;
-    }
-    $s = max(1, $servings);
-    return [
-        'kcal'    => (int)(round($tot[0] / $s / 10) * 10),
-        'protein' => (int)round($tot[1] / $s),
-        'carbs'   => (int)round($tot[2] / $s),
-        'fat'     => (int)round($tot[3] / $s),
-        'counted' => $known,
-        'total'   => count($ingredients),
-    ];
 }

@@ -50,7 +50,8 @@ To serve it from a domain root instead, build with `--base=/` and serve `static/
 
 ### Information
 
-- **Approximate nutrition per serving** (kcal, protein, carbs, fat), worked out from a small per-ingredient table (averages from IFCT 2017 and USDA FoodData Central) with unit-to-gram conversions. Deep-frying oil is counted as roughly what the food absorbs. The panel says "Approximate", shows how many ingredients were counted (at least 85% for every seeded recipe), and is not medical advice.
+- **Approximate nutrition per serving**: kcal, protein, carbs, fat, fibre, iron, calcium, sodium, saturated fat and added sugar. It is worked out from each ingredient's grams and `tools/nutrients.json`, a 333-food table (208 rows straight from IFCT 2017, the rest from USDA FoodData Central), with unit-to-gram conversions per food. Deep-frying oil is counted as roughly what the food absorbs, and sodium includes the recipe's salt. The panel says "Approximate", shows how many ingredients were counted (all of them for every seeded recipe), and is not medical advice.
+- **Health modes** ([docs/HEALTH.md](docs/HEALTH.md)): every recipe is tagged with the goals it meets, using thresholds from ICMR-NIN, WHO, DASH, ADA/RSSDI and ISSN. The goals are high-protein (≥ 20 g a meal, ≥ 10 g a light dish), weight-conscious, high-fibre (≥ 6 g), iron-rich (≥ 4 mg), diabetes-friendly, heart-healthy / low-sodium (≤ 600 mg), easy to digest, salads and soups. The **Health hub** (`/health/`) has a card for each goal: matching recipes sorted by the nutrient that matters, a short evidence-based tip (pair iron with vitamin C and keep tea an hour away; spread protein across meals; under 5 g of salt a day…) and, on the gym card, a protein calculator (1.6–2.2 g/kg). The catalogue gets health-goal chips and a **Health goal** filter (`?goal=diabetes`). Recipe pages show goal badges, a "For gym: X g protein" line, and "General guidance, not medical advice; follow your doctor/dietitian" next to any diabetes or BP badge. Everything is in Hindi too. `php tools/check_nutrients.php` warns about ingredients with no nutrient data.
 - **Similar recipes:** four suggestions on each recipe page, ranked by shared ingredients, course, region and diet.
 - **Search and filters:** free-text search over English and Hindi names, cuisine, description and ingredients. Region chips, diet and festival chips, and filters for cuisine, veg/non-veg, course, tag, maximum spice and total time.
 - **Ratings and reviews** *(PHP edition only)*: visitors leave 1–5 stars and a few words. Reviews stay hidden until an admin publishes them. The form needs no account or cookie, and it is CSRF-protected, rate-limited and filtered for spam (see [SECURITY.md](SECURITY.md)).
@@ -121,6 +122,7 @@ To regenerate the screenshots, start the app and headless Chromium, then run `no
 | `data/recipes.json` | full export of every recipe: ingredients with buy links and Hindi names, steps and timers, nutrition, tags, swaps, similar recipes and the SVG plate. It is also the data source for the planned Android app |
 | `assets/art/<slug>.svg` | the card plates as small cacheable files, loaded lazily by the catalogue |
 | `assets/photos/<slug>-800.webp`, `-400.webp`, `-og.jpg` | the recipe photos (cached on view by the service worker, not precached) |
+| `health/` | the Health hub: recipes by health goal, tips, protein calculator ([docs/HEALTH.md](docs/HEALTH.md)) |
 | `credits/`, `ai/` | photo and software credits; on-device AI settings (models saved, delete) |
 | `assets/vendor/cactus/4.0.0/` | the Cactus WebAssembly runtime with its LICENSE and NOTICE |
 | `manifest.webmanifest`, `sw.js` | PWA, with the service worker scoped to the base path (`/rasoi-/`) |
@@ -218,6 +220,7 @@ There is **no default admin account or password**. You create the first admin du
 
 ```
 tools/           recipes.json (canonical data) <- recipes_data.py + recipes_more.py via build_seed.py;
+                 nutrients.json (ingredient nutrient table, IFCT 2017) <- make_nutrients.py; check_nutrients.php;
                  photos.json + fetch_photos.py (recipe photos from Wikimedia Commons);
                  build_static.php (the static web app); create_admin.php, dev-router.php, screenshots.js
 static/          build output (git-ignored), published to the gh-pages branch
@@ -236,6 +239,7 @@ planner.php      weekly meal planner -> shopping list
 list.php         shopping list (localStorage), WhatsApp share, print
 credits.php      photo and software credits
 ai.php           on-device AI settings: what it does, models saved on this device, delete
+health.php       health hub: recipes by health goal (gym, weight, fibre, iron, diabetes, BP, sick-day, salads, soups)
 review.php       review endpoint (signed token, rate limit, moderation queue)
 api.php          read-only recipe index (JSON) for pantry + planner
 sitemap.php, robots.php, offline.php, manifest.webmanifest, sw.js
@@ -254,6 +258,7 @@ To change the seed recipes, edit `tools/recipes_data.py` (the original 29) or `t
 php tests/unit.php                 # helpers: escaping, fractions, scaling, store URLs, CSRF
 php tests/form.php                 # admin form validation
 php tests/features.php             # v2: tags, ingredient keys, nutrition (whole seed), similar, reviews, CSV, i18n
+php tests/health.php               # health modes: nutrient table, unit -> grams, per-serving maths, goal thresholds, /health/ render
 node tests/core.test.js            # browser logic: scaling, list merge, WhatsApp text, store URLs
 node tests/v2.test.js              # pantry ranking, key matching, planner store, plan -> list
 node tests/sw.test.js              # service worker caches: deploys keep offline pages, cook mode warm-up, photos on view
@@ -263,6 +268,7 @@ python3 tests/seed_check.test.py   # build_seed.py rejects the known classes of 
 # static web app: build, then test it under /rasoi-/ in headless Chromium
 # (start: chromium --headless --remote-debugging-port=9222 about:blank)
 php tools/build_static.php && node tests/static.test.js static /rasoi- && node tests/regress.test.js static /rasoi-
+node tests/health.test.js static /rasoi-       # health hub, goal filter, recipe nutrition panel in Chromium
 node tests/ai.browser.test.js static /rasoi-   # photos + on-device AI in Chromium, end to end with the real runtime and models
 # PHP edition, with the app running and freshly installed:
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/smoke.sh http://127.0.0.1:8000
@@ -271,7 +277,7 @@ node tests/browser.test.js http://127.0.0.1:8000
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/run-all.sh http://127.0.0.1:8000
 ```
 
-The latest run (2026-12-02) was against PHP 8.4, MariaDB 11.8 and headless Chromium 156. It passed unit 75, form 17, features 224, core 65, v2 14, sw 7, photos 92, ai 20, seed_check 20, static 103, regress 77, ai-browser 39, smoke 175 and browser 90, for **1,018 checks**, 0 failures.
+The latest run (2026-12-03, static edition) was against PHP 8.4 and headless Chromium. It passed unit 75, form 17, features 224, health 195, core 65, v2 14, sw 7, photos 92, ai 20, seed_check 20, static 103, regress 77, health-browser 37 and ai-browser 39, for **985 checks**, 0 failures. The PHP-edition smoke (175) and browser (90) suites need a MySQL install and were last run on 2026-12-02.
 
 `tests/ai.browser.test.js` runs the real worker, `cactus.wasm` and both models in Chromium: Mirage on a CC0 photo of a vegetable bin finds tomato and onion (about 2.4 s), and Whistle turns synthesised speech into "next" and "start timer" commands that move cook mode and start the step timer. It fetches the pinned weights with curl into `tests/.models/` (git-ignored) and points the page at that local copy (`window.__RASOI_AI_MODEL_BASE__`), because the test browser may have no internet; the Hugging Face download itself is the one step it does not exercise. If the weights can't be fetched, it skips the end-to-end part and says so. The browser and static suites run in a throw-away browser context and really take the service worker offline to test offline reading; the static and regression suites serve `static/` themselves under `/rasoi-/`.
 
@@ -279,7 +285,7 @@ The latest run (2026-12-02) was against PHP 8.4, MariaDB 11.8 and headless Chrom
 
 - Grocery links open each store's **search page**. Stores sometimes change their URLs; they are defined once in `includes/helpers.php` (`store_links`) and mirrored in `assets/js/core.js` (`storeLinks`).
 - Favourites, the shopping list, the pantry and the planner live in the visitor's browser (`localStorage`), so they don't sync across devices.
-- Nutrition is an estimate from average ingredient values; brands, cuts and how much oil you use change it.
+- Nutrition is an estimate from average ingredient values; brands, cuts and how much oil and salt you use change it. The health goals are general guidance, not medical advice.
 - **Gluten-free** assumes gluten-free asafoetida (most Indian hing is cut with wheat flour). Recipes that use hing say so in their tips.
 - **Jain** means no onion, garlic or root vegetables (potato, carrot, ginger and similar). Some families also avoid fermented or yeasted foods, honey or eating after sunset; check against your own practice.
 - Hindi covers the interface labels and recipe names. The descriptions, ingredients and steps are still in English.
@@ -292,5 +298,5 @@ The latest run (2026-12-02) was against PHP 8.4, MariaDB 11.8 and headless Chrom
 - Recipe photos: Wikimedia Commons contributors, each under its own free licence (CC0, public domain, CC BY 2.0/3.0, CC BY-SA 2.0–4.0), credited under every photo and on `/credits/`. The metadata is in `tools/photos.json`. CC BY-SA photos stay CC BY-SA after resizing and cropping.
 - On-device AI: [Cactus](https://github.com/cactus-compute/cactus) runtime 4.0.0, and the Mirage and Whistle models, by Cactus Compute, Apache License 2.0 (`assets/vendor/cactus/4.0.0/LICENSE`, `NOTICE`).
 - Fonts: [Eczar](https://fonts.google.com/specimen/Eczar) (Rosetta Type, Vaibhav Singh) and [Hind](https://fonts.google.com/specimen/Hind), Latin and Devanagari (Indian Type Foundry), both under the SIL Open Font License 1.1. See `assets/fonts/OFL.txt`.
-- Nutrition reference values: Indian Food Composition Tables 2017 (NIN, ICMR) and USDA FoodData Central, rounded.
+- Nutrition reference values: Indian Food Composition Tables 2017 (Longvah et al., NIN-ICMR) and USDA FoodData Central, rounded (`tools/nutrients.json`). Health thresholds and tips: ICMR-NIN Dietary Guidelines 2024 and Nutrient Requirements 2020, WHO, NHLBI DASH, ADA 2025, RSSDI 2022, ISSN (see [docs/HEALTH.md](docs/HEALTH.md)).
 - Recipes are home-style versions written for this project. Taste and adjust salt and chilli as you cook.

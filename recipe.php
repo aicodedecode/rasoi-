@@ -15,6 +15,9 @@ $passive = (int)($r['passive_minutes'] ?? 0);
 $servings = (int)$r['servings'];
 $tags = parse_tags($r['tags'] ?? '');
 $nutri = recipe_nutrition($r['ingredients'], $servings);
+$goals = recipe_goals($r, $nutri);
+$goalMeta = health_goal_meta();
+$medical = (bool)array_intersect(['diabetes', 'heart'], $goals);
 $subs = tip_lines($r['substitutions'] ?? '');
 $similar = similar_for($pdo, $r, 4);
 $rating = rating_summary($pdo, (int)$r['id']);
@@ -45,7 +48,8 @@ $ld = [
     'recipeIngredient' => array_map(static fn($i) => trim(trim(format_qty($i['quantity']) . ' ' . unit_label($i['unit'], $i['quantity'])) . ' ' . $i['name'] . ($i['note'] !== '' ? ', ' . $i['note'] : '')), $r['ingredients']),
     'recipeInstructions' => array_map(static fn($s) => ['@type' => 'HowToStep', 'text' => $s['instruction']], $r['steps']),
     'nutrition' => ['@type' => 'NutritionInformation', 'calories' => $nutri['kcal'] . ' kcal', 'proteinContent' => $nutri['protein'] . ' g',
-                    'carbohydrateContent' => $nutri['carbs'] . ' g', 'fatContent' => $nutri['fat'] . ' g', 'servingSize' => '1 serving (approximate)'],
+                    'carbohydrateContent' => $nutri['carbs'] . ' g', 'fatContent' => $nutri['fat'] . ' g', 'fiberContent' => $nutri['fibre'] . ' g',
+                    'saturatedFatContent' => $nutri['satfat'] . ' g', 'sodiumContent' => $nutri['sodium'] . ' mg', 'servingSize' => '1 serving (approximate)'],
 ];
 $diets = array_filter([$r['diet'] === 'veg' ? 'https://schema.org/VegetarianDiet' : null, in_array('vegan', $tags, true) ? 'https://schema.org/VeganDiet' : null,
                        in_array('gluten-free', $tags, true) ? 'https://schema.org/GlutenFreeDiet' : null]);
@@ -187,7 +191,24 @@ $notices = [
           <div><dt><?= t('r.carbs') ?></dt><dd><?= $nutri['carbs'] ?> <span>g</span></dd></div>
           <div><dt><?= t('r.fat') ?></dt><dd><?= $nutri['fat'] ?> <span>g</span></dd></div>
         </dl>
-        <p class="hint">Approximate, per serving of <?= $servings ?>. Worked out from <?= $nutri['counted'] ?> of <?= $nutri['total'] ?> ingredients using average values (IFCT 2017, USDA); deep-frying oil counted as what the food absorbs. Not medical advice.</p>
+        <dl class="nutri nutri-more" data-nutri-more>
+          <div><dt><?= t('r.fibre') ?></dt><dd><?= e(rtrim(rtrim(number_format($nutri['fibre'], 1), '0'), '.')) ?> <span>g</span></dd></div>
+          <div><dt><?= t('r.iron') ?></dt><dd><?= e(rtrim(rtrim(number_format($nutri['iron'], 1), '0'), '.')) ?> <span>mg</span></dd></div>
+          <div><dt><?= t('r.calcium') ?></dt><dd><?= $nutri['calcium'] ?> <span>mg</span></dd></div>
+          <div><dt><?= t('r.sodium') ?></dt><dd><?= $nutri['sodium'] ?> <span>mg</span></dd></div>
+          <div><dt><?= t('r.satfat') ?></dt><dd><?= e(rtrim(rtrim(number_format($nutri['satfat'], 1), '0'), '.')) ?> <span>g</span></dd></div>
+          <div><dt><?= t('r.sugar') ?></dt><dd><?= $nutri['sugar'] ?> <span>g</span></dd></div>
+        </dl>
+        <?php if ($goals): ?>
+        <p class="hbadges" data-health-badges><span class="hbadges-label"><?= t('r.health') ?>:</span>
+          <?php foreach ($goals as $g): ?><a class="hbadge hbadge-<?= e($g) ?>" href="<?= e(url('health.php')) ?>#goal-<?= e($goalMeta[$g]['id']) ?>" data-goal="<?= e($g) ?>"><?= t('badge.' . $g) ?></a><?php endforeach; ?>
+        </p>
+        <?php endif; ?>
+        <?php if ($medical): ?><p class="note med-note" data-med-note><?= icon('alert') ?><span><?= t('h.disclaimer') ?></span></p><?php endif; ?>
+        <?php if ($nutri['protein'] >= 5 && $r['category'] !== 'sweet'): $pct = (string)(int)round($nutri['protein'] / 112 * 100); ?>
+        <p class="gym-line" data-gym-line><?= icon('pulse') ?><span><?= bi(str_replace(['{1}', '{2}'], [(string)$nutri['protein'], $pct], tr('r.gym')), str_replace(['{1}', '{2}'], [(string)$nutri['protein'], $pct], tr('r.gym', 'hi'))) ?></span></p>
+        <?php endif; ?>
+        <p class="hint">Approximate, per serving of <?= $servings ?>. Worked out from <?= $nutri['counted'] ?> of <?= $nutri['total'] ?> ingredients with the Indian Food Composition Tables 2017 (IFCT, NIN) and USDA values; deep-frying oil counted as what the food absorbs, sodium includes the salt in the recipe. General guidance, not medical advice. <a href="<?= e(url('health.php')) ?>"><?= t('r.healthhub') ?></a></p>
       </section>
       </div>
 
