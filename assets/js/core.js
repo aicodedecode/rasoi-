@@ -349,8 +349,22 @@
   }
   function searchSlack(w) { return /[^a-z]/.test(w) ? 0 : (w.length < 5 ? 0 : (w.length < 7 ? 1 : 2)); }
   /** Every query word found, in any order: substring, synonym (aloo ↔ potato) or within a typo or two (biriyani). */
+  /** Folded query with multi-word synonyms ("lady finger") swapped for their group's one-word name (bhindi): search_expand(). */
+  function searchExpand(q, syn) {
+    var fq = searchFold(q);
+    if (fq.indexOf(' ') === -1) return fq;
+    (syn || []).forEach(function (g) {
+      var one = null;
+      for (var i = 0; i < g.length; i++) if (g[i].indexOf(' ') === -1) { one = g[i]; break; }
+      if (one === null) return;
+      g.forEach(function (w) {
+        if (w.indexOf(' ') !== -1 && (' ' + fq + ' ').indexOf(' ' + w + ' ') !== -1) fq = (' ' + fq + ' ').split(' ' + w + ' ').join(' ' + one + ' ').trim();
+      });
+    });
+    return fq;
+  }
   function searchMatch(q, text, syn) {
-    var tokens = searchFold(q).split(' ').filter(Boolean);
+    var tokens = searchExpand(q, syn).split(' ').filter(Boolean);
     if (!tokens.length) return true;
     var hay = ' ' + searchFold(text) + ' ', words = hay.split(' ').filter(Boolean);
     return tokens.every(function (tok) {
@@ -362,6 +376,160 @@
         return sl > 0 && words.some(function (w) { return Math.abs(w.length - a.length) <= sl && lev(a, w) <= sl; });
       });
     });
+  }
+
+  // ---------- ranking, intents, "did you mean", autocomplete (mirror includes/search.php; tests/fixtures/search-rank-cases.json) ----------
+  var FIELD_W = [10, 10, 6, 5, 4, 2], Q_EXACT = 1000, Q_PREFIX = 750, Q_INFIX = 500, Q_TYPO = 350;
+  function toks(q) { return searchFold(q).split(' ').filter(Boolean); }
+  function synAlts(tok, syn) { var a = [tok]; (syn || []).forEach(function (g) { if (g.indexOf(tok) !== -1) a = a.concat(g); }); return a; }
+  /** Filter words in a query -> {q: rest, f: {key: value}, spans: {key: phrase}} (search_intents()). */
+  function searchIntents(q, current, rules) {
+    current = current || {};
+    var tok = toks(q), phrases = [];
+    (rules || []).forEach(function (r, ri) { r[0].forEach(function (p, pi) { phrases.push([p.split(' '), r[1], r[2], ri * 100 + pi]); }); });
+    phrases.sort(function (a, b) { return (b[0].length - a[0].length) || (a[3] - b[3]); });
+    var used = tok.map(function () { return false; }), f = {}, spans = {};
+    phrases.forEach(function (ph) {
+      var words = ph[0], key = ph[1], value = ph[2], n = words.length;
+      for (var i = 0; i + n <= tok.length; i++) {
+        var hit = true;
+        for (var j = 0; j < n; j++) if (used[i + j] || tok[i + j] !== words[j]) { hit = false; break; }
+        if (!hit) continue;
+        var have = (current[key] || '') !== '' ? String(current[key]) : (f[key] || '');
+        if (have !== '' && have !== value) continue;
+        if ((current[key] || '') === '') { f[key] = value; spans[key] = words.join(' '); }
+        for (j = 0; j < n; j++) used[i + j] = true;
+      }
+    });
+    if (used.indexOf(true) === -1) return { q: q, f: {}, spans: {} };
+    return { q: tok.filter(function (t, i) { return !used[i]; }).join(' '), f: f, spans: spans };
+  }
+  function fieldQuality(alt, hay, words) {
+    if (hay.indexOf(' ' + alt + ' ') !== -1) return Q_EXACT;
+    if (hay.indexOf(' ' + alt) !== -1) return Q_PREFIX;
+    if (alt.length >= 3 && hay.indexOf(alt) !== -1) return Q_INFIX;
+    var sl = searchSlack(alt);
+    if (sl) for (var i = 0; i < words.length; i++) { var w = words[i]; if (Math.abs(w.length - alt.length) <= sl && lev(alt, w) <= sl) return Q_TYPO; }
+    return 0;
+  }
+  function uniqWords(fold) { var seen = {}, out = []; fold.split(' ').forEach(function (w) { if (w && !seen[w]) { seen[w] = 1; out.push(w); } }); return out; }
+  /** Relevance of a recipe (fields: [title, Hindi title, cuisine, tags, ingredients, description]); 0 = no match. */
+  function searchScore(q, fields, syn) {
+    var tokens = searchExpand(q, syn).split(' ').filter(Boolean);
+    if (!tokens.length) return 0;
+    if (!searchMatch(q, [fields[0], fields[1], fields[2], fields[5], fields[4], fields[3]].join('\n'), syn)) return 0;
+    var hays = [], words = [];
+    fields.forEach(function (v, i) { var f = searchFold(v); hays[i] = ' ' + f + ' '; words[i] = uniqWords(f); });
+    var score = 0, inTitle = 0;
+    tokens.forEach(function (tok) {
+      var alts = [[tok, 10]];
+      (syn || []).forEach(function (g) { if (g.indexOf(tok) !== -1) g.forEach(function (a) { if (a !== tok) alts.push([a, 6]); }); });
+      var best = 0, sum = 0, titleHit = false;
+      FIELD_W.forEach(function (w, i) {
+        var qb = 0;
+        alts.forEach(function (a) { var qa = Math.floor(fieldQuality(a[0], hays[i], words[i]) * a[1] / 10); if (qa > qb) qb = qa; });
+        var v = w * qb; sum += v; if (v > best) best = v;
+        if (i < 2 && qb >= Q_PREFIX) titleHit = true;
+      });
+      score += 10 * best + (sum - best);
+      if (titleHit) inTitle++;
+    });
+    var phrase = tokens.join(' '), t0 = searchFold(fields[0]), t1 = searchFold(fields[1]);
+    if (inTitle === tokens.length) score += 50000;
+    if (tokens.length > 1) {
+      if ((' ' + t0 + ' ').indexOf(' ' + phrase) !== -1 || (' ' + t1 + ' ').indexOf(' ' + phrase) !== -1) score += 80000;
+      else for (var i = 2; i <= 5; i++) if (hays[i].indexOf(' ' + phrase) !== -1) { score += 20000; break; }
+    }
+    if (t0.indexOf(phrase) === 0 || (t1 !== '' && t1.indexOf(phrase) === 0)) score += 30000;
+    if (t0 === phrase || t1 === phrase) score += 50000;
+    return score;
+  }
+  /** [[score, position, payload]] -> payloads, best first, ties in catalogue order. */
+  function searchRank(items) { return items.slice().sort(function (a, b) { return (b[0] - a[0]) || (a[1] - b[1]); }).map(function (x) { return x[2]; }); }
+  /** [[word, count]] in first-seen order: 3+ letter Latin words of titles, cuisines and ingredient names. */
+  function searchVocab(rows) {
+    var idx = {}, out = [];
+    rows.forEach(function (f) { [f[0], f[2], f[4]].forEach(function (t) { searchFold(t).split(' ').forEach(function (w) {
+      if (w.length >= 3 && /^[a-z]+$/.test(w)) { if (idx[w] === undefined) { idx[w] = out.length; out.push([w, 0]); } out[idx[w]][1]++; }
+    }); }); });
+    return out;
+  }
+  function dymSlack(n) { return n <= 3 ? 1 : (n <= 5 ? 2 : 3); }
+  function searchDidYouMean(q, vocab, syn) {
+    var tokens = toks(q);
+    if (!tokens.length) return null;
+    var changed = false, out = tokens.map(function (tok) {
+      var alts = synAlts(tok, syn);
+      var known = vocab.some(function (v) { return alts.some(function (a) { return v[0].indexOf(a) === 0; }); });
+      if (known || !/^[a-z]+$/.test(tok) || tok.length < 3) return tok;
+      var max = dymSlack(tok.length), best = null, bestD = Infinity, bestN = 0;
+      vocab.forEach(function (v) {
+        var w = v[0], n = v[1];
+        if (Math.abs(w.length - tok.length) > max) return;
+        var d = lev(tok, w);
+        if (d > max) return;
+        if (d < bestD || (d === bestD && (n > bestN || (n === bestN && w < (best || ''))))) { best = w; bestD = d; bestN = n; }
+      });
+      if (best === null) return tok;
+      changed = true; return best;
+    });
+    return changed ? out.join(' ') : null;
+  }
+  var KIND_RANK = { recipe: 0, cuisine: 1, ingredient: 2 };
+  /** Autocomplete: entries [[label, kind, alt]] -> the best n (search_suggest()). */
+  function searchSuggest(q, entries, n, syn) {
+    n = n || 6;
+    var fq = searchFold(q);
+    if (fq.length < 2) return [];
+    var alts = fq.split(' ').map(function (t) { return synAlts(t, syn); });
+    var hits = [];
+    entries.forEach(function (e, pos) {
+      var best = 0;
+      [e[0], e[2] || ''].forEach(function (name) {
+        var f = searchFold(name);
+        if (f === '') return;
+        var s = 0;
+        if (f.indexOf(fq) === 0) s = 3;
+        else {
+          var hay = ' ' + f;
+          if (alts.every(function (list) { return list.some(function (a) { return hay.indexOf(' ' + a) !== -1; }); })) s = 2;
+          else if (fq.length >= 3 && f.indexOf(fq) !== -1) s = 1;
+        }
+        if (s > best) best = s;
+      });
+      if (best > 0) hits.push([best, KIND_RANK[e[1]] !== undefined ? KIND_RANK[e[1]] : 3, String(e[0]).length, searchFold(e[0]), pos, e]);
+    });
+    hits.sort(function (a, b) { return (b[0] - a[0]) || (a[1] - b[1]) || (a[2] - b[2]) || (a[3] < b[3] ? -1 : a[3] > b[3] ? 1 : 0) || (a[4] - b[4]); });
+    return hits.slice(0, n).map(function (h) { return h[5]; });
+  }
+  function searchEntries(rows) {
+    var out = [], seen = {};
+    rows.forEach(function (f) { out.push([String(f[0]), 'recipe', String(f[1] || '')]); });
+    [['cuisine', 2], ['ingredient', 4]].forEach(function (k) {
+      rows.forEach(function (f) { String(f[k[1]] || '').split('\n').forEach(function (name) {
+        name = name.trim(); var key = searchFold(name);
+        if (key === '' || seen[key]) return;
+        seen[key] = 1; out.push([name, k[0], '']);
+      }); });
+    });
+    return out;
+  }
+  /** Where the query's words sit in a title, for <mark>: [[start, end], ...] over the original string. */
+  function searchHighlight(q, title, syn) {
+    var tokens = toks(q), out = [];
+    if (!tokens.length) return out;
+    var alts = tokens.map(function (t) { return synAlts(t, syn); }), re = /[A-Za-z0-9\u00C0-\u024F\u0900-\u097F]+/g, m;
+    while ((m = re.exec(title))) {
+      var w = searchFold(m[0]);
+      if (!w) continue;
+      var hit = alts.some(function (list) { return list.some(function (a) {
+        if (a.indexOf(' ') !== -1) return false;
+        if (w.indexOf(a) === 0 && (a.length >= 2 || w === a)) return true;
+        var sl = searchSlack(a); return sl > 0 && Math.abs(w.length - a.length) <= sl && lev(a, w) <= sl;
+      }); });
+      if (hit) out.push([m.index, m.index + m[0].length]);
+    }
+    return out;
   }
 
   // ---------- weekly planner ----------
@@ -411,6 +579,7 @@
 
   return { formatQty: formatQty, scaleQty: scaleQty, scaleIngredient: scaleIngredient, scaleText: scaleText, isWhole: isWhole, unitLabel: unitLabel, qtyText: qtyText,
            storeLinks: storeLinks, mergeList: mergeList, gotValue: gotValue, isGot: isGot, shoppable: shoppable, listRecipes: listRecipes, listText: listText, whatsappUrl: whatsappUrl,
-           matchKey: matchKey, searchMatch: searchMatch, searchFold: searchFold, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
+           matchKey: matchKey, searchMatch: searchMatch, searchFold: searchFold, searchScore: searchScore, searchExpand: searchExpand, searchRank: searchRank, searchIntents: searchIntents,
+           searchVocab: searchVocab, searchDidYouMean: searchDidYouMean, searchSuggest: searchSuggest, searchEntries: searchEntries, searchHighlight: searchHighlight, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
            Saved: Saved, List: List, Plan: Plan };
 });
