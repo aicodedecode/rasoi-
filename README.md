@@ -31,12 +31,12 @@ To serve it from a domain root instead, build with `--base=/` and serve `static/
 
 ### Recipes
 
-- **90 seeded recipes** from every corner of India. By region: North 33, South 23, West 16, East 12, North-East 6. They cover 27 cuisines, including Punjabi, Kashmiri, Rajasthani, Bengali, Odia, Bihari, Assamese, Naga, Khasi, Sikkimese, Tamil, Chettinad, Kerala, Karnataka, Andhra, Hyderabadi, Gujarati, Maharashtrian, Goan and Konkani.
-- **Every course:** mains and curries (35), sweets (15), breakfast (10), drinks (7), chutneys and sides (6), rice (5), breads (4), street food (4) and snacks (4).
+- **302 seeded recipes** from every corner of India. By region: North 106, South 76, West 61, East 39, North-East 20. They cover 54 cuisine labels, including Punjabi, Kashmiri, Himachali, Garhwali, Kumaoni, Awadhi, Rajasthani, Sindhi, Bengali, Odia, Bihari, Jharkhandi, Assamese, Manipuri, Mizo, Naga, Khasi, Tripuri, Sikkimese, Arunachali, Tamil, Chettinad, Kerala, Karnataka, Kodava, Mangalorean, Andhra, Hyderabadi, Gujarati, Kutchi, Maharashtrian, Malvani, Parsi, Goan and Konkani. 244 are vegetarian and 58 non-vegetarian (10 of them egg dishes).
+- **Every course:** mains and curries (107), sweets (37), breakfast (33), chutneys and sides (22), rice (19), snacks (19), drinks (17), breads (13), **salads (13)**, **soups (12)** and street food (10).
 - **Each recipe has** a Hindi name, its cuisine, a spice level (none, mild, medium or hot), veg/non-veg (FSSAI-style mark), prep and cook time, servings, plan-ahead notes (soaking, marinating, fermenting), plating tips and **swaps & tips** (substitutions such as "no kudampuli? use tamarind", or how to make it Jain or vegan).
-- **Diet and festival tags:** vegan (31), Jain (29), no onion-garlic (40), gluten-free (75), and Navratri vrat, Diwali, Holi, Eid, Durga Puja, Onam, Pongal, Ganesh Chaturthi and Christmas. `tools/build_seed.py` refuses to build if a tag contradicts the ingredient list (for example "vegan" with ghee, or "Jain" with onion, potato or ginger).
-- **Real dish photos (87 of 90), self-hosted.** Each photo was picked by hand from Wikimedia Commons to show that dish, under a licence that allows reuse (CC0, public domain, CC BY or CC BY-SA). They are downloaded once by `tools/fetch_photos.py`, cropped to 4:3 and served from this site as WebP (800 and 400 px wide, each under 80 KB), never hotlinked. Every recipe page shows a credit line under its photo (author, licence link, source page), and [/credits](https://aicodedecode.github.io/rasoi-/credits/) lists them all. Photos are `<img srcset sizes width height>` (no layout shift), lazy on the catalogue and eager with `fetchpriority=high` as the recipe page's hero. They are the `og:image` (an 800×600 JPEG, for link previews that don't take WebP) and the JSON-LD `image`.
-- **SVG plate as the fallback.** Kosha mangsho, nadru yakhni and aloo pitika have no free photo that actually shows the dish, so they keep the generated brass-thali plate. Its composition follows the dish (curry katori, rice mound, dosa, idli, vada, samosa, barfi, modak, puri, appam, chutney, pav, sweets, chai kulhad, lassi glass) and its colour comes from the recipe.
+- **Diet and festival tags:** vegan (137), Jain (76), no onion-garlic (110), gluten-free (255), millet (14), easy to digest (14, sick-day food), and Navratri vrat, Diwali, Holi, Eid, Durga Puja, Onam, Pongal, Ganesh Chaturthi and Christmas. `tools/build_seed.py` refuses to build if a tag contradicts the ingredient list (for example "vegan" with ghee, or "Jain" with onion, potato or ginger).
+- **Real dish photos (209 of 302), self-hosted.** Each photo was picked by hand from Wikimedia Commons to show that dish, under a licence that allows reuse (CC0, public domain, CC BY or CC BY-SA). They are downloaded once by `tools/fetch_photos.py`, cropped to 4:3 and served from this site as WebP (800 and 400 px wide, each under 80 KB), never hotlinked. Every recipe page shows a credit line under its photo (author, licence link, source page), and [/credits](https://aicodedecode.github.io/rasoi-/credits/) lists them all. Photos are `<img srcset sizes width height>` (no layout shift), lazy on the catalogue and eager with `fetchpriority=high` as the recipe page's hero. They are the `og:image` (an 800×600 JPEG, for link previews that don't take WebP) and the JSON-LD `image`.
+- **SVG plate as the fallback.** 93 recipes (for example kosha mangsho, nadru yakhni, curd rice, patra, karanji and most of the health salads and soups) have no free photo that actually shows the dish, so they keep the generated brass-thali plate; `tools/photos.json` says why for each one. Its composition follows the dish (curry katori, rice mound, dosa, idli, vada, samosa, barfi, modak, puri, appam, chutney, pav, sweets, chai kulhad, lassi glass) and its colour comes from the recipe.
 
 ### Cooking and shopping
 
@@ -51,7 +51,7 @@ To serve it from a domain root instead, build with `--base=/` and serve `static/
 ### Information
 
 - **Approximate nutrition per serving**: kcal, protein, carbs, fat, fibre, iron, calcium, sodium, saturated fat and added sugar. It is worked out from each ingredient's grams and `tools/nutrients.json`, a 333-food table (208 rows straight from IFCT 2017, the rest from USDA FoodData Central), with unit-to-gram conversions per food. Deep-frying oil is counted as roughly what the food absorbs, and sodium includes the recipe's salt. The panel says "Approximate", shows how many ingredients were counted (all of them for every seeded recipe), and is not medical advice.
-- **Health modes** ([docs/HEALTH.md](docs/HEALTH.md)): every recipe is tagged with the goals it meets, using thresholds from ICMR-NIN, WHO, DASH, ADA/RSSDI and ISSN. The goals are high-protein (≥ 20 g a meal, ≥ 10 g a light dish), weight-conscious, high-fibre (≥ 6 g), iron-rich (≥ 4 mg), diabetes-friendly, heart-healthy / low-sodium (≤ 600 mg), easy to digest, salads and soups. The **Health hub** (`/health/`) has a card for each goal: matching recipes sorted by the nutrient that matters, a short evidence-based tip (pair iron with vitamin C and keep tea an hour away; spread protein across meals; under 5 g of salt a day…) and, on the gym card, a protein calculator (1.6–2.2 g/kg). The catalogue gets health-goal chips and a **Health goal** filter (`?goal=diabetes`). Recipe pages show goal badges, a "For gym: X g protein" line, and "General guidance, not medical advice; follow your doctor/dietitian" next to any diabetes or BP badge. Everything is in Hindi too. `php tools/check_nutrients.php` warns about ingredients with no nutrient data.
+- **Health modes** ([docs/HEALTH.md](docs/HEALTH.md)): every recipe is tagged with the goals it meets, using thresholds from ICMR-NIN, WHO, DASH, ADA/RSSDI and ISSN. The goals are high-protein (≥ 20 g a meal, ≥ 10 g a light dish), weight-conscious, high-fibre (≥ 6 g), iron-rich (≥ 4 mg), diabetes-friendly, heart-healthy / low-sodium (≤ 600 mg), easy to digest, salads and soups. The **Health hub** (`/health/`) has a card for each goal: matching recipes sorted by the nutrient that matters, a short evidence-based tip (pair iron with vitamin C and keep tea an hour away; spread protein across meals; under 5 g of salt a day…) and, on the gym card, a protein calculator (1.6–2.2 g/kg). The catalogue gets health-goal chips and a **Health goal** filter (`?goal=diabetes`). Recipe pages show goal badges, a "For gym: X g protein" line, and "General guidance, not medical advice; follow your doctor/dietitian" next to any diabetes or BP badge. Current goal counts: high-protein 61, weight-conscious 56, high-fibre 96, iron-rich 38, diabetes-friendly 57, heart-healthy 52, easy to digest 22, salads 13, soups 14. Everything is in Hindi too. `php tools/check_nutrients.php` warns about ingredients with no nutrient data.
 - **Similar recipes:** four suggestions on each recipe page, ranked by shared ingredients, course, region and diet.
 - **Search and filters:** free-text search over English and Hindi names, cuisine, description and ingredients. Region chips, diet and festival chips, and filters for cuisine, veg/non-veg, course, tag, maximum spice and total time.
 - **Ratings and reviews** *(PHP edition only)*: visitors leave 1–5 stars and a few words. Reviews stay hidden until an admin publishes them. The form needs no account or cookie, and it is CSRF-protected, rate-limited and filtered for spam (see [SECURITY.md](SECURITY.md)).
@@ -114,7 +114,7 @@ To regenerate the screenshots, start the app and headless Chromium, then run `no
 
 | Path | What |
 |---|---|
-| `index.html`, `saved/` | catalogue with all 90 cards. Search, region chips, diet/festival chips and filters run in the browser (`assets/js/static.js`), with `?q=&region=…` URLs you can share |
+| `index.html`, `saved/` | catalogue. The home page ships its first 24 cards and loads the rest from `data/cards.html` on "Show all", on scrolling near the end or as soon as a filter is used (keeps the home document small with 300+ recipes). Search, region chips, diet/festival chips and filters run in the browser (`assets/js/static.js`), with `?q=&region=…` URLs you can share |
 | `recipe/<slug>/index.html` | one pre-rendered page per recipe (for SEO): canonical URL, OpenGraph/Twitter tags and JSON-LD `Recipe` |
 | `cook/<slug>/index.html` | cook mode; `?servings=` rescales the checklist and steps in the browser |
 | `pantry/`, `planner/`, `list/`, `offline/`, `404.html` | pantry matcher, weekly planner, shopping list, offline screen, not-found page |
@@ -135,7 +135,7 @@ Everything works under the `/rasoi-/` sub-path: the English/हिंदी swit
 `tools/recipes.json` is the canonical dataset. It is generated from the Python sources, which are easier to edit, and the build needs no database:
 
 ```bash
-# 1. edit tools/recipes_data.py (the original 29) or tools/recipes_more.py (the rest), then:
+# 1. edit a tools/recipes_*.py file (recipes_data, recipes_more, recipes_north/south/east/west, recipes_health), then:
 python3 tools/build_seed.py                # checks tags vs ingredients, timers, units, missing ingredients;
                                            # writes tools/recipes.json (+ database.sql and tests/fixtures/seed.json)
 # 2. render the site (no MySQL; PHP CLI only)
@@ -185,7 +185,7 @@ mysql -u root -p -e "CREATE DATABASE rasoi CHARACTER SET utf8mb4;
 php -S 127.0.0.1:8000 tools/dev-router.php
 ```
 
-Open <http://127.0.0.1:8000/install.php>. Enter the database password from `config.php` (this proves you own the site), choose an admin username and password, and press **Install**. That imports `database.sql` (the schema and 90 recipes) and creates your admin.
+Open <http://127.0.0.1:8000/install.php>. Enter the database password from `config.php` (this proves you own the site), choose an admin username and password, and press **Install**. That imports `database.sql` (the schema and 302 recipes) and creates your admin.
 
 You can also import `database.sql` yourself (`mysql -u rasoi -p rasoi < database.sql`) and create the admin from the command line:
 
@@ -195,7 +195,7 @@ php tools/create_admin.php chef          # prompts for the password (hidden)
 
 #### Upgrading from v1 (29 recipes)
 
-Back up first. Then import the new `database.sql` in phpMyAdmin (or with `mysql … < database.sql`). It replaces the recipe, ingredient, step and review tables with the v2 schema and the 90 recipes, and it keeps your `admins` table, so your login still works. Recipes you added yourself in v1 are replaced too, so export them first or re-enter them. Finally, add `pretty_urls` and `app_secret` to your `config.php` (see `config.sample.php`).
+Back up first. Then import the new `database.sql` in phpMyAdmin (or with `mysql … < database.sql`). It replaces the recipe, ingredient, step and review tables with the current schema and the 302 recipes, and it keeps your `admins` table, so your login still works. Recipes you added yourself in v1 are replaced too, so export them first or re-enter them. Finally, add `pretty_urls` and `app_secret` to your `config.php` (see `config.sample.php`).
 
 ### Deploying to Hostinger (shared hosting)
 
@@ -219,7 +219,7 @@ There is **no default admin account or password**. You create the first admin du
 ## Project layout
 
 ```
-tools/           recipes.json (canonical data) <- recipes_data.py + recipes_more.py via build_seed.py;
+tools/           recipes.json (canonical data) <- recipes_*.py via build_seed.py;
                  nutrients.json (ingredient nutrient table, IFCT 2017) <- make_nutrients.py; check_nutrients.php;
                  photos.json + fetch_photos.py (recipe photos from Wikimedia Commons);
                  build_static.php (the static web app); create_admin.php, dev-router.php, screenshots.js
@@ -250,7 +250,7 @@ includes/        bootstrap, helpers, ingredients (catalogue + nutrition), review
 database.sql     schema + seed for the PHP edition (generated; do not edit by hand)
 ```
 
-To change the seed recipes, edit `tools/recipes_data.py` (the original 29) or `tools/recipes_more.py` (the v2 additions), then run `python3 tools/build_seed.py`. It checks the data, prints counts by region, cuisine, course and tag, and writes `tools/recipes.json`, `database.sql` and `tests/fixtures/seed.json`.
+To change the seed recipes, edit the file that holds them: `tools/recipes_data.py` (the original 29), `tools/recipes_more.py` (the v2 additions), `tools/recipes_north.py`, `recipes_south.py`, `recipes_east.py` (East and North-East), `recipes_west.py` or `recipes_health.py` (salads, soups, high-protein, millet and sick-day food). Then run `python3 tools/build_seed.py`. It checks the data, prints counts by region, cuisine, course and tag, and writes `tools/recipes.json`, `database.sql` and `tests/fixtures/seed.json`.
 
 ## Tests
 
@@ -277,7 +277,7 @@ node tests/browser.test.js http://127.0.0.1:8000
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/run-all.sh http://127.0.0.1:8000
 ```
 
-The latest run (2026-12-03, static edition) was against PHP 8.4 and headless Chromium. It passed unit 75, form 17, features 224, health 195, core 65, v2 14, sw 7, photos 92, ai 20, seed_check 20, static 103, regress 77, health-browser 37 and ai-browser 39, for **985 checks**, 0 failures. The PHP-edition smoke (175) and browser (90) suites need a MySQL install and were last run on 2026-12-02.
+The latest run (2026-12-03, 302 recipes) was against PHP 8.4, MariaDB 11.8 and headless Chromium. It passed unit 75, form 17, features 224, health 195, core 65, v2 14, sw 7, photos 214, ai 20, seed_check 20, static 106, regress 77, health-browser 37, ai-browser 39, PHP-edition smoke 176 and browser 90, for **1,376 checks**, 0 failures. The tests read the recipe count from `tools/recipes.json`, so they don't need editing when recipes are added.
 
 `tests/ai.browser.test.js` runs the real worker, `cactus.wasm` and both models in Chromium: Mirage on a CC0 photo of a vegetable bin finds tomato and onion (about 2.4 s), and Whistle turns synthesised speech into "next" and "start timer" commands that move cook mode and start the step timer. It fetches the pinned weights with curl into `tests/.models/` (git-ignored) and points the page at that local copy (`window.__RASOI_AI_MODEL_BASE__`), because the test browser may have no internet; the Hugging Face download itself is the one step it does not exercise. If the weights can't be fetched, it skips the end-to-end part and says so. The browser and static suites run in a throw-away browser context and really take the service worker offline to test offline reading; the static and regression suites serve `static/` themselves under `/rasoi-/`.
 

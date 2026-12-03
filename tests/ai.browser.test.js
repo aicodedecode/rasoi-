@@ -14,6 +14,7 @@ const { staticServer, openPage, sleep } = require('./lib/harness');
 const DIR = path.resolve(process.argv[2] || path.join(__dirname, '..', 'static'));
 const PREFIX = (process.argv[3] || '/rasoi-').replace(/\/$/, '');
 const A = require('../assets/js/ai-core.js');
+const N = require('../tools/recipes.json').recipes.length, NPHOTO = Object.keys(require('../tools/photos.json').photos).length;
 const MODELS_DIR = path.join(__dirname, '.models');
 let passed = 0, failed = 0, skipped = [];
 const ok = (name, cond, extra) => { if (cond) passed++; else { failed++; console.error('FAIL:', name, extra === undefined ? '' : JSON.stringify(extra)); } };
@@ -68,15 +69,16 @@ async function waitFor(p, expr, ms = 60000) {
   await p.go('/recipe/kosha-mangsho/', 1280, 900);
   ok('a recipe without a free photo keeps its SVG plate and no credit line', await p.eval(`!!document.querySelector('.recipe-art svg.dish-art') && !document.querySelector('.photo-credit') && /og-card\\.png/.test(document.querySelector('meta[property="og:image"]').content)`));
   await p.go('/', 390, 900);
+  await p.eval('window.Rasoi.showAllCards && window.Rasoi.showAllCards()');
   ok('catalogue cards use photos, lazily', await p.eval(`(() => { const im = [...document.querySelectorAll('[data-grid] .rcard-art img')]; const ph = im.filter(i => i.classList.contains('dish-photo'));
-    return im.length === 90 && ph.length >= 80 && ph.every(i => i.loading === 'lazy' && i.getAttribute('width') === '400' && i.getAttribute('height') === '300'); })()`));
+    return im.length === ${N} && ph.length === ${NPHOTO} && ph.every(i => i.loading === 'lazy' && i.getAttribute('width') === '400' && i.getAttribute('height') === '300'); })()`));
   ok('home page loads no AI code', await p.eval(`!performance.getEntriesByType('resource').some(e => /ai(-core|-worker)?\\.js|cactus/.test(e.name))`));
   ok('footer links to credits and on-device AI', await p.eval(`!!document.querySelector('.site-footer a[href$="/credits/"]') && !!document.querySelector('.site-footer a[href$="/ai/"]')`));
   await p.go('/credits/', 1280, 900);
   const nPhotos = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools/photos.json'))).photos).length;
   ok('/credits lists every photo with author, licence and source', await p.eval(`(() => { const items = [...document.querySelectorAll('[data-credit]')];
     return items.length === ${nPhotos} && items.every(li => li.querySelector('.credit-line a[href^="https://commons.wikimedia.org/wiki/File:"]') && li.querySelector('.pc-author').textContent.trim().length > 1); })()`));
-  ok('/credits names the fallbacks and the Cactus licence', await p.eval(`document.querySelectorAll('.fallback-list li').length === 3 && /Apache License 2\\.0/.test(document.body.textContent) && !!document.querySelector('a[href$="/assets/vendor/cactus/4.0.0/NOTICE"]')`));
+  ok('/credits names the fallbacks and the Cactus licence', await p.eval(`document.querySelectorAll('.fallback-list li').length === ${Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools/photos.json'))).fallback).length} && /Apache License 2\\.0/.test(document.body.textContent) && !!document.querySelector('a[href$="/assets/vendor/cactus/4.0.0/NOTICE"]')`));
   const notice = await (await fetch(BASE + '/assets/vendor/cactus/4.0.0/NOTICE')).text();
   ok('NOTICE + LICENSE served', /Apache License, Version 2\.0/.test(notice) && (await fetch(BASE + '/assets/vendor/cactus/4.0.0/LICENSE')).ok);
 

@@ -10,6 +10,10 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const DIR = path.resolve(process.argv[2] || path.join(__dirname, '..', 'static'));
 const PREFIX = (process.argv[3] || '/rasoi-').replace(/\/$/, '');
 const CDP = process.env.CDP || 'http://127.0.0.1:9222';
+const N = require('../tools/recipes.json').recipes.length;   // recipe count (count-agnostic checks)
+const ALL = require('../tools/recipes.json').recipes;
+const NE = ALL.filter(r => r.region === 'North-East').length, JAIN = ALL.filter(r => r.tags.split(',').includes('jain')).length;
+const plural = n => n + (n === 1 ? ' recipe match' : ' recipes match');
 let passed = 0, failed = 0;
 const ok = (name, cond, extra) => { if (cond) passed++; else { failed++; console.error('FAIL:', name, extra === undefined ? '' : JSON.stringify(extra)); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -64,6 +68,7 @@ async function open(BASE) {
       await send('Page.navigate', { url: BASE + p });
       for (let i = 0; i < 80; i++) { await sleep(100); if (await page.eval('document.readyState') === 'complete') break; }
       await sleep(200);
+      await page.eval('window.Rasoi && window.Rasoi.cardsReady ? window.Rasoi.cardsReady.then(() => 1, () => 1) : 1');   // catalogue cards fetched for a filtered URL
     },
     async eval(expr) {
       const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
@@ -94,16 +99,16 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   ok('sitemap lists home, health, pantry, planner, credits + every recipe', (sitemap.match(/<url>/g) || []).length === 5 + nRecipes && sitemap.includes('/rasoi-/credits/') && sitemap.includes('/rasoi-/health/'));
   ok('sitemap uses the GitHub Pages base', sitemap.includes('<loc>https://aicodedecode.github.io/rasoi-/recipe/butter-chicken/</loc>'));
   const recipesDirs = fs.readdirSync(path.join(DIR, 'recipe')).filter(d => fs.existsSync(path.join(DIR, 'recipe', d, 'index.html')));
-  ok('90 pre-rendered recipe pages', recipesDirs.length === 90, recipesDirs.length);
-  ok('90 cook-mode pages', fs.readdirSync(path.join(DIR, 'cook')).length === 90);
+  ok(N + ' pre-rendered recipe pages', recipesDirs.length === N, recipesDirs.length);
+  ok(N + ' cook-mode pages', fs.readdirSync(path.join(DIR, 'cook')).length === N);
   const exp = JSON.parse(fs.readFileSync(path.join(DIR, 'data', 'recipes.json'), 'utf8'));
-  ok('JSON export has 90 recipes', exp.recipes.length === 90 && exp.count === 90);
+  ok('JSON export has all recipes', exp.recipes.length === N && exp.count === N);
   const pb = exp.recipes.find(r => r.slug === 'pav-bhaji');
   ok('export carries ingredients, steps, timers, nutrition, tags, Hindi, swaps, similar, SVG',
     pb && pb.ingredients.length > 5 && pb.steps.some(s => s.timer_seconds > 0) && pb.nutrition_per_serving.kcal > 0 && pb.tags.length > 0 &&
     pb.title_hi && pb.similar.length === 4 && /<svg/.test(pb.svg) && exp.recipes.filter(r => r.swaps.length).length > 40);
   ok('export buy links for every ingredient', exp.recipes.every(r => r.ingredients.every(i => i.buy.length === 5)));
-  ok('api index for pantry/planner', JSON.parse(fs.readFileSync(path.join(DIR, 'api', 'recipes.json'), 'utf8')).recipes.length === 90);
+  ok('api index for pantry/planner', JSON.parse(fs.readFileSync(path.join(DIR, 'api', 'recipes.json'), 'utf8')).recipes.length === N);
   ok('.nojekyll present', fs.existsSync(path.join(DIR, '.nojekyll')));
   const man = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.webmanifest'), 'utf8'));
   ok('manifest start/scope relative to base, folder shortcuts', man.start_url === './' && man.scope === './' && man.id === PREFIX + '/' && man.shortcuts.map(s => s.url).join() === 'pantry/,planner/,list/');
@@ -149,23 +154,30 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   await p.go('/');
   await p.eval('localStorage.clear()');
   await p.go('/');
-  ok('catalogue loads 90 cards', await p.eval('document.querySelectorAll("[data-grid] .rcard").length') === 90);
-  ok('all 90 visible', await p.eval(visibleCards + '.length') === 90);
-  ok('count says 90 recipes', await p.eval(countText) === '90 recipes', await p.eval(countText));
+  ok('catalogue ships its first cards; the rest load from data/cards.html', await p.eval('document.querySelectorAll("[data-grid] .rcard").length') === Math.min(N, 24)
+    && await p.eval('/\\/rasoi-\\/data\\/cards\\.html\\?v=/.test(document.querySelector("template[data-more-cards]").getAttribute("data-src"))')
+    && (fs.readFileSync(path.join(DIR, 'data', 'cards.html'), 'utf8').match(/class="rcard"/g) || []).length === N - Math.min(N, 24));
+  ok('count says N recipes before "Show all"', await p.eval(countText) === N + ' recipes', await p.eval(countText));
+  await p.eval('document.querySelector("[data-more]").click()');
+  await p.eval('window.Rasoi.cardsReady');
+  ok('"Show all" renders every card', await p.eval('document.querySelectorAll("[data-grid] .rcard").length') === N && await p.eval('!document.querySelector("[data-more]") && !document.querySelector("template[data-more-cards]")'));
+  ok('all visible', await p.eval(visibleCards + '.length') === N);
+  ok('count says N recipes', await p.eval(countText) === N + ' recipes', await p.eval(countText));
   ok('no horizontal scroll on catalogue (390px)', await p.eval(noScroll), await p.eval('document.documentElement.scrollWidth'));
   ok('assets load under /rasoi-/', await p.eval('getComputedStyle(document.body).fontFamily.includes("Hind") && [...document.styleSheets].some(s => (s.href || "").includes("/rasoi-/assets/css/app.css"))'));
   ok('footer: static edition note', await p.eval('document.querySelector(".static-note").innerText.includes("Static edition; full version with reviews & admin runs on PHP hosting")'));
   ok('no admin link', await p.eval('!document.querySelector("a[href*=admin]")'));
   // search
   await p.eval('document.querySelector("#f-q").value = "paneer"; document.querySelector("form.finder").requestSubmit()');
-  await sleep(150);
+  await sleep(150); await p.eval('window.Rasoi && window.Rasoi.cardsReady');
   const nPaneer = await p.eval(visibleCards + '.length');
-  ok('search "paneer" filters cards', nPaneer >= 2 && nPaneer < 90, nPaneer);
+  ok('search "paneer" filters cards', nPaneer >= 2 && nPaneer < N, nPaneer);
   ok('search updates the URL', await p.eval('location.search') === '?q=paneer');
   ok('search count text', await p.eval(countText) === nPaneer + ' recipes match');
   ok('paneer dishes among results', await p.eval(visibleCards + '.filter(c => /Paneer/.test(c.querySelector(".rcard-title").textContent)).length') >= 2);
   await p.go('/?q=chettinad');
-  ok('?q=chettinad -> 1 recipe match', await p.eval(countText) === '1 recipe match', await p.eval(countText));
+  const nChet = await p.eval(visibleCards + '.length');
+  ok('?q=chettinad -> Chettinad dishes match', nChet >= 1 && nChet < 10 && await p.eval(countText) === plural(nChet) && await p.eval(visibleCards + '.some(c => /Chettinad/.test(c.textContent))'), await p.eval(countText));
   await p.go('/?q=%E0%A4%A2%E0%A5%8B%E0%A4%95%E0%A4%B2%E0%A4%BE');  // ढोकला
   ok('Hindi search finds Dhokla', await p.eval(visibleCards + '.map(c => c.querySelector(".rcard-title").textContent).join()').then(t => /Dhokla/.test(t)));
   await p.go('/?q=zzzznotadish');
@@ -178,25 +190,26 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   ok('veg filter hides Butter Chicken', await p.eval('!' + visibleCards + '.some(c => /Butter Chicken/.test(c.textContent))'));
   await p.go('/');
   await p.eval('[...document.querySelectorAll("nav.quick:not(.quick-tags) .qchip")].find(a => /North-East/.test(a.textContent)).click()');
-  await sleep(150);
-  ok('region chip: North-East -> 6', await p.eval(countText) === '6 recipes match' && await p.eval('location.search') === '?region=North-East', await p.eval(countText));
+  await sleep(150); await p.eval('window.Rasoi && window.Rasoi.cardsReady');
+  ok('region chip: North-East -> ' + NE, await p.eval(countText) === plural(NE) && await p.eval('location.search') === '?region=North-East', await p.eval(countText));
   ok('region chip marked current', await p.eval('/North-East/.test(document.querySelector(".qchip[aria-current]").textContent)'));
   await p.eval('document.querySelector(".tchip-vegan").click()');
-  await sleep(150);
+  await sleep(150); await p.eval('window.Rasoi && window.Rasoi.cardsReady');
   const nNeVegan = await p.eval(visibleCards + '.length');
-  ok('diet chip combines with region', nNeVegan >= 1 && nNeVegan < 6 && /region=North-East/.test(await p.eval('location.search')) && /tag=vegan/.test(await p.eval('location.search')), nNeVegan);
+  ok('diet chip combines with region', nNeVegan >= 1 && nNeVegan < NE && /region=North-East/.test(await p.eval('location.search')) && /tag=vegan/.test(await p.eval('location.search')), nNeVegan);
   await p.eval('history.back()'); await sleep(300);
-  ok('back button restores previous filter', await p.eval(countText) === '6 recipes match');
+  ok('back button restores previous filter', await p.eval(countText) === plural(NE));
   await p.go('/?tag=jain');
-  ok('Jain chip count = 29', await p.eval(countText) === '29 recipes match', await p.eval(countText));
+  ok('Jain chip count = ' + JAIN, await p.eval(countText) === plural(JAIN), await p.eval(countText));
   // favourites
   await p.go('/');
-  await p.click('[data-save="1"]');
-  ok('favourite stored', await p.eval('localStorage.getItem("rasoi.saved.v1")') === '[1]');
+  const favId = await p.eval('document.querySelector("[data-grid] [data-save]").getAttribute("data-save")');
+  await p.click('[data-save="' + favId + '"]');
+  ok('favourite stored', await p.eval('localStorage.getItem("rasoi.saved.v1")') === '[' + favId + ']');
   await p.go('/saved/');
   ok('saved page shows only favourites', await p.eval(visibleCards + '.length') === 1);
   ok('no horizontal scroll on saved (390px)', await p.eval(noScroll));
-  await p.click('[data-save="1"]');
+  await p.click('[data-save="' + favId + '"]');
   await sleep(100);
   ok('saved empty state', await p.eval('!document.querySelector("[data-saved-empty]").hidden && document.querySelector("[data-static-empty]").hidden'));
 
@@ -288,7 +301,7 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   await p.go('/');
   await p.click('[data-lang-toggle]');
   ok('Hindi toggle', await p.eval('document.documentElement.dataset.lang === "hi" && document.querySelector("#page-title").innerText.trim() === "आज क्या पक रहा है?"'));
-  ok('Hindi count + placeholder', await p.eval('document.querySelector("[data-results-count]").innerText.trim() === "90 व्यंजन" && document.querySelector("#f-q").placeholder.startsWith("पनीर")'));
+  ok('Hindi count + placeholder', await p.eval('document.querySelector("[data-results-count]").innerText.trim() === "' + N + ' व्यंजन" && document.querySelector("#f-q").placeholder.startsWith("पनीर")'));
   await p.go('/recipe/masala-dosa/');
   ok('Hindi persists to recipe page', await p.eval('document.querySelector("h1").innerText.trim()') === 'मसाला डोसा');
   ok('Hindi footer note', await p.eval('document.querySelector(".static-note").innerText.includes("स्टैटिक संस्करण")'));
@@ -315,7 +328,9 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   ok('offline: visited recipe opens', await p.eval('!!document.querySelector("h1") && document.querySelector("h1").innerText.includes("Kerala Fish Curry")'), await p.eval('document.title'));
   ok('offline: styles + fonts', await p.eval('getComputedStyle(document.body).fontFamily.includes("Hind")'));
   await p.go('/');
-  ok('offline: catalogue opens with 90 cards', await p.eval('document.querySelectorAll("[data-grid] .rcard").length') === 90);
+  ok('offline: catalogue opens with its first cards', await p.eval('document.querySelectorAll("[data-grid] .rcard").length') === Math.min(N, 24));
+  await p.eval('window.Rasoi.showAllCards()');
+  ok('offline: "Show all" works from the cache', await p.eval('document.querySelectorAll("[data-grid] .rcard").length') === N);
   await p.go('/recipe/laal-maas/');
   ok('offline: unvisited page -> offline screen', await p.eval('document.body.innerText.includes("You are offline")'), await p.eval('document.title'));
   await p.go('/list/');

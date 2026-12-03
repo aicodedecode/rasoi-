@@ -4,6 +4,7 @@
 'use strict';
 const BASE = process.argv[2] || 'http://127.0.0.1:8000';
 const CDP = process.env.CDP || 'http://127.0.0.1:9222';
+const N = require('../tools/recipes.json').recipes.length;   // recipe count (count-agnostic checks)
 let passed = 0, failed = 0;
 const ok = (name, cond, extra) => { if (cond) passed++; else { failed++; console.error('FAIL:', name, extra === undefined ? '' : JSON.stringify(extra)); } };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -75,7 +76,7 @@ async function swOffline(on) {
   await p.eval('localStorage.clear()');
   await p.go('/index.php');
   ok('no horizontal overflow on catalogue (390px)', await p.eval('document.documentElement.scrollWidth <= innerWidth'), await p.eval('document.documentElement.scrollWidth'));
-  ok('cards rendered', (await p.eval('document.querySelectorAll(".rcard").length')) === 90);
+  ok('cards rendered', (await p.eval('document.querySelectorAll(".rcard").length')) === N);
   await p.click('[data-save="1"]');
   ok('heart toggles aria-pressed', await p.eval('document.querySelector(\'[data-save="1"]\').getAttribute("aria-pressed")') === 'true');
   ok('favourite stored', await p.eval('localStorage.getItem("rasoi.saved.v1")') === '[1]');

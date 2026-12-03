@@ -42,9 +42,9 @@ t('fixture: fridge photo -> capsicum ("pepper"), carrot, tomato, onion', () => {
   assert.ok(!k.some(x => /display|pitcher|text/.test(x)), k.join());
 });
 t('things no recipe uses are reported separately, not ticked', () => {
-  const r = A.visionToKeys({ objects: [{ name: 'cucumber', score: 0.7 }, { name: 'tomato', score: 0.6 }] }, ctx, { withUnknown: true });
+  const r = A.visionToKeys({ objects: [{ name: 'zucchini', score: 0.7 }, { name: 'tomato', score: 0.6 }] }, ctx, { withUnknown: true });
   assert.deepStrictEqual(keysOf(r.found), ['tomato']);
-  assert.deepStrictEqual(r.unknown, ['cucumber']);
+  assert.deepStrictEqual(r.unknown, ['zucchini']);
 });
 t('vision synonyms: bell pepper, cherry tomatoes, eggs, lime, yogurt, chili', () => {
   const r = A.visionToKeys({ objects: ['bell pepper', 'cherry tomatoes', 'eggs', 'lime', 'yogurt', 'green chili', 'spring onions', 'cauliflower'].map(n => ({ name: n, score: 0.6 })) }, ctx);

@@ -149,6 +149,7 @@ test('offline', async (p, BASE) => {
   ok('B10 pages cache name is not tied to the deploy version', await p.eval('caches.keys().then(k => k.includes("rasoi-pages"))'), await p.eval('caches.keys()'));
   ok('B2 cook mode cached after opening the recipe', await p.eval('caches.open("rasoi-pages").then(c => c.keys()).then(k => k.some(r => /\\/cook\\/chole\\//.test(r.url)))'));
   await p.go(PREFIX + '/');
+  await p.eval('window.Rasoi.showAllCards && window.Rasoi.showAllCards()');
   await p.eval('document.querySelector(".rcard[data-recipe-id] .save-btn[data-warm*=\'/recipe/rasgulla/\']").click()');
   await sleep(1500);
   ok('U12 saving a recipe keeps it for offline reading', await p.eval('caches.open("rasoi-pages").then(c => c.keys()).then(k => k.some(r => /\\/recipe\\/rasgulla\\//.test(r.url)) && k.some(r => /\\/cook\\/rasgulla\\//.test(r.url)))'));
@@ -217,8 +218,9 @@ test('search', async (p) => {
 test('time', async (p) => {
   await p.go(PREFIX + '/?time=120');
   const quick = await p.eval('[...document.querySelectorAll("[data-grid] .rcard")].filter(c => !c.hidden).map(c => c.querySelector(".rcard-title").textContent)');
-  ok('U1 "Under 2 hours" leaves out dishes that soak or ferment overnight', !quick.some(t => /Masala Dosa|Idli|Rajma|Chole|Biryani/.test(t)), quick.filter(t => /Dosa|Idli|Rajma|Chole|Biryani/.test(t)));
+  ok('U1 "Under 2 hours" leaves out dishes that soak or ferment overnight', !quick.some(t => /Masala Dosa|Idli(?! Podi)|Rajma|Chole|Biryani/.test(t)), quick.filter(t => /Dosa|Idli|Rajma|Chole|Biryani/.test(t)));
   await p.go(PREFIX + '/');
+  await p.eval('window.Rasoi.showAllCards && window.Rasoi.showAllCards()');
   ok('U1 card flags planning ahead', await p.eval('/Plan ahead/.test([...document.querySelectorAll(".rcard")].find(c => /Masala Dosa/.test(c.textContent)).innerText)'));
   await p.go(PREFIX + '/recipe/masala-dosa/');
   const ld = await p.eval('JSON.parse(document.querySelector(\'script[type="application/ld+json"]\').textContent)');

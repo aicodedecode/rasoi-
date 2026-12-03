@@ -7,6 +7,7 @@ BASE="${1:-http://127.0.0.1:8000}"
 U="${ADMIN_USER:?set ADMIN_USER}"; P="${ADMIN_PASS:?set ADMIN_PASS}"
 JAR="$(mktemp)"; trap 'rm -f "$JAR"' EXIT
 pass=0; fail=0
+N=$(python3 -c "import json;print(len(json.load(open('$(dirname "$0")/../tools/recipes.json'))['recipes']))")   # recipe count
 ok()   { pass=$((pass+1)); }
 bad()  { fail=$((fail+1)); echo "FAIL: $*"; }
 status() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
@@ -19,9 +20,10 @@ echo "== public pages"
 expect_status 200 "$BASE/index.php"
 expect_body "What's cooking today?" "$BASE/index.php"
 expect_body 'class="rcard"' "$BASE/index.php"
-expect_body "90 recipes" "$BASE/index.php"
+expect_body "$N recipes" "$BASE/index.php"
 expect_body "Paneer" "$BASE/index.php?q=paneer"
-expect_body "1 recipe match" "$BASE/index.php?q=chettinad"
+curl -s "$BASE/index.php?q=chettinad" | grep -qE "[1-9] recipes? match" && ok || bad "q=chettinad finds Chettinad dishes"
+expect_body "Chettinad" "$BASE/index.php?q=chettinad"
 expect_body "Masala Dosa" "$BASE/index.php?region=South&category=breakfast"
 expect_no_body "Butter Chicken" "$BASE/index.php?diet=veg"
 expect_body "Nothing in the pot" "$BASE/index.php?q=zzzznotadish"
@@ -79,7 +81,7 @@ expect_body "Sabudana Khichdi" "$BASE/index.php?tag=navratri"
 expect_body "Kosha Mangsho" "$BASE/index.php?cuisine=Bengali"
 expect_no_body "Laal Maas" "$BASE/index.php?spice=1"
 expect_body "Masala Dosa" "$BASE/index.php?q=%E0%A4%A1%E0%A5%8B%E0%A4%B8%E0%A4%BE"   # Hindi search: डोसा
-expect_body "90 recipes" "$BASE/index.php?tag=%3Cscript%3E&spice=9&cuisine=%27%20OR%201%3D1"   # bad values ignored
+expect_body "$N recipes" "$BASE/index.php?tag=%3Cscript%3E&spice=9&cuisine=%27%20OR%201%3D1"   # bad values ignored
 expect_body "Chutneys &amp; sides" "$BASE/index.php?category=side"
 expect_body "Coconut Chutney" "$BASE/index.php?category=side"
 expect_status 200 "$BASE/pantry.php"
@@ -87,13 +89,13 @@ expect_body "What can I cook?" "$BASE/pantry.php"
 expect_status 200 "$BASE/planner.php"
 expect_body "Plan the week" "$BASE/planner.php"
 API=$(curl -s "$BASE/api.php?v=recipes")
-[ "$(echo "$API" | grep -o '"slug":' | wc -l)" = "90" ] && ok || bad "api has 90 recipes"
+[ "$(echo "$API" | grep -o '"slug":' | wc -l)" = "$N" ] && ok || bad "api has $N recipes"
 echo "$API" | grep -qF '"staples":["water","salt","sugar","ghee","oil","ginger-garlic paste"' && ok || bad "api staples"
 echo "$API" | grep -qF '"url":"\/recipe\/idli"' && ok || bad "api pretty urls"
 curl -s -D - -o /dev/null "$BASE/api.php?v=recipes" | grep -qi "content-type: application/json" && ok || bad "api json type"
 expect_status 404 "$BASE/api.php?v=admins"
 expect_status 200 "$BASE/sitemap.xml"
-[ "$(curl -s "$BASE/sitemap.xml" | grep -o '<url>' | wc -l)" = "93" ] && ok || bad "sitemap has 93 urls"
+[ "$(curl -s "$BASE/sitemap.xml" | grep -o '<url>' | wc -l)" = "$((N + 4))" ] && ok || bad "sitemap has $((N + 4)) urls (recipes + home, health, pantry, planner)"
 expect_body "<loc>$BASE/recipe/paneer-butter-masala</loc>" "$BASE/sitemap.xml"
 expect_body "Disallow: /admin/" "$BASE/robots.txt"
 expect_body "Sitemap: $BASE/sitemap.xml" "$BASE/robots.txt"
@@ -131,7 +133,7 @@ echo "== escaping / injection"
 expect_no_body '<script>alert(1)</script>' "$BASE/index.php?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E"
 expect_body '&lt;script&gt;alert(1)&lt;/script&gt;' "$BASE/index.php?q=%3Cscript%3Ealert(1)%3C%2Fscript%3E"
 expect_status 200 "$BASE/index.php?region=%27%3B%20DROP%20TABLE%20recipes%3B--"
-expect_body "90 recipes" "$BASE/index.php?region=%27%3B%20DROP%20TABLE%20recipes%3B--" # bad filter ignored
+expect_body "$N recipes" "$BASE/index.php?region=%27%3B%20DROP%20TABLE%20recipes%3B--" # bad filter ignored
 expect_status 200 "$BASE/index.php?q[]=x&region[]=y"
 
 echo "== headers"
@@ -206,7 +208,7 @@ echo "$CSVH" | grep -qi "content-type: text/csv" && ok || bad "csv content type"
 echo "$CSVH" | grep -qi 'content-disposition: attachment; filename="rasoi-recipes-' && ok || bad "csv attachment"
 head -c 60 /tmp/rasoi-export.csv | grep -qF 'slug,title,title_hi,region' && ok || bad "csv header"
 grep -qF 'पनीर बटर मसाला' /tmp/rasoi-export.csv && ok || bad "csv has Hindi"
-[ "$(grep -c '^[a-z0-9-]*,' /tmp/rasoi-export.csv)" -ge 90 ] && ok || bad "csv has 90 rows"
+[ "$(grep -c '^[a-z0-9-]*,' /tmp/rasoi-export.csv)" -ge "$N" ] && ok || bad "csv has $N rows"
 CSVF=$(mktemp --suffix=.csv)
 printf 'slug,title,title_hi,region,cuisine,category,diet,spice,tags,prep_minutes,cook_minutes,servings,accent,description,advance_prep,serving_tips,substitutions,ingredients,steps\nsmoke-csv-chaas,Smoke CSV Masala Chaas,मसाला छाछ,West,Gujarati,drink,veg,0,"gluten-free,jain",5,0,2,#88AA55,"=HYPERLINK(""http://evil.example"")",,Serve cold.,Add mint.,"2 | cup | Buttermilk (chaas) | chilled | buttermilk\n0.5 | tsp | Roasted cumin powder\nSalt","Whisk everything. | 1\nServe."\n' > "$CSVF"
 T=$(csrf "$BASE/admin/csv.php")
@@ -217,7 +219,7 @@ curl -s -b "$JAR" -F "csrf=$T" -F mode=skip -F "csv=@$CSVF;type=text/csv" "$BASE
 expect_body "मसाला छाछ" "$BASE/recipe/smoke-csv-chaas"
 expect_body '=HYPERLINK(&quot;http://evil.example&quot;)' "$BASE/recipe/smoke-csv-chaas"
 curl -s -b "$JAR" -F "csrf=$T" -F mode=skip -F "csv=@$CSVF;type=text/csv" "$BASE/admin/csv.php" | grep -qF '0 new, 0 updated, 1 skipped' && ok || bad "csv re-import skips"
-curl -s -b "$JAR" -F "csrf=$T" -F mode=skip -F "csv=@/tmp/rasoi-export.csv;type=text/csv" "$BASE/admin/csv.php" | grep -qF '0 new, 0 updated, 90 skipped' && ok || bad "export re-imports cleanly"
+curl -s -b "$JAR" -F "csrf=$T" -F mode=skip -F "csv=@/tmp/rasoi-export.csv;type=text/csv" "$BASE/admin/csv.php" | grep -qF "0 new, 0 updated, $N skipped" && ok || bad "export re-imports cleanly"
 printf 'title,region,category,diet,description,ingredients,steps\nBroken,Mars,main,veg,x,a,b\nFine Dish,North,main,veg,ok,1 | cup | Rice,Cook.\n' > "$CSVF"
 curl -s -b "$JAR" -F "csrf=$T" -F mode=skip -F "csv=@$CSVF;type=text/csv" "$BASE/admin/csv.php" | grep -qF 'Nothing saved, fix these rows first' && ok || bad "csv all-or-nothing"
 expect_status 404 "$BASE/recipe/fine-dish"

@@ -75,6 +75,7 @@ const visible = '[...document.querySelectorAll("[data-grid] .rcard")].filter(c =
   const nDv = data.filter(r => r.health_goals.includes('diabetes') && r.diet === 'veg').length;
   ok('goal combines with other filters', await p.eval(visible + '.length') === nDv, [await p.eval(visible + '.length'), nDv]);
   await p.go(PREFIX + '/?goal=bogus');
+  await p.eval('window.Rasoi.showAllCards && window.Rasoi.showAllCards()');
   ok('unknown goal is ignored', await p.eval(visible + '.length') === data.length);
   ok('home links to the health hub', await p.eval('!!document.querySelector("[data-health-link]") && document.querySelector("[data-health-link]").getAttribute("href") === "/rasoi-/health/"'));
 

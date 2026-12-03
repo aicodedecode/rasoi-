@@ -59,6 +59,7 @@ async function openPage(BASE, opts = {}) {
       await send('Page.navigate', { url: BASE + p });
       for (let i = 0; i < 80; i++) { await sleep(100); if (await page.eval('document.readyState') === 'complete') break; }
       await sleep(200);
+      await page.eval('window.Rasoi && window.Rasoi.cardsReady ? window.Rasoi.cardsReady.then(() => 1, () => 1) : 1');   // catalogue cards fetched for a filtered URL
     },
     async reload() {
       await send('Page.reload', {});
