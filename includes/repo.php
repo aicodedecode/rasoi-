@@ -20,15 +20,41 @@ function read_filters(array $src): array
         'saved'    => ($src['saved'] ?? '') === '1' ? '1' : '',
         'goal'     => in_array($src['goal'] ?? '', HEALTH_GOALS, true) ? $src['goal'] : '',
     ];
+    // Filter words typed into the search ("high protein dal", "quick breakfast", "jain") become filters: see search_intents().
+    $it = search_intents($f['q'], $f);
+    foreach ($it['f'] as $k => $v) {
+        $f[$k] = $v;
+    }
+    $f['q'] = $it['q'];
     return $f;
 }
 
-/** Text a recipe is searched by: titles, cuisine, description, ingredient names and tag labels. */
-function recipe_search_text(array $r, array $ingredientNames): string
+/** What a recipe is searched by, field by field (search_score() weights them): title, Hindi title, cuisine, tag labels, ingredient names, description. */
+function recipe_search_fields(array $r, array $ingredientNames): array
 {
     $tags = array_map(static fn($t) => TAGS[$t] ?? $t, parse_tags($r['tags'] ?? ''));
-    return implode("\n", array_merge([$r['title'], (string)($r['title_hi'] ?? ''), (string)($r['cuisine'] ?? ''), (string)$r['description']],
-        $ingredientNames, $tags));
+    return [(string)$r['title'], (string)($r['title_hi'] ?? ''), (string)($r['cuisine'] ?? ''), implode("\n", $tags), implode("\n", $ingredientNames), (string)$r['description']];
+}
+
+/** The same as one string, for search_matches(): titles, cuisine, description, ingredient names and tag labels. */
+function recipe_search_text(array $r, array $ingredientNames): string
+{
+    $f = recipe_search_fields($r, $ingredientNames);
+    return implode("\n", [$f[0], $f[1], $f[2], $f[5], $f[4], $f[3]]);
+}
+
+/** Text search over already-filtered rows, best match first (catalogue order breaks ties). $names: [id => ingredient names]. */
+function rank_by_query(array $rows, string $q, array $names): array
+{
+    $syn = search_synonyms();
+    $items = [];
+    foreach ($rows as $pos => $r) {
+        $s = search_score($q, recipe_search_fields($r, $names[(int)$r['id']] ?? []), $syn);
+        if ($s > 0) {
+            $items[] = [$s, $pos, $r];
+        }
+    }
+    return search_rank($items);
 }
 
 /** The catalogue filters for one recipe row (store edition; the SQL in find_recipes() applies the same rules). */
@@ -51,13 +77,16 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
 {
     if ($pdo instanceof RecipeStore) {
         $out = [];
+        $names = [];
+        $nf = ['q' => ''] + $f;
         foreach ($pdo->all() as $r) {
-            if (recipe_passes_filters($r, $f, $r['ingredients'])) {
+            if (recipe_passes_filters($r, $nf, $r['ingredients'])) {
                 $out[] = $r + ['avg_rating' => null, 'review_count' => 0];
+                $names[(int)$r['id']] = array_column($r['ingredients'], 'name');
             }
         }
         usort($out, static fn($a, $b) => strcasecmp($a['title'], $b['title']));
-        return $out;
+        return ($f['q'] ?? '') === '' ? $out : rank_by_query($out, $f['q'], $names);
     }
     $where = [];
     $args = [];
@@ -109,7 +138,7 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
     foreach ($pdo->query('SELECT recipe_id, name FROM ingredients ORDER BY recipe_id, position, id') as $i) {
         $names[(int)$i['recipe_id']][] = $i['name'];
     }
-    return array_values(array_filter($rows, static fn($r) => search_matches($f['q'], recipe_search_text($r, $names[(int)$r['id']] ?? []))));
+    return rank_by_query($rows, $f['q'], $names);
 }
 
 function find_recipe_by_slug(PDO|RecipeStore $pdo, string $slug): ?array
@@ -329,6 +358,26 @@ function insert_review(PDO $pdo, int $recipeId, array $d, string $visitor): int
     return (int)$pdo->lastInsertId();
 }
 
+/** "Did you mean" vocabulary over every recipe (PHP edition empty state; the static app builds it in the browser). */
+function catalogue_vocab(PDO|RecipeStore $pdo): array
+{
+    $rows = [];
+    if ($pdo instanceof RecipeStore) {
+        foreach ($pdo->all() as $r) {
+            $rows[] = recipe_search_fields($r, array_column($r['ingredients'], 'name'));
+        }
+        return search_vocab($rows);
+    }
+    $names = [];
+    foreach ($pdo->query('SELECT recipe_id, name FROM ingredients ORDER BY recipe_id, position, id') as $i) {
+        $names[(int)$i['recipe_id']][] = $i['name'];
+    }
+    foreach ($pdo->query('SELECT id, title, title_hi, cuisine, tags, description FROM recipes ORDER BY title') as $r) {
+        $rows[] = recipe_search_fields($r, $names[(int)$r['id']] ?? []);
+    }
+    return search_vocab($rows);
+}
+
 /** Similar recipes for the recipe page, from the light index. */
 function similar_for(PDO|RecipeStore $pdo, array $r, int $n = 4): array
 {
@@ -355,7 +404,8 @@ function catalogue_static_json(PDO|RecipeStore $pdo, array $recipes): string
         }
     }
     $out = ['recipes' => [], 'regions' => REGIONS, 'diets' => array_keys(DIETS), 'categories' => array_keys(CATEGORIES),
-            'times' => array_map('strval', array_keys(TIME_BUCKETS)), 'tags' => array_keys(TAGS), 'goals' => HEALTH_GOALS, 'syn' => search_synonyms()];
+            'times' => array_map('strval', array_keys(TIME_BUCKETS)), 'tags' => array_keys(TAGS), 'goals' => HEALTH_GOALS, 'syn' => search_synonyms(),
+            'intents' => search_intent_rules(), 'recipeUrl' => recipe_url('__slug__')];
     $health = recipe_health_index($pdo);
     foreach ($recipes as $r) {
         $id = (int)$r['id'];
@@ -363,7 +413,8 @@ function catalogue_static_json(PDO|RecipeStore $pdo, array $recipes): string
             'id' => $id, 'region' => $r['region'], 'cuisine' => $r['cuisine'], 'category' => $r['category'], 'diet' => $r['diet'],
             'spice' => (int)$r['spice'], 'time' => recipe_total_minutes($r), 'tags' => parse_tags($r['tags'] ?? ''),
             'goals' => $health[$id]['goals'] ?? [],
-            'text' => recipe_search_text($r, $names[$id] ?? []),
+            'slug' => $r['slug'],
+            'sf' => recipe_search_fields($r, $names[$id] ?? []),
         ];
     }
     return json_encode($out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);

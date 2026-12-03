@@ -153,6 +153,20 @@ async function swOffline(on) {
   ok('Hindi heading visible', await p.eval('document.querySelector("#page-title").innerText.trim()') === 'आज क्या पक रहा है?');
   ok('Hindi placeholder', (await p.eval('document.querySelector("#f-q").placeholder')).startsWith('पनीर'));
   ok('Hindi recipe names on cards', await p.eval('[...document.querySelectorAll(".rcard-title")].some(t => t.innerText.includes("इडली"))'));
+  ok('Hindi labels in the filter sheet', await p.eval('document.querySelector("#filters-title [data-l=hi]").textContent') === 'फ़िल्टर' && await p.eval('document.querySelector("[data-filters-show] [data-l=hi]").textContent') === 'व्यंजन दिखाएँ');
+  // --- compact finder (PHP edition): the sheet submits to the server, ranking and intents run in PHP
+  await p.eval('document.querySelector("[data-filters-open]").click()');
+  ok('PHP edition: Filters opens the sheet', await p.eval('document.querySelector("#filters-sheet").open'));
+  await p.eval('document.querySelector("#filters-sheet input[name=region][value=South]").click(); document.querySelector("#filters-sheet input[name=category][value=breakfast]").click(); document.querySelector("[data-filters-show]").click()');
+  await sleep(800);
+  ok('PHP edition: "Show recipes" filters on the server', /region=South/.test(await p.eval('location.search')) && await p.eval('[...document.querySelectorAll(".rcard")].every(c => /Breakfast/.test(c.textContent))') && await p.eval('document.querySelector("[data-filters-count]").textContent.trim()') === '2');
+  ok('PHP edition: active chips for each filter', await p.eval('document.querySelectorAll(".active-row .achip").length') === 2);
+  await p.go('/index.php?q=high+protein+dal');
+  ok('PHP edition: filter words in the query become filters', await p.eval('document.querySelector("#f-q").value') === 'dal' && await p.eval('!!document.querySelector(".active-row .achip[data-k=goal]")'));
+  await p.go('/index.php?q=butter+chicken');
+  ok('PHP edition: best match first', /^Butter Chicken/.test(await p.eval('document.querySelector(".rcard-title").textContent')));
+  await p.go('/index.php?q=chikn+tikka');
+  ok('PHP edition: did you mean', await p.eval('document.querySelector(".dym a") && document.querySelector(".dym a").textContent') === 'chicken tikka');
   await p.go('/recipe/masala-dosa');
   ok('Hindi persists across pages', await p.eval('document.querySelector("h1").innerText.trim()') === 'मसाला डोसा');
   ok('Devanagari font loaded', await p.eval('document.fonts.ready.then(() => [...document.fonts].some(f => f.status === "loaded" && /U\\+0?900/i.test(f.unicodeRange)))'));

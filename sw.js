@@ -11,12 +11,12 @@
      this worker never touches that cache and never intercepts the cross-origin model download.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-v3.0.0';
+var VERSION = 'rasoi-v3.1.0';
 var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, PHOTOS = 'rasoi-photos', MAX_PHOTOS = 150, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
 var PRECACHE = ['', 'offline.php', 'list.php', 'planner.php', 'pantry.php', 'health.php', 'api.php?v=recipes', 'manifest.webmanifest',
   'assets/css/app.css', 'assets/js/lang.js', 'assets/js/core.js', 'assets/js/app.js', 'assets/js/recipe.js', 'assets/js/list.js',
-  'assets/js/cook.js', 'assets/js/catalogue.js', 'assets/js/pantry.js', 'assets/js/planner.js', 'assets/js/health.js',
+  'assets/js/cook.js', 'assets/js/catalogue.js', 'assets/js/finder.js', 'assets/js/pantry.js', 'assets/js/planner.js', 'assets/js/health.js',
   'assets/fonts/eczar-latin.woff2', 'assets/fonts/hind-400.woff2', 'assets/fonts/hind-500.woff2', 'assets/fonts/hind-600.woff2',
   'assets/fonts/hind-devanagari-400.woff2', 'assets/fonts/hind-devanagari-600.woff2',
   'assets/img/favicon.svg', 'assets/img/icon-192.png'].map(function (p) { return SCOPE + p; });

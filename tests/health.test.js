@@ -66,11 +66,11 @@ const visible = '[...document.querySelectorAll("[data-grid] .rcard")].filter(c =
   const nFibre = data.filter(r => r.health_goals.includes('high-fibre')).length;
   await p.go(seeAll);
   ok('catalogue ?goal=high-fibre shows exactly those recipes', await p.eval(visible + '.length') === nFibre, [await p.eval(visible + '.length'), nFibre]);
-  ok('the goal chip is marked current and the select follows', await p.eval('document.querySelector(".gchip-high-fibre").getAttribute("aria-current") === "true" && document.querySelector("#f-goal").value === "high-fibre"'));
-  await p.click('.gchip-high-protein');
+  ok('the goal shows as an active chip and the sheet follows', await p.eval('document.querySelector(".active-row .achip[data-k=goal]") !== null && document.querySelector("form.finder").elements.goal.value === "high-fibre"'));
+  await p.click('#filters-sheet input[name=goal][value=high-protein]');
   await sleep(150);
   const nGym = data.filter(r => r.health_goals.includes('high-protein')).length;
-  ok('goal chip switches the filter (in the browser, URL updated)', await p.eval(visible + '.length') === nGym && await p.eval('location.search') === '?goal=high-protein', [await p.eval(visible + '.length'), nGym]);
+  ok('goal option switches the filter (in the browser, URL updated)', await p.eval(visible + '.length') === nGym && await p.eval('location.search') === '?goal=high-protein', [await p.eval(visible + '.length'), nGym]);
   await p.go(PREFIX + '/?goal=diabetes&diet=veg');
   const nDv = data.filter(r => r.health_goals.includes('diabetes') && r.diet === 'veg').length;
   ok('goal combines with other filters', await p.eval(visible + '.length') === nDv, [await p.eval(visible + '.length'), nDv]);

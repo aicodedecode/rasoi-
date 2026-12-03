@@ -53,7 +53,8 @@ To serve it from a domain root instead, build with `--base=/` and serve `static/
 - **Approximate nutrition per serving**: kcal, protein, carbs, fat, fibre, iron, calcium, sodium, saturated fat and added sugar. It is worked out from each ingredient's grams and `tools/nutrients.json`, a 333-food table (208 rows straight from IFCT 2017, the rest from USDA FoodData Central), with unit-to-gram conversions per food. Deep-frying oil is counted as roughly what the food absorbs, and sodium includes the recipe's salt. The panel says "Approximate", shows how many ingredients were counted (all of them for every seeded recipe), and is not medical advice.
 - **Health modes** ([docs/HEALTH.md](docs/HEALTH.md)): every recipe is tagged with the goals it meets, using thresholds from ICMR-NIN, WHO, DASH, ADA/RSSDI and ISSN. The goals are high-protein (≥ 20 g a meal, ≥ 10 g a light dish), weight-conscious, high-fibre (≥ 6 g), iron-rich (≥ 4 mg), diabetes-friendly, heart-healthy / low-sodium (≤ 600 mg), easy to digest, salads and soups. The **Health hub** (`/health/`) has a card for each goal: matching recipes sorted by the nutrient that matters, a short evidence-based tip (pair iron with vitamin C and keep tea an hour away; spread protein across meals; under 5 g of salt a day…) and, on the gym card, a protein calculator (1.6–2.2 g/kg). The catalogue gets health-goal chips and a **Health goal** filter (`?goal=diabetes`). Recipe pages show goal badges, a "For gym: X g protein" line, and "General guidance, not medical advice; follow your doctor/dietitian" next to any diabetes or BP badge. Current goal counts: high-protein 61, weight-conscious 56, high-fibre 96, iron-rich 38, diabetes-friendly 57, heart-healthy 52, easy to digest 22, salads 13, soups 14. Everything is in Hindi too. `php tools/check_nutrients.php` warns about ingredients with no nutrient data.
 - **Similar recipes:** four suggestions on each recipe page, ranked by shared ingredients, course, region and diet.
-- **Search and filters:** free-text search over English and Hindi names, cuisine, description and ingredients. Region chips, diet and festival chips, and filters for cuisine, veg/non-veg, course, tag, maximum spice and total time.
+- **Search that ranks:** results come best match first. A word in the English or Hindi title counts most, then the cuisine and tags, then the ingredients, then the description; an exact word beats the start of a word, which beats a synonym, which beats a typo, and the whole query in the title ("butter chicken") or every word in the title gets a bonus. Ties keep the catalogue order. It knows Hinglish and regional names (aloo/potato, ragi/nachni/mandua/finger millet, jowar, bajra, soya/nutrela, lauki/ghiya/dudhi/bottle gourd, bhindi/okra/lady finger, karela, arbi/colocasia, moong, masoor, toor/arhar, urad, sprouts, drumstick/moringa/sahjan and more), forgives a typo or two (biriyani, chiken, panner), and turns filter words into filters: "high protein dal" searches dal with the high-protein goal, "quick breakfast" is breakfast under 30 minutes, and jain, vegan, no onion garlic, diabetic, sugar free, veg / non veg, salad, soup, sweets, south indian and similar work the same way (rule-based and offline; `search_intent_rules()`). Results update as you type (150 ms), with a live count, matched words highlighted in card titles, up to six suggestions (recipes, cuisines, ingredients) in an accessible combobox, and "Did you mean …?" when nothing matches. The PHP edition (`includes/search.php`) and the browser (`assets/js/core.js`) share every rule and are checked result for result against each other.
+- **Compact filters:** a sticky search bar with a **Filters** button (it shows how many filters are on), one sideways-scrolling row of quick chips (Veg, Under 30 min, High protein, Breakfast, Diabetes-friendly, Salads, Soups, Vegan, Jain, Sweets, Navratri) and one row of removable chips for the filters in use. **Filters** opens a bottom sheet on phones and a side panel on wider screens (a modal `<dialog>`: Esc, the Android back gesture, the backdrop or a swipe down close it) with Region, Veg/non-veg, Course, Total time, Spice, Health goal, Diet or festival and a searchable list of the 54 cuisines, **Clear all** and **Show N recipes**. Choices apply as you tap them. Everything is in Hindi too.
 - **Ratings and reviews** *(PHP edition only)*: visitors leave 1–5 stars and a few words. Reviews stay hidden until an admin publishes them. The form needs no account or cookie, and it is CSRF-protected, rate-limited and filtered for spam (see [SECURITY.md](SECURITY.md)).
 
 ### On-device AI (optional)
@@ -114,7 +115,7 @@ To regenerate the screenshots, start the app and headless Chromium, then run `no
 
 | Path | What |
 |---|---|
-| `index.html`, `saved/` | catalogue. The home page ships its first 24 cards and loads the rest from `data/cards.html` on "Show all", on scrolling near the end or as soon as a filter is used (keeps the home document small with 300+ recipes). Search, region chips, diet/festival chips and filters run in the browser (`assets/js/static.js`), with `?q=&region=…` URLs you can share |
+| `index.html`, `saved/` | catalogue. The home page ships its first 24 cards and loads the rest from `data/cards.html` on "Show all", on scrolling near the end or as soon as a filter is used (keeps the home document small with 300+ recipes). Ranked search, autocomplete, quick chips and the filter sheet run in the browser (`assets/js/static.js`, `assets/js/finder.js`), with `?q=&region=…` URLs you can share |
 | `recipe/<slug>/index.html` | one pre-rendered page per recipe (for SEO): canonical URL, OpenGraph/Twitter tags and JSON-LD `Recipe` |
 | `cook/<slug>/index.html` | cook mode; `?servings=` rescales the checklist and steps in the browser |
 | `pantry/`, `planner/`, `list/`, `offline/`, `404.html` | pantry matcher, weekly planner, shopping list, offline screen, not-found page |
@@ -226,12 +227,12 @@ tools/           recipes.json (canonical data) <- recipes_*.py via build_seed.py
 static/          build output (git-ignored), published to the gh-pages branch
 assets/          css/app.css, js/ (lang, core, app, static, catalogue, recipe, list, cook, pantry, planner, admin,
                  ai-core, ai, ai-worker), fonts/, img/, photos/, vendor/cactus/4.0.0/
-tests/           unit.php, form.php, features.php, core.test.js, v2.test.js, regress.test.js, sw.test.js,
+tests/           unit.php, form.php, features.php, search_dump.php, core.test.js, v2.test.js, regress.test.js, sw.test.js,
                  photos.test.js, ai.test.js, ai.browser.test.js, seed_check.test.py, static.test.js, smoke.sh,
                  browser.test.js, run-all.sh
 
 PHP templates (rendered by build_static.php; served directly only by the PHP edition):
-index.php        catalogue: search, region + diet/festival chips, filters, saved view
+index.php        catalogue: ranked search, quick chips, filter sheet, active-filter chips, saved view
 recipe.php       recipe: scaler, buy links, nutrition, swaps, similar, planner, reviews, JSON-LD
 cook.php         step-by-step cook mode with timers and Finished screen
 pantry.php       "What can I cook?" pantry matcher
@@ -259,7 +260,7 @@ php tests/unit.php                 # helpers: escaping, fractions, scaling, stor
 php tests/form.php                 # admin form validation
 php tests/features.php             # v2: tags, ingredient keys, nutrition (whole seed), similar, reviews, CSV, i18n
 php tests/health.php               # health modes: nutrient table, unit -> grams, per-serving maths, goal thresholds, /health/ render
-node tests/core.test.js            # browser logic: scaling, list merge, WhatsApp text, store URLs
+node tests/core.test.js            # browser logic: scaling, list merge, WhatsApp text, store URLs, search ranking/intents/suggestions (parity with PHP)
 node tests/v2.test.js              # pantry ranking, key matching, planner store, plan -> list
 node tests/sw.test.js              # service worker caches: deploys keep offline pages, cook mode warm-up, photos on view
 node tests/photos.test.js          # every recipe: a credited, freely licensed photo (files exist, sizes) or a listed fallback
@@ -277,7 +278,7 @@ node tests/browser.test.js http://127.0.0.1:8000
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/run-all.sh http://127.0.0.1:8000
 ```
 
-The latest run (2026-12-03, 302 recipes) was against PHP 8.4, MariaDB 11.8 and headless Chromium. It passed unit 75, form 17, features 224, health 195, core 65, v2 14, sw 7, photos 214, ai 20, seed_check 20, static 106, regress 77, health-browser 37, ai-browser 39, PHP-edition smoke 176 and browser 90, for **1,376 checks**, 0 failures. The tests read the recipe count from `tools/recipes.json`, so they don't need editing when recipes are added.
+The latest run (2026-12-03, 302 recipes) was against PHP 8.4, MariaDB 11.8 and headless Chromium. It passed unit 75, form 17, features 266, health 195, core 183, v2 14, sw 7, photos 214, ai 20, seed_check 20, static 136, regress 77, health-browser 37, ai-browser 39, PHP-edition smoke 176 and browser 97, for **1,573 checks**, 0 failures. The tests read the recipe count from `tools/recipes.json`, so they don't need editing when recipes are added. (With `PHP_BASE` set, as in `run-all.sh` with an admin login, the static suite compares against the running PHP site and skips its ranking-order check, so it counts 135.)
 
 `tests/ai.browser.test.js` runs the real worker, `cactus.wasm` and both models in Chromium: Mirage on a CC0 photo of a vegetable bin finds tomato and onion (about 2.4 s), and Whistle turns synthesised speech into "next" and "start timer" commands that move cook mode and start the step timer. It fetches the pinned weights with curl into `tests/.models/` (git-ignored) and points the page at that local copy (`window.__RASOI_AI_MODEL_BASE__`), because the test browser may have no internet; the Hugging Face download itself is the one step it does not exercise. If the weights can't be fetched, it skips the end-to-end part and says so. The browser and static suites run in a throw-away browser context and really take the service worker offline to test offline reading; the static and regression suites serve `static/` themselves under `/rasoi-/`.
 

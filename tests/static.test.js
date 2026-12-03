@@ -129,7 +129,10 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   {
     const queries = ['q=paneer', 'q=chettinad', 'q=dal', 'q=coconut', 'q=%E0%A4%AA%E0%A4%A8%E0%A5%80%E0%A4%B0', 'region=South', 'region=North-East&tag=vegan',
       'diet=veg&category=sweet', 'time=30', 'spice=0', 'tag=jain', 'tag=navratri', 'cuisine=Bengali', 'q=rice&region=East', 'category=breakfast&spice=1', 'q=zzzznotadish',
-      'q=butter+paneer', 'q=biriyani', 'q=alu', 'q=gobi', 'q=jain', 'q=dahi', 'q=paneer+butter'];
+      'q=butter+paneer', 'q=biriyani', 'q=alu', 'q=gobi', 'q=jain', 'q=dahi', 'q=paneer+butter',
+      'q=high+protein+dal', 'q=quick+breakfast', 'q=lady+finger', 'q=nachni', 'q=south+indian+dosa', 'q=no+onion+garlic', 'q=chiken', 'q=ghiya'];
+    const ordered = ['q=paneer', 'q=dal', 'q=butter+paneer', 'q=biriyani', 'q=chiken', 'q=coconut', 'q=high+protein+dal', 'q=nachni'];
+    let sameOrder = 0;
     let expected = null;
     if (!process.env.PHP_BASE) expected = JSON.parse(require('child_process').execFileSync('php', [path.join(__dirname, 'find.php'), ...queries]).toString());
     let same = 0;
@@ -145,7 +148,12 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
       const wantN = want ? want.split(',').length : 0;
       const gotN = await p.eval('document.querySelector("[data-grid]").hidden ? 0 : ' + visibleCards + '.length');
       if (want === (gotN ? got : '') && wantN === gotN) same++; else console.error('  parity ' + q + ': php ' + wantN + ' static ' + gotN);
+      if (expected && ordered.includes(q)) {
+        const dom = await p.eval(visibleCards + '.map(c => c.getAttribute("data-recipe-id")).join()');
+        if (dom === expected[q].map(String).join()) sameOrder++; else console.error('  order ' + q + ': php ' + expected[q].slice(0, 5) + ' static ' + dom.split(',').slice(0, 5));
+      }
     }
+    if (expected) ok('static ranking order matches the PHP order (' + ordered.length + ' queries)', sameOrder === ordered.length, sameOrder);
     ok('static search/filters match the PHP rules (' + queries.length + ' queries)', same === queries.length, same);
   }
   const offline = { from: 0, to: 0 };
@@ -184,21 +192,78 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   ok('no match -> empty state', await p.eval('!document.querySelector("[data-static-empty]").hidden && document.querySelector("[data-grid]").hidden'));
   await p.go('/?region=South&category=breakfast');
   ok('region + course filter', await p.eval(visibleCards + '.some(c => /Masala Dosa/.test(c.textContent)) && ' + visibleCards + '.every(c => /Breakfast/.test(c.textContent))'));
-  ok('filters panel open + selects set', await p.eval('document.querySelector(".finder-filters").open && document.querySelector("#f-region").value === "South" && document.querySelector("#f-category").value === "breakfast"'));
-  ok('Clear filters shown', await p.eval('!document.querySelector("[data-static-clear]").hidden'));
+  ok('sheet radios follow the URL', await p.eval('document.querySelector("form.finder").elements.region.value === "South" && document.querySelector("form.finder").elements.category.value === "breakfast"'));
+  ok('Filters badge counts 2', await p.eval('document.querySelector("[data-filters-count]").textContent === "2" && !document.querySelector("[data-filters-count]").hidden'));
+  ok('active filters: one removable chip each + Clear all', await p.eval('[...document.querySelectorAll(".active-row .achip")].map(a => a.dataset.k).join() === "region,category" && !document.querySelector("[data-static-clear]").hidden'));
+  await p.eval('document.querySelector(".active-row .achip[data-k=region]").click()'); await sleep(150);
+  ok('removing a chip drops that filter only', await p.eval('location.search') === '?category=breakfast' && await p.eval('document.querySelector("form.finder").elements.region.value') === '');
   await p.go('/?diet=veg');
   ok('veg filter hides Butter Chicken', await p.eval('!' + visibleCards + '.some(c => /Butter Chicken/.test(c.textContent))'));
+  // ---- compact finder: quick chips, the filter sheet
   await p.go('/');
-  await p.eval('[...document.querySelectorAll("nav.quick:not(.quick-tags) .qchip")].find(a => /North-East/.test(a.textContent)).click()');
+  ok('one row of quick chips, no wrap', await p.eval('(() => { const n = document.querySelector(".quick-chips"); const ys = new Set([...n.children].map(a => Math.round(a.getBoundingClientRect().top))); return ys.size === 1 && n.children.length >= 8; })()'));
+  ok('finder is compact on a phone (< 170 px tall without the sheet)', await p.eval('document.querySelector("form.finder").getBoundingClientRect().height') < 170, await p.eval('document.querySelector("form.finder").getBoundingClientRect().height'));
+  ok('touch targets ≥ 44 px (search, Filters, chips)', await p.eval('[document.querySelector("#f-q"), document.querySelector("[data-filters-open]"), ...document.querySelectorAll(".quick-chips .qchip")].every(e => e.getBoundingClientRect().height >= 44)'));
+  await p.eval('[...document.querySelectorAll(".quick-chips .qchip")].find(a => a.dataset.k === "goal" && a.dataset.v === "high-protein").click()'); await sleep(150);
+  const nGym = ALL.length ? await p.eval(visibleCards + '.length') : 0;
+  ok('quick chip "High protein" filters and is marked', /goal=high-protein/.test(await p.eval('location.search')) && nGym > 5 && nGym < N && await p.eval('document.querySelector(".qchip[data-v=high-protein]").getAttribute("aria-current") === "true"'), nGym);
+  await p.eval('document.querySelector(".qchip[data-v=high-protein]").click()'); await sleep(150);
+  ok('tapping it again turns it off', await p.eval('location.search') === '' && await p.eval(countText) === N + ' recipes');
+  await p.eval('document.querySelector("[data-filters-open]").click()'); await sleep(100);
+  ok('Filters opens a modal sheet', await p.eval('document.querySelector("#filters-sheet").open && document.querySelector("#filters-sheet").matches(":modal") && document.querySelector("[data-filters-open]").getAttribute("aria-expanded") === "true"'));
+  ok('focus moves into the sheet', await p.eval('document.querySelector("#filters-sheet").contains(document.activeElement)'));
+  ok('sheet is a bottom sheet on a phone, inside the screen', await p.eval('(() => { const r = document.querySelector("#filters-sheet").getBoundingClientRect(); return Math.abs(r.bottom - innerHeight) < 2 && r.top > 40 && r.width === innerWidth; })()'));
+  await p.eval('(() => { const r = document.querySelector("#filters-sheet input[name=region][value=North-East]"); r.click(); })()'); await sleep(150);
+  ok('choosing an option applies at once (count + Show N)', await p.eval(countText) === plural(NE) && await p.eval('document.querySelector("[data-filters-show] [data-l=en]").textContent') === 'Show ' + NE + ' recipes', await p.eval('document.querySelector("[data-filters-show]").textContent'));
+  await p.eval('(() => { const f = document.querySelector("[data-cuisine-find]"); f.value = "ben"; f.dispatchEvent(new Event("input", { bubbles: true })); })()');
+  ok('cuisine finder narrows the 50+ cuisines', await p.eval('[...document.querySelectorAll(".cuisine-list .ochip[data-name]")].filter(l => !l.hidden).map(l => l.textContent.trim()).join()') === 'Bengali');
+  ok('no horizontal scroll with the sheet open', await p.eval(noScroll));
+  await p.eval('document.querySelector("[data-filters-clear]").click()'); await sleep(150);
+  ok('Clear all in the sheet resets every group', await p.eval('location.search') === '' && await p.eval(countText) === N + ' recipes' && await p.eval('[..."region diet category time spice goal tag cuisine".split(" ")].every(k => document.querySelector("form.finder").elements[k].value === "")'));
+  await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await p.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(150);
+  ok('Esc closes the sheet and focus returns to Filters', await p.eval('!document.querySelector("#filters-sheet").open && document.activeElement === document.querySelector("[data-filters-open]")'));
+  await p.eval('document.querySelector("[data-filters-open]").click()'); await sleep(100);
+  await p.eval('document.querySelector("#filters-sheet input[name=time][value=\'30\']").click()'); await sleep(150);
+  await p.eval('document.querySelector("[data-filters-show]").click()'); await sleep(150);
+  ok('"Show N recipes" closes the sheet with the filter on', await p.eval('!document.querySelector("#filters-sheet").open') && await p.eval('location.search') === '?time=30' && await p.eval('document.querySelector("[data-filters-count]").textContent') === '1');
+  // ---- search as you type, across cards that were not in the first HTML
+  await p.go('/');
+  ok('home starts with only the first cards', await p.eval('document.querySelectorAll("[data-grid] .rcard").length') === Math.min(N, 24));
+  const typeQ = async v => { await p.eval('(() => { const i = document.querySelector("#f-q"); i.focus(); i.value = ' + JSON.stringify(v) + '; i.dispatchEvent(new Event("input", { bubbles: true })); })()'); await sleep(450); await p.eval('window.Rasoi.cardsReady'); await sleep(50); };
+  await typeQ('soya');
+  const soya = await p.eval(visibleCards + '.map(c => c.querySelector(".rcard-title").textContent)');
+  ok('typing searches every recipe (cards hydrated) and ranks titles first', soya.length >= 2 && /^Soya Chunk/.test(soya[0]) && /^Soya Chunk/.test(soya[1]), soya);
+  ok('live count while typing', await p.eval(countText) === plural(soya.length) && await p.eval('location.search') === '?q=soya');
+  ok('matched words highlighted in titles', await p.eval('document.querySelector("[data-grid] .rcard:not([hidden]) .rcard-title mark") && document.querySelector("[data-grid] .rcard:not([hidden]) .rcard-title mark").textContent') === 'Soya');
+  ok('autocomplete: combobox with up to 6 options', await p.eval('document.querySelector("#f-q").getAttribute("role") === "combobox" && document.querySelector("#f-q").getAttribute("aria-expanded") === "true" && document.querySelectorAll("#f-q-list [role=option]").length') >= 1);
+  await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
+  ok('arrow keys move the active option', await p.eval('document.querySelector("#f-q").getAttribute("aria-activedescendant") === "f-q-opt-0" && document.querySelector("#f-q-opt-0").getAttribute("aria-selected") === "true"'));
+  await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(50);
+  ok('Esc closes the suggestions', await p.eval('document.querySelector("#f-q-list").hidden && document.querySelector("#f-q").getAttribute("aria-expanded") === "false"'));
+  await typeQ('high protein dal');
+  ok('typed filter words become a chip while the words stay in the box', /goal=high-protein/.test(await p.eval('location.search')) && await p.eval('document.querySelector(".active-row .achip[data-k=goal]") !== null && document.querySelector("#f-q").value === "high protein dal"'));
+  await p.eval('document.querySelector("form.finder").requestSubmit()'); await sleep(150);
+  ok('Enter moves them out of the box', await p.eval('document.querySelector("#f-q").value') === 'dal' && await p.eval('location.search') === '?q=dal&goal=high-protein', await p.eval('location.search'));
+  await p.eval('document.querySelector(".active-row .achip[data-k=goal]").click()'); await sleep(150);
+  ok('removing the chip keeps the words', await p.eval('location.search') === '?q=dal');
+  await typeQ('panner tikka');
+  ok('typo still finds Paneer Tikka first', /^Paneer Tikka/.test(await p.eval(visibleCards + '[0].querySelector(".rcard-title").textContent')));
+  await p.go('/?q=chikn+tikka');
+  ok('nothing found -> "Did you mean"', await p.eval('!document.querySelector("[data-dym]").hidden && document.querySelector("[data-dym-link]").textContent') === 'chicken tikka', await p.eval('document.querySelector("[data-dym-link]").textContent'));
+  await p.eval('document.querySelector("[data-dym-link]").click()'); await sleep(200);
+  ok('"Did you mean" runs the suggestion', await p.eval('location.search') === '?q=chicken+tikka' && await p.eval(visibleCards + '.length') >= 1);
+  await p.go('/?q=quick+breakfast');
+  ok('a shared ?q= with filter words opens as filters', await p.eval('location.search') === '?category=breakfast&time=30' && await p.eval('document.querySelector("#f-q").value') === '' && await p.eval('document.querySelectorAll(".active-row .achip").length') === 2, await p.eval('location.search'));
+  await p.go('/');
+  await p.eval('document.querySelector(".qchip[data-k=tag][data-v=vegan]").click()');
   await sleep(150); await p.eval('window.Rasoi && window.Rasoi.cardsReady');
-  ok('region chip: North-East -> ' + NE, await p.eval(countText) === plural(NE) && await p.eval('location.search') === '?region=North-East', await p.eval(countText));
-  ok('region chip marked current', await p.eval('/North-East/.test(document.querySelector(".qchip[aria-current]").textContent)'));
-  await p.eval('document.querySelector(".tchip-vegan").click()');
-  await sleep(150); await p.eval('window.Rasoi && window.Rasoi.cardsReady');
-  const nNeVegan = await p.eval(visibleCards + '.length');
-  ok('diet chip combines with region', nNeVegan >= 1 && nNeVegan < NE && /region=North-East/.test(await p.eval('location.search')) && /tag=vegan/.test(await p.eval('location.search')), nNeVegan);
+  ok('diet chip: vegan', /tag=vegan/.test(await p.eval('location.search')));
+  await p.eval('document.querySelector(".qchip[data-k=diet][data-v=veg]").click()'); await sleep(150);
+  ok('quick chips combine', /tag=vegan/.test(await p.eval('location.search')) && /diet=veg/.test(await p.eval('location.search')));
+  const nVv = await p.eval(visibleCards + '.length');
   await p.eval('history.back()'); await sleep(300);
-  ok('back button restores previous filter', await p.eval(countText) === plural(NE));
+  ok('back button restores previous filter', await p.eval('location.search') === '?tag=vegan' && await p.eval(visibleCards + '.length') >= nVv);
   await p.go('/?tag=jain');
   ok('Jain chip count = ' + JAIN, await p.eval(countText) === plural(JAIN), await p.eval(countText));
   // favourites

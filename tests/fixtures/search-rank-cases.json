@@ -1,0 +1,81 @@
+{
+ "_doc": "Shared by tests/features.php and tests/core.test.js (search_score/searchScore and friends). fields = [title, Hindi title, cuisine, tags, ingredients, description].",
+ "order": [
+  {"q": "paneer", "why": "title word beats ingredient beats description", "rows": [
+    ["Palak Saag", "", "Punjabi", "", "Spinach\nPaneer", "Greens"],
+    ["Paneer Tikka", "पनीर टिक्का", "Punjabi", "", "Paneer", "Grilled"],
+    ["Malai Kofta", "", "Mughlai", "", "Potato", "Dumplings, like paneer balls"]
+  ], "want": [1, 0, 2]},
+  {"q": "dal", "why": "exact word > word prefix > inside a word", "rows": [
+    ["Vindaloo", "", "Goan", "", "Pork", "Hot"],
+    ["Dalma", "", "Odia", "", "Toor", "Lentils"],
+    ["Dal Tadka", "", "Punjabi", "", "Toor dal", "Lentils"]
+  ], "want": [2, 1, 0]},
+  {"q": "aloo", "why": "direct word beats a synonym (potato) in the same field", "rows": [
+    ["Potato Fry", "", "", "", "Potato", ""],
+    ["Aloo Fry", "", "", "", "Potato", ""]
+  ], "want": [1, 0]},
+  {"q": "chiken", "why": "typo still found, below exact", "rows": [
+    ["Chicken Curry", "", "", "", "Chicken", ""],
+    ["Chiken Soup", "", "", "", "Chicken", ""]
+  ], "want": [1, 0]},
+  {"q": "butter paneer", "why": "phrase in the title and every word in the title beat scattered words", "rows": [
+    ["Paneer Tikka", "", "", "", "Paneer\nButter", "Brushed with butter"],
+    ["Butter Paneer Masala", "", "", "", "Paneer\nButter", ""],
+    ["Paneer Butter Masala", "", "", "", "Paneer\nButter", ""]
+  ], "want": [1, 2, 0]},
+  {"q": "kerala", "why": "cuisine beats description", "rows": [
+    ["Fish Curry", "", "Goan", "", "Fish", "Like a Kerala curry"],
+    ["Avial", "", "Kerala", "", "Yam", "Mixed vegetables"]
+  ], "want": [1, 0]},
+  {"q": "dosa", "why": "ties keep catalogue order", "rows": [
+    ["Rava Dosa", "", "", "", "Rava", ""],
+    ["Masala Dosa", "", "", "", "Rice", ""]
+  ], "want": [0, 1]},
+  {"q": "zzz", "why": "no match scores 0 and is left out", "rows": [
+    ["Rava Dosa", "", "", "", "Rava", ""]
+  ], "want": []}
+ ],
+ "intents": [
+  ["high protein dal", {}, {"q": "dal", "f": {"goal": "high-protein"}}],
+  ["quick breakfast", {}, {"q": "", "f": {"time": "30", "category": "breakfast"}}],
+  ["under 30 min paneer", {}, {"q": "paneer", "f": {"time": "30"}}],
+  ["non veg biryani", {}, {"q": "biryani", "f": {"diet": "non-veg"}}],
+  ["veg biryani", {}, {"q": "biryani", "f": {"diet": "veg"}}],
+  ["no onion garlic curry", {}, {"q": "curry", "f": {"tag": "no-onion-garlic"}}],
+  ["Jain", {}, {"q": "", "f": {"tag": "jain"}}],
+  ["diabetic snacks", {}, {"q": "", "f": {"goal": "diabetes", "category": "snack"}}],
+  ["sugar free sweets", {}, {"q": "", "f": {"goal": "diabetes", "category": "sweet"}}],
+  ["south indian breakfast", {}, {"q": "", "f": {"region": "South", "category": "breakfast"}}],
+  ["vegan soup", {}, {"q": "", "f": {"tag": "vegan", "category": "soup"}}],
+  ["gym", {}, {"q": "", "f": {"goal": "high-protein"}}],
+  ["jain vegan", {}, {"q": "vegan", "f": {"tag": "jain"}}],
+  ["veg", {"diet": "non-veg"}, {"q": "veg", "f": {}}],
+  ["veg dal", {"diet": "veg"}, {"q": "dal", "f": {}}],
+  ["paneer butter masala", {}, {"q": "paneer butter masala", "f": {}}],
+  ["नाश्ता", {}, {"q": "", "f": {"category": "breakfast"}}]
+ ],
+ "dym_vocab": [["biryani", 5], ["chicken", 9], ["paneer", 8], ["palak", 3], ["dosa", 6], ["masala", 20], ["rajma", 2], ["butter", 7]],
+ "dym": [
+  ["chikn", "chicken"],
+  ["panner butr", "paneer butter"],
+  ["biriyanni", "biryani"],
+  ["paneer", null],
+  ["pan", null],
+  ["xyzqw", null],
+  ["masla dosa", "masala dosa"],
+  ["aloo", null]
+ ],
+ "suggest_entries": [
+  ["Paneer Butter Masala", "recipe", "पनीर बटर मसाला"], ["Palak Paneer", "recipe", "पालक पनीर"], ["Pav Bhaji", "recipe", ""], ["Aloo Gobi", "recipe", "आलू गोभी"],
+  ["Punjabi", "cuisine", ""], ["Parsi", "cuisine", ""], ["Paneer", "ingredient", ""], ["Potatoes", "ingredient", ""], ["Palak (spinach)", "ingredient", ""]
+ ],
+ "suggest": [
+  ["pa", ["Pav Bhaji", "Palak Paneer", "Paneer Butter Masala", "Parsi", "Paneer", "Palak (spinach)"]],
+  ["pane", ["Paneer Butter Masala", "Paneer", "Palak Paneer"]],
+  ["paneer pal", ["Palak Paneer"]],
+  ["aloo", ["Aloo Gobi", "Potatoes"]],
+  ["पनीर", ["Paneer Butter Masala", "Palak Paneer"]],
+  ["p", []]
+ ]
+}

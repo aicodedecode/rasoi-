@@ -164,7 +164,51 @@ function search_synonyms(): array
         ['dosa', 'dosai', 'dose'], ['mint', 'pudina'], ['fenugreek', 'methi'], ['lemon', 'nimbu', 'lime'], ['semolina', 'sooji', 'suji', 'rava'],
         ['butter', 'makhan', 'makkhan', 'makhani'], ['cream', 'malai'], ['sweet', 'mithai', 'meetha'], ['cardamom', 'elaichi'], ['saffron', 'kesar'],
         ['tamarind', 'imli'], ['jackfruit', 'kathal'], ['lotus stem', 'nadru', 'kamal kakdi'], ['pickle', 'achar', 'achaar'],
+        // millets, pulses and vegetables people search by their Hindi, regional or English name
+        ['ragi', 'nachni', 'nachani', 'mandua', 'finger millet'], ['jowar', 'jwari', 'sorghum'], ['bajra', 'bajri', 'pearl millet'], ['millet', 'millets', 'siridhanya'],
+        ['soya', 'soy', 'soyabean', 'soybean', 'soya chunks', 'nutrela', 'meal maker'], ['lauki', 'ghiya', 'dudhi', 'bottle gourd', 'sorakaya'],
+        ['bhindi', 'okra', 'lady finger', 'ladyfinger', 'vendakkai'], ['karela', 'bitter gourd', 'pavakkai', 'karla'], ['arbi', 'colocasia', 'taro', 'kachu', 'arvi'],
+        ['moong', 'mung', 'green gram'], ['masoor', 'masur', 'red lentil', 'red lentils'], ['toor', 'tuvar', 'arhar', 'pigeon pea', 'pigeon peas'],
+        ['urad', 'urid', 'black gram'], ['sprouts', 'sprouted', 'ankurit'], ['drumstick', 'drumsticks', 'moringa', 'sahjan', 'murungakkai', 'shevga'],
+        ['makhana', 'fox nut', 'foxnut', 'lotus seed'], ['sabudana', 'sago', 'tapioca pearls'], ['poha', 'flattened rice', 'beaten rice', 'chira', 'chuda'],
+        ['capsicum', 'shimla mirch', 'bell pepper'], ['corn', 'makai', 'makki', 'bhutta', 'maize'], ['pumpkin', 'kaddu', 'sitaphal', 'kumro'],
+        ['cucumber', 'kheera', 'kakdi'], ['peanut', 'peanuts', 'moongfali', 'mungfali', 'shengdana', 'groundnut'], ['sesame', 'til seeds', 'ellu', 'gingelly'],
+        ['mustard', 'sarson', 'shorshe', 'kasundi'], ['curry leaves', 'kadi patta', 'kadhi patta', 'karivepaku'], ['raw banana', 'kachha kela', 'plantain', 'vazhakkai'],
+        ['yam', 'suran', 'jimikand', 'elephant foot'], ['ash gourd', 'petha', 'kumbalanga'], ['raw mango', 'kairi', 'kacchi keri', 'mangai'],
+        ['mushroom', 'mushrooms', 'khumb', 'dhingri'], ['beetroot', 'beet', 'chukandar'], ['radish', 'mooli', 'muli'], ['black eyed beans', 'lobia', 'chawli', 'cowpea'],
+        ['tofu', 'bean curd'], ['ghee', 'clarified butter'], ['kala chana', 'black chickpeas'], ['khichdi', 'khichri', 'khichuri', 'kichdi'],
+        ['idli', 'idly'], ['paratha', 'parantha'], ['roti', 'chapati', 'phulka'], ['halwa', 'halva', 'sheera'], ['ladoo', 'laddu', 'laddoo', 'ladu'],
     ];
+}
+
+/**
+ * Folded query with each multi-word synonym ("lady finger", "bottle gourd") swapped for its group's first one-word
+ * name (bhindi, lauki), so the phrase is searched as one word. Mirrors searchExpand() in assets/js/core.js.
+ */
+function search_expand(string $q, array $syn): string
+{
+    $fq = search_fold($q);
+    if (!str_contains($fq, ' ')) {
+        return $fq;
+    }
+    foreach ($syn as $group) {
+        $one = null;
+        foreach ($group as $w) {
+            if (!str_contains($w, ' ')) {
+                $one = $w;
+                break;
+            }
+        }
+        if ($one === null) {
+            continue;
+        }
+        foreach ($group as $w) {
+            if (str_contains($w, ' ') && str_contains(' ' . $fq . ' ', ' ' . $w . ' ')) {
+                $fq = trim(str_replace(' ' . $w . ' ', ' ' . $one . ' ', ' ' . $fq . ' '));
+            }
+        }
+    }
+    return $fq;
 }
 
 /** Lower-case, accents off, punctuation to spaces; Devanagari kept. */
@@ -195,11 +239,11 @@ function search_slack(string $w): int
  */
 function search_matches(string $q, string $text, ?array $syn = null): bool
 {
-    $tokens = array_values(array_filter(explode(' ', search_fold($q)), static fn($t) => $t !== ''));
+    $syn ??= search_synonyms();
+    $tokens = array_values(array_filter(explode(' ', search_expand($q, $syn)), static fn($t) => $t !== ''));
     if (!$tokens) {
         return true;
     }
-    $syn ??= search_synonyms();
     $hay = ' ' . search_fold($text) . ' ';
     $words = array_unique(array_filter(explode(' ', $hay), static fn($w) => $w !== ''));
     foreach ($tokens as $tok) {
@@ -402,3 +446,5 @@ function similar_recipes(array $target, array $all, int $n = 4, array $ignore = 
     usort($scored, static fn($a, $b) => $b[0] <=> $a[0] ?: (int)$a[1]['id'] <=> (int)$b[1]['id']);
     return array_map(static fn($x) => $x[1], array_slice($scored, 0, $n));
 }
+
+require_once __DIR__ . '/search.php';

@@ -286,7 +286,7 @@ put($out, 'manifest.webmanifest', json_encode($manifest, JSON_UNESCAPED_SLASHES 
 // ---- service worker: sw.js with the static URL layout, scoped to the base path
 $sw = (string)file_get_contents($root . '/sw.js');
 $assetUrls = [];
-foreach (['css/app.css', 'js/lang.js', 'js/core.js', 'js/app.js', 'js/static.js', 'js/recipe.js', 'js/list.js', 'js/cook.js', 'js/catalogue.js',
+foreach (['css/app.css', 'js/lang.js', 'js/core.js', 'js/app.js', 'js/static.js', 'js/recipe.js', 'js/list.js', 'js/cook.js', 'js/catalogue.js', 'js/finder.js',
           'js/pantry.js', 'js/planner.js', 'js/health.js', 'img/favicon.svg'] as $a) {
     $assetUrls[] = asset($a);   // exactly the versioned URLs the pages use
 }

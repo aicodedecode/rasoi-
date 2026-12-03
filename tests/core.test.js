@@ -147,4 +147,50 @@ QC.scale.forEach(([q, u, name, from, to, want]) => t(`scaleIngredient ${q} ${u} 
 }));
 QC.text.forEach(([text, from, to, want]) => t(`scaleText ${from}->${to}: ${text}`, () => assert.strictEqual(C.scaleText(text, from, to), want)));
 
+
+// Ranking, intents, "did you mean", autocomplete: the same hand-made cases as tests/features.php ...
+const RC = require('./fixtures/search-rank-cases.json');
+RC.order.forEach(c => t(`rank '${c.q}': ${c.why}`, () => {
+  const items = [];
+  c.rows.forEach((row, pos) => { const s = C.searchScore(c.q, row, SYN); if (s > 0) items.push([s, pos, pos]); });
+  assert.deepStrictEqual(C.searchRank(items), c.want);
+}));
+const RULES = JSON.parse(require('child_process').execFileSync('php', ['-r', 'require "includes/helpers.php"; echo json_encode(search_intent_rules(), JSON_UNESCAPED_UNICODE);'], { cwd: require('path').join(__dirname, '..') }).toString());
+RC.intents.forEach(([q, cur, want]) => t(`intents '${q}'`, () => { const g = C.searchIntents(q, cur, RULES); assert.deepStrictEqual({ q: g.q, f: g.f }, want); }));
+RC.dym.forEach(([q, want]) => t(`did you mean '${q}'`, () => assert.strictEqual(C.searchDidYouMean(q, RC.dym_vocab, SYN), want)));
+RC.suggest.forEach(([q, want]) => t(`suggest '${q}'`, () => assert.deepStrictEqual(C.searchSuggest(q, RC.suggest_entries, 6, SYN).map(e => e[0]), want)));
+t('highlight marks whole words, prefixes, synonyms and typos', () => {
+  assert.deepStrictEqual(C.searchHighlight('paneer', 'Paneer Butter Masala', SYN), [[0, 6]]);
+  assert.deepStrictEqual(C.searchHighlight('butt', 'Paneer Butter Masala', SYN), [[7, 13]]);
+  assert.deepStrictEqual(C.searchHighlight('alu', 'Aloo Gobi', SYN), [[0, 4]]);
+  assert.deepStrictEqual(C.searchHighlight('biriyani', 'Hyderabadi Chicken Dum Biryani', SYN), [[23, 30]]);
+  assert.deepStrictEqual(C.searchHighlight('', 'Aloo Gobi', SYN), []);
+});
+// ... and result-for-result parity with the PHP engine over every recipe (tests/search_dump.php)
+{
+  const D = JSON.parse(require('child_process').execFileSync('php', [require('path').join(__dirname, 'search_dump.php')], { maxBuffer: 64 << 20 }).toString());
+  const fields = D.rows.map(r => r[1]);
+  Object.keys(D.rank).forEach(q => t(`parity rank '${q}' (${D.rank[q].length} hits)`, () => {
+    const items = [];
+    D.rows.forEach(([id, f], pos) => { const s = C.searchScore(q, f, D.syn); if (s > 0) items.push([s, pos, [id, s]]); });
+    assert.deepStrictEqual(C.searchRank(items), D.rank[q]);
+  }));
+  Object.keys(D.intents).forEach(q => t(`parity intents '${q}'`, () => assert.deepStrictEqual(C.searchIntents(q, {}, D.rules), D.intents[q])));
+  const vocab = C.searchVocab(fields);
+  t('parity vocabulary', () => assert.deepStrictEqual(vocab, D.vocab));
+  Object.keys(D.dym).forEach(q => t(`parity did you mean '${q}' -> ${D.dym[q]}`, () => assert.strictEqual(C.searchDidYouMean(q, vocab, D.syn), D.dym[q])));
+  const entries = C.searchEntries(fields);
+  t('parity autocomplete entries', () => assert.strictEqual(entries.length, D.entries_n));
+  Object.keys(D.suggest).forEach(q => t(`parity suggest '${q}'`, () => assert.deepStrictEqual(C.searchSuggest(q, entries, 6, D.syn), D.suggest[q])));
+  t('ranking: the dish named in the query comes first', () => {
+    const top = q => { const items = []; D.rows.forEach(([id, f], pos) => { const s = C.searchScore(q, f, D.syn); if (s > 0) items.push([s, pos, f[0]]); }); return C.searchRank(items)[0]; };
+    assert.match(top('butter chicken'), /^Butter Chicken/);
+    assert.match(top('chicken butter'), /^Butter Chicken/);
+    assert.match(top('masala dosa'), /^Masala Dosa/);
+    assert.match(top('chiken'), /Chicken/);
+    assert.match(top('nachni'), /Ragi/);
+    assert.match(top('lady finger'), /Bhindi/);
+  });
+}
+
 console.log(passed + ' passed' + (process.exitCode ? ', some FAILED' : ', 0 failed'));

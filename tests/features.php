@@ -8,6 +8,7 @@ require __DIR__ . '/../includes/reviews.php';
 require __DIR__ . '/../includes/recipe_form.php';
 require __DIR__ . '/../includes/csv.php';
 require __DIR__ . '/../includes/i18n.php';
+require_once __DIR__ . '/../includes/repo.php';
 
 $pass = 0; $fail = 0;
 function check(string $name, $expected, $actual): void {
@@ -100,6 +101,33 @@ $sc = json_decode((string)file_get_contents(__DIR__ . '/fixtures/search-cases.js
 foreach ($sc['cases'] as [$q, $text, $want]) {
     check("search '$q' in " . strtok($text, "\n"), $want, search_matches($q, $text));
 }
+
+
+// Search ranking, intents, "did you mean" and autocomplete (same cases as tests/core.test.js)
+$rc = json_decode((string)file_get_contents(__DIR__ . '/fixtures/search-rank-cases.json'), true);
+foreach ($rc['order'] as $c) {
+    $items = [];
+    foreach ($c['rows'] as $pos => $row) {
+        $s = search_score($c['q'], $row);
+        if ($s > 0) { $items[] = [$s, $pos, $pos]; }
+    }
+    check("rank '{$c['q']}': {$c['why']}", $c['want'], search_rank($items));
+}
+foreach ($rc['intents'] as [$q, $cur, $want]) {
+    $got = search_intents($q, $cur);
+    check("intents '$q'", $want, ['q' => $got['q'], 'f' => $got['f']]);
+}
+$dv = [];
+foreach ($rc['dym_vocab'] as [$w, $n]) { $dv[$w] = $n; }
+foreach ($rc['dym'] as [$q, $want]) {
+    check("did you mean '$q'", $want, search_did_you_mean($q, $dv));
+}
+foreach ($rc['suggest'] as [$q, $want]) {
+    check("suggest '$q'", $want, array_column(search_suggest($q, $rc['suggest_entries']), 0));
+}
+check('intent removed from the query in read_filters', ['dal', 'high-protein', '30'], (static function () { $f = read_filters(['q' => 'quick high protein dal']); return [$f['q'], $f['goal'], $f['time']]; })());
+check('a chosen filter beats a typed one', ['veg', 'non-veg'], (static function () { $f = read_filters(['q' => 'veg', 'diet' => 'non-veg']); return [$f['q'], $f['diet']]; })());
+ok('synonym groups are lower-case, folded and short words are safe', !array_filter(search_synonyms(), static fn($g) => (bool)array_filter($g, static fn($w) => $w !== search_fold($w) || strlen($w) < 3)));
 
 ok('staples include salt/oil/turmeric', count(array_intersect(['salt', 'oil', 'turmeric', 'water'], staple_keys())) === 4);
 ok('onion is not a staple', !is_staple('onion'));

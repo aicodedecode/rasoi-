@@ -14,26 +14,41 @@ $n = count($recipes);
 
 render_header($saved ? 'Saved recipes' : 'Indian recipes from every region', [
     'active' => $saved ? 'saved' : 'recipes',
-    'scripts' => ['catalogue.js'],
+    'scripts' => ['catalogue.js', 'finder.js'],
     'canonical' => $saved || $hasFilters ? null : url(''),
     'noindex' => $saved,
     'description' => $n . ' home-style Indian recipes from every region: Punjabi, Bengali, Kerala, Gujarati, Goan, Kashmiri, North-East and more. Vegan, Jain and festival dishes with a pantry matcher, meal planner and cook mode.',
 ]);
 
-/** Filter <select> with bilingual option labels (the live label follows the page language via lang.js). */
-function select_field(string $name, string $labelKey, array $options, string $current, string $prefix = ''): void
+/** One group of the filter sheet: radio "chips" (Any + each option), bilingual labels. */
+function option_group(string $name, string $labelKey, array $options, string $current, string $prefix = '', string $extraClass = ''): void
 {
-    echo '<div class="field"><label for="f-' . e($name) . '">' . t($labelKey) . '</label><select class="form-select" id="f-' . e($name) . '" name="' . e($name) . '">';
-    echo '<option value="" data-text-hi="' . e(tr('f.any', 'hi')) . '">' . e(tr('f.any')) . '</option>';
-    foreach ($options as $value => $text) {
+    echo '<fieldset class="fgroup' . ($extraClass !== '' ? ' ' . $extraClass : '') . '"><legend>' . t($labelKey) . '</legend><div class="ochips">';
+    $all = ['' => tr('f.any')] + $options;
+    foreach ($all as $value => $text) {
         $value = (string)$value;
-        $hi = $prefix !== '' ? tr($prefix . $value, 'hi') : $text;
-        echo '<option value="' . e($value) . '"' . ($value === $current ? ' selected' : '') . ' data-text-hi="' . e($hi) . '">' . e($text) . '</option>';
+        $label = $value === '' ? t('f.any') : ($prefix !== '' ? t($prefix . $value) : e($text));
+        echo '<label class="ochip"><input type="radio" name="' . e($name) . '" value="' . e($value) . '"' . ($value === $current ? ' checked' : '') . '><span>' . $label . '</span></label>';
     }
-    echo '</select></div>';
+    echo '</div></fieldset>';
 }
-$keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved'],
-                      'tag' => $f['tag'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine'], 'goal' => $f['goal']]);
+/** Label of an active filter, in both languages. */
+function filter_label(string $k, string $v): string
+{
+    return match ($k) {
+        'q' => '“' . e($v) . '”',
+        'region' => t('region.' . $v), 'diet' => t('diet.' . $v), 'category' => t('cat.' . $v), 'time' => t('time.' . $v),
+        'tag' => t('tag.' . $v), 'spice' => t('fspice.' . $v), 'goal' => t('goal.' . $v), default => e($v),
+    };
+}
+const FILTER_KEYS = ['q', 'region', 'diet', 'category', 'time', 'tag', 'spice', 'cuisine', 'goal'];
+/** [key, value, label key] quick chips: one horizontal row. */
+const QUICK_CHIPS = [['diet', 'veg', 'quick.veg'], ['time', '30', 'time.30'], ['goal', 'high-protein', 'quick.protein'], ['category', 'breakfast', 'cat.breakfast'],
+    ['goal', 'diabetes', 'quick.diabetes'], ['category', 'salad', 'cat.salad'], ['category', 'soup', 'cat.soup'], ['tag', 'vegan', 'tag.vegan'], ['tag', 'jain', 'tag.jain'],
+    ['category', 'sweet', 'cat.sweet'], ['tag', 'navratri', 'tag.navratri']];
+$base = $saved ? ['saved' => '1'] : [];
+$current = array_filter(array_intersect_key($f, array_flip(FILTER_KEYS)), static fn($v) => $v !== '');
+$nOn = count(array_diff_key($current, ['q' => 1]));
 ?>
 <main id="main" class="wrap">
   <section class="intro" aria-labelledby="page-title">
@@ -51,62 +66,83 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
     <?php endif; ?>
   </section>
 
-  <form class="finder" method="get" action="<?= e(url('index.php')) ?>" role="search">
+  <form class="finder" method="get" action="<?= e(url('index.php')) ?>" role="search" data-finder>
     <?php if ($saved): ?><input type="hidden" name="saved" value="1"><?php endif; ?>
-    <div class="finder-search">
-      <label for="f-q" class="visually-hidden"><?= t('search.label') ?></label>
-      <?= icon('search', 'finder-icon') ?>
-      <input class="form-control" type="search" id="f-q" name="q" value="<?= e($f['q']) ?>" <?= t_attr('placeholder', 'search.ph') ?> maxlength="80" autocomplete="off">
-      <button class="btn btn-chilli" type="submit"><?= t('search.btn') ?></button>
-    </div>
-    <nav class="quick" aria-label="Browse by region">
-      <?php
-      $noRegion = $keep;
-      echo '<a class="qchip" href="' . e(url('index.php', $noRegion)) . '"' . ($f['region'] === '' ? ' aria-current="true"' : '') . '>' . t('region.all') . '</a>';
-      foreach (REGIONS as $g) {
-          echo '<a class="qchip" href="' . e(url('index.php', $noRegion + ['region' => $g])) . '"' . ($f['region'] === $g ? ' aria-current="true"' : '') . '>' . t('region.' . $g) . '</a>';
-      }
-      ?>
-    </nav>
-    <nav class="quick quick-tags" aria-label="Browse by diet or festival">
-      <?php
-      $noTag = array_filter(['q' => $f['q'], 'region' => $f['region'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine'], 'goal' => $f['goal']]);
-      foreach (['vegan', 'jain', 'gluten-free', 'navratri', 'diwali', 'holi', 'eid', 'onam'] as $tg) {
-          $on = $f['tag'] === $tg;
-          echo '<a class="tchip tchip-' . e($tg) . '" href="' . e(url('index.php', $on ? $noTag : $noTag + ['tag' => $tg])) . '"' . ($on ? ' aria-current="true"' : '') . '>' . t('tag.' . $tg) . '</a>';
-      }
-      ?>
-    </nav>
-    <nav class="quick quick-goals" aria-label="Browse by health goal">
-      <?php
-      $noGoal = array_filter(['q' => $f['q'], 'region' => $f['region'], 'diet' => $f['diet'], 'category' => $f['category'], 'time' => $f['time'], 'saved' => $f['saved'], 'tag' => $f['tag'], 'spice' => $f['spice'], 'cuisine' => $f['cuisine']]);
-      foreach (HEALTH_GOALS as $gl) {
-          $on = $f['goal'] === $gl;
-          echo '<a class="gchip gchip-' . e($gl) . '" data-goal="' . e($gl) . '" href="' . e(url('index.php', $on ? $noGoal : $noGoal + ['goal' => $gl])) . '"' . ($on ? ' aria-current="true"' : '') . '>' . t('goal.' . $gl) . '</a>';
-      }
-      ?>
-    </nav>
-    <details class="finder-filters" <?= $hasFilters ? 'open' : '' ?>>
-      <summary><?= icon('filter') ?> <?= t('filters') ?><?php if ($hasFilters): ?> <span class="pill"><?= t('filters.on') ?></span><?php endif; ?></summary>
-      <div class="filter-grid">
-        <?php
-        select_field('region', 'f.region', array_combine(REGIONS, REGIONS), $f['region'], 'region.');
-        select_field('cuisine', 'f.cuisine', cuisine_options($pdo), $f['cuisine']);
-        select_field('diet', 'f.diet', DIETS, $f['diet'], 'diet.');
-        select_field('category', 'f.category', CATEGORIES, $f['category'], 'cat.');
-        select_field('tag', 'f.tag', TAGS, $f['tag'], 'tag.');
-        select_field('spice', 'f.spice', ['0' => 'No heat', '1' => 'Mild or less', '2' => 'Medium or less', '3' => 'Any heat'], $f['spice'], 'spice.');
-        select_field('time', 'f.time', TIME_BUCKETS, $f['time'], 'time.');
-        select_field('goal', 'f.goal', array_combine(HEALTH_GOALS, array_map(static fn($g) => tr('goal.' . $g), HEALTH_GOALS)), $f['goal'], 'goal.');
-        ?>
-        <div class="filter-actions">
-          <button class="btn btn-ink" type="submit"><?= t('f.apply') ?></button>
-          <?php if ($hasFilters): ?><a class="btn btn-quiet" href="<?= e(url('index.php', $saved ? ['saved' => '1'] : [])) ?>"><?= t('f.clear') ?></a><?php endif; ?>
-          <?php if (is_static_site()): ?><a class="btn btn-quiet" data-static-clear hidden href="<?= e(url('index.php', $saved ? ['saved' => '1'] : [])) ?>"><?= t('f.clear') ?></a><?php endif; ?>
-        </div>
+    <div class="finder-bar">
+      <div class="finder-search">
+        <label for="f-q" class="visually-hidden"><?= t('search.label') ?></label>
+        <?= icon('search', 'finder-icon') ?>
+        <input class="form-control" type="search" id="f-q" name="q" value="<?= e($f['q']) ?>" <?= t_attr('placeholder', 'search.ph') ?> maxlength="80" autocomplete="off" enterkeyhint="search" spellcheck="false">
       </div>
-    </details>
+      <button class="btn btn-chilli finder-go" type="submit"><?= icon('search') ?><span class="finder-go-text"><?= t('search.btn') ?></span></button>
+      <button type="button" class="btn filters-btn" data-filters-open aria-haspopup="dialog" aria-controls="filters-sheet" aria-expanded="false"><?= icon('filter') ?><span class="filters-btn-text"><?= t('filters') ?></span><span class="fcount" data-filters-count <?= $nOn ? '' : 'hidden' ?>><?= $nOn ?: '' ?></span></button>
+      <ul class="suggest" id="f-q-list" role="listbox" <?= t_attr('aria-label', 'search.sugg') ?> hidden></ul>
+    </div>
+    <nav class="quick quick-chips" <?= t_attr('aria-label', 'quick.label') ?>>
+      <?php
+      foreach (QUICK_CHIPS as [$k, $v, $lk]) {
+          $on = ($f[$k] ?? '') === $v;
+          $q = $current;
+          if ($on) { unset($q[$k]); } else { $q[$k] = $v; }
+          echo '<a class="qchip" data-k="' . e($k) . '" data-v="' . e($v) . '" href="' . e(url('index.php', $base + $q)) . '"' . ($on ? ' aria-current="true"' : '') . '>' . t($lk) . '</a>';
+      }
+      ?>
+    </nav>
+    <dialog class="sheet" id="filters-sheet" aria-labelledby="filters-title">
+      <div class="sheet-head">
+        <span class="sheet-grip" aria-hidden="true"></span>
+        <h2 id="filters-title"><?= t('filters.title') ?></h2>
+        <button type="button" class="icon-btn sheet-x" data-filters-close <?= t_attr('aria-label', 'filters.close') ?>><?= icon('close') ?></button>
+      </div>
+      <div class="sheet-body">
+        <?php
+        option_group('region', 'f.region', array_combine(REGIONS, REGIONS), $f['region'], 'region.');
+        option_group('diet', 'f.diet', DIETS, $f['diet'], 'diet.');
+        option_group('category', 'f.category', CATEGORIES, $f['category'], 'cat.');
+        option_group('time', 'f.time', TIME_BUCKETS, $f['time'], 'time.');
+        option_group('spice', 'f.spice', ['0' => 'No heat', '1' => 'Mild or less', '2' => 'Medium or less', '3' => 'Any heat'], $f['spice'], 'fspice.');
+        option_group('goal', 'f.goal', array_combine(HEALTH_GOALS, HEALTH_GOALS), $f['goal'], 'goal.');
+        option_group('tag', 'f.tag', TAGS, $f['tag'], 'tag.');
+        ?>
+        <fieldset class="fgroup fgroup-cuisine">
+          <legend><?= t('f.cuisine') ?></legend>
+          <input class="form-control cuisine-find" type="search" data-cuisine-find <?= t_attr('placeholder', 'cuisine.find') ?> <?= t_attr('aria-label', 'cuisine.find') ?> aria-controls="cuisine-list" autocomplete="off">
+          <div class="ochips cuisine-list" id="cuisine-list">
+            <?php
+            echo '<label class="ochip"><input type="radio" name="cuisine" value=""' . ($f['cuisine'] === '' ? ' checked' : '') . '><span>' . t('f.any') . '</span></label>';
+            foreach (cuisine_options($pdo) as $value => $text) {
+                echo '<label class="ochip" data-name="' . e(search_fold((string)$value)) . '"><input type="radio" name="cuisine" value="' . e((string)$value) . '"' . ((string)$value === $f['cuisine'] ? ' checked' : '') . '><span lang="en">' . e((string)$value) . '</span></label>';
+            }
+            ?>
+            <p class="cuisine-none" data-cuisine-none hidden><?= t('cuisine.none') ?></p>
+          </div>
+        </fieldset>
+      </div>
+      <div class="sheet-foot">
+        <button type="button" class="btn btn-quiet" data-filters-clear><?= t('f.clear') ?></button>
+        <button type="submit" class="btn btn-chilli" data-filters-show><?= t('filters.show') ?></button>
+      </div>
+    </dialog>
   </form>
+
+  <div class="active-row" data-active-chips <?= $nOn ? '' : 'hidden' ?>>
+    <span class="visually-hidden"><?= t('filters.active') ?></span>
+    <?php
+    foreach ($current as $k => $v) {
+        if ($k === 'q') {
+            continue;   // the query is in the search box
+        }
+        $rest = $current;
+        unset($rest[$k]);
+        echo '<a class="achip" data-k="' . e($k) . '" href="' . e(url('index.php', $base + $rest)) . '" title="' . e(tr('filters.remove')) . '"><span>' . filter_label($k, (string)$v) . '</span>' . icon('close') . '</a>';
+    }
+    if (count($current) > 1) {
+        echo '<a class="achip-clear" data-static-clear href="' . e(url('index.php', $base)) . '">' . t('f.clear') . '</a>';
+    } elseif (is_static_site()) {
+        echo '<a class="achip-clear" data-static-clear hidden href="' . e(url('index.php', $base)) . '">' . t('f.clear') . '</a>';
+    }
+    ?>
+  </div>
 
   <div class="results-bar">
     <p class="results-count" data-results-count aria-live="polite"><?= bi($n . ' ' . ($n === 1 ? 'recipe' : 'recipes') . ($hasFilters ? ' match' : ''), $n . ' व्यंजन' . ($hasFilters ? ' मिले' : '')) ?></p>
@@ -117,6 +153,8 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
       <?= icon('pan', 'empty-icon') ?>
       <h2><?= t('empty.title') ?></h2>
       <p><?= t('empty.text') ?></p>
+      <?php $dym = $f['q'] !== '' ? search_did_you_mean($f['q'], catalogue_vocab($pdo)) : null; ?>
+      <?php if ($dym !== null): ?><p class="dym"><?= t('dym') ?> <a href="<?= e(url('index.php', $base + ['q' => $dym] + array_diff_key($current, ['q' => 1]))) ?>"><?= e($dym) ?></a>?</p><?php endif; ?>
       <a class="btn btn-ink" href="<?= e(url('')) ?>"><?= t('empty.all') ?></a>
     </div>
   <?php else: ?>
@@ -149,6 +187,7 @@ $keep = array_filter(['q' => $f['q'], 'diet' => $f['diet'], 'category' => $f['ca
       <?= icon('pan', 'empty-icon') ?>
       <h2><?= t('empty.title') ?></h2>
       <p><?= t('empty.text') ?></p>
+      <p class="dym" data-dym hidden><?= t('dym') ?> <a href="#" data-dym-link></a>?</p>
       <a class="btn btn-ink" href="<?= e(url('')) ?>"><?= t('empty.all') ?></a>
     </div>
     <script type="application/json" id="catalogue-data"><?= catalogue_static_json($pdo, $recipes) ?></script>
