@@ -1,5 +1,6 @@
 <?php
-// Credits: every recipe photo with its author, licence and source, plus the fonts, data and on-device AI runtime.
+// Credits: every recipe photo with its author, licence and source, plus the fonts and data. Bundled third-party
+// software licences (required notices only) are on licenses.php.
 declare(strict_types=1);
 require __DIR__ . '/includes/bootstrap.php';
 require __DIR__ . '/includes/repo.php';
@@ -10,7 +11,7 @@ $recipes = find_recipes($pdo, read_filters([]));   // by title
 $data = photo_data();
 render_header('Photo and software credits', [
     'canonical' => url('credits.php'),
-    'description' => 'Who took the recipe photos on Rasoi, under which licence, and where to find the originals. Plus the fonts, nutrition data and on-device AI runtime Rasoi uses.',
+    'description' => 'Who took the recipe photos on Rasoi, under which licence, and where to find the originals. Plus the fonts and nutrition data Rasoi uses.',
 ]);
 $n = 0;
 foreach ($recipes as $r) {
@@ -51,17 +52,13 @@ foreach ($recipes as $r) {
     <?php endif; ?>
   </section>
 
-  <section class="panel credits-block" aria-labelledby="cr-ai">
-    <h2 id="cr-ai" class="panel-title"><?= bi('On-device AI', 'ऑन-डिवाइस AI') ?></h2>
-    <p lang="en">The optional fridge-photo scan and voice cook mode run on <a href="https://github.com/cactus-compute/cactus" rel="noopener" target="_blank">Cactus</a> by Cactus Compute, release 4.0.0 (WebAssembly build, <code>cactus.js</code> and <code>cactus.wasm</code>, served from this site), with the Mirage vision model and the Whistle speech model, downloaded from Hugging Face only when you turn the feature on. All are licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license noopener" target="_blank">Apache License 2.0</a>; see <a href="<?= e(url('assets/vendor/cactus/4.0.0/NOTICE')) ?>">NOTICE</a> and <a href="<?= e(url('assets/vendor/cactus/4.0.0/LICENSE')) ?>">LICENSE</a>. <a href="<?= e(url('ai.php')) ?>">On-device AI settings</a>.</p>
-  </section>
-
   <section class="panel credits-block" aria-labelledby="cr-other">
     <h2 id="cr-other" class="panel-title"><?= bi('Fonts and data', 'फ़ॉन्ट और आंकड़े') ?></h2>
     <ul lang="en">
       <li>Fonts: <a href="https://fonts.google.com/specimen/Eczar" rel="noopener" target="_blank">Eczar</a> (Rosetta Type, Vaibhav Singh) and <a href="https://fonts.google.com/specimen/Hind" rel="noopener" target="_blank">Hind</a> (Indian Type Foundry), SIL Open Font License 1.1.</li>
       <li>Nutrition reference values: Indian Food Composition Tables 2017 (Longvah et al., NIN, ICMR) and USDA FoodData Central, rounded. Health goal thresholds follow ICMR-NIN, WHO, DASH, ADA, RSSDI and ISSN guidance (see the <a href="<?= e(url('health.php')) ?>">health goals</a> page).</li>
       <li>Code: MIT licence, <a href="https://github.com/aicodedecode/rasoi-" rel="noopener" target="_blank">github.com/aicodedecode/rasoi-</a>.</li>
+      <li><a href="<?= e(url('licenses.php')) ?>">Open-source licenses</a> of the bundled software.</li>
     </ul>
   </section>
 </main>

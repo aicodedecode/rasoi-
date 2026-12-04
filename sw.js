@@ -11,7 +11,7 @@
      this worker never touches that cache and never intercepts the cross-origin model download.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-v3.4.0';
+var VERSION = 'rasoi-v3.4.1';
 var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, PHOTOS = 'rasoi-photos', MAX_PHOTOS = 150, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
 var PRECACHE = ['', 'offline.php', 'list.php', 'planner.php', 'pantry.php', 'inventory.php', 'health.php', 'profile.php', 'scan.php', 'api.php?v=recipes', 'manifest.webmanifest',

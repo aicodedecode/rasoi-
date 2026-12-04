@@ -49,7 +49,7 @@ define('RASOI_CONFIG_OVERRIDE', [
 // ---------------------------------------------------------------- child mode: render one page to STDOUT
 if (isset($opts['render'])) {
     $page = (string)$opts['render'];
-    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'inventory.php', 'planner.php', 'list.php', 'offline.php', 'credits.php', 'ai.php', 'health.php', 'profile.php', 'scan.php', '404'];
+    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'inventory.php', 'planner.php', 'list.php', 'offline.php', 'credits.php', 'licenses.php', 'ai.php', 'health.php', 'profile.php', 'scan.php', '404'];
     if (!in_array($page, $allowed, true)) {
         fwrite(STDERR, "unknown page $page\n");
         exit(2);
@@ -248,6 +248,7 @@ $jobs = [
     ['offline.php', [], 'offline/index.html'],
     ['credits.php', [], 'credits/index.html'],
     ['ai.php', [], 'ai/index.html'],
+    ['licenses.php', [], 'licenses/index.html'],
     ['health.php', [], 'health/index.html'],
     ['profile.php', [], 'profile/index.html'],
     ['scan.php', [], 'scan/index.html'],

@@ -119,7 +119,7 @@
       clearTimeout(timer);
       if (mine !== run) return;
       busy.hidden = true;
-      fallback(err && err.message === 'timeout' ? t('sc.slow') : (err && err.message === 'cancelled' ? t('sc.cancelled') : fmt(t('sc.failed'), err && err.message || '')));
+      fallback(err && err.message === 'timeout' ? t('sc.slow') : (err && err.message === 'cancelled' ? t('sc.cancelled') : fmt(t('sc.failed'), t(window.RasoiAI && RasoiAI.userError ? RasoiAI.userError(err && err.message || '') : 'ai.err.generic').replace(/[.。।]\s*$/, ''))));
     });
   }
   /** Detection unavailable or failed: say why, keep the photo, open the picker so the cook can tick what they see. */

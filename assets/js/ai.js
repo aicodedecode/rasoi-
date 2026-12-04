@@ -26,6 +26,9 @@
   }
 
   function setText(el, s) { if (!el) return; el.textContent = s; if (R.lang && R.lang() === 'hi') el.lang = 'hi'; else el.removeAttribute('lang'); }
+  /** An error for the page: plain words from the ai.err.* strings, never the raw text (it can name internal files). */
+  function errText(err) { return t(A.userError ? A.userError(err && err.message || err) : 'ai.err.generic'); }
+  function modelName(id) { return fmt(t('ai.model.' + id), sizeMB(id)); }
   function modelUrl(id) { var m = A.MODELS[id]; return TEST_BASE ? TEST_BASE + m.file : m.url; }
   function sizeMB(id) { return A.mb(A.MODELS[id].size + A.RUNTIME.wasmSize); }
 
@@ -113,7 +116,7 @@
       }, function (err) {
         if (prog) prog.hidden = true;
         if (btn) btn.hidden = false;
-        setText(status, err.message === 'cancelled' ? t('ai.cancelled') : fmt(t('ai.failed'), err.message));
+        setText(status, err.message === 'cancelled' ? t('ai.cancelled') : fmt(t('ai.failed'), errText(err)));
         throw err;
       });
     }
@@ -181,7 +184,7 @@
         if (out.unknown.length) setText(also, fmt(t('ai.fridge.also'), out.unknown.slice(0, 8).join(', ')));
         form.hidden = !out.found.length;
         if (out.found.length) setText(status, fmt(t('ai.fridge.found'), out.found.length));
-      }).catch(function (err) { setText(status, fmt(t('ai.failed'), err.message)); });
+      }).catch(function (err) { setText(status, fmt(t('ai.failed'), errText(err))); });
     }); });
   }
 
@@ -269,7 +272,7 @@
       return ctl.ensure().then(function (e) {
         var copy = new Float32Array(pcm);
         return e.call('transcribe', { pcm: copy.buffer, language: 'en', keywords: A.VOICE_KEYWORDS }, [copy.buffer]);
-      }).then(function (r) { handle(r.result && r.result.text); }, function (err) { setText(status, fmt(t('ai.failed'), err.message)); });
+      }).then(function (r) { handle(r.result && r.result.text); }, function (err) { setText(status, fmt(t('ai.failed'), errText(err))); });
     }
     panel.__transcribe = transcribe;   // for the browser tests (feed 16 kHz PCM)
 
@@ -378,7 +381,7 @@
         setText(status, t('ai.voice.thinking'));
         ctl.ensure().then(function (e) { return e.call('transcribe', { pcm: pcm.buffer, language: 'en' }, [pcm.buffer]); })
           .then(function (r) { setText(status, ''); document.dispatchEvent(new CustomEvent('rasoi:dictation', { detail: (r.result && r.result.text) || '' })); },
-                function (err) { setText(status, fmt(t('ai.failed'), err.message)); });
+                function (err) { setText(status, fmt(t('ai.failed'), errText(err))); });
       }
       ptt.addEventListener('pointerdown', down);
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { ptt.addEventListener(n, up); });
@@ -395,9 +398,9 @@
     Object.keys(A.MODELS).forEach(function (id) {
       var m = A.MODELS[id], li = document.createElement('li'), name = document.createElement('div'), st = document.createElement('p');
       li.setAttribute('data-ai-model', id);
-      var strong = document.createElement('strong'); strong.textContent = m.label; name.appendChild(strong);
-      var meta = document.createElement('p'); meta.className = 'hint'; meta.textContent = (m.size / 1e6).toFixed(1) + ' MB · ' + m.repo + '@' + m.revision.slice(0, 7) + ' · Apache-2.0';
-      name.appendChild(meta);
+      var strong = document.createElement('strong'); name.appendChild(strong);
+      var use = document.createElement('p'); use.className = 'hint'; use.setAttribute('data-ai-model-use', ''); name.appendChild(use);
+      var meta = document.createElement('p'); meta.className = 'hint'; name.appendChild(meta);
       st.className = 'ai-status'; st.setAttribute('data-ai-model-status', '');
       var actions = document.createElement('div'); actions.className = 'ai-row';
       var dl = document.createElement('button'); dl.type = 'button'; dl.className = 'btn btn-sm btn-outline-ink'; dl.setAttribute('data-ai-download', id);
@@ -405,14 +408,16 @@
       actions.appendChild(dl); actions.appendChild(del);
       li.appendChild(name); li.appendChild(st); li.appendChild(actions); listEl.appendChild(li);
       function paint() {
+        setText(strong, modelName(id)); setText(use, t('ai.model.' + id + '.use'));
+        setText(meta, fmt(t('ai.model.meta'), (m.size / 1e6).toFixed(1), m.revision.slice(0, 7)));
         setText(dl, fmt(t('ai.models.download'), sizeMB(id))); setText(del, t('ai.models.delete'));
         return isSaved(id).then(function (saved) { li.setAttribute('data-saved', saved ? '1' : '0'); setText(st, t(saved ? 'ai.models.saved' : 'ai.models.notsaved')); dl.hidden = saved; del.hidden = !saved; refreshStorage(); });
       }
       dl.addEventListener('click', function () {
         dl.disabled = true;
-        engine(id, function (d) { setText(st, progressText(d)); }).ready.then(function () { drop(id, 'done'); dl.disabled = false; return paint(); }, function (err) { dl.disabled = false; setText(st, fmt(t('ai.failed'), err.message)); });
+        engine(id, function (d) { setText(st, progressText(d)); }).ready.then(function () { drop(id, 'done'); dl.disabled = false; return paint(); }, function (err) { dl.disabled = false; setText(st, fmt(t('ai.failed'), errText(err))); });
       });
-      del.addEventListener('click', function () { removeModel(id).then(paint).then(function () { if (R.toast) R.toast(fmt(t('ai.models.deleted'), m.label)); }); });
+      del.addEventListener('click', function () { removeModel(id).then(paint).then(function () { if (R.toast) R.toast(fmt(t('ai.models.deleted'), t(id === 'mirage' ? 'ai.model.scan' : 'ai.model.voice'))); }); });
       paint();
       document.addEventListener('rasoi:lang', paint);
     });

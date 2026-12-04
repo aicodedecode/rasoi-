@@ -23,7 +23,8 @@ Run each suite on its own. `tests/run-all.sh` runs them all in a few minutes, wh
 | static | `node tests/static.test.js static /rasoi-` | the built site end to end, offline reading | 136 |
 | regress | `node tests/regress.test.js static /rasoi-` | earlier audit bugs (360/390/768 px, dark, Hindi) | 77 |
 | health-browser | `node tests/health.test.js static /rasoi-` | health hub, goal filter, nutrition panel | 37 |
-| ai-browser | `node tests/ai.browser.test.js static /rasoi-` | real Cactus runtime and models in Chromium | 39 |
+| ai-browser | `node tests/ai.browser.test.js static /rasoi-` | real Cactus runtime and models in Chromium | 40 |
+| brand | `node tests/brand.test.js static /rasoi-` | no AI vendor/model names in i18n, every built page, manifest, rendered DOM (en + hi), error messages; /licenses/ notices | 58 |
 | kitchen-browser | `node tests/kitchen.browser.test.js static /rasoi-` | quick add → preview → add, cook → deduct → undo | 67 |
 | v34-browser | `node tests/v34.browser.test.js static /rasoi- <group>` | phone regressions with **real touch taps** at 390×844; groups buy 13, timer 9, delete 13, dialogs 6, popular 11, scan 25, profile 11, kitchen 18 | 106 |
 | PHP smoke + browser | `bash tests/smoke.sh`, `node tests/browser.test.js` | the legacy PHP edition (needs a MariaDB-backed install) | 176 + 97, not re-run for v3.4 |
@@ -37,7 +38,7 @@ Run each suite on its own. `tests/run-all.sh` runs them all in a few minutes, wh
 1. `git status` is clean apart from the intended change. Run the suites above that touch it.
 2. Bump `VERSION` in `sw.js` for a release (the static build appends a content hash: `rasoi-v3.4.0-static-<hash>`). Add any new page or asset to `PRECACHE` in `sw.js` **and** to the list in `tools/build_static.php`.
 3. Do a clean build (`php tools/build_static.php` deletes `static/` first). Never copy files into `static/` by hand: asset URLs carry content hashes (`app.css?v=…`), and a hand-copied file keeps the old hash.
-4. Run sw, static, regress, health-browser, ai-browser, kitchen-browser and the v34-browser groups against the build.
+4. Run sw, static, regress, health-browser, ai-browser, brand, kitchen-browser and the v34-browser groups against the build.
 5. Screenshots at 390×844 (`node tools/screenshots_v34.js`). Open each one and look for text breaking mid-word, overflow, clipped buttons and low contrast.
 6. Publish: the build is the root of the `gh-pages` branch. Commit it from a temporary worktree and push `main` and `gh-pages` **fast-forward only** (never force).
 7. After Pages deploys, check the live `sw.js` VERSION and that `/`, `/scan/` and `/profile/` return 200.

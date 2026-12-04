@@ -78,7 +78,9 @@ async function waitFor(p, expr, ms = 60000) {
   const nPhotos = Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools/photos.json'))).photos).length;
   ok('/credits lists every photo with author, licence and source', await p.eval(`(() => { const items = [...document.querySelectorAll('[data-credit]')];
     return items.length === ${nPhotos} && items.every(li => li.querySelector('.credit-line a[href^="https://commons.wikimedia.org/wiki/File:"]') && li.querySelector('.pc-author').textContent.trim().length > 1); })()`));
-  ok('/credits names the fallbacks and the Cactus licence', await p.eval(`document.querySelectorAll('.fallback-list li').length === ${Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools/photos.json'))).fallback).length} && /Apache License 2\\.0/.test(document.body.textContent) && !!document.querySelector('a[href$="/assets/vendor/cactus/4.0.0/NOTICE"]')`));
+  ok('/credits names the fallbacks and links to the open-source licenses (no AI credit section)', await p.eval(`document.querySelectorAll('.fallback-list li').length === ${Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools/photos.json'))).fallback).length} && !document.getElementById('cr-ai') && !!document.querySelector('main a[href$="/licenses/"]')`));
+  await p.go('/licenses/', 1280, 900);
+  ok('/licenses prints the runtime NOTICE and the Apache License 2.0 text', await p.eval(`document.querySelectorAll('[data-license-text]').length === 2 && /Licensed under the Apache License, Version 2\\.0/.test(document.querySelectorAll('[data-license-text]')[0].textContent) && /TERMS AND CONDITIONS/.test(document.querySelectorAll('[data-license-text]')[1].textContent)`));
   const notice = await (await fetch(BASE + '/assets/vendor/cactus/4.0.0/NOTICE')).text();
   ok('NOTICE + LICENSE served', /Apache License, Version 2\.0/.test(notice) && (await fetch(BASE + '/assets/vendor/cactus/4.0.0/LICENSE')).ok);
 

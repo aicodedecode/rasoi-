@@ -44,7 +44,7 @@ return [
     'sc.camera' => ['Take a photo', 'फ़ोटो लें'],
     'sc.gallery' => ['Choose from gallery', 'गैलरी से चुनें'],
     'sc.manual' => ['Pick by hand', 'हाथ से चुनें'],
-    'sc.aititle' => ['Automatic detection (on this phone)', 'अपने-आप पहचान (इसी फ़ोन पर)'],
+    'sc.aititle' => ['Smart Scan (on this phone)', 'स्मार्ट स्कैन (इसी फ़ोन पर)'],
     'sc.aihint' => ['Off until you turn it on: a one-time download, then it works offline. Without it you tick what is in the photo yourself.', 'आपके चालू करने तक बंद: एक बार डाउनलोड, फिर ऑफ़लाइन चलता है। इसके बिना आप फ़ोटो में जो है उस पर ख़ुद टिक करें।'],
     'sc.aino' => ['This browser cannot run on-device detection. You can still pick what is in your photo by hand.', 'यह ब्राउज़र फ़ोन पर पहचान नहीं चला सकता। आप फ़ोटो में जो है उसे हाथ से चुन सकते हैं।'],
     'sc.privacy' => ['Your photo never leaves this phone.', 'आपकी फ़ोटो इस फ़ोन से बाहर नहीं जाती।'],
