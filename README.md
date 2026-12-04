@@ -1,6 +1,6 @@
 # Rasoi: Indian Recipe App
 
-Home-style Indian recipes from every region, with a servings scaler, one-tap grocery links, a "What can I cook?" pantry matcher, a **kitchen inventory** you fill by typing or speaking ("1kg gobi, 300gm chilli, 2 litre doodh") that cooking a recipe takes out of, a weekly meal planner, approximate nutrition, an English/Hindi switch, visitor reviews and a step-by-step cook mode. It installs on Android as an app and keeps the recipes you open for offline cooking.
+Home-style Indian recipes from every region, **most popular first**, with a servings scaler, one-tap grocery links, a "What can I cook?" pantry matcher, a **kitchen inventory** you fill by typing or speaking ("1kg gobi, 300gm chilli, 2 litre doodh") that cooking a recipe takes out of, a **Scan your fridge** page (photo → check what was found → kitchen, with a picture picker when detection is off), a **profile** that sets your servings, diet and region, a weekly meal planner, approximate nutrition, an English/Hindi switch, visitor reviews and a step-by-step cook mode. It installs on Android as an app and keeps the recipes you open for offline cooking.
 
 **Rasoi is a static web app.** It is plain HTML, CSS and JS served from GitHub Pages, with no server, database or account. The recipes live in one data file, `tools/recipes.json`, and one command rebuilds the whole site from it. A packaged Android app is planned on top of the same static build. Until then, "Install app" from Chrome gives you the PWA.
 
@@ -8,7 +8,7 @@ Home-style Indian recipes from every region, with a servings scaler, one-tap gro
 
 Repository: <https://github.com/aicodedecode/rasoi->
 
-Optional **on-device AI** (off until you turn it on): scan your fridge into the pantry from a photo, and cook hands-free with voice commands. It runs in your browser on the [Cactus](https://github.com/cactus-compute/cactus) WebAssembly runtime; nothing is uploaded.
+Optional **on-device AI** (off until you turn it on): detect vegetables and fruit in a fridge photo on the Scan page, and cook hands-free with voice commands. It runs in your browser on the [Cactus](https://github.com/cactus-compute/cactus) WebAssembly runtime; nothing is uploaded.
 
 The repository also keeps the original **PHP + MySQL edition** (`*.php`, `admin/`, `database.sql`). It adds visitor reviews and an admin area. It is optional and legacy: it is still tested, but it is not how Rasoi is deployed. See [PHP edition (legacy, optional)](#php-edition-legacy-optional).
 
@@ -38,6 +38,14 @@ To serve it from a domain root instead, build with `--base=/` and serve `static/
 - **Real dish photos (209 of 302), self-hosted.** Each photo was picked by hand from Wikimedia Commons to show that dish, under a licence that allows reuse (CC0, public domain, CC BY or CC BY-SA). They are downloaded once by `tools/fetch_photos.py`, cropped to 4:3 and served from this site as WebP (800 and 400 px wide, each under 80 KB), never hotlinked. Every recipe page shows a credit line under its photo (author, licence link, source page), and [/credits](https://aicodedecode.github.io/rasoi-/credits/) lists them all. Photos are `<img srcset sizes width height>` (no layout shift), lazy on the catalogue and eager with `fetchpriority=high` as the recipe page's hero. They are the `og:image` (an 800×600 JPEG, for link previews that don't take WebP) and the JSON-LD `image`.
 - **SVG plate as the fallback.** 93 recipes (for example kosha mangsho, nadru yakhni, curd rice, patra, karanji and most of the health salads and soups) have no free photo that actually shows the dish, so they keep the generated brass-thali plate; `tools/photos.json` says why for each one. Its composition follows the dish (curry katori, rice mound, dosa, idli, vada, samosa, barfi, modak, puri, appam, chutney, pav, sweets, chai kulhad, lassi glass) and its colour comes from the recipe.
 
+- **Popular first** ([docs/POPULARITY.md](docs/POPULARITY.md)): the catalogue opens with Butter Chicken, Paneer Butter Masala, Biryani, Dal Makhani and Masala Dosa, not A–Z. The order comes from `tools/popularity.json`, an editorial estimate (0–100), not measured data. **Sort** offers Popular, A–Z, Quickest and Highest protein (in Hindi too, and kept in the URL), and search ties break by popularity.
+
+### Scan, picker and profile (v3.4)
+
+- **Scan your fridge** (`/scan/`, [docs/SCAN.md](docs/SCAN.md)): take a photo or pick one from the gallery. It is turned upright from EXIF and scaled to 768 px on the phone. With on-device detection turned on, Mirage suggests what it sees; either way you get a **review grid** (English and Hindi names, how sure it was, an amount stepper, skip, **Not this? Change**) and nothing is saved until you tap **Add to Kitchen** or **Find recipes**. Measured on five market photos, detection is right about half the time and finds about a quarter of what is there, so the manual picker is always one tap away.
+- **Picture picker** (`assets/data/produce.json`): 86 vegetables, fruits, dals and grains, masale, dairy and eggs, and meat and fish with emoji, Hindi names and Hinglish search (`pyaz`, `भिंडी`). Picked tiles get a quantity stepper. Each item knows its usual amount, where it is kept, its shelf life and its low-stock mark. Scan, the Kitchen and What can I cook? all use it.
+- **Profile** (`/profile/`, the avatar in the header; saved on this phone, no login): how many people you cook for (recipes and the planner open at that many servings), diet (everything, vegetarian, veg + eggs, Jain, vegan, non-veg), foods to avoid, spice level, health goals, weight (for the protein calculator), home region (its popular dishes come first), language and units. The catalogue hides what does not fit and says so, with **Show all** for one visit. Recipe pages warn about anything on your avoid list.
+
 ### Cooking and shopping
 
 - **Servings scaler** (1–50) that rounds the way a cook would (½, ¼, ⅓, and grams to the nearest 5).
@@ -50,7 +58,8 @@ To serve it from a domain root instead, build with `--base=/` and serve `static/
   - **The stock list:** search, sort, +/- steppers, edit, delete and a low-stock mark per item. **Running low** items go to the shopping list in one tap.
   - **I cooked this** on every recipe and on cook mode's Finished screen. It previews what comes out of the kitchen for the servings you chose, converting units through a per-ingredient weight table: 2 onions from stock kept in kg, salt in tsp from stock in g. Every line can be unticked or edited. Stock never goes below zero, shortfalls are listed, and **Undo** is one tap. A cooking history keeps the date, recipe, servings and amounts.
   - **Recipe status:** cards and recipe pages say **You have everything** or **Missing 2**. A **Can cook now** chip filters the catalogue, and **Add missing to shopping list** covers the rest. The pantry matcher can **use what's in my kitchen**.
-  - **Backup:** export and import the kitchen as JSON, or clear it all after a confirm.
+  - **Where it is kept and use-by (v3.4):** fridge, freezer or pantry shelf for each item, with chips to filter by place; use-by dates from the picker's shelf life; a **Use soon** strip with recipes that use what is about to go off; **Restocked +5 kg** for low items; **Select** mode to move, finish or delete several at once; a change history with **Undo last change**; and **Pick from list** with the picture picker.
+  - **Backup:** export and import the kitchen (and your profile) as JSON, or clear it all; every delete, clear and import has **Undo** instead of a confirm box.
 - **Weekly meal planner** (`/planner.php`, `localStorage`): put dishes on breakfast, lunch and dinner for Monday to Sunday, set the servings for each, then **make one shopping list for the whole week**. Ingredients are scaled per entry and merged, so idli twice in the week becomes one line of idli rice. Any recipe page can also add itself to the planner.
 - **Cook mode:** one step per screen with timers that keep running, an alarm, a screen wake lock, a "Get ready" checklist scaled to your servings and a **Finished!** screen.
 - **Print-friendly recipe card:** the **Print card** button prints a clean two-column card of the recipe.
@@ -76,7 +85,7 @@ Both helpers are hidden in browsers that can't run them (no WebAssembly, Web Wor
 ### Language and install
 
 - **English / हिंदी switch** in the header. It changes the labels and recipe names and is remembered on the device. Every page carries both languages and CSS shows one, so there is no flash and it also works offline. The Hind Devanagari font is self-hosted and only loads when Hindi text is shown.
-- **Installable PWA:** it has a web app manifest, maskable icons and app shortcuts (pantry, planner, list), so Android offers "Install app". A service worker precaches the app shell and keeps the last 120 recipes you opened, so they open **offline**, as do the list, planner and pantry. Photos are cached as you view them (up to 150, oldest dropped first), not precached. A page you have never opened shows a friendly offline screen. The service worker respects the strict CSP.
+- **Installable PWA:** it has a web app manifest, maskable icons and app shortcuts (Kitchen, Scan, planner, list), so Android offers "Install app". A service worker precaches the app shell and keeps the last 120 recipes you opened, so they open **offline**, as do the list, planner, pantry, Kitchen, Scan (with the picker) and profile. Photos are cached as you view them (up to 150, oldest dropped first), not precached. A page you have never opened shows a friendly offline screen. The service worker respects the strict CSP.
 
 ### SEO
 
@@ -118,6 +127,11 @@ The design uses a warm "masala dabba" palette (turmeric, chilli, cardamom, jagge
 |---|---|---|---|---|
 | ![Kitchen](docs/screenshots/inventory-kitchen-mobile.png) | ![Quick add](docs/screenshots/inventory-quickadd-mobile.png) | ![Deduction sheet](docs/screenshots/inventory-cook-sheet-mobile.png) | ![Kitchen dark](docs/screenshots/inventory-kitchen-dark-mobile.png) | ![Kitchen Hindi](docs/screenshots/inventory-kitchen-hindi-mobile.png) |
 
+| Popular first + Scan (v3.4) | Scan review | Picture picker | Profile | Use soon | Undo snackbar |
+|---|---|---|---|---|---|
+| ![Home](docs/screenshots/v34-home.png) | ![Scan review](docs/screenshots/v34-scan-review.png) | ![Picker](docs/screenshots/v34-picker.png) | ![Profile](docs/screenshots/v34-profile.png) | ![Use soon](docs/screenshots/v34-kitchen-usesoon.png) | ![Undo](docs/screenshots/v34-undo-snackbar.png) |
+
+The v3.4 shots come from the static build at 390×844: `node tools/screenshots_v34.js static /rasoi-` (the scan review is a real Mirage run on `tests/fixtures/scan/sabzi-mandi.jpg`, CC BY-SA 4.0, Avinash Singh).
 The kitchen shots come from the static build: `node tools/screenshots_inventory.js` (390×844).
 To regenerate the screenshots, start the app and headless Chromium, then run `node tools/screenshots.js http://127.0.0.1:8000`. For the admin shots, also set `ADMIN_COOKIE=rasoi_admin=<session id>`.
 
@@ -236,14 +250,16 @@ tools/           recipes.json (canonical data) <- recipes_*.py via build_seed.py
                  nutrients.json (ingredient nutrient table, IFCT 2017) <- make_nutrients.py; check_nutrients.php;
                  photos.json + fetch_photos.py (recipe photos from Wikimedia Commons);
                  kitchen_units.json (piece weights, densities, "to taste" defaults, ambiguous words) + kitchen_fixture.php;
-                 build_static.php (the static web app); create_admin.php, dev-router.php, screenshots.js, screenshots_inventory.js
+                 popularity.json (editorial popularity scores, docs/POPULARITY.md); scan_quality.js (measures Scan on tests/fixtures/scan/);
+                 build_static.php (the static web app); create_admin.php, dev-router.php, screenshots.js, screenshots_inventory.js, screenshots_v34.js
 static/          build output (git-ignored), published to the gh-pages branch
 assets/          css/app.css, js/ (lang, core, app, static, catalogue, recipe, list, cook, pantry, planner, admin,
                  kitchen (inventory logic), inventory (Kitchen page), cooked (I cooked this, card status),
-                 ai-core, ai, ai-worker), fonts/, img/, photos/, vendor/cactus/4.0.0/
+                 ai-core, ai, ai-worker, produce (picture picker), scan (Scan page), profile), data/produce.json,
+                 fonts/, img/, photos/, vendor/cactus/4.0.0/
 tests/           unit.php, form.php, features.php, search_dump.php, core.test.js, v2.test.js, regress.test.js, sw.test.js,
                  photos.test.js, ai.test.js, ai.browser.test.js, seed_check.test.py, static.test.js, smoke.sh,
-                 kitchen.test.js, kitchen.browser.test.js,
+                 kitchen.test.js, kitchen.browser.test.js, v34.test.js, v34.browser.test.js, fixtures/scan/ (photos + credits + quality.json),
                  browser.test.js, run-all.sh
 
 PHP templates (rendered by build_static.php; served directly only by the PHP edition):
@@ -251,7 +267,9 @@ index.php        catalogue: ranked search, quick chips, filter sheet, active-fil
 recipe.php       recipe: scaler, buy links, nutrition, swaps, similar, planner, reviews, JSON-LD
 cook.php         step-by-step cook mode with timers and Finished screen
 pantry.php       "What can I cook?" pantry matcher
-inventory.php    Kitchen inventory (रसोई भंडार): quick add by text or voice, stock, low stock, history, backup
+inventory.php    Kitchen inventory (रसोई भंडार): quick add by text or voice, places, use-by, Use soon, low stock, bulk, history, backup
+scan.php         Scan your fridge: photo -> optional on-device detection -> review grid -> Kitchen / recipes
+profile.php      profile: servings, diet, avoid list, spice, goals, weight, region, language, units
 planner.php      weekly meal planner -> shopping list
 list.php         shopping list (localStorage), WhatsApp share, print
 credits.php      photo and software credits
@@ -284,12 +302,15 @@ node tests/ai.test.js              # Mirage detections -> pantry keys, voice com
 python3 tests/seed_check.test.py   # build_seed.py rejects the known classes of data error
 node tests/kitchen.test.js         # kitchen: quick-add parser (English, Hinglish, Devanagari, speech), units, merge, deduction, undo, backup
                                    # (data: tests/fixtures/kitchen-index.json; refresh with php tools/kitchen_fixture.php)
+node tests/v34.test.js             # v3.4 logic: Rasoi.Store, profile cleaning and diet fit, places/use-by/Use soon, history + undo, bulk, produce catalogue, popularity
 # static web app: build, then test it under /rasoi-/ in headless Chromium
 # (start: chromium --headless --remote-debugging-port=9222 about:blank)
 php tools/build_static.php && node tests/static.test.js static /rasoi- && node tests/regress.test.js static /rasoi-
 node tests/health.test.js static /rasoi-       # health hub, goal filter, recipe nutrition panel in Chromium
 node tests/ai.browser.test.js static /rasoi-   # photos + on-device AI in Chromium, end to end with the real runtime and models
 node tests/kitchen.browser.test.js static /rasoi-   # kitchen: quick add -> preview -> add, cook -> deduct -> undo, low stock, Can cook now, mic fallback
+# v3.4 phone regressions with real touch taps at 390x844, one group per run (each well under two minutes):
+for g in buy timer delete dialogs popular scan profile kitchen; do node tests/v34.browser.test.js static /rasoi- $g; done
 # PHP edition, with the app running and freshly installed:
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/smoke.sh http://127.0.0.1:8000
 node tests/browser.test.js http://127.0.0.1:8000
@@ -297,7 +318,7 @@ node tests/browser.test.js http://127.0.0.1:8000
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/run-all.sh http://127.0.0.1:8000
 ```
 
-The latest run (2026-12-04, 302 recipes) was against PHP 8.4, MariaDB 11.8 and headless Chromium 156. It passed unit 75, form 17, features 266, health 195, core 183, v2 14, sw 7, photos 214, ai 20, seed_check 20, kitchen 105, static 136, regress 77, health-browser 37, ai-browser 39, kitchen-browser 67, PHP-edition smoke 176 and browser 97, for **1,745 checks**, 0 failures. Each suite was run on its own; `run-all.sh` runs them all but takes several minutes. The tests read the recipe count from `tools/recipes.json`, so they don't need editing when recipes are added. (With `PHP_BASE` set, as in `run-all.sh` with an admin login, the static suite compares against the running PHP site and skips its ranking-order check, so it counts 135.)
+The latest run (2026-12-04, v3.4.0, 302 recipes) was against PHP 8.4 and headless Chromium 156, each suite on its own (`run-all.sh` runs them all but takes several minutes, more than some shells allow). It passed unit 75, form 17, features 266, health 195, core 183, v2 14, sw 7, photos 214, ai 20, seed_check 20, kitchen 105, v34 13, static 136, regress 77, health-browser 37, ai-browser 39, kitchen-browser 67 and v34-browser 106 (buy 13, timer 9, delete 13, dialogs 6, popular 11, scan 25, profile 11, kitchen 18), for **1,591 checks**, 0 failures. The PHP-edition smoke (176) and browser (97) suites need a running MariaDB-backed install and were last run before v3.4. The tests read the recipe count from `tools/recipes.json`, so they don't need editing when recipes are added. (With `PHP_BASE` set, as in `run-all.sh` with an admin login, the static suite compares against the running PHP site and skips its ranking-order check, so it counts 135.) See [docs/QA.md](docs/QA.md) for what each suite covers and the phone checklist.
 
 `tests/ai.browser.test.js` runs the real worker, `cactus.wasm` and both models in Chromium: Mirage on a CC0 photo of a vegetable bin finds tomato and onion (about 2.4 s), and Whistle turns synthesised speech into "next" and "start timer" commands that move cook mode and start the step timer. It fetches the pinned weights with curl into `tests/.models/` (git-ignored) and points the page at that local copy (`window.__RASOI_AI_MODEL_BASE__`), because the test browser may have no internet; the Hugging Face download itself is the one step it does not exercise. If the weights can't be fetched, it skips the end-to-end part and says so. The browser and static suites run in a throw-away browser context and really take the service worker offline to test offline reading; the static and regression suites serve `static/` themselves under `/rasoi-/`.
 
@@ -310,7 +331,7 @@ The latest run (2026-12-04, 302 recipes) was against PHP 8.4, MariaDB 11.8 and h
 - **Jain** means no onion, garlic or root vegetables (potato, carrot, ginger and similar). Some families also avoid fermented or yeasted foods, honey or eating after sunset; check against your own practice.
 - Hindi covers the interface labels and recipe names. The descriptions, ingredients and steps are still in English.
 - No CDN or third-party requests: the CSS (including the few Bootstrap Reboot rules the app relied on), JS, fonts, photos and the AI runtime are all self-hosted. The one exception is the on-device AI weights, which the browser fetches from Hugging Face only after you tap Enable; the CSP allows that (`connect-src 'self' https://huggingface.co https://*.hf.co`) plus `'wasm-unsafe-eval'` for the WebAssembly runtime, and is otherwise `'self'` only.
-- The static build sets the service worker's cache version by itself. For the PHP edition, bump `VERSION` in `sw.js` after changing `sw.js` or any precached file.
+- The static build sets the service worker's cache version by itself: the release name from `sw.js` plus a content hash (`rasoi-v3.4.0-static-…`), so you can see which release a phone has. For the PHP edition, bump `VERSION` in `sw.js` after changing `sw.js` or any precached file.
 
 ## Credits & licence
 

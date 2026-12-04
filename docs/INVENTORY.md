@@ -2,13 +2,14 @@
 
 The **Kitchen** tab (`/inventory/`, `inventory.php`) keeps what is in your kitchen, with amounts, on your device. You add stock by typing or speaking a list ("1kg gobi, 300gm chilli, 2 litre doodh"). When you cook a recipe, **I cooked this** takes its ingredients out. Recipe cards show **You have everything** or **Missing 2**, and the catalogue's **Can cook now** chip lists the recipes your stock covers.
 
-Everything runs in the browser and is stored in `localStorage` (`rasoi.kitchen.v1` for the stock, `rasoi.kitchen.log.v1` for the cooking history). There is no server, account or upload. The same code is meant to ship in the Capacitor Android app.
+Everything runs in the browser and is stored in `localStorage` (`rasoi.kitchen.v1` for the stock, `rasoi.kitchen.log.v1` for the cooking history, `rasoi.kitchen.events.v1` for the change history), always through `Rasoi.Store` (`assets/js/core.js`), a small get/set/remove adapter so a cloud-sync backend can be added later without touching the pages. There is no server, account or upload. The same code is meant to ship in the Capacitor Android app.
 
 | File | What it does |
 |---|---|
 | `assets/js/kitchen.js` | Pure logic and the store, with no DOM: the parser, unit conversion, merging, the deduction plan, apply, undo, backup. Unit-tested in `tests/kitchen.test.js`. |
 | `assets/js/inventory.js` | The Kitchen page: quick add (typed or by voice) with a preview, the stock list, low stock, history, backup. |
 | `assets/js/cooked.js` | The **I cooked this** sheet (recipe page and cook mode's Finished screen), the "Missing N" line on recipe pages, card badges and `Rasoi.KitchenCan` for the **Can cook now** chip (`assets/js/static.js`). It loads `kitchen.js` and the ingredient data only when the kitchen has items. |
+| `assets/js/produce.js` + `assets/data/produce.json` | The picture picker (86 items in 6 groups with Hindi names and Hinglish synonyms) and each item's defaults: usual amount and unit, where it is kept, shelf life per place, low-stock mark. Shared with Scan ([SCAN.md](SCAN.md)) and the pantry page. |
 | `tools/kitchen_units.json` | The data: piece weights, densities, "to taste" defaults, ambiguous words and extra aliases. It ships inside `api/recipes.json` as `kitchen`. |
 | `api/recipes.json` → `units` | The grams per spoon, cup or piece of each ingredient, from the nutrition catalogue (`includes/ingredients.php`). |
 
@@ -141,6 +142,17 @@ For 8 servings, every amount doubles: cauliflower 1.2 kg, potatoes 0.6 kg.
 
 **Add missing to shopping list** puts the shortfalls on the list. A short line adds the amount it is short by, in the stock's unit. A missing line adds the recipe's scaled amount.
 
+## Places, use-by and Use soon (v3.4)
+
+- **Where it is kept.** Every item has a place: **Fridge**, **Freezer** or **Pantry shelf**. Items added from the picker, from Scan or by typing take the usual place from `produce.json` (typed "6 ande" lands in the fridge, rice on the pantry shelf); edit an item to move it. A row of chips above the list (**All (7) · Fridge (4) · Freezer (1) · Pantry shelf (2)**) filters by place.
+- **Use-by.** Items with a known shelf life get a use-by date counted from the day they are added (`shelf` days for that place in `produce.json`: cautious home estimates from USDA FoodKeeper ranges and FSSAI home-storage advice). Rows show "3 days left", "Use today" or "2 d past use-by". Merging the same item keeps the earlier date. You can edit or clear the date.
+- **Use soon · जल्दी इस्तेमाल करें.** A strip at the top lists what expires within 2 days or is past (`Kitchen.useSoon`), soonest first, with up to four recipes that use the most of them, then the most popular (`Kitchen.recipesFor`): "Palak Paneer · uses spinach, paneer, tomato".
+- **Running low · Restock.** Items under their low mark sit in a Running low box. **Restocked +5 kg** adds the usual purchase in a readable unit (5 kg, not 5000 g) and **Add low items to shopping list** sends the rest to the list.
+- **Select mode and bulk actions.** **Select** shows a checkbox per row and a bar with **Move to…** (fridge, freezer, pantry shelf), **Used up** and **Delete**. Each bulk action is one history entry with **Undo**.
+- **History and undo.** The change history (last 60 entries) records adds, edits, moves, restocks, deletes and cooking. **Undo last change** reverses the newest one; +/− taps on one item within a minute count as one entry.
+- **Pick from list.** Besides typing and voice, **Pick from list** opens the picture picker; picking milk adds 1 l in the fridge with a use-by 3 days out and a low mark of 250 ml.
+- **Deletes never ask.** Delete, Clear and Import act at once and show one snackbar with **Undo** (several deletes in a row share it: "3 items deleted"). A double tap deletes one row, not the row that slides under your finger.
+
 ## Recipe status and "Can cook now"
 
 `Kitchen.status()` runs the same plan at the recipe's own servings (on a recipe page, the chosen servings). **You have everything** means every line is ok, default, assumed or skip, and at least one line comes from your stock. Otherwise the line reads **Missing N**, counting missing and short lines.
@@ -156,9 +168,9 @@ The catalogue computes this for every recipe once (`Rasoi.KitchenCan`). `?cook=n
 
 ## Backup
 
-- **Export backup** downloads `rasoi-kitchen-YYYY-MM-DD.json` (`{app, kind, version, items, log}`).
-- **Import backup** checks the file and replaces your kitchen after a confirm. Unknown fields are dropped, numbers are checked, units are limited to the known list and strings are capped. Files over 2 MB are refused.
-- **Clear kitchen** deletes the stock and the history after a confirm.
+- **Export backup** downloads `rasoi-kitchen-YYYY-MM-DD.json` (`{app, kind, version: 2, items, log, profile}`). Version 2 adds each item's place and use-by date, and your profile (`/profile/`).
+- **Import backup** checks the file and replaces your kitchen at once, with **Undo** in the snackbar. Unknown fields are dropped, numbers are checked, units are limited to the known list, strings are capped and the profile is cleaned (`Profile.clean`). Version 1 files still import. Files over 2 MB are refused.
+- **Clear kitchen** deletes the stock and the history at once, with **Undo**.
 
 ## Security
 
@@ -171,3 +183,5 @@ All user text (typed lists, item names, imported files) goes into the page with 
 - "Can cook now" uses each recipe's own servings and treats untracked basics as present while the "Assume the basics" option is on.
 - Items not used by any recipe are stored but never matched to recipes.
 - The PHP edition renders the Kitchen page and its nav entry, but the "Can cook now" chip is in the static edition only.
+- Use-by dates are estimates from the day you add an item, not from the packet. Edit the date when the packet says otherwise.
+- Everything stays on this device. `Rasoi.Store` is ready for a sync adapter, but there is no sync yet.
