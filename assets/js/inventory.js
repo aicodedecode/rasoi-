@@ -288,7 +288,7 @@
       var li = el('li', 'ks-lowline'); li.appendChild(el('span', 'ks-lowname', nameOf(it.key, it.name))); li.appendChild(el('span', 'ks-amt', amount(it.qty, it.unit)));
       var d = R.Produce && R.Produce.item(it.key), add = d && K.convert(d.qty, d.unit, it.unit, it.key, data);
       if (add) {
-        var b = el('button', 'btn btn-sm btn-outline-ink ks-restock', fmt(t('kv.restockbtn'), amount(add, it.unit))); b.type = 'button'; b.setAttribute('data-ks-restock', it.id);
+        var b = el('button', 'btn btn-sm btn-outline-ink ks-restock', fmt(t('kv.restockbtn'), (function () { var td = K.tidy(add, it.unit); return amount(td.qty, td.unit); })())); b.type = 'button'; b.setAttribute('data-ks-restock', it.id);
         b.addEventListener('click', function () {
           if (R.tooSoon(b)) return;
           var pd = R.Produce.defaults(it.key);

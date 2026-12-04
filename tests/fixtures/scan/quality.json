@@ -1,0 +1,111 @@
+{
+ "measured": "2026-12-04",
+ "runtime": "Cactus 4.0.0 + Mirage (headless Chromium, desktop CPU)",
+ "rows": [
+  {
+   "file": "scan/okra-potato-onion-tomato.jpg",
+   "truth": [
+    "bhindi",
+    "potato",
+    "onion",
+    "tomato",
+    "raw banana"
+   ],
+   "found": [
+    "tomato",
+    "french beans",
+    "cucumber",
+    "bread"
+   ],
+   "unknown": [],
+   "ms": 2338,
+   "wall": 2545,
+   "precision": 0.25,
+   "recall": 0.2
+  },
+  {
+   "file": "scan/colours-of-india-veg.jpg",
+   "truth": [
+    "green chilli",
+    "tomato",
+    "onion",
+    "potato"
+   ],
+   "found": [
+    "tomato"
+   ],
+   "unknown": [
+    "pepper gloves",
+    "paved ground"
+   ],
+   "ms": 1574,
+   "wall": 1770,
+   "precision": 1,
+   "recall": 0.25
+  },
+  {
+   "file": "scan/sabzi-mandi.jpg",
+   "truth": [
+    "tomato",
+    "carrot",
+    "capsicum",
+    "brinjal",
+    "cucumber",
+    "coriander leaves",
+    "potato"
+   ],
+   "found": [
+    "tomato",
+    "cabbage",
+    "mango",
+    "capsicum",
+    "cucumber"
+   ],
+   "unknown": [
+    "window"
+   ],
+   "ms": 2504,
+   "wall": 2775,
+   "precision": 0.6,
+   "recall": 0.42857142857142855
+  },
+  {
+   "file": "scan/limes-gourds-brinjal.jpg",
+   "truth": [
+    "lemon",
+    "brinjal"
+   ],
+   "found": [
+    "chicken"
+   ],
+   "unknown": [],
+   "ms": 1794,
+   "wall": 2018,
+   "precision": 0,
+   "recall": 0
+  },
+  {
+   "file": "veg-bin.jpg",
+   "truth": [
+    "brinjal",
+    "cucumber",
+    "tomato",
+    "carrot"
+   ],
+   "found": [
+    "tomato",
+    "cucumber",
+    "onion"
+   ],
+   "unknown": [],
+   "ms": 1571,
+   "wall": 1770,
+   "precision": 0.6666666666666666,
+   "recall": 0.5
+  }
+ ],
+ "mean": {
+  "precision": 0.5033333333333333,
+  "recall": 0.2757142857142857
+ }
+}

@@ -95,10 +95,10 @@ render_header('Kitchen inventory', [
       </section>
 
       <div class="ks-locs" role="group" data-ks-locs <?= t_attr('aria-label', 'kv.where') ?>>
-        <button type="button" class="ochip" data-ks-loc="" aria-pressed="true"><?= t('kv.all') ?> <span data-ks-loccount></span></button>
-        <button type="button" class="ochip" data-ks-loc="fridge" aria-pressed="false"><?= t('loc.fridge') ?> <span data-ks-loccount></span></button>
-        <button type="button" class="ochip" data-ks-loc="freezer" aria-pressed="false"><?= t('loc.freezer') ?> <span data-ks-loccount></span></button>
-        <button type="button" class="ochip" data-ks-loc="pantry" aria-pressed="false"><?= t('loc.pantry') ?> <span data-ks-loccount></span></button>
+        <button type="button" class="lchip" data-ks-loc="" aria-pressed="true"><?= t('kv.all') ?> <span data-ks-loccount></span></button>
+        <button type="button" class="lchip" data-ks-loc="fridge" aria-pressed="false"><?= t('loc.fridge') ?> <span data-ks-loccount></span></button>
+        <button type="button" class="lchip" data-ks-loc="freezer" aria-pressed="false"><?= t('loc.freezer') ?> <span data-ks-loccount></span></button>
+        <button type="button" class="lchip" data-ks-loc="pantry" aria-pressed="false"><?= t('loc.pantry') ?> <span data-ks-loccount></span></button>
       </div>
       <div class="ks-selectbar">
         <button type="button" class="btn btn-sm btn-quiet" data-ks-select aria-pressed="false"><?= t('kv.select') ?></button>
