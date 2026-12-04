@@ -1202,3 +1202,6 @@ html:has(dialog[open]) { overflow: hidden; }
   .lang-btn > .icon { display: none; }
   .lang-btn { padding: .3rem .65rem; }
 }
+
+/* Open-source licenses page: plain licence text */
+.license-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; line-height: 1.45; max-height: 24rem; overflow: auto; padding: var(--s-3); background: var(--paper-sunk); border-radius: 8px; }

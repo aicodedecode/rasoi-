@@ -23,9 +23,9 @@
   }
   var MODELS = {
     // Vision: describe an image, find objects, read text. Bit 4 of cactus_models().
-    mirage: model('mirage', '3d03cee88c0acbe4e71b94b567ab14e6e55f40c9', 'mirage.cact', 21611043, '4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237', 4, 'Mirage (vision)'),
+    mirage: model('mirage', '3d03cee88c0acbe4e71b94b567ab14e6e55f40c9', 'mirage.cact', 21611043, '4249a0f7515272ff76b9414bec17d7e7daf84b15b66c7fb4f17fce1e66f9f237', 4, 'Scan model'),
     // Speech to text with word timestamps (en, de, fr, es, it, nl, pl: no Hindi). Bit 2.
-    whistle: model('whistle', '88cb00eeb8928ddbcd410b491584f938ba030b07', 'whistle.cact', 16919407, 'b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb', 2, 'Whistle (speech)')
+    whistle: model('whistle', '88cb00eeb8928ddbcd410b491584f938ba030b07', 'whistle.cact', 16919407, 'b6e02f048568ac5d01a2042556c658061e699acbc0aa2a1439f52f3d461dffeb', 2, 'Voice model')
   };
   var CACHE = 'cactus-models-4.0.0';   // Cache Storage name; not "rasoi-…", so app updates never delete the models
   function mb(bytes) { return String(Math.round(bytes / 1e6)); }
@@ -244,6 +244,22 @@
     };
   }
 
+  // ---------------------------------------------------------------- errors -> plain words
+  /**
+   * Raw runtime / worker error text -> the i18n key of a helpful message that names no engine, model, file or
+   * vendor ("ai.err.*"). The raw text can carry internal names (file names, function names), so it is never shown.
+   */
+  function userError(message) {
+    var m = String(message == null ? '' : (message.message || message));
+    if (/quota|storage.*full|no space/i.test(m)) return 'ai.err.storage';
+    if (/memory|out of bounds|allocation|OOM/i.test(m)) return 'ai.err.memory';
+    if (/checksum|does not match|not the expected model|SHA-?256/i.test(m)) return 'ai.err.verify';
+    if (/HTTP \d|failed to fetch|networkerror|network|load failed|fetch|offline|aborted/i.test(m)) return 'ai.err.network';
+    if (/did not load|worker|importScripts|not loaded|unknown model|WebAssembly|wasm|compile|instantiate/i.test(m)) return 'ai.err.runtime';
+    if (/bad image|audio must|image size/i.test(m)) return 'ai.err.input';
+    return 'ai.err.generic';
+  }
+
   // ---------------------------------------------------------------- image
   function rgbFromRGBA(rgba) {
     var out = new Uint8Array((rgba.length / 4) * 3);
@@ -257,5 +273,5 @@
 
   return { RUNTIME: RUNTIME, MODELS: MODELS, CACHE: CACHE, mb: mb, visionToKeys: visionToKeys, visionKeywords: visionKeywords,
            VISION_ALIAS: VISION_ALIAS, parseVoiceCommand: parseVoiceCommand, VOICE_KEYWORDS: VOICE_KEYWORDS,
-           downsample: downsample, createSegmenter: createSegmenter, rgbFromRGBA: rgbFromRGBA, fitSize: fitSize, norm: norm };
+           downsample: downsample, createSegmenter: createSegmenter, rgbFromRGBA: rgbFromRGBA, fitSize: fitSize, norm: norm, userError: userError };
 });
