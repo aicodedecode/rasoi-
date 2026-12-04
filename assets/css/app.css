@@ -1082,15 +1082,16 @@ html:has(dialog[open]) { overflow: hidden; }
 .scan-tile { display: grid; gap: var(--s-1); padding: var(--s-2); border: 1.5px solid var(--elaichi); border-radius: var(--radius-lg); background: var(--paper-raised); }
 .scan-tile.is-off { border-style: dashed; border-color: var(--line-strong); background: var(--paper-sunk); }
 .scan-tile.is-off .scan-icon, .scan-tile.is-off .scan-names { opacity: .6; }
-.scan-toggle { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-2); width: 100%; min-height: 56px; padding: var(--s-1); border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; border-radius: var(--radius); }
-.scan-icon { font-size: 2rem; line-height: 1; }
+.scan-toggle { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .45rem; width: 100%; min-height: 56px; padding: var(--s-1); border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; border-radius: var(--radius); }
+.scan-icon { grid-column: 1; grid-row: 1; font-size: 1.85rem; line-height: 1; padding: .1rem .1rem .25rem 0; }
 .scan-names { display: flex; flex-direction: column; min-width: 0; }
-.scan-en { font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.scan-en { font-weight: 700; line-height: 1.2; overflow-wrap: break-word; hyphens: auto; }
 .scan-hi { font-size: .95rem; color: var(--ink-soft); line-height: 1.3; }
 .scan-conf { font-size: .78rem; color: var(--ink-faint); font-weight: 600; }
 .scan-conf.is-low { color: var(--chilli-text); }
-.scan-tick { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--elaichi); color: var(--on-dark); font-weight: 700; }
-.scan-tile.is-off .scan-tick { background: transparent; border: 1.5px solid var(--control); }
+/* the tick sits as a badge on the icon so the name gets the tile's width (no mid-word breaks: Pomegranate, Cauliflower) */
+.scan-tick { grid-column: 1; grid-row: 1; align-self: end; justify-self: end; transform: translate(15%, 20%); width: 1.35rem; height: 1.35rem; font-size: .8rem; box-shadow: 0 0 0 2px var(--paper-raised); border-radius: 50%; display: grid; place-items: center; background: var(--elaichi); color: var(--on-dark); font-weight: 700; }
+.scan-tile.is-off .scan-tick { background: var(--paper-raised); border: 1.5px solid var(--control); }
 .scan-qty { display: flex; align-items: center; gap: .15rem; flex-wrap: wrap; }
 .scan-qty .icon-btn { width: 44px; height: 44px; background: var(--paper-sunk); font-size: 1.3rem; font-weight: 700; color: var(--ink); }
 .scan-qty .icon-btn:disabled { opacity: .35; }
@@ -1112,9 +1113,9 @@ html:has(dialog[open]) { overflow: hidden; }
 .pk-group[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
 .pk-body { padding-top: var(--s-3); }
 .pk-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: var(--s-2); }
-.pk-tile { display: grid; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); overflow: hidden; }
+.pk-tile { display: grid; align-content: start; border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--paper-raised); overflow: hidden; }
 .pk-tile.is-on { border-color: var(--elaichi); background: var(--elaichi-tint); box-shadow: inset 0 0 0 1px var(--elaichi); }
-.pk-pick { display: grid; justify-items: center; gap: .1rem; padding: var(--s-2) var(--s-1); min-height: 88px; border: 0; background: none; color: var(--ink); cursor: pointer; text-align: center; }
+.pk-pick { display: grid; justify-items: center; align-content: start; gap: .1rem; padding: var(--s-2) var(--s-1); min-height: 88px; border: 0; background: none; color: var(--ink); cursor: pointer; text-align: center; }
 .pk-icon { font-size: 1.9rem; line-height: 1.1; }
 .pk-en { font-weight: 600; font-size: .9rem; line-height: 1.15; overflow-wrap: anywhere; }
 .pk-hi { font-size: .85rem; color: var(--ink-soft); line-height: 1.25; }
