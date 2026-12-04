@@ -1,7 +1,10 @@
 /* Cook mode: one screen at a time, progress, per-step timers, keyboard arrows, screen wake lock.
-   Timers keep running between steps AND across reloads: each stores its end time in localStorage
-   (rasoi.timers.v1), and a finished timer vibrates, beeps, shows a notification when allowed and is
-   announced to screen readers. Without JS every step is simply listed. */
+   Timers keep running between steps. Leaving cook mode (back, close, another page, a reload) STOPS them, unless
+   the cook taps "Keep running in background": then each stores its end time in localStorage (rasoi.timers.v1,
+   with _keep/_title/_url) and the floating timer chip (assets/js/app.js) shows it on every other page with Stop.
+   A tab Android discards while you are in another app is not "leaving": its saved timers come back.
+   A finished timer vibrates, beeps, shows a notification when allowed and is announced to screen readers.
+   Without JS every step is simply listed. */
 (function () {
   'use strict';
   var root = document.querySelector('[data-cook]');
@@ -78,10 +81,14 @@
   // ---------------- timers ----------------
   var KEY = 'rasoi.timers.v1', slug = recipe ? recipe.slug : location.pathname;
   function load() { try { var v = JSON.parse(localStorage.getItem(KEY)); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; } }
+  var keep = false, keepBtn = null;
   function store() {
     var all = load(), mine = {};
     timers.forEach(function (x) { if (x.running) mine[x.step] = { end: x.end }; else if (x.left > 0 && x.left < x.total) mine[x.step] = { left: x.left }; });
-    if (Object.keys(mine).length) all[slug] = mine; else delete all[slug];
+    if (Object.keys(mine).length) {
+      if (keep) { mine._keep = true; mine._title = recipe ? (R.lang && R.lang() === 'hi' && recipe.hi ? recipe.hi : recipe.title) : document.title; mine._url = location.pathname + location.search.replace(/#.*$/, ''); }
+      all[slug] = mine;
+    } else delete all[slug];
     try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* private mode: timers live for this page only */ }
   }
   var timers = [];
@@ -102,17 +109,41 @@
     pill.appendChild(x.chip);
     timers.push(x);
   });
+  // "Keep running in background": without it, leaving cook mode stops the timers (the user's bug: a timer that
+  // carried on after the recipe was closed).
+  if (timers.length) {
+    keepBtn = document.createElement('button');
+    keepBtn.type = 'button'; keepBtn.className = 'timer-keep'; keepBtn.hidden = true; keepBtn.setAttribute('data-timer-keep', '');
+    keepBtn.setAttribute('aria-pressed', 'false');
+    keepBtn.addEventListener('click', function () { keep = !keep; store(); paintKeep(); if (R.toast) R.toast(t(keep ? 'c.keepon' : 'c.keepoff')); });
+    pill.parentNode.insertBefore(keepBtn, pill.nextSibling);
+  }
+  function paintKeep() {
+    if (!keepBtn) return;
+    var any = timers.some(function (x) { return x.running; });
+    keepBtn.hidden = !any;
+    keepBtn.setAttribute('aria-pressed', keep ? 'true' : 'false');
+    keepBtn.textContent = t(keep ? 'c.keeping' : 'c.keep'); hiLang(keepBtn);
+  }
+  function stopAll() {
+    timers.forEach(function (x) { if (x.running) { x.left = Math.max(0, (x.end - Date.now()) / 1000); x.running = false; x.el.classList.remove('is-running'); } });
+    var all = load(); delete all[slug];
+    try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* ignore */ }
+  }
+  // Leaving the page: stop, unless kept. (A kept timer is already saved on every change; don't rewrite it here.)
+  window.addEventListener('pagehide', function () { if (!keep) stopAll(); });
+  window.addEventListener('pageshow', function (ev) { if (ev.persisted) { timers.forEach(paint); tick(); } });
   function fmt(sec) { sec = Math.max(0, Math.ceil(sec)); return Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'); }
   function start(x) {
     if (x.left <= 0) x.left = x.total;
     x.end = Date.now() + x.left * 1000; x.running = true; x.done.hidden = true;
     x.el.classList.remove('is-done'); x.el.classList.add('is-running');
-    paint(x); store(); unlockAudio(); askNotify();
+    paint(x); store(); paintKeep(); unlockAudio(); askNotify();
     say(fmtS(t('c.tstarted'), x.step, fmt(x.left)));
   }
   function pause(x) {
     x.left = Math.max(0, (x.end - Date.now()) / 1000); x.running = false; x.el.classList.remove('is-running');
-    paint(x); store(); say(fmtS(t('c.tpaused'), x.step, fmt(x.left)));
+    paint(x); store(); paintKeep(); say(fmtS(t('c.tpaused'), x.step, fmt(x.left)));
   }
   function finish(x, away) {
     x.running = false; x.left = 0; x.el.classList.remove('is-running'); x.el.classList.add('is-done');
@@ -140,6 +171,7 @@
       }
     });
     pill.hidden = !any;
+    paintKeep();
   }
 
   timers.forEach(paint);
@@ -164,6 +196,7 @@
   // Restore timers saved before a reload, a tab kill or a trip to a grocery app.
   (function restore() {
     var saved = load()[slug] || {};
+    keep = !!saved._keep;
     timers.forEach(function (x) {
       var s = saved[x.step];
       if (!s) return;
@@ -213,7 +246,8 @@
   document.addEventListener('visibilitychange', wake);
   wake();
 
-  document.addEventListener('rasoi:lang', function () { show(cur, 0); timers.forEach(paint); });
+  document.addEventListener('rasoi:lang', function () { show(cur, 0); timers.forEach(paint); paintKeep(); });
+  document.body.setAttribute('data-cook-slug', slug);
   var m = /^#step-(\d+)$/.exec(location.hash);
   show(m ? parseInt(m[1], 10) : 0, 0);
 })();

@@ -69,7 +69,7 @@ function render_header(string $title, array $o = []): void
 <script src="<?= e(asset('js/lang.js')) ?>"></script>
 <?php if (!empty($o['jsonld'])): ?><script type="application/ld+json"><?= $o['jsonld'] ?></script><?php endif; ?>
 </head>
-<body class="<?= e($bodyClass) ?>" data-base="<?= e(base_path()) ?>" data-sw="<?= e(url('sw.js')) ?>">
+<body class="<?= e($bodyClass) ?>" data-base="<?= e(base_path()) ?>" data-sw="<?= e(url('sw.js')) ?>" data-produce="<?= e(asset('data/produce.json')) ?>">
 <a class="skip-link" href="#main">Skip to content</a>
 <?php if (empty($o['bare'])): ?>
 <header class="site-header">
@@ -97,6 +97,7 @@ function render_header(string $title, array $o = []): void
       <a href="<?= e(url('list.php')) ?>" <?= $active === 'list' ? 'aria-current="page"' : '' ?>><?= icon('basket') ?><span><?= t('nav.list') ?></span><span class="nav-count" data-list-count hidden></span></a>
     </nav>
     <?php // The visible word is the button's name (WCAG 2.5.3); the tooltip explains it in the current language. ?>
+    <a class="avatar-btn" href="<?= e(url('profile.php')) ?>" data-profile-link <?= $active === 'profile' ? 'aria-current="page"' : '' ?> <?= t_attr('aria-label', 'pr.title') ?> <?= t_attr('title', 'pr.title') ?>><?= icon('user') ?><span class="avatar-initial" data-profile-initial hidden></span></a>
     <button type="button" class="lang-btn" data-lang-toggle <?= t_attr('title', 'lang.switch.label') ?>><?= icon('language') ?><span><span data-l="en" lang="hi">हिंदी</span><span data-l="hi" lang="en">English</span></span></button>
     <?php endif; ?>
   </div>

@@ -95,7 +95,39 @@
     }
     function has(f) { return KEYS.some(function (k) { return f[k] !== ''; }); }
     function nFilters(f) { return KEYS.filter(function (k) { return k !== 'q' && f[k] !== ''; }).length; }
+    // ---- v3.4 profile (assets/js/core.js Rasoi.Profile): diet and avoid words hide recipes (with a "Show all"
+    // override for this visit), the home region and spice level nudge the Popular order.
+    var prof = R.Profile ? R.Profile.get() : null, profOff = false;
+    try { profOff = sessionStorage.getItem('rasoi.profile.off') === '1'; } catch (e) { /* private mode */ }
+    function ingNames(r) { return String(r.sf && r.sf[4] || '').split('\n'); }
+    function profileHides(r) {
+      if (!prof || profOff) return false;
+      if (!R.dietFits(r, ingNames(r), prof.diet)) return true;
+      return prof.avoid.length > 0 && R.avoidHits(ingNames(r), prof.avoid).length > 0;
+    }
+    var profActive = !!prof && (prof.diet !== 'any' && prof.diet !== 'nonveg' || prof.avoid.length > 0);
+    function popKey(r) {
+      var k = r.pop || 0;
+      if (prof && prof.region && r.region === prof.region) k += 15;
+      if (prof && prof.spice !== null && r.spice > prof.spice) k -= 10;
+      return k;
+    }
+    var sortSel = document.querySelector('[data-sort]'), SORTS = ['popular', 'az', 'quick', 'protein'];
+    function sortMode() { var v = new URLSearchParams(location.search).get('sort'); return SORTS.indexOf(v) !== -1 ? v : 'popular'; }
+    var nudged = !!prof && (!!prof.region || prof.spice !== null);
+    function cmpBy(mode) {
+      return function (ia, ib) {
+        var a = byId[ia], b = byId[ib];
+        if (!a || !b) return (order[ia] || 0) - (order[ib] || 0);
+        if (mode === 'az') return String(a.sf[0]).localeCompare(String(b.sf[0]), 'en', { sensitivity: 'base' });
+        if (mode === 'quick') return (a.time - b.time) || ((order[ia] || 0) - (order[ib] || 0));
+        if (mode === 'protein') return ((b.p || 0) - (a.p || 0)) || ((order[ia] || 0) - (order[ib] || 0));
+        if (mode === 'popular-plain') return (order[ia] || 0) - (order[ib] || 0);
+        return (popKey(b) - popKey(a)) || ((order[ia] || 0) - (order[ib] || 0));
+      };
+    }
     function passes(r, f) {
+      if (profileHides(r)) return false;
       if (f.region && r.region !== f.region) return false;
       if (f.diet && r.diet !== f.diet) return false;
       if (f.category && r.category !== f.category) return false;
@@ -184,17 +216,22 @@
           if (parts.length) Array.prototype.forEach.call(parts, function (p) { mark(p, on ? f.q : ''); }); else mark(title, on ? f.q : '');
         }
       });
-      // Best match first when there is a query; catalogue order otherwise (and for ties).
-      if (f.q !== '' || sorted) {
+      // Best match first when there is a query (ties: the catalogue's Popular order); otherwise the chosen sort.
+      var mode = sortMode(), custom = mode !== 'popular' || nudged;
+      if (custom && f.q === '') hydrate();
+      if (f.q !== '' || sorted || custom) {
+        var cmp = cmpBy(f.q !== '' ? 'popular-plain' : mode);
         var list = cards.slice().sort(function (a, b) {
           var ia = a.getAttribute('data-recipe-id'), ib = b.getAttribute('data-recipe-id');
           var sa = f.q !== '' ? (sc[ia] || 0) : 0, sb = f.q !== '' ? (sc[ib] || 0) : 0;
-          return (sb - sa) || ((order[ia] || 0) - (order[ib] || 0));
+          if (f.q !== '') return (sb - sa) || ((order[ia] || 0) - (order[ib] || 0));
+          return cmp(ia, ib);
         });
         var same = list.every(function (c, i) { return grid.children[i] === c; });
         if (!same) list.forEach(function (c) { grid.appendChild(c); });
-        sorted = f.q !== '';
+        sorted = f.q !== '' || custom;
       }
+      paintProfileNote();
       var filtered = has(f);
       if (moreTpl && !filtered) shown = data.recipes.length;   // unfiltered, before "Show all": every recipe counts
       grid.hidden = shown === 0;
@@ -359,6 +396,39 @@
       var base = Object.assign({}, cur);
       go(read(params(base, { q: e[0] })));
     }
+
+    // Sort control: keeps the filters, changes ?sort= (not a filter: it doesn't count on the Filters badge).
+    if (sortSel) sortSel.addEventListener('change', function () {
+      var u = new URL(location.href);
+      if (sortSel.value === 'popular') u.searchParams.delete('sort'); else u.searchParams.set('sort', sortSel.value);
+      try { history.replaceState(null, '', u.pathname + u.search); } catch (e) { /* sandboxed */ }
+      apply(cur);
+    });
+    // "Showing recipes for your profile · Show all" (only when the profile hides something).
+    var noteEl = null;
+    function paintProfileNote() {
+      if (!profActive || savedOnly) return;
+      var bar = document.querySelector('.results-bar');
+      if (!bar) return;
+      if (!noteEl) {
+        noteEl = document.createElement('p'); noteEl.className = 'prof-note'; noteEl.setAttribute('data-profile-note', '');
+        bar.parentNode.insertBefore(noteEl, bar.nextSibling);
+      }
+      var hidden = data.recipes.filter(profileHides).length;
+      noteEl.textContent = '';
+      var span = document.createElement('span'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'linkish'; b.setAttribute('data-profile-toggle', '');
+      if (profOff) { bi(span, 'Showing every recipe, profile filters off.', 'सभी व्यंजन, प्रोफ़ाइल फ़िल्टर बंद।'); bi(b, 'Use my profile', 'मेरी प्रोफ़ाइल लगाएँ'); }
+      else { bi(span, hidden + ' hidden by your profile (diet, avoid list).', 'आपकी प्रोफ़ाइल से ' + hidden + ' छिपाए (खान-पान, परहेज़)।'); bi(b, 'Show all', 'सब दिखाएँ'); }
+      b.onclick = function () { profOff = !profOff; try { sessionStorage.setItem('rasoi.profile.off', profOff ? '1' : '0'); } catch (e) {} if (profOff) hydrate(); apply(cur); };
+      noteEl.appendChild(span); noteEl.appendChild(document.createTextNode(' ')); noteEl.appendChild(b);
+    }
+    // Profile health goals come first in the quick chips.
+    if (prof && prof.goals.length) {
+      var qrow = document.querySelector('.quick-chips');
+      if (qrow) prof.goals.slice().reverse().forEach(function (g) { var c = qrow.querySelector('.qchip[data-k="goal"][data-v="' + g + '"]'); if (c) qrow.insertBefore(c.closest('li') || c, qrow.firstChild); });
+    }
+    if (profActive) hydrate();
 
     var reapply = function () { setTimeout(function () { apply(cur); }, 0); };   // after catalogue.js's own pass
     document.addEventListener('rasoi:kitchen', function () { if (cur && cur.cook) apply(cur); });

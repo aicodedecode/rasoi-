@@ -26,6 +26,7 @@ run node tests/ai.test.js
 run python3 tools/fetch_photos.py --check
 run python3 tests/seed_check.test.py
 run node tests/kitchen.test.js
+run node tests/v34.test.js
 # static web app (needs headless Chromium on :9222, no PHP server)
 run php tools/build_static.php
 if [ -n "${ADMIN_USER:-}" ]; then
@@ -36,6 +37,8 @@ fi
 run node tests/regress.test.js static /rasoi-
 run node tests/health.test.js static /rasoi-
 run node tests/kitchen.browser.test.js static /rasoi-
+# v3.4 phone regressions (touch taps at 390x844), one group per run so each stays well under two minutes
+for g in buy timer delete dialogs popular scan profile kitchen; do run node tests/v34.browser.test.js static /rasoi- "$g"; done
 # photos + on-device AI in the browser (fetches the pinned model weights with curl into tests/.models/ for the end-to-end part)
 run node tests/ai.browser.test.js static /rasoi-
 # PHP edition (legacy): needs a running, freshly installed instance

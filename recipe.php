@@ -71,7 +71,7 @@ render_header($r['title'], [
     'og_image' => $photo ? photo_absolute_urls($r['slug'])[0] : null,
     'og_image_alt' => $photo ? 'Photo of ' . $r['title'] : null,
     'jsonld' => $jsonld,
-    'i18n' => ['day.', 'meal.', 'r.', 'toast.', 'save.', 'k.'],
+    'i18n' => ['day.', 'meal.', 'r.', 'toast.', 'save.', 'k.', 'pr.av.', 'pr.diet.'],
 ]);
 $notices = [
     'thanks' => ['ok-line', 'Thank you! Your review will appear once the kitchen office has had a look.'],
@@ -179,7 +179,7 @@ $notices = [
           <?php endforeach; ?>
         </ul>
         <div class="panel-foot">
-          <button type="button" class="btn btn-ink" data-add-all><?= icon('basket') ?><?= t('r.addall') ?></button>
+          <button type="button" class="btn btn-ink" data-add-all aria-pressed="false"><?= icon('basket') ?><span data-add-all-label><?= t('r.addall') ?></span></button>
           <button type="button" class="btn btn-outline-ink" data-cooked hidden><?= icon('check') ?><span><?= t('k.cooked') ?></span></button>
           <a class="btn btn-quiet" href="<?= e(url('list.php')) ?>"><?= t('r.openlist') ?></a>
         </div>

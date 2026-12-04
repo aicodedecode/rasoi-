@@ -104,7 +104,16 @@
     if (R.lang() === 'hi') txt.lang = 'hi'; else txt.removeAttribute('lang');
     if (names) { var nm = document.createElement('span'); nm.lang = 'en'; nm.textContent = names; txt.appendChild(nm); }
     btn.hidden = s.canCook;
-    btn.onclick = function () { toList(K.status(ings(), recipe.servings, servings(), store.items(), DATA, { basics: store.basics() }).missingLines); };
+    // Idempotent (QA A1): items go on the list by id, so a second tap adds nothing; the button says so.
+    var lines0 = s.missingLines, on = lines0.length > 0 && lines0.every(function (l) { return R.List.has(recipe.id + ':' + l.ing.id); });
+    btn.classList.toggle('is-added', on); btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var bl = btn.querySelector('span'); if (bl) { bl.textContent = t(on ? 'k.addeddone' : 'k.addmissing'); if (R.lang() === 'hi') bl.lang = 'hi'; else bl.removeAttribute('lang'); }
+    btn.onclick = function () {
+      if (R.tooSoon(btn)) return;
+      if (btn.classList.contains('is-added')) { R.toast(t('toast.added2')); return; }
+      toList(K.status(ings(), recipe.servings, servings(), store.items(), DATA, { basics: store.basics() }).missingLines);
+      paintStatus();
+    };
   }
   if (stBox && hasItems()) load().then(paintStatus, function () {});
   document.addEventListener('click', function (ev) { if (ev.target.closest('[data-scale]')) setTimeout(paintStatus, 0); });
@@ -200,19 +209,12 @@
     paintStatus();
   }
   function undoToast(msg, entry) {
-    var zone = document.querySelector('[data-toast]');
-    if (!zone) return;
-    var p = h('p', 'toast-msg toast-action'); p.setAttribute('data-kundo-toast', '');
-    p.appendChild(h('span', '', msg));
-    var b = h('button', 'toast-btn', t('k.undo')); b.type = 'button'; b.setAttribute('data-kundo', entry.id);
-    b.addEventListener('click', function () {
+    // One snackbar (replaces any toast on screen, QA A1); Undo stays for 9 s.
+    var hnd = R.snack(msg, t('k.undo'), function () {
       if (K.undo(store, entry.id, DATA)) R.toast(fmt(t('k.undone'), R.lang() === 'hi' && recipe.hi ? recipe.hi : recipe.title));
-      p.remove(); paintStatus();
-    });
-    p.appendChild(b);
-    zone.appendChild(p);
-    setTimeout(function () { p.classList.add('out'); }, 9000);
-    setTimeout(function () { p.remove(); }, 9500);
+      paintStatus();
+    }, 9000);
+    if (hnd) { hnd.el.setAttribute('data-kundo-toast', ''); hnd.el.querySelector('button').setAttribute('data-kundo', entry.id); }
   }
   function open() {
     load().then(function () {
@@ -221,6 +223,6 @@
       if (!sheet.open) { if (typeof sheet.showModal === 'function') sheet.showModal(); else sheet.setAttribute('open', ''); }
     }, function () { R.toast(t('k.loadfail')); });
   }
-  document.querySelectorAll('[data-cooked]').forEach(function (b) { b.hidden = false; b.addEventListener('click', open); });
+  document.querySelectorAll('[data-cooked]').forEach(function (b) { b.hidden = false; b.addEventListener('click', function () { if (!R.tooSoon(b, 600)) open(); }); });
   R.KitchenSheet = { open: open, last: function () { return last; } };
 })();

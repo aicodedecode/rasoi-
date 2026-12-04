@@ -73,6 +73,43 @@ function recipe_passes_filters(array $r, array $f, array $ingredients): bool
         && (($f['goal'] ?? '') === '' || in_array($f['goal'], recipe_goals($r + ['ingredients' => $ingredients]), true));
 }
 
+/** Popularity 0-100 per recipe slug (tools/popularity.json, an editorial estimate: docs/POPULARITY.md). Unknown slugs score 40. */
+function recipe_popularity(): array
+{
+    static $pop = null;
+    if ($pop === null) {
+        $j = json_decode((string)@file_get_contents(dirname(__DIR__) . '/tools/popularity.json'), true);
+        $pop = is_array($j['scores'] ?? null) ? array_map('intval', $j['scores']) : [];
+    }
+    return $pop;
+}
+function popularity_of(string $slug): int
+{
+    return recipe_popularity()[$slug] ?? 40;
+}
+/** The catalogue's default order: most popular first, then A-Z. Search ties keep this order (search_rank sorts by position). */
+function catalogue_sort(array $rows): array
+{
+    usort($rows, static fn($a, $b) => popularity_of((string)$b['slug']) <=> popularity_of((string)$a['slug']) ?: strcasecmp($a['title'], $b['title']));
+    return $rows;
+}
+/** The sort control on the catalogue: popular (default), az, quick, protein. Only applies when there is no search query. */
+const CATALOGUE_SORTS = ['popular', 'az', 'quick', 'protein'];
+function catalogue_resort(PDO|RecipeStore $pdo, array $rows, string $sort): array
+{
+    if ($sort === 'az') {
+        usort($rows, static fn($a, $b) => strcasecmp($a['title'], $b['title']));
+    } elseif ($sort === 'quick') {
+        $pos = array_flip(array_map(static fn($r) => (int)$r['id'], $rows));
+        usort($rows, static fn($a, $b) => recipe_total_minutes($a) <=> recipe_total_minutes($b) ?: $pos[(int)$a['id']] <=> $pos[(int)$b['id']]);
+    } elseif ($sort === 'protein') {
+        $h = recipe_health_index($pdo);
+        $pos = array_flip(array_map(static fn($r) => (int)$r['id'], $rows));
+        usort($rows, static fn($a, $b) => ($h[(int)$b['id']]['n']['protein'] ?? 0) <=> ($h[(int)$a['id']]['n']['protein'] ?? 0) ?: $pos[(int)$a['id']] <=> $pos[(int)$b['id']]);
+    }
+    return $rows;
+}
+
 function find_recipes(PDO|RecipeStore $pdo, array $f): array
 {
     if ($pdo instanceof RecipeStore) {
@@ -85,7 +122,7 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
                 $names[(int)$r['id']] = array_column($r['ingredients'], 'name');
             }
         }
-        usort($out, static fn($a, $b) => strcasecmp($a['title'], $b['title']));
+        $out = catalogue_sort($out);
         return ($f['q'] ?? '') === '' ? $out : rank_by_query($out, $f['q'], $names);
     }
     $where = [];
@@ -126,7 +163,7 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
             . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY r.title';
     $st = $pdo->prepare($sql);
     $st->execute($args);
-    $rows = $st->fetchAll();
+    $rows = catalogue_sort($st->fetchAll());
     if (($f['goal'] ?? '') !== '' && $rows) {
         $health = recipe_health_index($pdo);
         $rows = array_values(array_filter($rows, static fn($r) => in_array($f['goal'], $health[(int)$r['id']]['goals'] ?? [], true)));
@@ -213,6 +250,7 @@ function recipe_client_json(array $r): string
         'hi'       => $r['title_hi'] ?? null,
         'url'      => recipe_url($r['slug']),
         'servings' => (int)$r['servings'],
+        'diet' => $r['diet'], 'tags' => parse_tags($r['tags'] ?? ''), 'spice' => (int)$r['spice'],
         'ingredients' => array_map(static fn(array $i): array => [
             'id' => (int)$i['id'], 'name' => $i['name'], 'qty' => $i['quantity'],
             'unit' => $i['unit'], 'note' => $i['note'], 'search' => $i['search'], 'key' => $i['key'],
@@ -259,8 +297,7 @@ function recipe_index(PDO|RecipeStore $pdo): array
 {
     $recipes = [];
     if ($pdo instanceof RecipeStore) {
-        $rows = $pdo->all();
-        usort($rows, static fn($a, $b) => strcasecmp($a['title'], $b['title']));
+        $rows = catalogue_sort($pdo->all());
         foreach ($rows as $r) {
             $r['ing'] = array_map(static fn($i) => [
                 'id' => (int)$i['id'], 'name' => $i['name'], 'qty' => $i['quantity'] === null ? null : (float)$i['quantity'],
@@ -288,7 +325,7 @@ function recipe_index(PDO|RecipeStore $pdo): array
             'key' => ingredient_key($i['name'], $i['search_term']),
         ];
     }
-    return array_values($recipes);
+    return catalogue_sort(array_values($recipes));
 }
 
 /** Compact JSON for the browser (pantry + planner). Cached by the service worker for offline use. */
@@ -300,7 +337,8 @@ function recipe_index_json(array $index): string
         $out['recipes'][] = [
             'id' => $r['id'], 'slug' => $r['slug'], 'url' => recipe_url($r['slug']), 'title' => $r['title'], 'hi' => $r['title_hi'],
             'region' => $r['region'], 'category' => $r['category'], 'diet' => $r['diet'], 'spice' => (int)$r['spice'],
-            'tags' => parse_tags($r['tags']), 'servings' => (int)$r['servings'], 'time' => recipe_total_minutes($r),
+            'tags' => parse_tags($r['tags']), 'servings' => (int)$r['servings'], 'time' => recipe_total_minutes($r), 'pop' => popularity_of((string)$r['slug']),
+            'cuisine' => $r['cuisine'] ?? '',
             'ing' => array_map(static fn($i) => [$i['id'], $i['name'], $i['qty'], $i['unit'], $i['search'], $i['key'],
                                                 ingredient_weight($i['name'], $i['search'], $i['qty'], (string)$i['unit'])], $r['ing']),
         ];
@@ -425,7 +463,7 @@ function catalogue_static_json(PDO|RecipeStore $pdo, array $recipes): string
             'id' => $id, 'region' => $r['region'], 'cuisine' => $r['cuisine'], 'category' => $r['category'], 'diet' => $r['diet'],
             'spice' => (int)$r['spice'], 'time' => recipe_total_minutes($r), 'tags' => parse_tags($r['tags'] ?? ''),
             'goals' => $health[$id]['goals'] ?? [],
-            'slug' => $r['slug'],
+            'slug' => $r['slug'], 'pop' => popularity_of((string)$r['slug']), 'p' => round((float)($health[$id]['n']['protein'] ?? 0), 1),
             'sf' => recipe_search_fields($r, $names[$id] ?? []),
         ];
     }

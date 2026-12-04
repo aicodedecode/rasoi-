@@ -495,6 +495,8 @@ function i18n_dict(): array
     foreach ($days as $n => $pair) {
         $d['day.' . $n] = $pair;
     }
+    // v3.4: scan, profile, kitchen locations / expiry, undo snackbars, sort, timers in the background.
+    $d = array_merge($d, require __DIR__ . '/i18n_v34.php');
     return $d;
 }
 

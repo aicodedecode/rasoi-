@@ -114,10 +114,12 @@ test('cook', async (p) => {
   const stored = await p.eval('localStorage.getItem("rasoi.timers.v1")');
   ok('B9 running timer stored with an end time', /"end":\d{13}/.test(stored || ''), stored);
   const before = await p.eval('[...document.querySelectorAll("[data-timer]")].find(e => e.classList.contains("is-running")).querySelector("[data-timer-read]").textContent');
+  // v3.4: leaving or reloading stops timers unless the cook keeps them running in the background
+  await p.eval('document.querySelector("[data-timer-keep]").click()');
   await p.reload();
   await sleep(1300);
   const after = await p.eval('(() => { const e = [...document.querySelectorAll("[data-timer]")].find(e => e.classList.contains("is-running")); return e ? e.querySelector("[data-timer-read]").textContent : null; })()');
-  ok('B9 timer survives a reload and keeps counting down', after !== null && after < before, [before, after]);
+  ok('B9 a timer kept running in the background survives a reload and keeps counting down', after !== null && after < before, [before, after]);
   await p.eval('document.querySelector("[data-cook-next]").click()');
   await sleep(400);
   ok('B21 pill is a button that names the step', await p.eval('(() => { const b = document.querySelector("[data-running-timers] button:not([hidden])"); return !!b && /Step \\d/.test(b.textContent) && /Go to step/.test(b.getAttribute("aria-label")); })()'));

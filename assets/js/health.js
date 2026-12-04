@@ -23,5 +23,8 @@
     }
     form.addEventListener('submit', function (ev) { ev.preventDefault(); show(); });
     form.elements.kg.addEventListener('input', show);
+    // v3.4: the profile's weight fills the calculator
+    var P = window.Rasoi && window.Rasoi.Profile ? window.Rasoi.Profile.get() : null;
+    if (P && P.weight && P.weight >= 30 && P.weight <= 200) { form.elements.kg.value = P.weight; show(); }
   });
 })();

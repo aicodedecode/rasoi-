@@ -111,7 +111,7 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   ok('api index for pantry/planner', JSON.parse(fs.readFileSync(path.join(DIR, 'api', 'recipes.json'), 'utf8')).recipes.length === N);
   ok('.nojekyll present', fs.existsSync(path.join(DIR, '.nojekyll')));
   const man = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.webmanifest'), 'utf8'));
-  ok('manifest start/scope relative to base, folder shortcuts', man.start_url === './' && man.scope === './' && man.id === PREFIX + '/' && man.shortcuts.map(s => s.url).join() === 'pantry/,planner/,list/');
+  ok('manifest start/scope relative to base, folder shortcuts', man.start_url === './' && man.scope === './' && man.id === PREFIX + '/' && man.shortcuts.map(s => s.url).join() === 'inventory/,scan/,planner/,list/');
   let noPhp = true;
   for (const d of ['', 'saved', 'pantry', 'planner', 'list', 'offline', 'recipe/butter-chicken', 'cook/butter-chicken']) {
     const html = fs.readFileSync(path.join(DIR, d, 'index.html'), 'utf8');

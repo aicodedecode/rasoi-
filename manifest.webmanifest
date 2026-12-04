@@ -16,7 +16,8 @@
     { "src": "assets/img/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "What can I cook?", "url": "pantry.php", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kitchen", "short_name": "Kitchen", "url": "inventory.php", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Scan your fridge", "short_name": "Scan", "url": "scan.php", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
     { "name": "Weekly planner", "url": "planner.php", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] },
     { "name": "Shopping list", "url": "list.php", "icons": [{ "src": "assets/img/icon-192.png", "sizes": "192x192" }] }
   ]

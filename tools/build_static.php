@@ -22,7 +22,9 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
-$opts = getopt('', ['out::', 'base::', 'origin::', 'render::', 'get::', 'data::', 'from-db']);
+$opts = getopt('', ['out::', 'base::', 'origin::', 'render::', 'get::', 'data::', 'from-db', 'only::']);
+// --only=slug,slug: render only these recipe + cook pages (quick development builds; the catalogue still lists every recipe)
+$only = isset($opts['only']) ? array_filter(explode(',', (string)$opts['only'])) : null;
 $fromDb = isset($opts['from-db']);
 $dataFile = (string)($opts['data'] ?? dirname(__DIR__) . '/tools/recipes.json');
 if (!str_starts_with($dataFile, '/')) {
@@ -47,7 +49,7 @@ define('RASOI_CONFIG_OVERRIDE', [
 // ---------------------------------------------------------------- child mode: render one page to STDOUT
 if (isset($opts['render'])) {
     $page = (string)$opts['render'];
-    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'inventory.php', 'planner.php', 'list.php', 'offline.php', 'credits.php', 'ai.php', 'health.php', '404'];
+    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'inventory.php', 'planner.php', 'list.php', 'offline.php', 'credits.php', 'ai.php', 'health.php', 'profile.php', 'scan.php', '404'];
     if (!in_array($page, $allowed, true)) {
         fwrite(STDERR, "unknown page $page\n");
         exit(2);
@@ -247,9 +249,14 @@ $jobs = [
     ['credits.php', [], 'credits/index.html'],
     ['ai.php', [], 'ai/index.html'],
     ['health.php', [], 'health/index.html'],
+    ['profile.php', [], 'profile/index.html'],
+    ['scan.php', [], 'scan/index.html'],
     ['404', [], '404.html'],
 ];
 foreach ($all as $r) {
+    if ($only !== null && !in_array($r['slug'], $only, true)) {
+        continue;
+    }
     $jobs[] = ['recipe.php', ['r' => $r['slug']], 'recipe/' . $r['slug'] . '/index.html'];
     $jobs[] = ['cook.php', ['r' => $r['slug']], 'cook/' . $r['slug'] . '/index.html'];
 }
@@ -288,14 +295,15 @@ put($out, 'manifest.webmanifest', json_encode($manifest, JSON_UNESCAPED_SLASHES 
 $sw = (string)file_get_contents($root . '/sw.js');
 $assetUrls = [];
 foreach (['css/app.css', 'js/lang.js', 'js/core.js', 'js/app.js', 'js/static.js', 'js/recipe.js', 'js/list.js', 'js/cook.js', 'js/catalogue.js', 'js/finder.js',
-          'js/pantry.js', 'js/planner.js', 'js/health.js', 'js/kitchen.js', 'js/inventory.js', 'js/cooked.js', 'img/favicon.svg'] as $a) {
+          'js/pantry.js', 'js/planner.js', 'js/health.js', 'js/kitchen.js', 'js/inventory.js', 'js/cooked.js', 'js/produce.js', 'js/scan.js', 'js/profile.js',
+          'data/produce.json', 'img/favicon.svg'] as $a) {
     $assetUrls[] = asset($a);   // exactly the versioned URLs the pages use
 }
 foreach (['fonts/eczar-latin.woff2', 'fonts/hind-400.woff2', 'fonts/hind-500.woff2', 'fonts/hind-600.woff2', 'fonts/hind-devanagari-400.woff2',
           'fonts/hind-devanagari-600.woff2', 'img/icon-192.png'] as $a) {
     $assetUrls[] = url('assets/' . $a);
 }
-$precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'inventory/', 'health/', 'api/recipes.json', 'manifest.webmanifest']), $cardsUrl ? [$cardsUrl] : [], $assetUrls);
+$precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'inventory/', 'health/', 'profile/', 'scan/', 'api/recipes.json', 'manifest.webmanifest']), $cardsUrl ? [$cardsUrl] : [], $assetUrls);
 $version = 'rasoi-static-' . substr(hash('sha256', $sw . json_encode($precache) . md5_file($out . '/api/recipes.json') . md5_file($out . '/index.html')), 0, 10);
 $replacements = [
     '/var VERSION = \'[^\']*\';/' => "var VERSION = '" . $version . "';",

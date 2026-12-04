@@ -7,6 +7,10 @@ require __DIR__ . '/includes/layout.php';
 $pdo = db_or_fail();
 $f = read_filters($_GET);
 $recipes = find_recipes($pdo, $f);
+$sort = in_array($_GET['sort'] ?? '', CATALOGUE_SORTS, true) ? (string)$_GET['sort'] : 'popular';
+if ($f['q'] === '' && $sort !== 'popular' && !is_static_site()) {
+    $recipes = catalogue_resort($pdo, $recipes, $sort);   // the static edition sorts in the browser (assets/js/static.js)
+}
 $hasFilters = $f['q'] !== '' || $f['region'] !== '' || $f['diet'] !== '' || $f['category'] !== '' || $f['time'] !== ''
     || $f['tag'] !== '' || $f['spice'] !== '' || $f['cuisine'] !== '' || $f['goal'] !== '';
 $saved = $f['saved'] === '1';
@@ -60,6 +64,7 @@ $nOn = count(array_diff_key($current, ['q' => 1]));
       <h1 id="page-title"><?= t('home.title') ?></h1>
       <p class="lede"><?= t('home.lede') ?></p>
       <p class="intro-links">
+        <a class="btn btn-chilli scan-home" href="<?= e(url('scan.php')) ?>" data-scan-link><?= icon('camera') ?><span><?= t('sc.cta') ?></span></a>
         <a class="btn btn-outline-ink" href="<?= e(url('pantry.php')) ?>"><?= icon('jar') ?><?= t('p.title') ?></a>
         <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>"><?= icon('calendar') ?><?= t('pl.title') ?></a>
         <a class="btn btn-quiet" href="<?= e(url('health.php')) ?>" data-health-link><?= icon('pulse') ?><?= t('footer.health') ?></a>
@@ -151,6 +156,16 @@ $nOn = count(array_diff_key($current, ['q' => 1]));
 
   <div class="results-bar">
     <p class="results-count" data-results-count aria-live="polite"><?= bi($n . ' ' . ($n === 1 ? 'recipe' : 'recipes') . ($hasFilters ? ' match' : ''), $n . ' व्यंजन' . ($hasFilters ? ' मिले' : '')) ?></p>
+    <?php if (!$saved): ?>
+    <form class="sort-form" method="get" action="<?= e(url('index.php')) ?>" data-sort-form>
+      <?php foreach ($current as $k => $v): ?><input type="hidden" name="<?= e($k) ?>" value="<?= e((string)$v) ?>"><?php endforeach; ?>
+      <label for="f-sort" class="sort-label"><?= t('sort.label') ?></label>
+      <select id="f-sort" name="sort" class="form-select form-select-sm" data-sort>
+        <?php foreach (CATALOGUE_SORTS as $so): ?><option value="<?= e($so) ?>" data-text-hi="<?= e(tr('sort.' . $so, 'hi')) ?>"<?= $so === $sort ? ' selected' : '' ?>><?= e(tr('sort.' . $so)) ?></option><?php endforeach; ?>
+      </select>
+      <noscript><button type="submit" class="btn btn-sm btn-quiet"><?= t('sort.go') ?></button></noscript>
+    </form>
+    <?php endif; ?>
   </div>
 
   <?php if (!$recipes): ?>

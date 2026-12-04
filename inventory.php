@@ -7,17 +7,21 @@ require __DIR__ . '/includes/layout.php';
 
 render_header('Kitchen inventory', [
     'active' => 'kitchen',
-    'scripts' => ['kitchen.js', 'inventory.js', 'ai-core.js', 'ai.js'],
+    'scripts' => ['kitchen.js', 'produce.js', 'inventory.js', 'ai-core.js', 'ai.js'],
     'canonical' => url('inventory.php'),
     'noindex' => true,
     'description' => 'Your kitchen stock on this device: add by typing or speaking ("1kg gobi, 2 litre doodh"), and Rasoi takes ingredients out when you cook.',
-    'i18n' => ['k.', 'ai.', 'nav.'],
+    'i18n' => ['k.', 'ai.', 'nav.', 'pk.', 'loc.', 'kv.'],
 ]);
 ?>
 <main id="main" class="wrap kitchen" data-kitchen data-api="<?= e(url('api.php', ['v' => 'recipes'])) ?>" data-list-url="<?= e(url('list.php')) ?>" data-home="<?= e(url('')) ?>">
   <section class="intro intro-tight">
     <h1><?= t('k.title') ?></h1>
     <p class="lede"><?= t('k.lede') ?></p>
+    <p class="scan-cta">
+      <a class="btn btn-chilli" href="<?= e(url('scan.php')) ?>" data-scan-link><?= icon('camera') ?><span><?= t('sc.cta') ?></span></a>
+      <button type="button" class="btn btn-outline-ink" data-ks-pick><?= icon('plus') ?><span><?= t('kv.pick') ?></span></button>
+    </p>
   </section>
 
   <div class="kitchen-layout">
@@ -70,19 +74,50 @@ render_header('Kitchen inventory', [
         <input class="form-control" type="search" id="ks-search" data-ks-search maxlength="40" autocomplete="off" <?= t_attr('placeholder', 'k.search') ?>>
         <label class="visually-hidden" for="ks-sort"><?= t('k.sort') ?></label>
         <select class="form-select" id="ks-sort" data-ks-sort>
-          <option value="name"><?= e(tr('k.sort.name')) ?></option>
-          <option value="recent"><?= e(tr('k.sort.recent')) ?></option>
-          <option value="low"><?= e(tr('k.sort.low')) ?></option>
+          <option value="name" data-text-hi="<?= e(tr('k.sort.name', 'hi')) ?>"><?= e(tr('k.sort.name')) ?></option>
+          <option value="expiry" data-text-hi="<?= e(tr('kv.sort.expiry', 'hi')) ?>"><?= e(tr('kv.sort.expiry')) ?></option>
+          <option value="recent" data-text-hi="<?= e(tr('k.sort.recent', 'hi')) ?>"><?= e(tr('k.sort.recent')) ?></option>
+          <option value="low" data-text-hi="<?= e(tr('k.sort.low', 'hi')) ?>"><?= e(tr('k.sort.low')) ?></option>
         </select>
       </div>
 
+      <section class="ks-soon" data-ks-soon hidden aria-labelledby="ks-soon-title">
+        <h3 id="ks-soon-title"><?= t('kv.soon') ?></h3>
+        <ul class="ks-soonlist" data-ks-soonlist></ul>
+        <p class="hint ks-soon-rec-title" data-ks-soonrec-title hidden><?= t('kv.soonrec') ?></p>
+        <ul class="ks-soonrec" data-ks-soonrec></ul>
+      </section>
+
       <section class="ks-low" data-ks-low hidden aria-labelledby="ks-low-title">
-        <h3 id="ks-low-title"><?= t('k.low') ?></h3>
+        <h3 id="ks-low-title"><?= t('kv.restock') ?></h3>
         <ul class="ks-list" data-ks-lowlist></ul>
         <button type="button" class="btn btn-sm btn-outline-ink" data-ks-lowadd><?= icon('basket') ?><span><?= t('k.lowlist') ?></span></button>
       </section>
 
+      <div class="ks-locs" role="group" data-ks-locs <?= t_attr('aria-label', 'kv.where') ?>>
+        <button type="button" class="ochip" data-ks-loc="" aria-pressed="true"><?= t('kv.all') ?> <span data-ks-loccount></span></button>
+        <button type="button" class="ochip" data-ks-loc="fridge" aria-pressed="false"><?= t('loc.fridge') ?> <span data-ks-loccount></span></button>
+        <button type="button" class="ochip" data-ks-loc="freezer" aria-pressed="false"><?= t('loc.freezer') ?> <span data-ks-loccount></span></button>
+        <button type="button" class="ochip" data-ks-loc="pantry" aria-pressed="false"><?= t('loc.pantry') ?> <span data-ks-loccount></span></button>
+      </div>
+      <div class="ks-selectbar">
+        <button type="button" class="btn btn-sm btn-quiet" data-ks-select aria-pressed="false"><?= t('kv.select') ?></button>
+      </div>
+
       <ul class="ks-list" data-ks-list aria-live="polite"></ul>
+      <div class="ks-bulk" data-ks-bulk hidden role="toolbar" <?= t_attr('aria-label', 'kv.bulk') ?>>
+        <span class="ks-bulk-n" data-ks-bulkn aria-live="polite"></span>
+        <label class="visually-hidden" for="ks-move"><?= t('kv.move') ?></label>
+        <select class="form-select form-select-sm" id="ks-move" data-ks-move>
+          <option value="" data-text-hi="<?= e(tr('kv.move', 'hi')) ?>"><?= e(tr('kv.move')) ?></option>
+          <option value="fridge" data-text-hi="<?= e(tr('loc.fridge', 'hi')) ?>"><?= e(tr('loc.fridge')) ?></option>
+          <option value="freezer" data-text-hi="<?= e(tr('loc.freezer', 'hi')) ?>"><?= e(tr('loc.freezer')) ?></option>
+          <option value="pantry" data-text-hi="<?= e(tr('loc.pantry', 'hi')) ?>"><?= e(tr('loc.pantry')) ?></option>
+        </select>
+        <button type="button" class="btn btn-sm btn-outline-ink" data-ks-bulklist><?= t('kv.tolist') ?></button>
+        <button type="button" class="btn btn-sm btn-outline-ink" data-ks-bulkused><?= t('kv.usedup') ?></button>
+        <button type="button" class="btn btn-sm btn-danger-quiet" data-ks-bulkdel><?= icon('trash') ?><span><?= t('kv.delete') ?></span></button>
+      </div>
       <p class="note ks-empty" data-ks-empty hidden><?= t('k.empty') ?></p>
       <noscript><p class="note">The kitchen runs in your browser and needs JavaScript.</p></noscript>
 
@@ -93,6 +128,13 @@ render_header('Kitchen inventory', [
         <ul class="kh-list" data-kh-list></ul>
         <p class="hint" data-kh-empty><?= t('k.nohistory') ?></p>
       </section>
+
+      <details class="ks-events" data-kev>
+        <summary><h3 class="kev-title"><?= t('kv.history') ?></h3></summary>
+        <button type="button" class="btn btn-sm btn-outline-ink" data-kev-undo hidden><?= t('kv.undolast') ?></button>
+        <ul class="kev-list" data-kev-list></ul>
+        <p class="hint" data-kev-empty><?= t('kv.nohistory') ?></p>
+      </details>
 
       <section class="ks-backup" aria-labelledby="kb-title">
         <h3 id="kb-title"><?= t('k.backup') ?></h3>

@@ -76,14 +76,20 @@
         });
         miss.appendChild(ul);
         var add = h('button', 'btn btn-sm btn-outline-ink'); add.type = 'button';
-        add.innerHTML = ICON_BASKET; add.appendChild(h('span', '', t('p.addmissing')));
+        var onList = function () { return x.missing.every(function (row) { return R.List.has(r.id + ':' + row[0]); }); };
+        var addLbl = h('span', '', t(onList() ? 'k.addeddone' : 'p.addmissing'));
+        add.innerHTML = ICON_BASKET; add.appendChild(addLbl);
+        add.classList.toggle('is-added', onList());
         add.addEventListener('click', function () {
+          if (R.tooSoon(add)) return;
+          if (onList()) { R.toast(t('toast.added2')); return; }   // idempotent (QA A1)
           x.missing.forEach(function (row) {
             R.List.upsert({ id: r.id + ':' + row[0], recipeId: r.id, recipeTitle: r.title, recipeSlug: r.slug, recipeUrl: r.url,
                             name: row[1], key: row[5], qty: row[2], unit: row[3], search: row[4], servings: r.servings });
           });
           R.refreshCount();
           R.toast(fmt(t('p.added'), x.missing.length, title(r)));
+          addLbl.textContent = t('k.addeddone'); add.classList.add('is-added');
         });
         miss.appendChild(add);
         li.appendChild(miss);
@@ -134,6 +140,18 @@
     keys.forEach(function (k) { if (state.have.indexOf(k) === -1) state.have.push(k); });
     save(); render();
     R.toast(fmt(t('k.usedkitchen'), keys.length));
+  });
+  // The picture picker (assets/js/produce.js): vegetables, fruit, dairy, dals, masale… with Hindi names.
+  var pickBtn = root.querySelector('[data-pantry-picker]');
+  if (pickBtn && R.Produce) pickBtn.addEventListener('click', function () {
+    var sel = {}; state.have.forEach(function (k) { sel[k] = {}; });
+    R.Produce.picker({ multi: true, selected: sel, allowEmpty: true, doneLabel: t('pk.selected'), done: function (rows) {
+      var keep = {}; rows.forEach(function (r) { keep[r.key] = 1; });
+      // keys the picker knows follow the picker; the rest (typed, from the kitchen) stay
+      state.have = state.have.filter(function (k) { return keep[k] || !R.Produce.item(k); });
+      rows.forEach(function (r) { if (state.have.indexOf(r.key) === -1) state.have.push(r.key); });
+      save(); render();
+    } });
   });
   root.querySelector('[data-pantry-clear]').addEventListener('click', function () { state.have = []; save(); render(); });
   document.addEventListener('rasoi:lang', render);
