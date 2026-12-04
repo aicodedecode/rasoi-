@@ -16,7 +16,7 @@ $steps = $r['steps'];
 $count = count($steps);
 $back = recipe_url($r['slug']);
 
-render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js', 'ai-core.js', 'ai.js'], 'noindex' => true, 'i18n' => ['c.', 'ai.']]);
+render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true, 'scripts' => ['cook.js', 'cooked.js', 'ai-core.js', 'ai.js'], 'noindex' => true, 'i18n' => ['c.', 'ai.', 'k.']]);
 ?>
 <div class="cook" data-cook data-total="<?= $count + 2 ?>">
   <script type="application/json" id="recipe-data"><?= recipe_client_json($r) ?></script>
@@ -79,9 +79,11 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
       <?php endif; ?>
       <div class="finish-actions">
         <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e(recipe_url($r['slug']) . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
+        <button type="button" class="btn btn-chilli" data-cooked hidden><?= icon('check') ?><span><?= t('k.cooked') ?></span></button>
         <a class="btn btn-ink" href="<?= e($back) ?>"><?= t('c.backrecipe') ?></a>
         <a class="btn btn-quiet" href="<?= e(url('')) ?>"><?= t('c.nextdish') ?></a>
       </div>
+      <?= kitchen_boot() ?>
     </section>
   </main>
 

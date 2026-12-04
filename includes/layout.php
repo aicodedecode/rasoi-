@@ -91,7 +91,7 @@ function render_header(string $title, array $o = []): void
     <?php else: ?>
     <nav class="main-nav" aria-label="Main">
       <a href="<?= e(url('')) ?>" <?= $active === 'recipes' ? 'aria-current="page"' : '' ?>><?= icon('pot') ?><span><?= t('nav.recipes') ?></span></a>
-      <a href="<?= e(url('pantry.php')) ?>" <?= $active === 'pantry' ? 'aria-current="page"' : '' ?>><?= icon('jar') ?><span><?= t('nav.pantry') ?></span></a>
+      <a href="<?= e(url('inventory.php')) ?>" <?= in_array($active, ['kitchen', 'pantry'], true) ? 'aria-current="page"' : '' ?>><?= icon('jar') ?><span><?= t('nav.kitchen') ?></span></a>
       <a href="<?= e(url('planner.php')) ?>" <?= $active === 'planner' ? 'aria-current="page"' : '' ?>><?= icon('calendar') ?><span><?= t('nav.planner') ?></span></a>
       <a href="<?= e(url('index.php', ['saved' => '1'])) ?>" <?= $active === 'saved' ? 'aria-current="page"' : '' ?>><?= icon('heart') ?><span><?= t('nav.saved') ?></span></a>
       <a href="<?= e(url('list.php')) ?>" <?= $active === 'list' ? 'aria-current="page"' : '' ?>><?= icon('basket') ?><span><?= t('nav.list') ?></span><span class="nav-count" data-list-count hidden></span></a>
@@ -143,6 +143,13 @@ function ai_attrs(string $kind): string
 {
     return 'data-ai="' . e($kind) . '" data-ai-worker="' . e(asset('js/ai-worker.js')) . '" data-ai-core="' . e(asset('js/ai-core.js'))
         . '" data-ai-js="' . e(asset('vendor/cactus/4.0.0/cactus.js')) . '" data-ai-wasm="' . e(asset('vendor/cactus/4.0.0/cactus.wasm')) . '" hidden';
+}
+
+/** Where assets/js/cooked.js finds the kitchen logic and data (loaded on demand, only when the kitchen has items). */
+function kitchen_boot(): string
+{
+    return '<span hidden data-kitchen-boot data-js="' . e(asset('js/kitchen.js')) . '" data-api="' . e(url('api.php', ['v' => 'recipes']))
+        . '" data-kitchen-url="' . e(url('inventory.php')) . '"></span>';
 }
 
 /** Chilli marks for the spice level (0–3), with a text label for screen readers. */
@@ -206,7 +213,7 @@ function recipe_card(array $r, string $tag = 'li'): string
         <?= spice_mark((int)($r['spice'] ?? 1)) ?>
       </p>
       <p class="rcard-desc" lang="en"><?= e($r['description']) ?></p>
-      <p class="rcard-time"><?= icon('clock') ?><span><?= bi(format_minutes($total), format_minutes_hi($total)) ?></span><?= icon('people') ?><span><?= bi(str_replace('{1}', (string)(int)$r['servings'], tr('serves.n')), str_replace('{1}', (string)(int)$r['servings'], tr('serves.n', 'hi'))) ?></span><?= rating_mark(isset($r['avg_rating']) ? (float)$r['avg_rating'] : null, (int)($r['review_count'] ?? 0)) ?></p>
+      <p class="rcard-time"><?= icon('clock') ?><span><?= bi(format_minutes_compact($total), format_minutes_compact_hi($total)) ?></span><?= icon('people') ?><span><?= bi(str_replace('{1}', (string)(int)$r['servings'], tr('serves.n')), str_replace('{1}', (string)(int)$r['servings'], tr('serves.n', 'hi'))) ?></span><?= rating_mark(isset($r['avg_rating']) ? (float)$r['avg_rating'] : null, (int)($r['review_count'] ?? 0)) ?></p>
       <?php $ahead = (int)($r['passive_minutes'] ?? 0) >= 60; $chips = tag_chips($tags, true, $ahead ? 1 : 2); ?>
       <?php if ($chips || $ahead): ?><p class="rcard-tags"><?php if ($ahead): ?><span class="tag tag-ahead"><?= icon('clock') ?><?= t('r.planahead') ?></span><?php endif; ?><?= $chips ?></p><?php endif; ?>
     </div>

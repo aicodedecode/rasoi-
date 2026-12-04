@@ -47,7 +47,7 @@ define('RASOI_CONFIG_OVERRIDE', [
 // ---------------------------------------------------------------- child mode: render one page to STDOUT
 if (isset($opts['render'])) {
     $page = (string)$opts['render'];
-    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'planner.php', 'list.php', 'offline.php', 'credits.php', 'ai.php', 'health.php', '404'];
+    $allowed = ['index.php', 'recipe.php', 'cook.php', 'pantry.php', 'inventory.php', 'planner.php', 'list.php', 'offline.php', 'credits.php', 'ai.php', 'health.php', '404'];
     if (!in_array($page, $allowed, true)) {
         fwrite(STDERR, "unknown page $page\n");
         exit(2);
@@ -240,6 +240,7 @@ $jobs = [
     ['index.php', [], 'index.html'],
     ['index.php', ['saved' => '1'], 'saved/index.html'],
     ['pantry.php', [], 'pantry/index.html'],
+    ['inventory.php', [], 'inventory/index.html'],
     ['planner.php', [], 'planner/index.html'],
     ['list.php', [], 'list/index.html'],
     ['offline.php', [], 'offline/index.html'],
@@ -287,14 +288,14 @@ put($out, 'manifest.webmanifest', json_encode($manifest, JSON_UNESCAPED_SLASHES 
 $sw = (string)file_get_contents($root . '/sw.js');
 $assetUrls = [];
 foreach (['css/app.css', 'js/lang.js', 'js/core.js', 'js/app.js', 'js/static.js', 'js/recipe.js', 'js/list.js', 'js/cook.js', 'js/catalogue.js', 'js/finder.js',
-          'js/pantry.js', 'js/planner.js', 'js/health.js', 'img/favicon.svg'] as $a) {
+          'js/pantry.js', 'js/planner.js', 'js/health.js', 'js/kitchen.js', 'js/inventory.js', 'js/cooked.js', 'img/favicon.svg'] as $a) {
     $assetUrls[] = asset($a);   // exactly the versioned URLs the pages use
 }
 foreach (['fonts/eczar-latin.woff2', 'fonts/hind-400.woff2', 'fonts/hind-500.woff2', 'fonts/hind-600.woff2', 'fonts/hind-devanagari-400.woff2',
           'fonts/hind-devanagari-600.woff2', 'img/icon-192.png'] as $a) {
     $assetUrls[] = url('assets/' . $a);
 }
-$precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'health/', 'api/recipes.json', 'manifest.webmanifest']), $cardsUrl ? [$cardsUrl] : [], $assetUrls);
+$precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'inventory/', 'health/', 'api/recipes.json', 'manifest.webmanifest']), $cardsUrl ? [$cardsUrl] : [], $assetUrls);
 $version = 'rasoi-static-' . substr(hash('sha256', $sw . json_encode($precache) . md5_file($out . '/api/recipes.json') . md5_file($out . '/index.html')), 0, 10);
 $replacements = [
     '/var VERSION = \'[^\']*\';/' => "var VERSION = '" . $version . "';",

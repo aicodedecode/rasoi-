@@ -65,13 +65,13 @@ $jsonld = json_encode($ld, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES 
 render_header($r['title'], [
     'active' => 'recipes',
     'description' => $r['description'],
-    'scripts' => ['recipe.js'],
+    'scripts' => ['recipe.js', 'cooked.js'],
     'canonical' => $canonical,
     'og_type' => 'article',
     'og_image' => $photo ? photo_absolute_urls($r['slug'])[0] : null,
     'og_image_alt' => $photo ? 'Photo of ' . $r['title'] : null,
     'jsonld' => $jsonld,
-    'i18n' => ['day.', 'meal.', 'r.', 'toast.', 'save.'],
+    'i18n' => ['day.', 'meal.', 'r.', 'toast.', 'save.', 'k.'],
 ]);
 $notices = [
     'thanks' => ['ok-line', 'Thank you! Your review will appear once the kitchen office has had a look.'],
@@ -151,6 +151,10 @@ $notices = [
           </div>
         </div>
         <p class="hint"><?= t('r.tick') ?></p>
+        <div class="kstatus" data-kstatus hidden aria-live="polite">
+          <p class="kstatus-text" data-kstatus-text></p>
+          <button type="button" class="btn btn-sm btn-outline-ink" data-kmissing hidden><?= icon('basket') ?><span><?= t('k.addmissing') ?></span></button>
+        </div>
         <ul class="ing-list">
           <?php foreach ($r['ingredients'] as $i):
               $qtyText = trim(format_qty($i['quantity']) . ' ' . unit_label($i['unit'], $i['quantity']));
@@ -176,8 +180,10 @@ $notices = [
         </ul>
         <div class="panel-foot">
           <button type="button" class="btn btn-ink" data-add-all><?= icon('basket') ?><?= t('r.addall') ?></button>
+          <button type="button" class="btn btn-outline-ink" data-cooked hidden><?= icon('check') ?><span><?= t('k.cooked') ?></span></button>
           <a class="btn btn-quiet" href="<?= e(url('list.php')) ?>"><?= t('r.openlist') ?></a>
         </div>
+        <?= kitchen_boot() ?>
       </section>
 
       <section class="panel nutrition" aria-labelledby="nutri-title" data-nutrition>

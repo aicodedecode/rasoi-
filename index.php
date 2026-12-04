@@ -14,7 +14,8 @@ $n = count($recipes);
 
 render_header($saved ? 'Saved recipes' : 'Indian recipes from every region', [
     'active' => $saved ? 'saved' : 'recipes',
-    'scripts' => ['catalogue.js', 'finder.js'],
+    'scripts' => is_static_site() ? ['catalogue.js', 'finder.js', 'cooked.js'] : ['catalogue.js', 'finder.js'],
+    'i18n' => ['k.haveall', 'k.missing'],
     'canonical' => $saved || $hasFilters ? null : url(''),
     'noindex' => $saved,
     'description' => $n . ' home-style Indian recipes from every region: Punjabi, Bengali, Kerala, Gujarati, Goan, Kashmiri, North-East and more. Vegan, Jain and festival dishes with a pantry matcher, meal planner and cook mode.',
@@ -80,6 +81,9 @@ $nOn = count(array_diff_key($current, ['q' => 1]));
     </div>
     <nav class="quick quick-chips" <?= t_attr('aria-label', 'quick.label') ?>>
       <?php
+      if (is_static_site()) {   // "Can cook now": recipes the kitchen inventory covers (assets/js/cooked.js + static.js)
+          echo '<a class="qchip qchip-cook" data-k="cook" data-v="now" href="' . e(url('index.php', $base + $current + ['cook' => 'now'])) . '">' . icon('jar') . t('quick.cooknow') . '</a>';
+      }
       foreach (QUICK_CHIPS as [$k, $v, $lk]) {
           $on = ($f[$k] ?? '') === $v;
           $q = $current;
@@ -88,6 +92,7 @@ $nOn = count(array_diff_key($current, ['q' => 1]));
       }
       ?>
     </nav>
+    <?= is_static_site() ? kitchen_boot() : '' ?>
     <dialog class="sheet" id="filters-sheet" aria-labelledby="filters-title">
       <div class="sheet-head">
         <span class="sheet-grip" aria-hidden="true"></span>

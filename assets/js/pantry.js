@@ -122,6 +122,19 @@
   basics.checked = state.basics; veg.checked = state.veg;
   basics.addEventListener('change', function () { state.basics = basics.checked; save(); render(); });
   veg.addEventListener('change', function () { state.veg = veg.checked; save(); render(); });
+  // The Kitchen page's stock (rasoi.kitchen.v1): tick every ingredient you have some of.
+  var useKitchen = root.querySelector('[data-pantry-kitchen]');
+  if (useKitchen) useKitchen.addEventListener('click', function () {
+    if (!data) return;
+    var items = [];
+    try { var kd = JSON.parse(localStorage.getItem('rasoi.kitchen.v1')); items = kd && Array.isArray(kd.items) ? kd.items : []; } catch (e) { items = []; }
+    var keys = items.filter(function (it) { return it && typeof it.key === 'string' && data.keys[it.key] !== undefined && !(typeof it.qty === 'number' && it.qty <= 0); })
+                    .map(function (it) { return it.key; });
+    if (!keys.length) { R.toast(t('k.nokitchen')); return; }
+    keys.forEach(function (k) { if (state.have.indexOf(k) === -1) state.have.push(k); });
+    save(); render();
+    R.toast(fmt(t('k.usedkitchen'), keys.length));
+  });
   root.querySelector('[data-pantry-clear]').addEventListener('click', function () { state.have = []; save(); render(); });
   document.addEventListener('rasoi:lang', render);
 

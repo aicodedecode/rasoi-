@@ -318,6 +318,25 @@ function format_minutes(int $m): string
     return $h . ' hr' . ($r ? ' ' . $r . ' min' : '');
 }
 
+/** Short form for cards, so it never wraps: "45 min", "3h 40m", "2h". */
+function format_minutes_compact(int $m): string
+{
+    if ($m < 60) {
+        return $m . ' min';
+    }
+    $r = $m % 60;
+    return intdiv($m, 60) . 'h' . ($r ? ' ' . $r . 'm' : '');
+}
+
+function format_minutes_compact_hi(int $m): string
+{
+    if ($m < 60) {
+        return $m . ' मिनट';
+    }
+    $r = $m % 60;
+    return intdiv($m, 60) . ' घं' . ($r ? ' ' . $r . ' मि' : '');
+}
+
 /** Total time the cook waits for or works on: prep + cook + passive (soak, ferment, marinate). */
 function recipe_total_minutes(array $r): int
 {

@@ -61,6 +61,7 @@
   var dict = {};
   try { var d = document.getElementById('i18n-data'); if (d) dict = JSON.parse(d.textContent); } catch (e) { dict = {}; }
   R.lang = function () { return document.documentElement.getAttribute('data-lang') === 'hi' ? 'hi' : 'en'; };
+  R.i18nPair = function (key) { return dict[key] || null; };
   R.t = function (key) { var p = dict[key]; return p ? p[R.lang() === 'hi' ? 1 : 0] : key; };
   /** R.fmt('{1} of {2}', a, b) */
   R.fmt = function (str) { var a = arguments; return String(str).replace(/\{(\d)\}/g, function (m, n) { return a[+n] === undefined ? '' : String(a[+n]); }); };

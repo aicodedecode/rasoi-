@@ -316,6 +316,18 @@ function recipe_index_json(array $index): string
             $out['hi'][$k] = $h;
         }
     }
+    // Kitchen inventory (assets/js/kitchen.js): grams per unit of each key (the nutrition catalogue's spoon, cup and
+    // piece weights) plus tools/kitchen_units.json (piece weights, densities, "to taste" defaults, ambiguous words).
+    $cat = ingredient_catalogue();
+    $out['units'] = [];
+    foreach (array_keys($keys) as $k) {
+        if (!empty($cat[$k][3])) {
+            $out['units'][$k] = $cat[$k][3];
+        }
+    }
+    $out['units'] = (object)$out['units'];
+    $kf = dirname(__DIR__) . '/tools/kitchen_units.json';
+    $out['kitchen'] = is_file($kf) ? json_decode((string)file_get_contents($kf), true, 64, JSON_THROW_ON_ERROR) : (object)[];
     return json_encode($out, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
 }
 

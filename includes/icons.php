@@ -14,6 +14,7 @@ function icon_paths(): array
         'basket'   => '<path d="M4 10h16l-1.6 8.3a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z"/><path d="m8.5 10 3-5.5M15.5 10l-3-5.5M9.5 14v2.5M14.5 14v2.5"/>',
         'play'     => '<path d="M8 5.5v13l10.5-6.5Z"/>',
         'check'    => '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+        'mic'      => '<rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/>',
         'left'     => '<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>',
         'right'    => '<path d="m9.5 5.5 6.5 6.5-6.5 6.5"/>',
         'timer'    => '<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.3M10 3h4M12 3v3.5"/>',

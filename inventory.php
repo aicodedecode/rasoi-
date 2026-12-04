@@ -1,0 +1,111 @@
+<?php
+// Kitchen (रसोई भंडार): what is in the kitchen, with amounts. Everything runs in the browser (assets/js/kitchen.js +
+// inventory.js) and is kept in localStorage on this device; the page itself is static.
+declare(strict_types=1);
+require __DIR__ . '/includes/bootstrap.php';
+require __DIR__ . '/includes/layout.php';
+
+render_header('Kitchen inventory', [
+    'active' => 'kitchen',
+    'scripts' => ['kitchen.js', 'inventory.js', 'ai-core.js', 'ai.js'],
+    'canonical' => url('inventory.php'),
+    'noindex' => true,
+    'description' => 'Your kitchen stock on this device: add by typing or speaking ("1kg gobi, 2 litre doodh"), and Rasoi takes ingredients out when you cook.',
+    'i18n' => ['k.', 'ai.', 'nav.'],
+]);
+?>
+<main id="main" class="wrap kitchen" data-kitchen data-api="<?= e(url('api.php', ['v' => 'recipes'])) ?>" data-list-url="<?= e(url('list.php')) ?>" data-home="<?= e(url('')) ?>">
+  <section class="intro intro-tight">
+    <h1><?= t('k.title') ?></h1>
+    <p class="lede"><?= t('k.lede') ?></p>
+  </section>
+
+  <div class="kitchen-layout">
+    <section class="panel kq" aria-labelledby="kq-title">
+      <h2 id="kq-title" class="panel-title"><?= t('k.quick') ?></h2>
+      <form class="kq-form" data-kq-form novalidate>
+        <label for="kq-input" class="kq-label"><?= t('k.quicklabel') ?></label>
+        <textarea class="form-control kq-input" id="kq-input" rows="3" maxlength="1500" autocomplete="off" autocapitalize="off" spellcheck="false" data-kq-input <?= t_attr('placeholder', 'k.quickph') ?> aria-describedby="kq-hint"></textarea>
+        <p class="hint" id="kq-hint"><?= t('k.quickhint') ?></p>
+        <div class="kq-actions">
+          <button type="submit" class="btn btn-ink"><?= icon('check') ?><span><?= t('k.read') ?></span></button>
+          <span class="kq-voice" data-kq-voice hidden>
+            <button type="button" class="btn btn-outline-ink kq-mic" data-kq-mic aria-pressed="false"><?= icon('mic') ?><span data-kq-mic-label><?= t('k.mic') ?></span></button>
+            <label class="visually-hidden" for="kq-lang"><?= t('k.speechlang') ?></label>
+            <select class="form-select kq-lang" id="kq-lang" data-kq-lang>
+              <option value="en-IN">English</option>
+              <option value="hi-IN" lang="hi">हिंदी</option>
+            </select>
+          </span>
+        </div>
+        <p class="ai-status" data-kq-status aria-live="polite"></p>
+        <p class="hint kq-note" data-kq-note hidden><?= t('k.chromenote') ?></p>
+        <p class="hint kq-note" data-kq-nomic hidden><?= t('k.nomic') ?></p>
+      </form>
+
+      <div class="ai-panel kq-whistle" <?= ai_attrs('dictate') ?>>
+        <p class="hint"><?= t('k.whistle') ?></p>
+        <button type="button" class="btn btn-sm btn-outline-ink" data-dictate-ptt aria-pressed="false"><?= icon('mic') ?><span><?= t('k.whistlehold') ?></span></button>
+        <p class="ai-status" data-ai-status aria-live="polite"></p>
+      </div>
+
+      <form class="kq-preview" data-kq-preview hidden novalidate>
+        <h3 class="kq-preview-title"><?= t('k.preview') ?></h3>
+        <ul class="kq-rows" data-kq-rows></ul>
+        <p class="kq-error" data-kq-error role="alert" hidden></p>
+        <div class="kq-actions">
+          <button type="submit" class="btn btn-chilli" data-kq-add></button>
+          <button type="button" class="btn btn-quiet" data-kq-discard><?= t('k.discard') ?></button>
+        </div>
+      </form>
+    </section>
+
+    <section class="kitchen-stock" aria-labelledby="ks-title">
+      <div class="ks-head">
+        <h2 id="ks-title" class="panel-title"><?= t('k.stock') ?> <span class="ks-count" data-ks-count></span></h2>
+        <a class="btn btn-sm btn-outline-ink" href="<?= e(url('index.php', ['cook' => 'now'])) ?>" data-ks-cancook><?= t('k.cancooknow') ?></a>
+      </div>
+      <div class="ks-tools">
+        <label class="visually-hidden" for="ks-search"><?= t('k.search') ?></label>
+        <input class="form-control" type="search" id="ks-search" data-ks-search maxlength="40" autocomplete="off" <?= t_attr('placeholder', 'k.search') ?>>
+        <label class="visually-hidden" for="ks-sort"><?= t('k.sort') ?></label>
+        <select class="form-select" id="ks-sort" data-ks-sort>
+          <option value="name"><?= e(tr('k.sort.name')) ?></option>
+          <option value="recent"><?= e(tr('k.sort.recent')) ?></option>
+          <option value="low"><?= e(tr('k.sort.low')) ?></option>
+        </select>
+      </div>
+
+      <section class="ks-low" data-ks-low hidden aria-labelledby="ks-low-title">
+        <h3 id="ks-low-title"><?= t('k.low') ?></h3>
+        <ul class="ks-list" data-ks-lowlist></ul>
+        <button type="button" class="btn btn-sm btn-outline-ink" data-ks-lowadd><?= icon('basket') ?><span><?= t('k.lowlist') ?></span></button>
+      </section>
+
+      <ul class="ks-list" data-ks-list aria-live="polite"></ul>
+      <p class="note ks-empty" data-ks-empty hidden><?= t('k.empty') ?></p>
+      <noscript><p class="note">The kitchen runs in your browser and needs JavaScript.</p></noscript>
+
+      <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-ks-basics> <span><?= t('k.basics') ?></span></label>
+
+      <section class="ks-history" aria-labelledby="kh-title">
+        <h3 id="kh-title"><?= t('k.history') ?></h3>
+        <ul class="kh-list" data-kh-list></ul>
+        <p class="hint" data-kh-empty><?= t('k.nohistory') ?></p>
+      </section>
+
+      <section class="ks-backup" aria-labelledby="kb-title">
+        <h3 id="kb-title"><?= t('k.backup') ?></h3>
+        <p class="hint"><?= t('k.privacy') ?></p>
+        <div class="kq-actions">
+          <button type="button" class="btn btn-sm btn-outline-ink" data-kb-export><?= t('k.export') ?></button>
+          <label class="btn btn-sm btn-outline-ink"><input type="file" accept="application/json,.json" class="visually-hidden" data-kb-import><?= t('k.import') ?></label>
+          <button type="button" class="btn btn-sm btn-danger-quiet" data-kb-clear><?= t('k.clear') ?></button>
+        </div>
+        <p class="hint"><a href="<?= e(url('pantry.php')) ?>"><?= t('k.cancook') ?></a></p>
+      </section>
+    </section>
+  </div>
+</main>
+<template data-kicons><?= icon('plus') ?><?= icon('minus') ?><?= icon('edit') ?><?= icon('trash') ?><?= icon('close') ?></template>
+<?php render_footer();

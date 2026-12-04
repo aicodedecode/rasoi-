@@ -1,0 +1,78 @@
+{
+  "_about": "Kitchen inventory conversions (assets/js/kitchen.js). Shipped inside api/recipes.json as \"kitchen\". All weights are approximate, edible-as-bought grams for an ordinary Indian-market item. Change a number here and rebuild; docs/INVENTORY.md explains how they are used.",
+  "_sources": [
+    "USDA FoodData Central portion weights (fdc.nal.usda.gov): onion medium 110 g / large 150 g, tomato medium 123 g, potato medium 173 g, egg large 50 g, garlic clove 3-5 g, lemon 58 g, carrot medium 61 g, cauliflower medium head 575 g, cabbage medium head 908 g",
+    "Indian market sizes are usually smaller than US produce: onions and potatoes sold loose in India run about 100-200 g, so 150 g is used for both (a rounder figure for deducting from a 1 kg bag)",
+    "Spoon and cup weights for spices, flours and salt come from the same catalogue the nutrition panel uses (includes/ingredients.php, exported as \"units\"); entries here only override them"
+  ],
+  "pieces": {
+    "onion": 150, "tomato": 100, "potato": 150, "baby potatoes": 30, "egg": 50, "green chilli": 5, "garlic": 5, "lemon": 50,
+    "carrot": 70, "cauliflower": 600, "cabbage": 800, "capsicum": 120, "brinjal": 250, "cucumber": 200, "beetroot": 120,
+    "bread": 30, "dried red chilli": 1, "cardamom": 0.2, "cloves": 0.1, "bay leaf": 0.2, "black cardamom": 3, "star anise": 0.5,
+    "dates": 8, "cashews": 1.5, "almonds": 1.2, "banana": 120, "raw banana": 150, "mango": 250, "apple": 150, "coconut": 400,
+    "kokum": 2, "tea": 2, "paneer": 200, "spring onion": 15, "drumstick": 60, "lauki": 700, "bottle gourd": 700, "pumpkin": 1000,
+    "sweet potato": 200, "raw mango": 200, "pineapple": 900, "pomegranate": 250, "orange": 150, "guava": 120
+  },
+  "pieces_note": "A piece of paneer is a 200 g block; a coconut is one whole fresh coconut (about 400 g of flesh); a cauliflower or cabbage is one medium head.",
+  "units": {
+    "garlic": { "cloves": 5, "clove": 5 },
+    "ginger": { "inch": 6 },
+    "coriander leaves": { "bunch": 100, "sprig": 1 },
+    "mint": { "bunch": 50, "sprig": 1 },
+    "spinach": { "bunch": 250 },
+    "methi leaves": { "bunch": 150 },
+    "curry leaves": { "sprig": 1, "bunch": 20 },
+    "spring onion": { "bunch": 120 },
+    "cinnamon": { "inch": 1 },
+    "tamarind": { "lemon-size": 15, "small ball": 15 }
+  },
+  "generic": { "pinch": 0.4, "sprig": 1, "inch": 5, "cloves": 5, "clove": 5, "bunch": 150, "lemon-size": 15, "small ball": 15 },
+  "density": {
+    "_note": "grams per ml for stock kept in ml / litres (and spoon/cup amounts with no catalogue weight). Water-like liquids are 1.",
+    "oil": 0.92, "mustard oil": 0.92, "coconut oil": 0.92, "ghee": 0.91, "milk": 1.03, "curd": 1.03, "cream": 1.0, "honey": 1.4
+  },
+  "to_taste": {
+    "_note": "What one batch at the recipe's own servings takes when it only says \"to taste\" (no amount). Scaled with servings. Anything not listed is skipped.",
+    "salt": [5, "g"],
+    "sugar": [5, "g"],
+    "oil": [15, "ml"],
+    "ghee": [10, "g"]
+  },
+  "ambiguous": {
+    "_note": "Typed word -> [default key or null, choices...]. The quick-add preview asks which one; null means the cook must pick.",
+    "chilli": ["green chilli", "green chilli", "dried red chilli", "red chilli powder", "kashmiri chilli powder"],
+    "chillies": ["green chilli", "green chilli", "dried red chilli", "red chilli powder", "kashmiri chilli powder"],
+    "chili": ["green chilli", "green chilli", "dried red chilli", "red chilli powder", "kashmiri chilli powder"],
+    "chilies": ["green chilli", "green chilli", "dried red chilli", "red chilli powder", "kashmiri chilli powder"],
+    "mirch": ["green chilli", "green chilli", "dried red chilli", "red chilli powder", "black pepper"],
+    "mirchi": ["green chilli", "green chilli", "dried red chilli", "red chilli powder"],
+    "मिर्च": ["green chilli", "green chilli", "dried red chilli", "red chilli powder"],
+    "मिर्ची": ["green chilli", "green chilli", "dried red chilli", "red chilli powder"],
+    "dal": [null, "toor dal", "moong dal", "chana dal", "urad dal", "masoor dal"],
+    "daal": [null, "toor dal", "moong dal", "chana dal", "urad dal", "masoor dal"],
+    "dhal": [null, "toor dal", "moong dal", "chana dal", "urad dal", "masoor dal"],
+    "दाल": [null, "toor dal", "moong dal", "chana dal", "urad dal", "masoor dal"],
+    "methi": ["methi leaves", "methi leaves", "fenugreek seeds", "kasuri methi"],
+    "dhaniya": ["coriander leaves", "coriander leaves", "coriander seeds"],
+    "dhania": ["coriander leaves", "coriander leaves", "coriander seeds"],
+    "धनिया": ["coriander leaves", "coriander leaves", "coriander seeds"],
+    "chana": ["chickpeas", "chickpeas", "chana dal", "roasted chana", "hara chana"],
+    "coriander": ["coriander leaves", "coriander leaves", "coriander seeds"]
+  },
+  "aliases": {
+    "_note": "Extra names for the quick-add box on top of the pantry's Hinglish aliases (includes/ingredients.php). Devanagari is matched with the nukta and chandrabindu folded.",
+    "दूध": "milk", "अंडे": "egg", "अंडा": "egg", "अण्डे": "egg", "गोभी": "cauliflower", "फूलगोभी": "cauliflower", "फूल गोभी": "cauliflower", "पत्ता गोभी": "cabbage",
+    "प्याज": "onion", "आलू": "potato", "नमक": "salt", "हरी मिर्च": "green chilli", "लाल मिर्च": "red chilli powder", "पनीर": "paneer", "टमाटर": "tomato",
+    "चावल": "rice", "आटा": "atta", "चीनी": "sugar", "शक्कर": "sugar", "तेल": "oil", "घी": "ghee", "दही": "curd", "लहसुन": "garlic", "अदरक": "ginger",
+    "हल्दी": "turmeric", "जीरा": "cumin", "बेसन": "besan", "मैदा": "maida", "सूजी": "sooji", "गाजर": "carrot", "पालक": "spinach", "मटर": "green peas",
+    "नींबू": "lemon", "निम्बू": "lemon", "गुड़": "jaggery", "गुड": "jaggery", "मक्खन": "butter", "चिकन": "chicken", "मछली": "fish", "राजमा": "rajma",
+    "eggs": "egg", "ande": "egg", "anda": "egg", "andey": "egg", "aande": "egg", "pyaj": "onion", "pyaaj": "onion", "piyaz": "onion", "kaanda": "onion",
+    "aaloo": "potato", "aalu": "potato", "tamaatar": "tomato", "tamatur": "tomato", "phoolgobi": "cauliflower", "phool gobhi": "cauliflower", "gobhi": "cauliflower",
+    "doodh": "milk", "dudh": "milk", "dhood": "milk", "namak": "salt", "nimak": "salt", "chilly": "green chilli", "green chilly": "green chilli",
+    "green chillies": "green chilli", "green chili": "green chilli", "hari mirchi": "green chilli", "lal mirchi": "red chilli powder",
+    "chawal": "rice", "basmati": "rice", "basmati rice": "rice", "aata": "atta", "gehu ka atta": "atta", "wheat flour": "atta", "cheeni": "sugar",
+    "lehsun": "garlic", "lasan": "garlic", "adrak": "ginger", "dahi": "curd", "yoghurt": "curd", "curds": "curd", "panir": "paneer", "cottage cheese": "paneer",
+    "toor": "toor dal", "arhar dal": "toor dal", "tuvar dal": "toor dal", "moong": "moong dal", "masoor": "masoor dal", "malka masoor": "masoor dal",
+    "pav": "bread", "pao": "bread", "ladi pav": "bread", "bread": "bread", "palak": "spinach", "matar": "green peas", "gajar": "carrot", "nimbu": "lemon", "limbu": "lemon", "lime": "lemon", "lemons": "lemon"
+  }
+}

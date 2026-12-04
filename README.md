@@ -1,6 +1,6 @@
 # Rasoi: Indian Recipe App
 
-Home-style Indian recipes from every region, with a servings scaler, one-tap grocery links, a "What can I cook?" pantry matcher, a weekly meal planner, approximate nutrition, an English/Hindi switch, visitor reviews and a step-by-step cook mode. It installs on Android as an app and keeps the recipes you open for offline cooking.
+Home-style Indian recipes from every region, with a servings scaler, one-tap grocery links, a "What can I cook?" pantry matcher, a **kitchen inventory** you fill by typing or speaking ("1kg gobi, 300gm chilli, 2 litre doodh") that cooking a recipe takes out of, a weekly meal planner, approximate nutrition, an English/Hindi switch, visitor reviews and a step-by-step cook mode. It installs on Android as an app and keeps the recipes you open for offline cooking.
 
 **Rasoi is a static web app.** It is plain HTML, CSS and JS served from GitHub Pages, with no server, database or account. The recipes live in one data file, `tools/recipes.json`, and one command rebuilds the whole site from it. A packaged Android app is planned on top of the same static build. Until then, "Install app" from Chrome gives you the PWA.
 
@@ -44,6 +44,13 @@ To serve it from a domain root instead, build with `--base=/` and serve `static/
 - **Buy ingredients:** every ingredient opens URL-encoded search links for Blinkit, Zepto, BigBasket, Amazon India and JioMart.
 - **Shopping list** (in `localStorage`, no account needed): merges matching items across recipes, lets you tick things off as you shop, and can be **shared on WhatsApp** or **printed**.
 - **What can I cook?** (`/pantry.php`): pick common ingredients or type your own, in English or Hindi ("दही" finds curd, "onions" finds onion). Recipes are ranked by the share of their ingredients you already have. Each one lists what is missing, with buy links and one tap to add the missing items to your list. You can also tell it "I have the basics" (salt, sugar, oil, turmeric, chilli powder, cumin, mustard seeds, hing) or ask for vegetarian dishes only.
+- **Kitchen inventory (रसोई भंडार)** (`/inventory/`, the **Kitchen** tab, `localStorage`): what is in your kitchen, with amounts. [docs/INVENTORY.md](docs/INVENTORY.md) explains how it works.
+  - **Quick add by typing or speaking.** One box reads lists like "1kg gobi, 1kg salt, 300gm chilli, 2 litre doodh, 12 ande, aadha kilo pyaz, 250 g paneer". It understands Hinglish and Devanagari (*ek/do/teen, aadha, dedh, dhai, sawa, paune, paav = 250 g, dozen, gaddi*, एक किलो गोभी, २ लीटर दूध), numbers stuck to units (`300gm`) and speech without commas. It shows a preview where every line can be fixed. Ambiguous words ask which one ("chilli": green, dried red or powder; "dal": which dal).
+  - **Voice:** the browser's speech recognition in **English (India) or हिंदी**, which in Chrome sends audio to Google, as the page says. Without it, the on-device Cactus Whistle model (English) is used if you downloaded it; otherwise the mic is hidden.
+  - **The stock list:** search, sort, +/- steppers, edit, delete and a low-stock mark per item. **Running low** items go to the shopping list in one tap.
+  - **I cooked this** on every recipe and on cook mode's Finished screen. It previews what comes out of the kitchen for the servings you chose, converting units through a per-ingredient weight table: 2 onions from stock kept in kg, salt in tsp from stock in g. Every line can be unticked or edited. Stock never goes below zero, shortfalls are listed, and **Undo** is one tap. A cooking history keeps the date, recipe, servings and amounts.
+  - **Recipe status:** cards and recipe pages say **You have everything** or **Missing 2**. A **Can cook now** chip filters the catalogue, and **Add missing to shopping list** covers the rest. The pantry matcher can **use what's in my kitchen**.
+  - **Backup:** export and import the kitchen as JSON, or clear it all after a confirm.
 - **Weekly meal planner** (`/planner.php`, `localStorage`): put dishes on breakfast, lunch and dinner for Monday to Sunday, set the servings for each, then **make one shopping list for the whole week**. Ingredients are scaled per entry and merged, so idli twice in the week becomes one line of idli rice. Any recipe page can also add itself to the planner.
 - **Cook mode:** one step per screen with timers that keep running, an alarm, a screen wake lock, a "Get ready" checklist scaled to your servings and a **Finished!** screen.
 - **Print-friendly recipe card:** the **Print card** button prints a clean two-column card of the recipe.
@@ -107,6 +114,11 @@ The design uses a warm "masala dabba" palette (turmeric, chilli, cardamom, jagge
 |---|---|---|---|
 | ![Cook mode](docs/screenshots/cook-mode-mobile.png) | ![Finished](docs/screenshots/finished-mobile.png) | ![Dashboard](docs/screenshots/admin-dashboard-desktop.png) | ![CSV](docs/screenshots/admin-csv-desktop.png) |
 
+| Kitchen (mobile) | Quick add preview | I cooked this | Kitchen, dark | रसोई भंडार (Hindi) |
+|---|---|---|---|---|
+| ![Kitchen](docs/screenshots/inventory-kitchen-mobile.png) | ![Quick add](docs/screenshots/inventory-quickadd-mobile.png) | ![Deduction sheet](docs/screenshots/inventory-cook-sheet-mobile.png) | ![Kitchen dark](docs/screenshots/inventory-kitchen-dark-mobile.png) | ![Kitchen Hindi](docs/screenshots/inventory-kitchen-hindi-mobile.png) |
+
+The kitchen shots come from the static build: `node tools/screenshots_inventory.js` (390×844).
 To regenerate the screenshots, start the app and headless Chromium, then run `node tools/screenshots.js http://127.0.0.1:8000`. For the admin shots, also set `ADMIN_COOKIE=rasoi_admin=<session id>`.
 
 ## The static web app (GitHub Pages)
@@ -118,8 +130,8 @@ To regenerate the screenshots, start the app and headless Chromium, then run `no
 | `index.html`, `saved/` | catalogue. The home page ships its first 24 cards and loads the rest from `data/cards.html` on "Show all", on scrolling near the end or as soon as a filter is used (keeps the home document small with 300+ recipes). Ranked search, autocomplete, quick chips and the filter sheet run in the browser (`assets/js/static.js`, `assets/js/finder.js`), with `?q=&region=…` URLs you can share |
 | `recipe/<slug>/index.html` | one pre-rendered page per recipe (for SEO): canonical URL, OpenGraph/Twitter tags and JSON-LD `Recipe` |
 | `cook/<slug>/index.html` | cook mode; `?servings=` rescales the checklist and steps in the browser |
-| `pantry/`, `planner/`, `list/`, `offline/`, `404.html` | pantry matcher, weekly planner, shopping list, offline screen, not-found page |
-| `api/recipes.json` | the recipe index the pantry and planner read |
+| `pantry/`, `inventory/`, `planner/`, `list/`, `offline/`, `404.html` | pantry matcher, kitchen inventory, weekly planner, shopping list, offline screen, not-found page |
+| `api/recipes.json` | the recipe index the pantry, planner and kitchen read, with per-ingredient unit weights (`units`) and `tools/kitchen_units.json` (`kitchen`) |
 | `data/recipes.json` | full export of every recipe: ingredients with buy links and Hindi names, steps and timers, nutrition, tags, swaps, similar recipes and the SVG plate. It is also the data source for the planned Android app |
 | `assets/art/<slug>.svg` | the card plates as small cacheable files, loaded lazily by the catalogue |
 | `assets/photos/<slug>-800.webp`, `-400.webp`, `-og.jpg` | the recipe photos (cached on view by the service worker, not precached) |
@@ -223,12 +235,15 @@ There is **no default admin account or password**. You create the first admin du
 tools/           recipes.json (canonical data) <- recipes_*.py via build_seed.py;
                  nutrients.json (ingredient nutrient table, IFCT 2017) <- make_nutrients.py; check_nutrients.php;
                  photos.json + fetch_photos.py (recipe photos from Wikimedia Commons);
-                 build_static.php (the static web app); create_admin.php, dev-router.php, screenshots.js
+                 kitchen_units.json (piece weights, densities, "to taste" defaults, ambiguous words) + kitchen_fixture.php;
+                 build_static.php (the static web app); create_admin.php, dev-router.php, screenshots.js, screenshots_inventory.js
 static/          build output (git-ignored), published to the gh-pages branch
 assets/          css/app.css, js/ (lang, core, app, static, catalogue, recipe, list, cook, pantry, planner, admin,
+                 kitchen (inventory logic), inventory (Kitchen page), cooked (I cooked this, card status),
                  ai-core, ai, ai-worker), fonts/, img/, photos/, vendor/cactus/4.0.0/
 tests/           unit.php, form.php, features.php, search_dump.php, core.test.js, v2.test.js, regress.test.js, sw.test.js,
                  photos.test.js, ai.test.js, ai.browser.test.js, seed_check.test.py, static.test.js, smoke.sh,
+                 kitchen.test.js, kitchen.browser.test.js,
                  browser.test.js, run-all.sh
 
 PHP templates (rendered by build_static.php; served directly only by the PHP edition):
@@ -236,6 +251,7 @@ index.php        catalogue: ranked search, quick chips, filter sheet, active-fil
 recipe.php       recipe: scaler, buy links, nutrition, swaps, similar, planner, reviews, JSON-LD
 cook.php         step-by-step cook mode with timers and Finished screen
 pantry.php       "What can I cook?" pantry matcher
+inventory.php    Kitchen inventory (रसोई भंडार): quick add by text or voice, stock, low stock, history, backup
 planner.php      weekly meal planner -> shopping list
 list.php         shopping list (localStorage), WhatsApp share, print
 credits.php      photo and software credits
@@ -266,11 +282,14 @@ node tests/sw.test.js              # service worker caches: deploys keep offline
 node tests/photos.test.js          # every recipe: a credited, freely licensed photo (files exist, sizes) or a listed fallback
 node tests/ai.test.js              # Mirage detections -> pantry keys, voice commands (English + Hindi), audio helpers
 python3 tests/seed_check.test.py   # build_seed.py rejects the known classes of data error
+node tests/kitchen.test.js         # kitchen: quick-add parser (English, Hinglish, Devanagari, speech), units, merge, deduction, undo, backup
+                                   # (data: tests/fixtures/kitchen-index.json; refresh with php tools/kitchen_fixture.php)
 # static web app: build, then test it under /rasoi-/ in headless Chromium
 # (start: chromium --headless --remote-debugging-port=9222 about:blank)
 php tools/build_static.php && node tests/static.test.js static /rasoi- && node tests/regress.test.js static /rasoi-
 node tests/health.test.js static /rasoi-       # health hub, goal filter, recipe nutrition panel in Chromium
 node tests/ai.browser.test.js static /rasoi-   # photos + on-device AI in Chromium, end to end with the real runtime and models
+node tests/kitchen.browser.test.js static /rasoi-   # kitchen: quick add -> preview -> add, cook -> deduct -> undo, low stock, Can cook now, mic fallback
 # PHP edition, with the app running and freshly installed:
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/smoke.sh http://127.0.0.1:8000
 node tests/browser.test.js http://127.0.0.1:8000
@@ -278,14 +297,14 @@ node tests/browser.test.js http://127.0.0.1:8000
 ADMIN_USER=chef ADMIN_PASS='…' bash tests/run-all.sh http://127.0.0.1:8000
 ```
 
-The latest run (2026-12-03, 302 recipes) was against PHP 8.4, MariaDB 11.8 and headless Chromium. It passed unit 75, form 17, features 266, health 195, core 183, v2 14, sw 7, photos 214, ai 20, seed_check 20, static 136, regress 77, health-browser 37, ai-browser 39, PHP-edition smoke 176 and browser 97, for **1,573 checks**, 0 failures. The tests read the recipe count from `tools/recipes.json`, so they don't need editing when recipes are added. (With `PHP_BASE` set, as in `run-all.sh` with an admin login, the static suite compares against the running PHP site and skips its ranking-order check, so it counts 135.)
+The latest run (2026-12-04, 302 recipes) was against PHP 8.4, MariaDB 11.8 and headless Chromium 156. It passed unit 75, form 17, features 266, health 195, core 183, v2 14, sw 7, photos 214, ai 20, seed_check 20, kitchen 105, static 136, regress 77, health-browser 37, ai-browser 39, kitchen-browser 67, PHP-edition smoke 176 and browser 97, for **1,745 checks**, 0 failures. Each suite was run on its own; `run-all.sh` runs them all but takes several minutes. The tests read the recipe count from `tools/recipes.json`, so they don't need editing when recipes are added. (With `PHP_BASE` set, as in `run-all.sh` with an admin login, the static suite compares against the running PHP site and skips its ranking-order check, so it counts 135.)
 
 `tests/ai.browser.test.js` runs the real worker, `cactus.wasm` and both models in Chromium: Mirage on a CC0 photo of a vegetable bin finds tomato and onion (about 2.4 s), and Whistle turns synthesised speech into "next" and "start timer" commands that move cook mode and start the step timer. It fetches the pinned weights with curl into `tests/.models/` (git-ignored) and points the page at that local copy (`window.__RASOI_AI_MODEL_BASE__`), because the test browser may have no internet; the Hugging Face download itself is the one step it does not exercise. If the weights can't be fetched, it skips the end-to-end part and says so. The browser and static suites run in a throw-away browser context and really take the service worker offline to test offline reading; the static and regression suites serve `static/` themselves under `/rasoi-/`.
 
 ## Notes
 
 - Grocery links open each store's **search page**. Stores sometimes change their URLs; they are defined once in `includes/helpers.php` (`store_links`) and mirrored in `assets/js/core.js` (`storeLinks`).
-- Favourites, the shopping list, the pantry and the planner live in the visitor's browser (`localStorage`), so they don't sync across devices.
+- Favourites, the shopping list, the pantry, the kitchen inventory and the planner live in the visitor's browser (`localStorage`), so they don't sync across devices.
 - Nutrition is an estimate from average ingredient values; brands, cuts and how much oil and salt you use change it. The health goals are general guidance, not medical advice.
 - **Gluten-free** assumes gluten-free asafoetida (most Indian hing is cut with wheat flour). Recipes that use hing say so in their tips.
 - **Jain** means no onion, garlic or root vegetables (potato, carrot, ginger and similar). Some families also avoid fermented or yeasted foods, honey or eating after sunset; check against your own practice.

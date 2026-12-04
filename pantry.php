@@ -9,7 +9,7 @@ render_header('What can I cook? Pantry matcher', [
     'scripts' => ['pantry.js', 'ai-core.js', 'ai.js'],
     'canonical' => url('pantry.php'),
     'description' => 'Tell Rasoi what is in your kitchen and get Indian recipes ranked by how many ingredients you already have, with one-tap grocery links for the rest.',
-    'i18n' => ['p.', 'cat.', 'tag.', 'r.buy', 'r.addall', 'buy.', 'diet.', 'u.', 'ai.'],
+    'i18n' => ['p.', 'cat.', 'tag.', 'r.buy', 'r.addall', 'buy.', 'diet.', 'u.', 'ai.', 'k.usekitchen', 'k.usedkitchen', 'k.nokitchen'],
 ]);
 $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta', 'besan', 'chicken', 'egg', 'ginger', 'garlic',
            'green chilli', 'coriander leaves', 'ghee', 'coconut', 'toor dal', 'moong dal', 'chana dal', 'urad dal', 'lemon',
@@ -39,7 +39,10 @@ $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta'
       </div>
       <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-pantry-basics checked> <span><?= t('p.basics') ?></span></label>
       <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-pantry-veg> <span><?= t('p.veg') ?></span></label>
-      <button type="button" class="btn btn-quiet btn-sm" data-pantry-clear><?= t('p.clear') ?></button>
+      <div class="pantry-btns">
+        <button type="button" class="btn btn-outline-ink btn-sm" data-pantry-kitchen><?= icon('jar') ?><span><?= t('k.usekitchen') ?></span></button>
+        <button type="button" class="btn btn-quiet btn-sm" data-pantry-clear><?= t('p.clear') ?></button>
+      </div>
 
       <section class="ai-panel" <?= ai_attrs('fridge') ?> aria-labelledby="ai-fridge-title">
         <p class="hint"><?= t('ai.badge') ?></p>
