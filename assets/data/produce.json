@@ -1,0 +1,1705 @@
+{
+"_about": "Rasoi produce catalogue: the manual picker (Scan review, Kitchen add, What can I cook), default amounts and units, where it is usually kept, approximate shelf life in days per place, and the default low-stock mark. See docs/INVENTORY.md and docs/SCAN.md.",
+"_assumptions": [
+"Shelf life is a cautious home-kitchen estimate for produce bought fresh, in an Indian kitchen (warm room, fridge at 4 C, freezer at -18 C), drawn from the USDA FoodKeeper app ranges and common FSSAI home-storage advice. It starts on the day the item is added. It is a reminder, not a safety rule: smell and look before you cook.",
+"Default amounts are a typical single purchase in an Indian market: 4 tomatoes (about 400 g), 1 kg onions or potatoes, 1 litre milk, a dozen eggs, 5 kg rice or atta.",
+"Low-stock marks are only set for staples that run out quietly (onion, potato, milk, atta, rice, dal, oil, salt, sugar, common spices, eggs)."
+],
+"groups": [
+{
+"id": "sabzi",
+"en": "Sabzi",
+"hi": "सब्ज़ी"
+},
+{
+"id": "fruit",
+"en": "Fruits",
+"hi": "फल"
+},
+{
+"id": "dairy",
+"en": "Dairy & eggs",
+"hi": "दूध, दही, अंडे"
+},
+{
+"id": "grains",
+"en": "Dal & grains",
+"hi": "दाल और अनाज"
+},
+{
+"id": "masale",
+"en": "Masale",
+"hi": "मसाले"
+},
+{
+"id": "meat",
+"en": "Meat & fish",
+"hi": "मांस और मछली"
+}
+],
+"locations": [
+{
+"id": "fridge",
+"en": "Fridge",
+"hi": "फ्रिज"
+},
+{
+"id": "freezer",
+"en": "Freezer",
+"hi": "फ्रीज़र"
+},
+{
+"id": "pantry",
+"en": "Pantry shelf",
+"hi": "रसोई की अलमारी"
+}
+],
+"items": [
+{
+"key": "tomato",
+"en": "Tomato",
+"hi": "टमाटर",
+"icon": "🍅",
+"group": "sabzi",
+"qty": 4,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 10,
+"pantry": 5
+},
+"syn": [
+"tamatar",
+"tamater",
+"tomatoes"
+],
+"low": {
+"qty": 2,
+"unit": "pcs"
+}
+},
+{
+"key": "onion",
+"en": "Onion",
+"hi": "प्याज़",
+"icon": "🧅",
+"group": "sabzi",
+"qty": 1,
+"unit": "kg",
+"loc": "pantry",
+"shelf": {
+"pantry": 30,
+"fridge": 30
+},
+"syn": [
+"pyaz",
+"pyaaz",
+"kanda",
+"onions"
+],
+"low": {
+"qty": 250,
+"unit": "g"
+}
+},
+{
+"key": "potato",
+"en": "Potato",
+"hi": "आलू",
+"icon": "🥔",
+"group": "sabzi",
+"qty": 1,
+"unit": "kg",
+"loc": "pantry",
+"shelf": {
+"pantry": 30
+},
+"syn": [
+"aloo",
+"alu",
+"batata",
+"potatoes"
+],
+"low": {
+"qty": 250,
+"unit": "g"
+}
+},
+{
+"key": "garlic",
+"en": "Garlic",
+"hi": "लहसुन",
+"icon": "🧄",
+"group": "sabzi",
+"qty": 100,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 60
+},
+"syn": [
+"lehsun",
+"lahsun",
+"lasun"
+],
+"low": {
+"qty": 20,
+"unit": "g"
+}
+},
+{
+"key": "ginger",
+"en": "Ginger",
+"hi": "अदरक",
+"icon": "🫚",
+"group": "sabzi",
+"qty": 100,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 21,
+"pantry": 10
+},
+"syn": [
+"adrak"
+],
+"low": {
+"qty": 20,
+"unit": "g"
+}
+},
+{
+"key": "green chilli",
+"en": "Green chilli",
+"hi": "हरी मिर्च",
+"icon": "🌶️",
+"group": "sabzi",
+"qty": 100,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 10
+},
+"syn": [
+"hari",
+"mirch",
+"mirchi",
+"chilli"
+],
+"low": {
+"qty": 10,
+"unit": "g"
+}
+},
+{
+"key": "coriander leaves",
+"en": "Coriander",
+"hi": "हरा धनिया",
+"icon": "🌿",
+"group": "sabzi",
+"qty": 1,
+"unit": "bunch",
+"loc": "fridge",
+"shelf": {
+"fridge": 7
+},
+"syn": [
+"dhaniya",
+"dhania",
+"cilantro"
+]
+},
+{
+"key": "mint",
+"en": "Mint",
+"hi": "पुदीना",
+"icon": "🌿",
+"group": "sabzi",
+"qty": 1,
+"unit": "bunch",
+"loc": "fridge",
+"shelf": {
+"fridge": 7
+},
+"syn": [
+"pudina",
+"pudeena"
+]
+},
+{
+"key": "curry leaves",
+"en": "Curry leaves",
+"hi": "कढ़ी पत्ता",
+"icon": "🌿",
+"group": "sabzi",
+"qty": 1,
+"unit": "bunch",
+"loc": "fridge",
+"shelf": {
+"fridge": 14
+},
+"syn": [
+"kadi",
+"patta",
+"kari",
+"patta"
+]
+},
+{
+"key": "lemon",
+"en": "Lemon",
+"hi": "नींबू",
+"icon": "🍋",
+"group": "sabzi",
+"qty": 6,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 21,
+"pantry": 7
+},
+"syn": [
+"nimbu",
+"nimboo",
+"lime"
+],
+"low": {
+"qty": 1,
+"unit": "pcs"
+}
+},
+{
+"key": "cauliflower",
+"en": "Cauliflower",
+"hi": "फूलगोभी",
+"icon": "🥦",
+"group": "sabzi",
+"qty": 1,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 7
+},
+"syn": [
+"gobi",
+"phool",
+"gobi"
+]
+},
+{
+"key": "cabbage",
+"en": "Cabbage",
+"hi": "पत्तागोभी",
+"icon": "🥬",
+"group": "sabzi",
+"qty": 1,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 14
+},
+"syn": [
+"patta",
+"gobi",
+"bandh",
+"gobi"
+]
+},
+{
+"key": "spinach",
+"en": "Spinach",
+"hi": "पालक",
+"icon": "🥬",
+"group": "sabzi",
+"qty": 1,
+"unit": "bunch",
+"loc": "fridge",
+"shelf": {
+"fridge": 4
+},
+"syn": [
+"palak"
+]
+},
+{
+"key": "methi leaves",
+"en": "Fenugreek leaves",
+"hi": "मेथी",
+"icon": "🥬",
+"group": "sabzi",
+"qty": 1,
+"unit": "bunch",
+"loc": "fridge",
+"shelf": {
+"fridge": 4
+},
+"syn": [
+"methi",
+"fenugreek"
+]
+},
+{
+"key": "mustard greens",
+"en": "Mustard greens",
+"hi": "सरसों का साग",
+"icon": "🥬",
+"group": "sabzi",
+"qty": 1,
+"unit": "bunch",
+"loc": "fridge",
+"shelf": {
+"fridge": 4
+},
+"syn": [
+"sarson",
+"saag"
+]
+},
+{
+"key": "carrot",
+"en": "Carrot",
+"hi": "गाजर",
+"icon": "🥕",
+"group": "sabzi",
+"qty": 500,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 21
+},
+"syn": [
+"gajar",
+"carrots"
+]
+},
+{
+"key": "mooli",
+"en": "Radish",
+"hi": "मूली",
+"icon": "🥕",
+"group": "sabzi",
+"qty": 2,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 10
+},
+"syn": [
+"radish",
+"muli"
+]
+},
+{
+"key": "beetroot",
+"en": "Beetroot",
+"hi": "चुकंदर",
+"icon": "🟣",
+"group": "sabzi",
+"qty": 2,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 14
+},
+"syn": [
+"chukandar",
+"beet"
+]
+},
+{
+"key": "brinjal",
+"en": "Brinjal",
+"hi": "बैंगन",
+"icon": "🍆",
+"group": "sabzi",
+"qty": 500,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 5
+},
+"syn": [
+"baingan",
+"eggplant",
+"aubergine",
+"vangi"
+]
+},
+{
+"key": "bhindi",
+"en": "Okra",
+"hi": "भिंडी",
+"icon": "🫛",
+"group": "sabzi",
+"qty": 250,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 4
+},
+"syn": [
+"okra",
+"lady",
+"finger",
+"ladies",
+"finger",
+"bhendi"
+]
+},
+{
+"key": "capsicum",
+"en": "Capsicum",
+"hi": "शिमला मिर्च",
+"icon": "🫑",
+"group": "sabzi",
+"qty": 2,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 7
+},
+"syn": [
+"shimla",
+"mirch",
+"bell",
+"pepper"
+]
+},
+{
+"key": "green peas",
+"en": "Green peas",
+"hi": "हरी मटर",
+"icon": "🫛",
+"group": "sabzi",
+"qty": 500,
+"unit": "g",
+"loc": "freezer",
+"shelf": {
+"fridge": 4,
+"freezer": 180
+},
+"syn": [
+"matar",
+"mutter",
+"peas"
+]
+},
+{
+"key": "french beans",
+"en": "French beans",
+"hi": "फ्रेंच बीन्स",
+"icon": "🫛",
+"group": "sabzi",
+"qty": 250,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 5
+},
+"syn": [
+"beans",
+"phali"
+]
+},
+{
+"key": "lauki",
+"en": "Bottle gourd",
+"hi": "लौकी",
+"icon": "🥒",
+"group": "sabzi",
+"qty": 1,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 7
+},
+"syn": [
+"bottle",
+"gourd",
+"ghiya",
+"dudhi",
+"doodhi"
+]
+},
+{
+"key": "bitter gourd",
+"en": "Bitter gourd",
+"hi": "करेला",
+"icon": "🥒",
+"group": "sabzi",
+"qty": 250,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 5
+},
+"syn": [
+"karela"
+]
+},
+{
+"key": "tinda",
+"en": "Tinda",
+"hi": "टिंडा",
+"icon": "🥒",
+"group": "sabzi",
+"qty": 250,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 5
+},
+"syn": [
+"round",
+"gourd"
+]
+},
+{
+"key": "tondli",
+"en": "Ivy gourd",
+"hi": "टिंडोरा",
+"icon": "🥒",
+"group": "sabzi",
+"qty": 250,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 5
+},
+"syn": [
+"tindora",
+"kundru",
+"ivy",
+"gourd"
+]
+},
+{
+"key": "cucumber",
+"en": "Cucumber",
+"hi": "खीरा",
+"icon": "🥒",
+"group": "sabzi",
+"qty": 2,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 7
+},
+"syn": [
+"kheera",
+"khira",
+"kakdi"
+]
+},
+{
+"key": "pumpkin",
+"en": "Pumpkin",
+"hi": "कद्दू",
+"icon": "🎃",
+"group": "sabzi",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 30,
+"fridge": 7
+},
+"syn": [
+"kaddu",
+"kaddoo",
+"sitaphal"
+]
+},
+{
+"key": "drumstick",
+"en": "Drumstick",
+"hi": "सहजन",
+"icon": "🌿",
+"group": "sabzi",
+"qty": 4,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 7
+},
+"syn": [
+"moringa",
+"sahjan",
+"murungakkai"
+]
+},
+{
+"key": "arbi",
+"en": "Colocasia",
+"hi": "अरबी",
+"icon": "🥔",
+"group": "sabzi",
+"qty": 250,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 14
+},
+"syn": [
+"arvi",
+"taro",
+"colocasia"
+]
+},
+{
+"key": "raw banana",
+"en": "Raw banana",
+"hi": "कच्चा केला",
+"icon": "🍌",
+"group": "sabzi",
+"qty": 4,
+"unit": "pcs",
+"loc": "pantry",
+"shelf": {
+"pantry": 5
+},
+"syn": [
+"kacha",
+"kela",
+"plantain"
+]
+},
+{
+"key": "sweet corn kernel",
+"en": "Sweet corn",
+"hi": "मक्का",
+"icon": "🌽",
+"group": "sabzi",
+"qty": 250,
+"unit": "g",
+"loc": "freezer",
+"shelf": {
+"fridge": 3,
+"freezer": 180
+},
+"syn": [
+"corn",
+"makka",
+"bhutta"
+]
+},
+{
+"key": "button mushroom",
+"en": "Mushroom",
+"hi": "मशरूम",
+"icon": "🍄",
+"group": "sabzi",
+"qty": 200,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 5
+},
+"syn": [
+"mushroom",
+"khumb"
+]
+},
+{
+"key": "spring onion",
+"en": "Spring onion",
+"hi": "हरा प्याज़",
+"icon": "🧅",
+"group": "sabzi",
+"qty": 1,
+"unit": "bunch",
+"loc": "fridge",
+"shelf": {
+"fridge": 7
+},
+"syn": [
+"hara",
+"pyaz",
+"scallion"
+]
+},
+{
+"key": "coconut",
+"en": "Coconut",
+"hi": "नारियल",
+"icon": "🥥",
+"group": "sabzi",
+"qty": 1,
+"unit": "pcs",
+"loc": "pantry",
+"shelf": {
+"pantry": 30,
+"fridge": 5
+},
+"syn": [
+"nariyal",
+"thengai",
+"fresh",
+"coconut"
+]
+},
+{
+"key": "banana",
+"en": "Banana",
+"hi": "केला",
+"icon": "🍌",
+"group": "fruit",
+"qty": 6,
+"unit": "pcs",
+"loc": "pantry",
+"shelf": {
+"pantry": 5
+},
+"syn": [
+"kela",
+"ripe",
+"banana"
+]
+},
+{
+"key": "apple",
+"en": "Apple",
+"hi": "सेब",
+"icon": "🍎",
+"group": "fruit",
+"qty": 4,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 30,
+"pantry": 7
+},
+"syn": [
+"seb"
+]
+},
+{
+"key": "mango",
+"en": "Mango",
+"hi": "आम",
+"icon": "🥭",
+"group": "fruit",
+"qty": 3,
+"unit": "pcs",
+"loc": "pantry",
+"shelf": {
+"pantry": 5,
+"fridge": 7
+},
+"syn": [
+"aam"
+]
+},
+{
+"key": "orange",
+"en": "Orange",
+"hi": "संतरा",
+"icon": "🍊",
+"group": "fruit",
+"qty": 4,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 21,
+"pantry": 10
+},
+"syn": [
+"santra",
+"narangi"
+]
+},
+{
+"key": "papaya",
+"en": "Papaya",
+"hi": "पपीता",
+"icon": "🍈",
+"group": "fruit",
+"qty": 1,
+"unit": "pcs",
+"loc": "pantry",
+"shelf": {
+"pantry": 4,
+"fridge": 7
+},
+"syn": [
+"papita"
+]
+},
+{
+"key": "pomegranate",
+"en": "Pomegranate",
+"hi": "अनार",
+"icon": "🍎",
+"group": "fruit",
+"qty": 2,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 30
+},
+"syn": [
+"anar"
+]
+},
+{
+"key": "guava",
+"en": "Guava",
+"hi": "अमरूद",
+"icon": "🍐",
+"group": "fruit",
+"qty": 4,
+"unit": "pcs",
+"loc": "pantry",
+"shelf": {
+"pantry": 4,
+"fridge": 10
+},
+"syn": [
+"amrood",
+"peru"
+]
+},
+{
+"key": "grapes",
+"en": "Grapes",
+"hi": "अंगूर",
+"icon": "🍇",
+"group": "fruit",
+"qty": 500,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 7
+},
+"syn": [
+"angoor"
+]
+},
+{
+"key": "watermelon",
+"en": "Watermelon",
+"hi": "तरबूज़",
+"icon": "🍉",
+"group": "fruit",
+"qty": 1,
+"unit": "pcs",
+"loc": "pantry",
+"shelf": {
+"pantry": 10,
+"fridge": 5
+},
+"syn": [
+"tarbooz"
+]
+},
+{
+"key": "dates",
+"en": "Dates",
+"hi": "खजूर",
+"icon": "🌰",
+"group": "fruit",
+"qty": 250,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 180
+},
+"syn": [
+"khajur"
+]
+},
+{
+"key": "milk",
+"en": "Milk",
+"hi": "दूध",
+"icon": "🥛",
+"group": "dairy",
+"qty": 1,
+"unit": "l",
+"loc": "fridge",
+"shelf": {
+"fridge": 3
+},
+"syn": [
+"doodh",
+"dudh"
+],
+"low": {
+"qty": 250,
+"unit": "ml"
+}
+},
+{
+"key": "curd",
+"en": "Curd",
+"hi": "दही",
+"icon": "🥣",
+"group": "dairy",
+"qty": 400,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 5
+},
+"syn": [
+"dahi",
+"yogurt",
+"yoghurt"
+],
+"low": {
+"qty": 100,
+"unit": "g"
+}
+},
+{
+"key": "paneer",
+"en": "Paneer",
+"hi": "पनीर",
+"icon": "🧀",
+"group": "dairy",
+"qty": 200,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 5,
+"freezer": 90
+},
+"syn": [
+"panir",
+"cottage",
+"cheese"
+]
+},
+{
+"key": "butter",
+"en": "Butter",
+"hi": "मक्खन",
+"icon": "🧈",
+"group": "dairy",
+"qty": 100,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 60,
+"freezer": 180
+},
+"syn": [
+"makhan",
+"makkhan"
+]
+},
+{
+"key": "ghee",
+"en": "Ghee",
+"hi": "घी",
+"icon": "🫙",
+"group": "dairy",
+"qty": 500,
+"unit": "ml",
+"loc": "pantry",
+"shelf": {
+"pantry": 270
+},
+"syn": [
+"desi",
+"ghee"
+],
+"low": {
+"qty": 100,
+"unit": "ml"
+}
+},
+{
+"key": "cream",
+"en": "Cream",
+"hi": "मलाई / क्रीम",
+"icon": "🥛",
+"group": "dairy",
+"qty": 200,
+"unit": "ml",
+"loc": "fridge",
+"shelf": {
+"fridge": 5
+},
+"syn": [
+"malai",
+"fresh",
+"cream"
+]
+},
+{
+"key": "egg",
+"en": "Eggs",
+"hi": "अंडे",
+"icon": "🥚",
+"group": "dairy",
+"qty": 12,
+"unit": "pcs",
+"loc": "fridge",
+"shelf": {
+"fridge": 21
+},
+"syn": [
+"anda",
+"ande",
+"eggs"
+],
+"low": {
+"qty": 2,
+"unit": "pcs"
+}
+},
+{
+"key": "buttermilk",
+"en": "Buttermilk",
+"hi": "छाछ",
+"icon": "🥛",
+"group": "dairy",
+"qty": 500,
+"unit": "ml",
+"loc": "fridge",
+"shelf": {
+"fridge": 3
+},
+"syn": [
+"chaas",
+"chhach",
+"mattha"
+]
+},
+{
+"key": "rice",
+"en": "Rice",
+"hi": "चावल",
+"icon": "🍚",
+"group": "grains",
+"qty": 5,
+"unit": "kg",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"chawal",
+"basmati"
+],
+"low": {
+"qty": 500,
+"unit": "g"
+}
+},
+{
+"key": "atta",
+"en": "Wheat flour",
+"hi": "आटा",
+"icon": "🌾",
+"group": "grains",
+"qty": 5,
+"unit": "kg",
+"loc": "pantry",
+"shelf": {
+"pantry": 90
+},
+"syn": [
+"aata",
+"gehun",
+"ka",
+"atta",
+"wheat",
+"flour"
+],
+"low": {
+"qty": 500,
+"unit": "g"
+}
+},
+{
+"key": "maida",
+"en": "Maida",
+"hi": "मैदा",
+"icon": "🌾",
+"group": "grains",
+"qty": 1,
+"unit": "kg",
+"loc": "pantry",
+"shelf": {
+"pantry": 180
+},
+"syn": [
+"refined",
+"flour",
+"all",
+"purpose",
+"flour"
+]
+},
+{
+"key": "besan",
+"en": "Besan",
+"hi": "बेसन",
+"icon": "🌾",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 180
+},
+"syn": [
+"gram",
+"flour",
+"chickpea",
+"flour"
+],
+"low": {
+"qty": 100,
+"unit": "g"
+}
+},
+{
+"key": "sooji",
+"en": "Semolina",
+"hi": "सूजी",
+"icon": "🌾",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 180
+},
+"syn": [
+"suji",
+"rava",
+"rawa",
+"semolina"
+]
+},
+{
+"key": "poha",
+"en": "Poha",
+"hi": "पोहा",
+"icon": "🍚",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 180
+},
+"syn": [
+"flattened",
+"rice",
+"chivda",
+"aval"
+]
+},
+{
+"key": "toor dal",
+"en": "Toor dal",
+"hi": "अरहर दाल",
+"icon": "🫘",
+"group": "grains",
+"qty": 1,
+"unit": "kg",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"arhar",
+"tuvar",
+"toor",
+"pigeon",
+"pea",
+"dal"
+],
+"low": {
+"qty": 250,
+"unit": "g"
+}
+},
+{
+"key": "moong dal",
+"en": "Moong dal",
+"hi": "मूंग दाल",
+"icon": "🫘",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"mung",
+"moong"
+],
+"low": {
+"qty": 100,
+"unit": "g"
+}
+},
+{
+"key": "masoor dal",
+"en": "Masoor dal",
+"hi": "मसूर दाल",
+"icon": "🫘",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"red",
+"lentils",
+"masur"
+]
+},
+{
+"key": "chana dal",
+"en": "Chana dal",
+"hi": "चना दाल",
+"icon": "🫘",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"split",
+"chickpea",
+"bengal",
+"gram"
+]
+},
+{
+"key": "urad dal",
+"en": "Urad dal",
+"hi": "उड़द दाल",
+"icon": "🫘",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"udad",
+"black",
+"gram"
+]
+},
+{
+"key": "rajma",
+"en": "Rajma",
+"hi": "राजमा",
+"icon": "🫘",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"kidney",
+"beans"
+]
+},
+{
+"key": "chickpeas",
+"en": "Kabuli chana",
+"hi": "काबुली चना",
+"icon": "🫘",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"chole",
+"chana",
+"garbanzo",
+"chickpea"
+]
+},
+{
+"key": "ragi flour",
+"en": "Ragi flour",
+"hi": "रागी आटा",
+"icon": "🌾",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 90
+},
+"syn": [
+"nachni",
+"mandua",
+"finger",
+"millet"
+]
+},
+{
+"key": "sabudana",
+"en": "Sabudana",
+"hi": "साबूदाना",
+"icon": "⚪",
+"group": "grains",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"sago",
+"tapioca",
+"pearls"
+]
+},
+{
+"key": "salt",
+"en": "Salt",
+"hi": "नमक",
+"icon": "🧂",
+"group": "masale",
+"qty": 1,
+"unit": "kg",
+"loc": "pantry",
+"shelf": {
+"pantry": 3650
+},
+"syn": [
+"namak"
+],
+"low": {
+"qty": 100,
+"unit": "g"
+}
+},
+{
+"key": "sugar",
+"en": "Sugar",
+"hi": "चीनी",
+"icon": "🍬",
+"group": "masale",
+"qty": 1,
+"unit": "kg",
+"loc": "pantry",
+"shelf": {
+"pantry": 730
+},
+"syn": [
+"cheeni",
+"shakkar"
+],
+"low": {
+"qty": 200,
+"unit": "g"
+}
+},
+{
+"key": "jaggery",
+"en": "Jaggery",
+"hi": "गुड़",
+"icon": "🟫",
+"group": "masale",
+"qty": 500,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"gur",
+"gud"
+]
+},
+{
+"key": "oil",
+"en": "Cooking oil",
+"hi": "तेल",
+"icon": "🫗",
+"group": "masale",
+"qty": 1,
+"unit": "l",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"tel",
+"refined",
+"oil",
+"sunflower",
+"oil"
+],
+"low": {
+"qty": 200,
+"unit": "ml"
+}
+},
+{
+"key": "mustard oil",
+"en": "Mustard oil",
+"hi": "सरसों का तेल",
+"icon": "🫗",
+"group": "masale",
+"qty": 1,
+"unit": "l",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"sarson",
+"ka",
+"tel",
+"kadu",
+"tel"
+]
+},
+{
+"key": "turmeric",
+"en": "Turmeric",
+"hi": "हल्दी",
+"icon": "🟡",
+"group": "masale",
+"qty": 100,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 730
+},
+"syn": [
+"haldi"
+],
+"low": {
+"qty": 20,
+"unit": "g"
+}
+},
+{
+"key": "red chilli powder",
+"en": "Red chilli powder",
+"hi": "लाल मिर्च",
+"icon": "🌶️",
+"group": "masale",
+"qty": 100,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"lal",
+"mirch",
+"mirchi",
+"powder"
+],
+"low": {
+"qty": 20,
+"unit": "g"
+}
+},
+{
+"key": "cumin",
+"en": "Cumin",
+"hi": "जीरा",
+"icon": "🫙",
+"group": "masale",
+"qty": 100,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 730
+},
+"syn": [
+"jeera",
+"zeera"
+],
+"low": {
+"qty": 20,
+"unit": "g"
+}
+},
+{
+"key": "mustard seeds",
+"en": "Mustard seeds",
+"hi": "राई",
+"icon": "🫙",
+"group": "masale",
+"qty": 100,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 730
+},
+"syn": [
+"rai",
+"sarson"
+]
+},
+{
+"key": "coriander seeds",
+"en": "Coriander powder",
+"hi": "धनिया पाउडर",
+"icon": "🫙",
+"group": "masale",
+"qty": 100,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"dhaniya",
+"powder"
+]
+},
+{
+"key": "garam masala",
+"en": "Garam masala",
+"hi": "गरम मसाला",
+"icon": "🫙",
+"group": "masale",
+"qty": 50,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"garam",
+"masala"
+]
+},
+{
+"key": "asafoetida",
+"en": "Hing",
+"hi": "हींग",
+"icon": "🫙",
+"group": "masale",
+"qty": 25,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 730
+},
+"syn": [
+"hing",
+"heeng",
+"asafoetida"
+]
+},
+{
+"key": "tea",
+"en": "Tea",
+"hi": "चाय पत्ती",
+"icon": "🍵",
+"group": "masale",
+"qty": 250,
+"unit": "g",
+"loc": "pantry",
+"shelf": {
+"pantry": 365
+},
+"syn": [
+"chai",
+"patti",
+"chai"
+],
+"low": {
+"qty": 50,
+"unit": "g"
+}
+},
+{
+"key": "chicken",
+"en": "Chicken",
+"hi": "चिकन",
+"icon": "🍗",
+"group": "meat",
+"qty": 500,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 2,
+"freezer": 180
+},
+"syn": [
+"murgh",
+"murga"
+]
+},
+{
+"key": "mutton",
+"en": "Mutton",
+"hi": "मटन",
+"icon": "🍖",
+"group": "meat",
+"qty": 500,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 2,
+"freezer": 180
+},
+"syn": [
+"gosht",
+"goat",
+"meat",
+"lamb"
+]
+},
+{
+"key": "fish",
+"en": "Fish",
+"hi": "मछली",
+"icon": "🐟",
+"group": "meat",
+"qty": 500,
+"unit": "g",
+"loc": "fridge",
+"shelf": {
+"fridge": 2,
+"freezer": 120
+},
+"syn": [
+"machli",
+"machhli",
+"meen"
+]
+},
+{
+"key": "prawns",
+"en": "Prawns",
+"hi": "झींगा",
+"icon": "🦐",
+"group": "meat",
+"qty": 250,
+"unit": "g",
+"loc": "freezer",
+"shelf": {
+"fridge": 2,
+"freezer": 120
+},
+"syn": [
+"jhinga",
+"shrimp",
+"chingri"
+]
+}
+]
+}

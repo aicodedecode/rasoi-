@@ -62,7 +62,15 @@
     'carrot': 'carrot', 'carrots': 'carrot', 'ginger root': 'ginger', 'garlic bulb': 'garlic', 'mango': 'mango', 'mangoes': 'mango',
     'chicken breast': 'chicken', 'raw chicken': 'chicken', 'meat': 'mutton', 'lamb': 'mutton', 'goat meat': 'mutton', 'shrimp': 'prawns', 'prawn': 'prawns',
     'butter': 'butter', 'cream': 'cream', 'milk': 'milk', 'milk carton': 'milk', 'milk bottle': 'milk', 'coconut': 'coconut', 'bread': 'bread', 'loaf': 'bread',
-    'rice': 'rice', 'noodles': 'noodles', 'cashew': 'cashews', 'almond': 'almonds', 'raisin': 'raisins', 'peanuts': 'peanut'
+    'rice': 'rice', 'noodles': 'noodles', 'cashew': 'cashews', 'almond': 'almonds', 'raisin': 'raisins', 'peanuts': 'peanut',
+    // v3.4 (Scan): fruit and Indian vegetables Mirage names in English; only used when the caller's keys know them
+    'apple': 'apple', 'apples': 'apple', 'banana': 'banana', 'bananas': 'banana', 'orange': 'orange', 'oranges': 'orange', 'grape': 'grapes', 'grapes': 'grapes',
+    'watermelon': 'watermelon', 'papaya': 'papaya', 'pomegranate': 'pomegranate', 'guava': 'guava', 'okra': 'bhindi', 'lady finger': 'bhindi', 'ladies finger': 'bhindi',
+    'bottle gourd': 'lauki', 'bitter gourd': 'bitter gourd', 'bitter melon': 'bitter gourd', 'pumpkin': 'pumpkin', 'squash': 'pumpkin', 'beet': 'beetroot', 'beets': 'beetroot', 'beetroot': 'beetroot',
+    'radish': 'mooli', 'daikon': 'mooli', 'white radish': 'mooli', 'corn': 'sweet corn kernel', 'sweet corn': 'sweet corn kernel', 'corn cob': 'sweet corn kernel',
+    'mushroom': 'button mushroom', 'mushrooms': 'button mushroom', 'cucumbers': 'cucumber', 'chilli pepper': 'green chilli',
+    'tofu': 'firm tofu', 'drumsticks': 'drumstick', 'moringa': 'drumstick', 'ginger': 'ginger', 'garlic': 'garlic', 'coconuts': 'coconut', 'lemon': 'lemon',
+    'fish fillet': 'fish', 'salmon': 'fish', 'yoghurt cup': 'curd', 'dates': 'dates'
   };
   // Containers, furniture and scene words Mirage reports that are never ingredients.
   var NON_FOOD = /^(bowl|plate|dish|pan|pot|jar|bottle|pitcher|jug|glass|cup|mug|can|tin|box|carton|container|lid|bag|packet|package|shelf|drawer|rack|refrigerator|fridge|freezer|display case|case|door|table|counter|countertop|tray|basket|cloth|towel|spoon|fork|knife|hand|person|label|sign|text|logo|wall|floor|light|food|vegetables?|fruits?|produce|groceries|leaf|leaves|object|item)$/;

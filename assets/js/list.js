@@ -60,7 +60,7 @@
 
       var del = h('button', 'icon-btn icon-btn-sm');
       del.type = 'button'; del.innerHTML = ICON_X; del.setAttribute('aria-label', fmt(t('x.remove'), m.name));
-      del.addEventListener('click', function () { R.List.remove(m.ids); R.toast(fmt(t('toast.gone'), m.name)); render(); });
+      del.addEventListener('click', function () { deleting(function () { R.List.remove(m.ids); }, m.name); });
 
       li.appendChild(box); li.appendChild(label); li.appendChild(buy); li.appendChild(del);
       ul.appendChild(li);
@@ -79,14 +79,17 @@
       a.href = href + (per ? (href.indexOf('?') === -1 ? '?' : '&') + 'servings=' + encodeURIComponent(per) : '');
       var x = h('button', 'chip-x'); x.type = 'button'; x.innerHTML = ICON_X;
       x.setAttribute('aria-label', fmt(t('x.removelist'), r.title));
-      x.addEventListener('click', function () { R.List.removeRecipe(rid); R.toast(fmt(t('toast.gone'), r.title)); render(); });
+      x.addEventListener('click', function () { deleting(function () { R.List.removeRecipe(rid); }, r.title); });
       li.appendChild(a); li.appendChild(x); rl.appendChild(li);
     });
     sec.appendChild(rl);
     var clear = h('button', 'btn btn-quiet', t('l.clear'));
     clear.type = 'button';
     clear.addEventListener('click', function () {
-      if (window.confirm(t('l.confirm'))) { R.List.clear(); render(); R.toast(t('toast.cleared')); }
+      // Clear at once with Undo, not a confirm box (QA C1).
+      var snap = R.List.data();
+      R.List.clear(); render(); R.refreshCount();
+      R.snack(t('toast.listcleared'), t('toast.undo'), function () { R.List.save(snap); render(); R.refreshCount(); R.toast(t('toast.undone')); });
     });
     sec.appendChild(clear);
     root.appendChild(sec);
@@ -96,6 +99,14 @@
       var pending = merged.filter(function (m) { return !isGot(m); });
       share.href = R.whatsappUrl(R.listText(pending.length ? pending : merged, document.title.split('·').pop().trim()));
     }
+  }
+
+  /** Delete now, offer Undo in one shared snackbar (QA C1: no stacking toasts, no confirm overlays). */
+  function deleting(fn, name) {
+    if (R.tooSoon(root, 350)) return;
+    var snap = R.List.data();
+    fn(); render(); R.refreshCount();
+    R.undoable('list', fmt(t('toast.delone'), name), t('toast.delmany'), function () { R.List.save(snap); render(); R.refreshCount(); });
   }
 
   window.addEventListener('storage', render);

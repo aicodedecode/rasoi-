@@ -9,7 +9,25 @@
 
   var params = new URLSearchParams(location.search);
   var s = parseInt(params.get('servings'), 10);
+  var prof = R.Profile ? R.Profile.get() : null;
   if (s >= MIN && s <= MAX) servings = s;
+  else if (prof && prof.servings) servings = Math.min(MAX, prof.servings);   // household size from the profile
+
+  // Profile warnings: avoid list / allergies, diet, spice (the catalogue hides these; a direct link still warns).
+  (function warn() {
+    if (!prof) return;
+    var names = recipe.ingredients.map(function (i) { return i.name; });
+    var hits = R.avoidHits(names, prof.avoid), bad = [];
+    if (hits.length) bad.push(R.fmt(R.t('r.pwarn.avoid'), hits.map(function (h) { var k = 'pr.av.' + h, v = R.t(k); return v === k ? h : v; }).join(', ')));
+    if (!R.dietFits({ diet: recipe.diet, tags: recipe.tags || [] }, names, prof.diet)) bad.push(R.fmt(R.t('r.pwarn.diet'), R.t('pr.diet.' + prof.diet)));
+    if (prof.spice !== null && recipe.spice > prof.spice) bad.push(R.t('r.pwarn.spice'));
+    if (!bad.length) return;
+    var box = document.createElement('p'); box.className = 'note prof-warn'; box.setAttribute('data-profile-warn', ''); box.setAttribute('role', 'note');
+    box.textContent = bad.join(' ');
+    if (R.lang() === 'hi') box.lang = 'hi';
+    var at = document.querySelector('.ingredients .hint');
+    if (at) at.parentNode.insertBefore(box, at);
+  })();
 
   function itemId(ing) { return recipe.id + ':' + ing.id; }
   // "I have it" ticks, per recipe on this device (separate from the shopping list: U3).
@@ -56,11 +74,27 @@
       u.searchParams.set('servings', servings);
       a.href = u.pathname + u.search;
     });
+    paintAddAll();
     document.querySelectorAll('[data-scale="-1"]').forEach(function (b) { b.disabled = servings <= MIN; });
     document.querySelectorAll('[data-scale="1"]').forEach(function (b) { b.disabled = servings >= MAX; });
   }
 
+  // "Add the rest to list" is a toggle (QA A3): once everything you don't have is on the list it reads
+  // "Added ✓ · tap to remove", and a second tap takes those items off again instead of adding duplicates.
+  function wanted() { var have = haveList(); return recipe.ingredients.filter(function (ing) { return have.indexOf(Number(ing.id)) === -1 && R.shoppable(ing); }); }
+  function allOn() { var w = wanted(); return w.length > 0 && w.every(function (ing) { return R.List.has(itemId(ing)); }); }
+  function paintAddAll() {
+    document.querySelectorAll('[data-add-all]').forEach(function (b) {
+      var on = allOn(), lbl = b.querySelector('[data-add-all-label]');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-added', on);
+      if (lbl) { lbl.textContent = R.t(on ? 'r.addeddone' : 'r.addall'); if (R.lang() === 'hi') lbl.lang = 'hi'; else lbl.removeAttribute('lang'); }
+    });
+  }
+
   document.addEventListener('click', function (ev) {
+    var tapped = ev.target.closest('[data-add-all], [data-list-toggle]');
+    if (tapped && R.tooSoon(tapped)) return;   // a double tap on Android is one tap (QA A1)
     var sc = ev.target.closest('[data-scale]');
     if (sc) {
       servings = Math.min(MAX, Math.max(MIN, servings + parseInt(sc.getAttribute('data-scale'), 10)));
@@ -71,11 +105,14 @@
     }
     if (ev.target.closest('[data-add-all]')) {
       // Everything you don't have yet, minus water and to-taste basics (B7).
-      var have = haveList(), n = 0;
-      recipe.ingredients.forEach(function (ing) {
-        if (have.indexOf(Number(ing.id)) !== -1 || !R.shoppable(ing)) return;
-        R.List.upsert(toItem(ing)); n++;
-      });
+      var w = wanted(), n = 0;
+      if (allOn()) {
+        R.List.remove(w.map(itemId));
+        paint(); R.refreshCount();
+        R.toast(R.fmt(R.t('r.removedall'), w.length));
+        return;
+      }
+      w.forEach(function (ing) { if (!R.List.has(itemId(ing))) n++; R.List.upsert(toItem(ing)); });
       paint(); R.refreshCount();
       R.toast(R.fmt(R.t('toast.added'), n, servings));
       return;
@@ -101,18 +138,7 @@
     paint();
   });
 
-  // Close any other open "Buy" menu when one opens.
-  document.querySelectorAll('details.buy').forEach(function (d) {
-    d.addEventListener('toggle', function () {
-      if (!d.open) return;
-      document.querySelectorAll('details.buy[open]').forEach(function (o) { if (o !== d) o.open = false; });
-    });
-  });
-  document.addEventListener('keydown', function (ev) {
-    if (ev.key !== 'Escape') return;
-    var open = document.querySelector('details.buy[open]');
-    if (open) { open.open = false; open.querySelector('summary').focus(); }
-  });
+  // "Buy" menus: one open at a time, closed by a tap elsewhere or Esc (assets/js/app.js, every page).
 
   // ---- add to weekly planner
   var planBtn = document.querySelector('[data-plan-open]'), planForm = document.querySelector('[data-plan-form]');

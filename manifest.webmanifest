@@ -33,8 +33,20 @@
     ],
     "shortcuts": [
         {
-            "name": "What can I cook?",
-            "url": "pantry/",
+            "name": "Kitchen",
+            "short_name": "Kitchen",
+            "url": "inventory/",
+            "icons": [
+                {
+                    "src": "assets/img/icon-192.png",
+                    "sizes": "192x192"
+                }
+            ]
+        },
+        {
+            "name": "Scan your fridge",
+            "short_name": "Scan",
+            "url": "scan/",
             "icons": [
                 {
                     "src": "assets/img/icon-192.png",

@@ -39,7 +39,10 @@
           (function (dd, mm, ii) { num.addEventListener('change', function () { R.Plan.setServings(dd, mm, ii, num.value); render(); }); })(d, meal, idx);
           sv.insertAdjacentHTML('afterbegin', ICON_PEOPLE); sv.appendChild(num); sv.title = t('pl.serv');
           var x = h('button', 'icon-btn icon-btn-sm'); x.type = 'button'; x.innerHTML = ICON_X; x.setAttribute('aria-label', fmt(t('pl.remove'), title(r)));
-          (function (dd, mm, ii) { x.addEventListener('click', function () { R.Plan.remove(dd, mm, ii); render(); }); })(d, meal, idx);
+          (function (dd, mm, ii, name) { x.addEventListener('click', function () {
+            var snap = R.Plan.data(); R.Plan.remove(dd, mm, ii); render();
+            R.undoable('plan', fmt(t('toast.delone'), name), t('toast.delmany'), function () { R.Plan.save(snap); render(); });
+          }); })(d, meal, idx, title(r));
           li.appendChild(a); li.appendChild(sv); li.appendChild(x); ul.appendChild(li);
         });
         box.appendChild(ul);
@@ -54,7 +57,7 @@
             var r = byTitle[inp.value.trim().toLowerCase()];
             if (!r) { R.toast(t('pl.pick')); return; }
             inp.dataset.done = '1';
-            R.Plan.add(dd, mm, r.id, r.servings); render();
+            R.Plan.add(dd, mm, r.id, (R.Profile && R.Profile.get().servings) || r.servings); render();
             var again = week.querySelector('[aria-label="' + R.t('day.' + dd) + '"]');
             if (again) { var f = again.querySelectorAll('.meal-add input')[R.MEALS.indexOf(mm)]; if (f) f.focus(); }
           });
@@ -74,7 +77,9 @@
     location.href = root.getAttribute('data-list-url');
   });
   clearBtn.addEventListener('click', function () {
-    if (window.confirm(t('pl.confirm'))) { R.Plan.clear(); render(); }
+    var snap = R.Plan.data();
+    R.Plan.clear(); render();
+    R.snack(t('toast.weekcleared'), t('toast.undo'), function () { R.Plan.save(snap); render(); R.toast(t('toast.undone')); });
   });
   document.addEventListener('rasoi:lang', function () { fillDatalist(); render(); });
   window.addEventListener('storage', render);

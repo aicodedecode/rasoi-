@@ -185,6 +185,29 @@
     }); });
   }
 
+  // ---------------------------------------------------------------- Scan page (assets/js/scan.js does the UI)
+  // Mirage stays opt-in: the page works without it (manual picker). Here: enable/download, and describe(canvas).
+  function scanPanel(panel) {
+    var state = 'off';
+    var ctl = setup(panel, 'mirage', function (e) { state = e ? 'ready' : 'saved'; document.dispatchEvent(new CustomEvent('rasoi:scan-ai', { detail: { state: state } })); });
+    R.ScanAI = {
+      state: function () { return state; },
+      enable: function () { return ctl.start(); },
+      /** canvas (already rotated + downscaled) -> Promise of {result, ms} from cactus_describe. */
+      describe: function (canvas, keys) {
+        return ctl.ensure().then(function (e) {
+          state = 'ready';
+          var g = canvas.getContext('2d', { willReadFrequently: true });
+          var rgb = A.rgbFromRGBA(g.getImageData(0, 0, canvas.width, canvas.height).data);
+          return e.call('describe', { rgb: rgb.buffer, w: canvas.width, h: canvas.height, options: { sections: ['objects', 'text'] }, keywords: A.visionKeywords(keys || {}) }, [rgb.buffer]);
+        });
+      },
+      cancel: function () { drop('mirage', 'cancelled'); },
+      toKeys: function (result, ctx) { return A.visionToKeys(result, ctx, { withUnknown: true }); }
+    };
+    document.dispatchEvent(new CustomEvent('rasoi:scan-ai', { detail: { state: state } }));
+  }
+
   // ---------------------------------------------------------------- voice cook mode (Whistle + speech synthesis)
   function voice(panel) {
     var status = panel.querySelector('[data-ai-status]'), readBtn = panel.querySelector('[data-voice-read]'),
@@ -400,6 +423,7 @@
     if (kind === 'dictate') { dictate(r); return; }
     r.hidden = false;
     if (kind === 'fridge') fridge(r);
+    else if (kind === 'scan') scanPanel(r);
     else if (kind === 'voice') voice(r);
     else if (kind === 'settings') settings(r);
   });

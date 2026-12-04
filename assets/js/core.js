@@ -556,8 +556,96 @@
       if (s) { s.splice(idx, 1); if (!s.length) delete d.slots[day + ':' + meal]; write(PLAN_KEY, d); }
     },
     count: function () { var n = 0, s = Plan.data().slots; for (var k in s) n += s[k].length; return n; },
-    clear: function () { write(PLAN_KEY, { slots: {} }); }
+    clear: function () { write(PLAN_KEY, { slots: {} }); },
+    save: function (d) { return write(PLAN_KEY, d && d.slots ? d : { slots: {} }); }
   };
+
+
+  // ------------------------------------------------------------------ v3.4: store + profile
+  /**
+   * Store: every device-local record (profile, kitchen, list, plan…) goes through these four calls, so a later
+   * cloud-sync adapter can mirror or replace localStorage without touching the pages. Store.use(adapter) swaps
+   * the backend ({get(key) -> string|null, set(key, string), remove(key)}); Store.on(fn) hears every change.
+   */
+  var storeAdapter = null, storeListeners = [];
+  function lsAdapter() {
+    return {
+      get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set: function (k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } },
+      remove: function (k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } }
+    };
+  }
+  var Store = {
+    KEYS: { profile: 'rasoi.profile.v1', kitchen: 'rasoi.kitchen.v1', kitchenLog: 'rasoi.kitchen.log.v1', list: 'rasoi.list.v1', plan: 'rasoi.plan.v1', saved: 'rasoi.saved.v1' },
+    use: function (a) { storeAdapter = a; },
+    adapter: function () { return storeAdapter || (storeAdapter = lsAdapter()); },
+    get: function (k, fb) { var raw = Store.adapter().get(k); if (raw === null || raw === undefined) return fb; try { var v = JSON.parse(raw); return v === null ? fb : v; } catch (e) { return fb; } },
+    set: function (k, v) { var ok = Store.adapter().set(k, JSON.stringify(v)); storeListeners.forEach(function (f) { try { f(k, v); } catch (e) {} }); return ok; },
+    remove: function (k) { Store.adapter().remove(k); storeListeners.forEach(function (f) { try { f(k, null); } catch (e) {} }); },
+    on: function (fn) { storeListeners.push(fn); }
+  };
+
+  /** What "avoid / allergy" words mean in ingredient names (folded, word starts). Custom words match themselves. */
+  var AVOID_GROUPS = {
+    dairy: ['milk', 'ghee', 'paneer', 'curd', 'yogurt', 'dahi', 'butter', 'cream', 'malai', 'khoya', 'khoa', 'mawa', 'cheese', 'chhena', 'chena', 'buttermilk', 'condensed milk', 'milk powder', 'lassi', 'rabri'],
+    nuts: ['cashew', 'almond', 'pistachio', 'walnut', 'kaju', 'badam', 'pista', 'akhrot', 'chironji', 'charoli', 'hazelnut', 'pine nut'],
+    peanut: ['peanut', 'groundnut', 'moongphali', 'mungfali', 'shengdana'],
+    gluten: ['atta', 'maida', 'wheat', 'semolina', 'sooji', 'suji', 'rava', 'rawa', 'bread', 'pav', 'bun', 'barley', 'dalia', 'broken wheat', 'noodles', 'vermicelli', 'seviyan', 'sattu', 'baati'],
+    egg: ['egg', 'anda', 'ande'],
+    fish: ['fish', 'mackerel', 'surmai', 'pomfret', 'rohu', 'hilsa', 'ilish', 'bangda', 'sardine', 'tuna', 'machli', 'macher', 'meen'],
+    shellfish: ['prawn', 'shrimp', 'crab', 'lobster', 'jhinga', 'chingri', 'clam', 'mussel', 'squid'],
+    sesame: ['sesame', 'til', 'gingelly'],
+    soy: ['soy', 'soya', 'tofu', 'nutrela'],
+    mushroom: ['mushroom'],
+    'onion-garlic': ['onion', 'garlic', 'shallot', 'spring onion', 'leek', 'pyaz', 'lehsun'],
+    meat: ['chicken', 'mutton', 'lamb', 'goat', 'pork', 'beef', 'keema', 'duck', 'meat', 'bacon', 'ham', 'sausage']
+  };
+  var DIETS_P = ['any', 'veg', 'egg', 'jain', 'vegan', 'nonveg'];
+  var GOALS_P = ['high-protein', 'weight', 'high-fibre', 'iron-rich', 'diabetes', 'heart', 'easy-digest'];
+  var REGIONS_P = ['North', 'South', 'East', 'West', 'North-East'];
+  function cleanProfile(p) {
+    p = p && typeof p === 'object' ? p : {};
+    var avoid = Array.isArray(p.avoid) ? p.avoid : [];
+    var out = {
+      name: typeof p.name === 'string' ? p.name.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 40) : '',
+      servings: (function (n) { n = parseInt(n, 10); return n >= 1 ? Math.min(20, n) : 0; })(p.servings),
+      diet: DIETS_P.indexOf(p.diet) !== -1 ? p.diet : 'any',
+      avoid: avoid.map(function (w) { return searchFold(String(w)).slice(0, 30); }).filter(function (w, i, a) { return w && a.indexOf(w) === i; }).slice(0, 20),
+      spice: ['0', '1', '2', '3'].indexOf(String(p.spice)) !== -1 ? Number(p.spice) : null,
+      goals: (Array.isArray(p.goals) ? p.goals : []).filter(function (g) { return GOALS_P.indexOf(g) !== -1; }),
+      weight: (function (w) { w = parseFloat(w); return w >= 25 && w <= 250 ? Math.round(w) : null; })(p.weight),
+      lang: p.lang === 'hi' ? 'hi' : (p.lang === 'en' ? 'en' : ''),
+      region: REGIONS_P.indexOf(p.region) !== -1 ? p.region : '',
+      units: p.units === 'small' ? 'small' : 'auto',
+      updated: typeof p.updated === 'string' ? p.updated : ''
+    };
+    return out;
+  }
+  var Profile = {
+    get: function () { return cleanProfile(Store.get(Store.KEYS.profile, {})); },
+    save: function (p) { var c = cleanProfile(p); c.updated = new Date().toISOString(); Store.set(Store.KEYS.profile, c); return c; },
+    clear: function () { Store.remove(Store.KEYS.profile); },
+    isSet: function () { var p = Profile.get(); return !!(p.name || p.servings || p.diet !== 'any' || p.avoid.length || p.spice !== null || p.goals.length || p.region || p.weight); },
+    clean: cleanProfile, GROUPS: AVOID_GROUPS, DIETS: DIETS_P, GOALS: GOALS_P, REGIONS: REGIONS_P
+  };
+  /** The avoid words a list of ingredient names hits, e.g. (['Paneer', 'Cashews'], ['dairy','nuts']) -> ['dairy', 'nuts']. */
+  function avoidHits(names, avoid) {
+    var text = ' ' + (names || []).map(function (n) { return searchFold(n); }).join(' | ') + ' ';
+    return (avoid || []).filter(function (a) {
+      var words = AVOID_GROUPS[a] || [a];
+      return words.some(function (w) { w = searchFold(w); return w && (text.indexOf(' ' + w) !== -1 || text.indexOf('|' + w) !== -1); });
+    });
+  }
+  /** Does a recipe ({diet, tags}, ingredient names) fit a profile diet? */
+  function dietFits(r, names, diet) {
+    if (!diet || diet === 'any' || diet === 'nonveg') return true;
+    var tags = r.tags || [];
+    if (diet === 'jain') return tags.indexOf('jain') !== -1;
+    if (diet === 'vegan') return tags.indexOf('vegan') !== -1;
+    if (r.diet === 'veg') return true;
+    if (diet === 'egg') return avoidHits(names, ['meat', 'fish', 'shellfish']).length === 0;
+    return false;
+  }
 
   /** Turn the week plan into shopping-list items, scaled per entry. Same recipe twice = summed by mergeList. */
   function planToListItems(plan, byId) {
@@ -581,5 +669,5 @@
            storeLinks: storeLinks, mergeList: mergeList, gotValue: gotValue, isGot: isGot, shoppable: shoppable, listRecipes: listRecipes, listText: listText, whatsappUrl: whatsappUrl,
            matchKey: matchKey, searchMatch: searchMatch, searchFold: searchFold, searchScore: searchScore, searchExpand: searchExpand, searchRank: searchRank, searchIntents: searchIntents,
            searchVocab: searchVocab, searchDidYouMean: searchDidYouMean, searchSuggest: searchSuggest, searchEntries: searchEntries, searchHighlight: searchHighlight, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
-           Saved: Saved, List: List, Plan: Plan };
+           Saved: Saved, List: List, Plan: Plan, Store: Store, Profile: Profile, avoidHits: avoidHits, dietFits: dietFits };
 });

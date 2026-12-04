@@ -305,15 +305,70 @@
     var unit = STORE_UNITS.indexOf(x.unit) !== -1 ? x.unit : 'pcs';
     var qty = num(x.qty) ? Math.max(0, x.qty) : null;
     var low = x.low && typeof x.low === 'object' && num(x.low.qty) && x.low.qty >= 0 && STORE_UNITS.indexOf(x.low.unit) !== -1 ? { qty: x.low.qty, unit: x.low.unit } : null;
-    return { id: typeof x.id === 'string' && /^[a-z0-9]{1,40}$/i.test(x.id) ? x.id : newId(), key: key, name: name || key, qty: qty, unit: unit, low: low,
+    var out = { id: typeof x.id === 'string' && /^[a-z0-9]{1,40}$/i.test(x.id) ? x.id : newId(), key: key, name: name || key, qty: qty, unit: unit, low: low,
              updated: typeof x.updated === 'string' && !isNaN(Date.parse(x.updated)) ? x.updated : today() };
+    // v3.4: where it is kept and when to use it by (optional; old data has neither)
+    if (LOCS.indexOf(x.loc) !== -1) out.loc = x.loc;
+    if (typeof x.expires === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.expires)) out.expires = x.expires;
+    return out;
+  }
+  var LOCS = ['fridge', 'freezer', 'pantry'];
+  /** Days from now until it.expires (negative = past), or null. */
+  function daysLeft(it, now) {
+    if (!it || !it.expires) return null;
+    var d0 = new Date(now || Date.now()); d0.setHours(0, 0, 0, 0);
+    var d1 = new Date(it.expires + 'T00:00:00');
+    return Math.round((d1 - d0) / 864e5);
+  }
+  /** Items to use soon: expiring within `days` (default 2) or already past, with some left; soonest first. */
+  function useSoon(items, now, days) {
+    days = days === undefined ? 2 : days;
+    return (items || []).filter(function (it) { var d = daysLeft(it, now); return d !== null && d <= days && !(num(it.qty) && it.qty <= 0); })
+      .sort(function (a, b) { return daysLeft(a, now) - daysLeft(b, now); });
+  }
+  /** Recipes (api index rows) that use the most of these keys, then the most popular: [{r, uses: [keys]}]. */
+  function recipesFor(keys, recipes, limit) {
+    var want = {}; (keys || []).forEach(function (k) { want[k] = 1; });
+    var out = [];
+    (recipes || []).forEach(function (r) {
+      var uses = [];
+      (r.ing || []).forEach(function (row) { if (want[row[5]] && uses.indexOf(row[5]) === -1) uses.push(row[5]); });
+      if (uses.length) out.push({ r: r, uses: uses });
+    });
+    out.sort(function (a, b) { return (b.uses.length - a.uses.length) || ((b.r.pop || 0) - (a.r.pop || 0)); });
+    return out.slice(0, limit || 4);
   }
 
   function createStore(storage) {
     storage = storage || (function () { try { return localStorage; } catch (e) { return memStorage(); } })();
     function read(k, fb) { try { var v = JSON.parse(storage.getItem(k)); return v === null || v === undefined ? fb : v; } catch (e) { return fb; } }
     function write(k, v) { try { storage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+    var EV_KEY = 'rasoi.kitchen.events.v1', MAX_EV = 60;
     var S = {
+      /** History of every change (add, edit, delete, cook, undo, import, clear). The newest one keeps a snapshot
+          of the stock before it, so "Undo last change" can put it back. */
+      events: function () { var l = read(EV_KEY, []); return Array.isArray(l) ? l : []; },
+      track: function (kind, names, prev, now) {
+        var ev = S.events(), at = today(now), head = ev[0];
+        names = (names || []).map(function (n) { return String(n).slice(0, 60); }).slice(0, 12);
+        // +/- taps on one item within a minute are one "edit"
+        if (head && kind === 'edit' && head.kind === 'edit' && !head.undone && head.names.join() === names.join() && Date.parse(at) - Date.parse(head.at) < 60000) { head.at = at; }
+        else {
+          ev.forEach(function (e) { delete e.prev; });
+          ev.unshift({ id: newId(), at: at, kind: kind, names: names, prev: prev ? prev.items : null });
+        }
+        write(EV_KEY, ev.slice(0, MAX_EV));
+      },
+      undoLast: function (now) {
+        var ev = S.events(), head = ev[0];
+        if (!head || head.undone || !Array.isArray(head.prev)) return null;
+        var d = S.data(); d.items = head.prev.map(cleanItem).filter(Boolean);
+        write(KEY, d); S.changed();
+        head.undone = true; delete head.prev;
+        ev.unshift({ id: newId(), at: today(now), kind: 'undo', names: head.names, prev: null });
+        write(EV_KEY, ev.slice(0, MAX_EV));
+        return head;
+      },
       data: function () {
         var d = read(KEY, null);
         if (!d || !Array.isArray(d.items)) d = { items: [], basics: true };
@@ -328,29 +383,49 @@
       basics: function () { return S.data().basics !== false; },
       setBasics: function (on) { var d = S.data(); d.basics = !!on; S.save(d); },
       update: function (id, patch, now) {
-        var d = S.data(), it = d.items.filter(function (x) { return x.id === id; })[0];
+        var prev = S.data(), d = S.data(), it = d.items.filter(function (x) { return x.id === id; })[0];
         if (!it) return null;
-        Object.keys(patch).forEach(function (k) { if (['qty', 'unit', 'low', 'name', 'key'].indexOf(k) !== -1) it[k] = patch[k]; });
+        Object.keys(patch).forEach(function (k) { if (['qty', 'unit', 'low', 'name', 'key', 'loc', 'expires'].indexOf(k) !== -1) it[k] = patch[k]; });
+        if (patch.loc === '' || patch.loc === null) delete it.loc;
+        if (patch.expires === '' || patch.expires === null) delete it.expires;
+        S.track('edit', [it.name], prev, now);
         if (num(it.qty)) { it.qty = Math.max(0, it.qty); var t = tidy(it.qty, it.unit); it.qty = t.qty; it.unit = t.unit; }
         it.updated = today(now);
         var c = cleanItem(it); Object.keys(c).forEach(function (k) { it[k] = c[k]; });
         S.save(d); return it;
       },
-      remove: function (id) { var d = S.data(); d.items = d.items.filter(function (x) { return x.id !== id; }); S.save(d); },
-      clear: function () { S.save({ items: [], basics: S.basics() }); write(LOG_KEY, []); },
+      remove: function (id) { var d = S.data(), gone = d.items.filter(function (x) { return x.id === id; }); if (!gone.length) return; S.track('delete', gone.map(function (x) { return x.name; }), S.data()); d.items = d.items.filter(function (x) { return x.id !== id; }); S.save(d); },
+      /** Bulk: patch or delete several items as ONE history entry. */
+      bulk: function (ids, patch, now) {
+        var prev = S.data(), d = S.data(), names = [];
+        d.items = d.items.filter(function (it) {
+          if (ids.indexOf(it.id) === -1) return true;
+          names.push(it.name);
+          if (patch === 'delete') return false;
+          Object.keys(patch).forEach(function (k) { if (['qty', 'loc', 'expires'].indexOf(k) !== -1) it[k] = patch[k]; });
+          it.updated = today(now);
+          return true;
+        });
+        if (!names.length) return 0;
+        S.track(patch === 'delete' ? 'delete' : 'edit', names, prev, now);
+        S.save(d); return names.length;
+      },
+      clear: function () { S.track('clear', [], S.data()); S.save({ items: [], basics: S.basics() }); write(LOG_KEY, []); },
       /** Add preview rows (after the cook confirmed them). Returns the touched items. */
-      add: function (rows, data, now) {
-        var d = S.data(), touched = [];
+      add: function (rows, data, now, opts) {
+        var prev = S.data(), d = S.data(), touched = [];
         (rows || []).forEach(function (row) {
           if (!row || (!row.key && !row.name)) return;
-          var r = { key: row.key || ('custom:' + String(row.name).toLowerCase().trim()), name: row.key || String(row.name).trim(), qty: num(row.qty) ? row.qty : null, unit: STORE_UNITS.indexOf(row.unit) !== -1 ? row.unit : 'pcs' };
+          var r = { key: row.key || ('custom:' + String(row.name).toLowerCase().trim()), name: row.key || String(row.name).trim(), qty: num(row.qty) ? row.qty : null, unit: STORE_UNITS.indexOf(row.unit) !== -1 ? row.unit : 'pcs',
+                    loc: row.loc, expires: typeof row.expires === 'string' && /^\d{4}-\d\d-\d\d$/.test(row.expires) ? row.expires : '', low: row.low || null };
           var it = mergeInto(d.items, r, data, now);
           if (touched.indexOf(it) === -1) touched.push(it);
         });
+        if (touched.length) S.track(opts && opts.source === 'scan' ? 'scan' : 'add', touched.map(function (x) { return x.name; }), prev, now);
         S.save(d);
         return touched;
       },
-      replaceAll: function (items) { var d = S.data(); d.items = (items || []).map(cleanItem).filter(Boolean); S.save(d); return d.items.length; },
+      replaceAll: function (items) { S.track('import', [], S.data()); var d = S.data(); d.items = (items || []).map(cleanItem).filter(Boolean); S.save(d); return d.items.length; },
       log: function () { var l = read(LOG_KEY, []); return Array.isArray(l) ? l : []; },
       saveLog: function (l) { write(LOG_KEY, l.slice(0, MAX_LOG)); },
       changed: function () {}
@@ -370,10 +445,17 @@
     }
     if (!target) {
       var t0 = tidy(r.qty, r.unit);
-      target = { id: newId(), key: r.key, name: r.name || r.key, qty: num(r.qty) ? t0.qty : null, unit: t0.unit || 'pcs', low: null, updated: today(now) };
+      target = { id: newId(), key: r.key, name: r.name || r.key, qty: num(r.qty) ? t0.qty : null, unit: t0.unit || 'pcs', low: r.low && num(r.low.qty) ? { qty: r.low.qty, unit: r.low.unit } : null, updated: today(now) };
+      if (LOCS.indexOf(r.loc) !== -1) target.loc = r.loc;
+      if (r.expires) target.expires = r.expires;
       items.push(target);
       return target;
     }
+    var wasEmpty = !num(target.qty) || target.qty <= 0;
+    if (!target.loc && LOCS.indexOf(r.loc) !== -1) target.loc = r.loc;
+    // Fresh stock on top of old: keep the EARLIER date (the old stock still goes first), unless it had run out.
+    if (r.expires && (!target.expires || wasEmpty || r.expires < target.expires)) target.expires = r.expires;
+    if (!target.low && r.low && num(r.low.qty)) target.low = { qty: r.low.qty, unit: r.low.unit };
     if (add === 'set') { target.qty = r.qty; target.unit = r.unit; }
     else if (num(add)) target.qty = target.qty + add;
     if (num(target.qty)) { var t = tidy(target.qty, target.unit); target.qty = t.qty; target.unit = t.unit; }
@@ -467,6 +549,7 @@
    */
   function apply(store, lines, meta, now) {
     var d = store.data(), byId = {}, done = [];
+    if (store.track) store.track('cook', [String((meta && meta.title) || '')], store.data(), now);
     d.items.forEach(function (it) { byId[it.id] = it; });
     (lines || []).forEach(function (l) {
       if (!l.on || !l.itemId || !num(l.amount) || l.amount <= 0) return;
@@ -511,7 +594,9 @@
 
   // ------------------------------------------------------------------ backup
   function exportJson(store) {
-    return JSON.stringify({ app: 'rasoi', kind: 'kitchen', version: 1, exported: today(), items: store.items(), log: store.log() }, null, 2);
+    // v3.4: the profile travels with the kitchen (one backup file for the device)
+    var prof = C && C.Profile ? C.Profile.get() : null;
+    return JSON.stringify({ app: 'rasoi', kind: 'kitchen', version: 2, exported: today(), items: store.items(), log: store.log(), profile: prof }, null, 2);
   }
   /** Validate a backup; returns {items, log} or throws. */
   function parseBackup(text) {
@@ -520,11 +605,12 @@
     if (!items) throw new Error('not a Rasoi kitchen backup');
     items = items.slice(0, MAX_ITEMS).map(cleanItem).filter(Boolean);
     var log = j && Array.isArray(j.log) ? j.log.filter(function (e) { return e && typeof e.id === 'string' && Array.isArray(e.lines); }).slice(0, MAX_LOG) : [];
-    return { items: items, log: log };
+    var profile = j && j.profile && typeof j.profile === 'object' && C && C.Profile ? C.Profile.clean(j.profile) : null;
+    return { items: items, log: log, profile: profile };
   }
 
   return { parse: parse, chunks: chunks, matchName: matchName, label: label, convert: convert, unitGrams: unitGrams, tidy: tidy, amountText: amountText,
            unitName: unitName, STORE_UNITS: STORE_UNITS, createStore: createStore, memStorage: memStorage, mergeInto: mergeInto, isLow: isLow, step: step,
            plan: plan, status: status, shortfalls: shortfalls, apply: apply, undo: undo, ingFromRow: ingFromRow, exportJson: exportJson, parseBackup: parseBackup,
-           cleanItem: cleanItem, foldDeva: foldDeva };
+           cleanItem: cleanItem, foldDeva: foldDeva, daysLeft: daysLeft, useSoon: useSoon, recipesFor: recipesFor, LOCS: LOCS };
 });
