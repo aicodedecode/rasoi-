@@ -295,7 +295,7 @@ put($out, 'manifest.webmanifest', json_encode($manifest, JSON_UNESCAPED_SLASHES 
 $sw = (string)file_get_contents($root . '/sw.js');
 $assetUrls = [];
 foreach (['css/app.css', 'js/lang.js', 'js/core.js', 'js/app.js', 'js/static.js', 'js/recipe.js', 'js/list.js', 'js/cook.js', 'js/catalogue.js', 'js/finder.js',
-          'js/pantry.js', 'js/planner.js', 'js/health.js', 'js/kitchen.js', 'js/inventory.js', 'js/cooked.js', 'js/produce.js', 'js/scan.js', 'js/profile.js',
+          'js/pantry.js', 'js/planner.js', 'js/health.js', 'js/kitchen.js', 'js/inventory.js', 'js/cooked.js', 'js/produce.js', 'js/scan.js', 'js/profile.js', 'js/ai.js',
           'data/produce.json', 'img/favicon.svg'] as $a) {
     $assetUrls[] = asset($a);   // exactly the versioned URLs the pages use
 }
@@ -304,7 +304,9 @@ foreach (['fonts/eczar-latin.woff2', 'fonts/hind-400.woff2', 'fonts/hind-500.wof
     $assetUrls[] = url('assets/' . $a);
 }
 $precache = array_merge(array_map('url', ['', 'saved/', 'offline/', 'list/', 'planner/', 'pantry/', 'inventory/', 'health/', 'profile/', 'scan/', 'api/recipes.json', 'manifest.webmanifest']), $cardsUrl ? [$cardsUrl] : [], $assetUrls);
-$version = 'rasoi-static-' . substr(hash('sha256', $sw . json_encode($precache) . md5_file($out . '/api/recipes.json') . md5_file($out . '/index.html')), 0, 10);
+// Keep the release name from sw.js (e.g. rasoi-v3.4.0) so a deploy can be checked by eye; the hash changes with any content change.
+$srcVersion = preg_match("/var VERSION = '([^']*)';/", $sw, $vm) ? $vm[1] : 'rasoi';
+$version = $srcVersion . '-static-' . substr(hash('sha256', $sw . json_encode($precache) . md5_file($out . '/api/recipes.json') . md5_file($out . '/index.html')), 0, 10);
 $replacements = [
     '/var VERSION = \'[^\']*\';/' => "var VERSION = '" . $version . "';",
     '/var PRECACHE = \[.*?\]\.map\(function \(p\) \{ return SCOPE \+ p; \}\);/s' => 'var PRECACHE = ' . json_encode($precache, JSON_UNESCAPED_SLASHES) . ';',

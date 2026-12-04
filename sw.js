@@ -17,7 +17,7 @@ var SCOPE = new URL(self.registration ? self.registration.scope : './', self.loc
 var PRECACHE = ['', 'offline.php', 'list.php', 'planner.php', 'pantry.php', 'inventory.php', 'health.php', 'profile.php', 'scan.php', 'api.php?v=recipes', 'manifest.webmanifest',
   'assets/css/app.css', 'assets/js/lang.js', 'assets/js/core.js', 'assets/js/app.js', 'assets/js/recipe.js', 'assets/js/list.js',
   'assets/js/cook.js', 'assets/js/catalogue.js', 'assets/js/finder.js', 'assets/js/pantry.js', 'assets/js/planner.js', 'assets/js/health.js',
-  'assets/js/kitchen.js', 'assets/js/inventory.js', 'assets/js/cooked.js', 'assets/js/produce.js', 'assets/js/scan.js', 'assets/js/profile.js', 'assets/data/produce.json',
+  'assets/js/kitchen.js', 'assets/js/inventory.js', 'assets/js/cooked.js', 'assets/js/produce.js', 'assets/js/scan.js', 'assets/js/profile.js', 'assets/js/ai.js', 'assets/data/produce.json',
   'assets/fonts/eczar-latin.woff2', 'assets/fonts/hind-400.woff2', 'assets/fonts/hind-500.woff2', 'assets/fonts/hind-600.woff2',
   'assets/fonts/hind-devanagari-400.woff2', 'assets/fonts/hind-devanagari-600.woff2',
   'assets/img/favicon.svg', 'assets/img/icon-192.png'].map(function (p) { return SCOPE + p; });
