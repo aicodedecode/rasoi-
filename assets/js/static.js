@@ -62,7 +62,7 @@
         window.addEventListener('scroll', function once() { window.removeEventListener('scroll', once); if (moreBtn) io.observe(moreBtn); }, { passive: true });
       }
     }
-    var KEYS = ['q', 'region', 'diet', 'category', 'time', 'tag', 'spice', 'cuisine', 'goal'];
+    var KEYS = ['q', 'region', 'diet', 'category', 'time', 'tag', 'spice', 'cuisine', 'goal', 'cook'];
     var order = {};
     data.recipes.forEach(function (r, i) { order[r.id] = i; });
     var lastSpans = {};   // filters that came from words typed in the box, and those words ("high protein")
@@ -79,7 +79,8 @@
         tag: data.tags.indexOf(g('tag')) >= 0 ? g('tag') : '',
         spice: ['0', '1', '2', '3'].indexOf(g('spice')) >= 0 ? g('spice') : '',
         cuisine: cuisines[g('cuisine')] ? g('cuisine') : '',
-        goal: (data.goals || []).indexOf(g('goal')) >= 0 ? g('goal') : ''
+        goal: (data.goals || []).indexOf(g('goal')) >= 0 ? g('goal') : '',
+        cook: g('cook') === 'now' ? 'now' : ''   // "Can cook now": what the kitchen inventory covers (assets/js/cooked.js)
       };
       var it = R.searchIntents(f.q, f, data.intents || []);
       Object.keys(it.f).forEach(function (k) { f[k] = it.f[k]; });
@@ -103,6 +104,7 @@
       if (f.spice && r.spice > Number(f.spice)) return false;
       if (f.cuisine && r.cuisine !== f.cuisine) return false;
       if (f.goal && (r.goals || []).indexOf(f.goal) < 0) return false;
+      if (f.cook && !(R.KitchenCan && R.KitchenCan[r.id])) return false;
       return true;
     }
     /** {id: score} for the recipes that pass f (score 1 when there is no query). */
@@ -146,6 +148,7 @@
     var activeRow = document.querySelector('[data-active-chips]'), qInput = form ? form.elements.q : null;
     function labelFor(k, v) {
       if (k === 'q') return '“' + esc(v) + '”';
+      if (k === 'cook') { var qc = document.querySelector('.qchip[data-k="cook"]'); return qc ? qc.innerHTML : 'Can cook now'; }   // our own server-rendered label
       var inp = form && form.querySelector('input[type=radio][name="' + k + '"][value="' + (window.CSS && CSS.escape ? CSS.escape(v) : v) + '"]');
       return inp ? inp.nextElementSibling.innerHTML : esc(v);
     }
@@ -358,6 +361,7 @@
     }
 
     var reapply = function () { setTimeout(function () { apply(cur); }, 0); };   // after catalogue.js's own pass
+    document.addEventListener('rasoi:kitchen', function () { if (cur && cur.cook) apply(cur); });
     window.addEventListener('popstate', function () { var f = read(new URLSearchParams(location.search)); if (qInput && document.activeElement !== qInput) { qInput.value = f.q; } apply(f); });
     document.addEventListener('rasoi:saved', reapply);
     window.addEventListener('storage', reapply);

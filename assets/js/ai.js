@@ -316,6 +316,52 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && listening) listenBtn.click(); });
   }
 
+  // ---------------------------------------------------------------- kitchen quick add: hold to dictate (Whistle, English)
+  // Only a fallback: shown when the browser has no Web Speech recognition and the Whistle model is already saved.
+  // The transcript goes to the kitchen page as a "rasoi:dictation" event; audio never leaves the device.
+  function dictate(panel) {
+    panel.hidden = true;
+    if (window.SpeechRecognition || window.webkitSpeechRecognition) return;
+    var status = panel.querySelector('[data-ai-status]'), ptt = panel.querySelector('[data-dictate-ptt]');
+    isSaved('whistle').then(function (saved) {
+      if (!saved || prefs().whistle === false) return;
+      panel.hidden = false;
+      document.dispatchEvent(new CustomEvent('rasoi:dictate-ready'));
+      var ctl = setup(panel, 'whistle', function () {});
+      var mic = null, chunks = null;
+      function stop() { if (!mic) return; try { mic.node.disconnect(); mic.stream.getTracks().forEach(function (x) { x.stop(); }); mic.ctx.close(); } catch (e) {} mic = null; }
+      function down(ev) {
+        ev.preventDefault();
+        if (chunks) return;
+        chunks = []; ptt.setAttribute('aria-pressed', 'true');
+        navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true } }).then(function (stream) {
+          var AC = window.AudioContext || window.webkitAudioContext, ctx;
+          try { ctx = new AC({ sampleRate: 16000 }); } catch (e) { ctx = new AC(); }
+          var src = ctx.createMediaStreamSource(stream), node = ctx.createScriptProcessor(4096, 1, 1), sink = ctx.createGain();
+          sink.gain.value = 0;
+          mic = { stream: stream, ctx: ctx, node: node };
+          node.onaudioprocess = function (e2) { if (chunks) chunks.push(A.downsample(new Float32Array(e2.inputBuffer.getChannelData(0)), ctx.sampleRate, 16000)); };
+          src.connect(node); node.connect(sink); sink.connect(ctx.destination);
+          setText(status, t('k.listening'));
+        }, function (err) { chunks = null; ptt.setAttribute('aria-pressed', 'false'); setText(status, fmt(t('ai.voice.nomic'), err && err.message || String(err))); });
+      }
+      function up() {
+        if (!chunks) return;
+        var parts = chunks; chunks = null; ptt.setAttribute('aria-pressed', 'false'); stop();
+        var n = parts.reduce(function (a, p) { return a + p.length; }, 0);
+        if (n < 3200) return;
+        var pcm = new Float32Array(Math.min(n, 16000 * 30)), at = 0;
+        parts.forEach(function (p) { if (at + p.length <= pcm.length) { pcm.set(p, at); at += p.length; } });
+        setText(status, t('ai.voice.thinking'));
+        ctl.ensure().then(function (e) { return e.call('transcribe', { pcm: pcm.buffer, language: 'en' }, [pcm.buffer]); })
+          .then(function (r) { setText(status, ''); document.dispatchEvent(new CustomEvent('rasoi:dictation', { detail: (r.result && r.result.text) || '' })); },
+                function (err) { setText(status, fmt(t('ai.failed'), err.message)); });
+      }
+      ptt.addEventListener('pointerdown', down);
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { ptt.addEventListener(n, up); });
+    });
+  }
+
   // ---------------------------------------------------------------- settings page: models, storage, delete
   function settings(panel) {
     var listEl = panel.querySelector('[data-ai-models]'), storage = panel.querySelector('[data-ai-storage]');
@@ -350,8 +396,9 @@
   }
 
   roots.forEach(function (r) {
-    r.hidden = false;
     var kind = r.getAttribute('data-ai');
+    if (kind === 'dictate') { dictate(r); return; }
+    r.hidden = false;
     if (kind === 'fridge') fridge(r);
     else if (kind === 'voice') voice(r);
     else if (kind === 'settings') settings(r);
