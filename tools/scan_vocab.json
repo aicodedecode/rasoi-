@@ -1,0 +1,700 @@
+{
+ "_about": "Smart Scan vocabulary (v3.5): what each kitchen key from assets/data/produce.json looks like, in English and Hindi transliteration, for the image-text matching scan model. tools/scan_labels.js turns every name into several prompts (templates below), averages their text embeddings per key and writes assets/data/scan-labels.json. tier 'tick' may be pre-ticked when the model is sure; 'chip' (packets, powders, grains: hard to tell apart by eye) is only ever offered as a 'Not sure' suggestion. 'background' entries are things that are not ingredients (or produce outside the catalogue) so the scan has somewhere to put them instead of forcing a wrong ingredient; they are never shown.",
+ "templates": [
+  "a photo of {}.",
+  "a photo of fresh {}.",
+  "a pile of {}.",
+  "{} in a basket.",
+  "{} on a kitchen counter.",
+  "{} at an Indian vegetable market.",
+  "a close-up photo of {}.",
+  "{} in a fridge."
+ ],
+ "items": {
+  "tomato": {
+   "tier": "tick",
+   "names": [
+    "tomatoes",
+    "red tomatoes",
+    "tamatar tomatoes"
+   ]
+  },
+  "onion": {
+   "tier": "tick",
+   "names": [
+    "onions",
+    "red onions",
+    "whole red onions with papery skin",
+    "purple onions",
+    "pyaz onions"
+   ]
+  },
+  "potato": {
+   "tier": "tick",
+   "names": [
+    "potatoes",
+    "raw potatoes",
+    "aloo potatoes",
+    "brown potatoes"
+   ]
+  },
+  "garlic": {
+   "tier": "tick",
+   "names": [
+    "garlic bulbs",
+    "garlic cloves",
+    "lehsun garlic"
+   ]
+  },
+  "ginger": {
+   "tier": "tick",
+   "names": [
+    "ginger root",
+    "fresh ginger",
+    "adrak ginger"
+   ]
+  },
+  "green chilli": {
+   "tier": "tick",
+   "names": [
+    "green chillies",
+    "green chili peppers",
+    "hari mirch green chillies"
+   ]
+  },
+  "coriander leaves": {
+   "tier": "tick",
+   "names": [
+    "fresh coriander leaves",
+    "cilantro bunch",
+    "dhaniya coriander leaves"
+   ]
+  },
+  "mint": {
+   "tier": "tick",
+   "names": [
+    "fresh mint leaves",
+    "pudina mint leaves"
+   ]
+  },
+  "curry leaves": {
+   "tier": "tick",
+   "names": [
+    "curry leaves",
+    "kadi patta curry leaves"
+   ]
+  },
+  "lemon": {
+   "tier": "tick",
+   "names": [
+    "lemons",
+    "green limes",
+    "nimbu lemons"
+   ]
+  },
+  "cauliflower": {
+   "tier": "tick",
+   "names": [
+    "a cauliflower",
+    "cauliflower",
+    "phool gobi cauliflower"
+   ]
+  },
+  "cabbage": {
+   "tier": "tick",
+   "names": [
+    "a green cabbage",
+    "cabbage",
+    "patta gobi cabbage"
+   ]
+  },
+  "spinach": {
+   "tier": "tick",
+   "names": [
+    "spinach leaves",
+    "bunches of fresh spinach",
+    "a bunch of palak spinach",
+    "green leafy spinach"
+   ]
+  },
+  "methi leaves": {
+   "tier": "tick",
+   "names": [
+    "small fenugreek leaves",
+    "methi leaves bunch"
+   ]
+  },
+  "mustard greens": {
+   "tier": "tick",
+   "names": [
+    "sarson mustard greens with yellow flowers",
+    "mustard leaves with thick stems"
+   ]
+  },
+  "carrot": {
+   "tier": "tick",
+   "names": [
+    "carrots",
+    "orange carrots",
+    "gajar carrots"
+   ]
+  },
+  "mooli": {
+   "tier": "tick",
+   "names": [
+    "white radish",
+    "daikon radish",
+    "mooli radish"
+   ]
+  },
+  "beetroot": {
+   "tier": "tick",
+   "names": [
+    "beetroots with leaves",
+    "deep red beetroot roots",
+    "chukandar beetroot"
+   ]
+  },
+  "brinjal": {
+   "tier": "tick",
+   "names": [
+    "glossy purple eggplants",
+    "long purple brinjals",
+    "baingan brinjal"
+   ]
+  },
+  "bhindi": {
+   "tier": "tick",
+   "names": [
+    "okra",
+    "okra pods",
+    "lady finger okra",
+    "bhindi okra"
+   ]
+  },
+  "capsicum": {
+   "tier": "tick",
+   "names": [
+    "bell peppers",
+    "green capsicum",
+    "shimla mirch capsicum"
+   ]
+  },
+  "green peas": {
+   "tier": "tick",
+   "names": [
+    "green peas",
+    "pea pods",
+    "matar green peas"
+   ]
+  },
+  "french beans": {
+   "tier": "tick",
+   "names": [
+    "green beans",
+    "french beans",
+    "beans phali"
+   ]
+  },
+  "lauki": {
+   "tier": "tick",
+   "names": [
+    "bottle gourd",
+    "lauki bottle gourd",
+    "long green bottle gourd"
+   ]
+  },
+  "bitter gourd": {
+   "tier": "tick",
+   "names": [
+    "bitter gourd",
+    "bitter melon",
+    "karela bitter gourd"
+   ]
+  },
+  "tinda": {
+   "tier": "tick",
+   "names": [
+    "round gourd",
+    "tinda round gourd"
+   ]
+  },
+  "tondli": {
+   "tier": "tick",
+   "names": [
+    "ivy gourd",
+    "tindora ivy gourd",
+    "kundru"
+   ]
+  },
+  "cucumber": {
+   "tier": "tick",
+   "names": [
+    "cucumbers",
+    "kheera cucumbers"
+   ]
+  },
+  "pumpkin": {
+   "tier": "tick",
+   "names": [
+    "a pumpkin",
+    "pumpkin pieces",
+    "kaddu pumpkin"
+   ]
+  },
+  "drumstick": {
+   "tier": "tick",
+   "names": [
+    "drumsticks moringa pods",
+    "moringa drumsticks"
+   ]
+  },
+  "arbi": {
+   "tier": "tick",
+   "names": [
+    "taro roots",
+    "colocasia arbi",
+    "arvi taro"
+   ]
+  },
+  "raw banana": {
+   "tier": "tick",
+   "names": [
+    "raw green bananas",
+    "plantains",
+    "kacha kela raw banana"
+   ]
+  },
+  "sweet corn kernel": {
+   "tier": "tick",
+   "names": [
+    "corn on the cob",
+    "sweet corn",
+    "bhutta corn"
+   ]
+  },
+  "button mushroom": {
+   "tier": "tick",
+   "names": [
+    "button mushrooms",
+    "white mushrooms"
+   ]
+  },
+  "spring onion": {
+   "tier": "tick",
+   "names": [
+    "spring onions",
+    "green onions scallions",
+    "hara pyaz spring onions"
+   ]
+  },
+  "coconut": {
+   "tier": "tick",
+   "names": [
+    "a hairy brown coconut",
+    "a coconut cracked open showing white flesh",
+    "green tender coconuts",
+    "nariyal coconut"
+   ]
+  },
+  "banana": {
+   "tier": "tick",
+   "names": [
+    "ripe yellow bananas",
+    "kela bananas"
+   ]
+  },
+  "apple": {
+   "tier": "tick",
+   "names": [
+    "apples",
+    "red apples",
+    "seb apples"
+   ]
+  },
+  "mango": {
+   "tier": "tick",
+   "names": [
+    "mangoes",
+    "ripe mangoes",
+    "aam mangoes"
+   ]
+  },
+  "orange": {
+   "tier": "tick",
+   "names": [
+    "oranges",
+    "santra oranges"
+   ]
+  },
+  "papaya": {
+   "tier": "tick",
+   "names": [
+    "a papaya",
+    "papaya",
+    "papita papaya"
+   ]
+  },
+  "pomegranate": {
+   "tier": "tick",
+   "names": [
+    "pomegranates",
+    "anar pomegranate"
+   ]
+  },
+  "guava": {
+   "tier": "tick",
+   "names": [
+    "guavas",
+    "amrood guava"
+   ]
+  },
+  "grapes": {
+   "tier": "tick",
+   "names": [
+    "grapes",
+    "a bunch of grapes",
+    "angoor grapes"
+   ]
+  },
+  "watermelon": {
+   "tier": "tick",
+   "names": [
+    "a watermelon",
+    "watermelon slices",
+    "tarbooz watermelon"
+   ]
+  },
+  "dates": {
+   "tier": "chip",
+   "names": [
+    "dates",
+    "khajur dates"
+   ]
+  },
+  "milk": {
+   "tier": "chip",
+   "names": [
+    "a milk packet",
+    "a bottle of milk",
+    "doodh milk"
+   ]
+  },
+  "curd": {
+   "tier": "chip",
+   "names": [
+    "a bowl of curd",
+    "plain yogurt",
+    "dahi curd"
+   ]
+  },
+  "paneer": {
+   "tier": "tick",
+   "names": [
+    "paneer cubes",
+    "a block of paneer cottage cheese",
+    "white paneer"
+   ]
+  },
+  "butter": {
+   "tier": "chip",
+   "names": [
+    "a block of butter",
+    "makhan butter"
+   ]
+  },
+  "ghee": {
+   "tier": "chip",
+   "names": [
+    "a jar of ghee",
+    "desi ghee"
+   ]
+  },
+  "cream": {
+   "tier": "chip",
+   "names": [
+    "fresh cream",
+    "malai cream"
+   ]
+  },
+  "egg": {
+   "tier": "tick",
+   "names": [
+    "eggs",
+    "brown eggs",
+    "a tray of eggs",
+    "anda eggs"
+   ]
+  },
+  "buttermilk": {
+   "tier": "chip",
+   "names": [
+    "a glass of buttermilk",
+    "chaas buttermilk"
+   ]
+  },
+  "rice": {
+   "tier": "chip",
+   "names": [
+    "uncooked rice grains",
+    "basmati rice",
+    "chawal rice"
+   ]
+  },
+  "atta": {
+   "tier": "chip",
+   "names": [
+    "wheat flour",
+    "a bag of atta flour"
+   ]
+  },
+  "maida": {
+   "tier": "chip",
+   "names": [
+    "white refined flour",
+    "maida flour"
+   ]
+  },
+  "besan": {
+   "tier": "chip",
+   "names": [
+    "gram flour",
+    "besan chickpea flour"
+   ]
+  },
+  "sooji": {
+   "tier": "chip",
+   "names": [
+    "semolina",
+    "sooji rava"
+   ]
+  },
+  "poha": {
+   "tier": "chip",
+   "names": [
+    "flattened rice poha"
+   ]
+  },
+  "toor dal": {
+   "tier": "chip",
+   "names": [
+    "toor dal split pigeon peas",
+    "yellow lentils"
+   ]
+  },
+  "moong dal": {
+   "tier": "chip",
+   "names": [
+    "moong dal",
+    "yellow split mung beans"
+   ]
+  },
+  "masoor dal": {
+   "tier": "chip",
+   "names": [
+    "red lentils masoor dal"
+   ]
+  },
+  "chana dal": {
+   "tier": "chip",
+   "names": [
+    "chana dal split chickpeas"
+   ]
+  },
+  "urad dal": {
+   "tier": "chip",
+   "names": [
+    "urad dal black gram"
+   ]
+  },
+  "rajma": {
+   "tier": "chip",
+   "names": [
+    "red kidney beans rajma"
+   ]
+  },
+  "chickpeas": {
+   "tier": "chip",
+   "names": [
+    "chickpeas",
+    "kabuli chana chickpeas"
+   ]
+  },
+  "ragi flour": {
+   "tier": "chip",
+   "names": [
+    "ragi finger millet flour"
+   ]
+  },
+  "sabudana": {
+   "tier": "chip",
+   "names": [
+    "sabudana tapioca pearls"
+   ]
+  },
+  "salt": {
+   "tier": "chip",
+   "names": [
+    "a packet of salt",
+    "namak salt"
+   ]
+  },
+  "sugar": {
+   "tier": "chip",
+   "names": [
+    "white sugar",
+    "cheeni sugar"
+   ]
+  },
+  "jaggery": {
+   "tier": "chip",
+   "names": [
+    "jaggery blocks",
+    "gur jaggery"
+   ]
+  },
+  "oil": {
+   "tier": "chip",
+   "names": [
+    "a bottle of cooking oil"
+   ]
+  },
+  "mustard oil": {
+   "tier": "chip",
+   "names": [
+    "a bottle of mustard oil"
+   ]
+  },
+  "turmeric": {
+   "tier": "chip",
+   "names": [
+    "turmeric powder",
+    "haldi turmeric"
+   ]
+  },
+  "red chilli powder": {
+   "tier": "chip",
+   "names": [
+    "red chilli powder",
+    "lal mirch powder"
+   ]
+  },
+  "cumin": {
+   "tier": "chip",
+   "names": [
+    "cumin seeds",
+    "jeera cumin"
+   ]
+  },
+  "mustard seeds": {
+   "tier": "chip",
+   "names": [
+    "mustard seeds",
+    "rai mustard seeds"
+   ]
+  },
+  "coriander seeds": {
+   "tier": "chip",
+   "names": [
+    "coriander powder",
+    "dhaniya powder"
+   ]
+  },
+  "garam masala": {
+   "tier": "chip",
+   "names": [
+    "garam masala spice powder"
+   ]
+  },
+  "asafoetida": {
+   "tier": "chip",
+   "names": [
+    "hing asafoetida"
+   ]
+  },
+  "tea": {
+   "tier": "chip",
+   "names": [
+    "loose black tea leaves",
+    "chai patti tea"
+   ]
+  },
+  "chicken": {
+   "tier": "tick",
+   "names": [
+    "raw chicken pieces",
+    "raw chicken meat",
+    "murgh chicken"
+   ]
+  },
+  "mutton": {
+   "tier": "tick",
+   "names": [
+    "raw mutton pieces",
+    "raw goat meat"
+   ]
+  },
+  "fish": {
+   "tier": "tick",
+   "names": [
+    "raw fish",
+    "whole fresh fish",
+    "machli fish"
+   ]
+  },
+  "prawns": {
+   "tier": "tick",
+   "names": [
+    "raw prawns",
+    "shrimp",
+    "jhinga prawns"
+   ]
+  }
+ },
+ "background": [
+  "a wire rack",
+  "a metal cooling rack",
+  "a steel plate",
+  "a steel bowl",
+  "an empty plate",
+  "a plastic bag",
+  "a cardboard box",
+  "a wicker basket",
+  "a person",
+  "a hand",
+  "cookies",
+  "a gingerbread man cookie",
+  "bread",
+  "a cake",
+  "a plate of cooked food",
+  "a bowl of curry",
+  "a cooked dish",
+  "fried snacks",
+  "a bottle of juice",
+  "a carton",
+  "a jar",
+  "zucchini",
+  "broccoli",
+  "sweet potatoes",
+  "yams",
+  "cassava roots",
+  "strawberries",
+  "kiwi fruit",
+  "lettuce",
+  "red cabbage",
+  "ridge gourd",
+  "cherries",
+  "peaches",
+  "pears",
+  "plums",
+  "a melon",
+  "berries",
+  "sausages",
+  "flowers",
+  "plants growing in a field",
+  "leaves of a plant",
+  "nuts",
+  "walnuts",
+  "seeds"
+ ]
+}

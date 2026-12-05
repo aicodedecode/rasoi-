@@ -30,7 +30,7 @@ function harness(initial = {}, fetchImpl) {
     location: new URL('https://x.test/rasoi-/sw.js'), registration: { scope: 'https://x.test/rasoi-/' },
     addEventListener: (type, fn) => { listeners[type] = fn; }, skipWaiting: async () => {}, clients: { claim: async () => {} },
   };
-  const ctx = { self, caches, URL, Request: class { constructor(u, o) { this.url = new URL(u, 'https://x.test').href; this.o = o; } }, Promise, console,
+  const ctx = { self, caches, URL, Request: class { constructor(u, o) { this.url = new URL(u, 'https://x.test').href; this.o = o; } }, Promise, console, Headers, Response,
     fetch: fetchImpl || (async req => ({ ok: true, type: 'basic', url: keyOf(req), headers: { get: () => '' }, clone() { return this; } })), setTimeout, clearTimeout };
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(SW, 'utf8'), ctx);
@@ -95,6 +95,37 @@ function harness(initial = {}, fetchImpl) {
     const h = harness({});
     const r = await h.fire('fetch', { request: { url: 'https://huggingface.co/Cactus-Compute/whistle/resolve/x/whistle.cact', method: 'GET', mode: 'cors' } });
     assert.strictEqual(r, undefined);
+  });
+  // v3.5 Smart Scan
+  await t('VERSION is rasoi-v3.5.0', async () => {
+    assert.ok(/var VERSION = 'rasoi-v3\.5\.0(-static-[0-9a-f]+)?';/.test(fs.readFileSync(SW, 'utf8')));
+  });
+  await t('the scan model is never precached and the scan runtime binary is never intercepted', async () => {
+    const h = harness({});
+    await h.fire('install', {});
+    const all = [...h.stores.values()].flatMap(m => [...m.keys()]);
+    assert.ok(!all.some(k => /\.onnx|vendor\/ort|scan-labels|cactus\.wasm/.test(k)), all.filter(k => /onnx|ort|wasm/.test(k)).join());
+    const r = await h.fire('fetch', { request: { url: 'https://x.test/rasoi-/assets/vendor/ort/1.22.0/ort-wasm-simd-threaded.jsep.wasm', method: 'GET', mode: 'cors', destination: '' } });
+    assert.strictEqual(r, undefined, 'left to the scan worker (it keeps it, checked, in scan-models-v1)');
+    const m = await h.fire('fetch', { request: { url: 'https://huggingface.co/Xenova/clip-vit-base-patch32/resolve/x/onnx/vision_model_q4.onnx', method: 'GET', mode: 'cors' } });
+    assert.strictEqual(m, undefined, 'cross-origin model download not intercepted');
+  });
+  await t('deploys never touch the scan model cache', async () => {
+    const h = harness({ 'scan-models-v1': { 'https://huggingface.co/x/vision_model_q4.onnx': { ok: true } } });
+    await h.fire('activate', {});
+    assert.ok(h.stores.has('scan-models-v1') && h.stores.get('scan-models-v1').size === 1);
+  });
+  await t('only the scan page (and worker scripts) get the isolation headers that let the scan use threads', async () => {
+    const real = async req => new Response('<p>x</p>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+    const h = harness({}, real);
+    const scan = await h.fire('fetch', { request: { url: 'https://x.test/rasoi-/scan/', method: 'GET', mode: 'navigate', destination: 'document' } });
+    assert.strictEqual(scan.headers.get('Cross-Origin-Opener-Policy'), 'same-origin');
+    assert.strictEqual(scan.headers.get('Cross-Origin-Embedder-Policy'), 'require-corp');
+    assert.strictEqual(await scan.text(), '<p>x</p>', 'body kept');
+    const home = await h.fire('fetch', { request: { url: 'https://x.test/rasoi-/', method: 'GET', mode: 'navigate', destination: 'document' } });
+    assert.ok(!home.headers.get('Cross-Origin-Embedder-Policy'), 'other pages keep their popups working');
+    const w = await h.fire('fetch', { request: { url: 'https://x.test/rasoi-/assets/js/scan-worker.js?v=1', method: 'GET', mode: 'same-origin', destination: 'worker' } });
+    assert.strictEqual(w.headers.get('Cross-Origin-Embedder-Policy'), 'require-corp');
   });
   console.log(passed + ' passed' + (process.exitCode ? ', some FAILED' : ', 0 failed'));
 })();

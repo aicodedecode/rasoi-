@@ -17,3 +17,5 @@ __pycache__/
 /static/
 # On-device AI weights fetched by tests/ai.browser.test.js (from Hugging Face, pinned + checksummed)
 /tests/.models/
+# The user's own scan photo for a local-only regression check (never committed: the repo is public)
+/tests/fixtures/local/

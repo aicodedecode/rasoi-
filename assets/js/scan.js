@@ -2,12 +2,15 @@
    1. Photo from the camera (capture=environment) or the gallery. Any image type the browser can decode, including
       files Android hands over with an empty MIME type; turned upright from its EXIF orientation and scaled down to
       768 px before anything else (12 MP camera photos made the old pantry scan slow or crash).
-   2. If on-device detection (Mirage, opt-in, assets/js/ai.js -> Rasoi.ScanAI) is on, it runs on the phone and its
-      labels map to kitchen keys through the produce catalogue + recipe ingredients (fruit counts too now).
+   2. If Smart Scan (opt-in, assets/js/ai.js -> Rasoi.ScanAI, v3.5 image-text matching over the kitchen's own
+      vocabulary) is on, it runs on the phone and returns kitchen keys directly: the sure ones (calibrated, see
+      RasoiAI.SCAN_CAL) come pre-ticked; up to 3 unsure ones are offered as "Not sure — is it one of these?" chips
+      and are only added when tapped. Nothing that is not food is ever shown.
       If it is off, unsupported, slow (> 45 s) or fails, the page says so and the manual picker fills the grid:
       never a dead end.
-   3. The review grid: one tile per item with icon, English + Hindi name, confidence, an amount stepper with a
-      sensible unit, include/skip toggle, "Not this? Change" and "Add more". Nothing is added until you confirm.
+   3. The review grid: one tile per item with icon, English + Hindi name, confidence, an amount stepper and a unit
+      the cook picks (a scan cannot count or weigh, so it starts at 1), include/skip toggle, "Not this? Change" and
+      "Add more". Nothing is added until you confirm.
    4. "Add to Kitchen" merges into the inventory with place + expiry defaults; "Find recipes" ticks the pantry.
    All text goes in with textContent. */
 (function () {
@@ -17,8 +20,8 @@
   var t = R.t, fmt = R.fmt, K = R.Kitchen, P = R.Produce;
   var $ = function (s) { return root.querySelector(s); };
   var statusEl = $('[data-scan-status]'), review = $('[data-scan-review]'), grid = $('[data-scan-grid]'), preview = $('[data-scan-preview]'),
-      addBtn = $('[data-scan-add]'), recBtn = $('[data-scan-recipes]'), emptyEl = $('[data-scan-empty]'), alsoEl = $('[data-scan-also]'),
-      busy = $('[data-scan-busy]'), sub = $('[data-scan-sub]');
+      addBtn = $('[data-scan-add]'), recBtn = $('[data-scan-recipes]'), emptyEl = $('[data-scan-empty]'),
+      busy = $('[data-scan-busy]'), sub = $('[data-scan-sub]'), chipsEl = $('[data-scan-chips]');
   var api = null, rows = [], run = 0, MAX_SIDE = 768, TIMEOUT = 45000;
 
   function hiLang(el) { if (R.lang() === 'hi') el.lang = 'hi'; else el.removeAttribute('lang'); return el; }
@@ -69,6 +72,7 @@
 
   function photo(file) {
     var mine = ++run;
+    showChips([]);
     say(t('sc.reading'));
     decode(file, MAX_SIDE).then(function (canvas) {
       if (mine !== run) return;
@@ -85,41 +89,61 @@
   }
 
   // ------------------------------------------------------------------ 2. detection (optional)
-  function keyIndex() {
-    var keys = {};
-    if (api) Object.keys(api.keys).forEach(function (k) { keys[k] = api.keys[k]; });
-    var d = P.data();
-    if (d) d.items.forEach(function (it) { if (keys[it.key] === undefined) keys[it.key] = 1; });
-    return keys;
-  }
   function detect(canvas, mine) {
     say(t('sc.looking')); busy.hidden = false;
     var t0 = Date.now(), timer = null;
     var timeout = new Promise(function (ok, bad) { timer = setTimeout(function () { bad(new Error('timeout')); }, TIMEOUT); });
     Promise.all([loadApi(), P.load()]).then(function () {
-      return Promise.race([R.ScanAI.describe(canvas, keyIndex()), timeout]);
+      return Promise.race([R.ScanAI.describe(canvas), timeout]);
     }).then(function (res) {
       clearTimeout(timer);
       if (mine !== run) return;
       busy.hidden = true;
-      var d = P.data(), hi = {};
-      d.items.forEach(function (it) { hi[it.key] = it.hi; });
-      Object.keys(api.hi || {}).forEach(function (k) { if (!hi[k]) hi[k] = api.hi[k]; });
-      var alias = Object.assign({}, api.alias || {});
-      d.items.forEach(function (it) { (it.syn || []).forEach(function (s) { if (!alias[s]) alias[s] = it.key; }); });
-      var out = R.ScanAI.toKeys(res.result, { keys: keyIndex(), hi: hi, alias: alias, matchKey: R.matchKey });
-      root.setAttribute('data-scan-last', JSON.stringify({ found: out.found.map(function (x) { return x.key; }), unknown: out.unknown, ms: res.ms || (Date.now() - t0) }));
-      out.found.forEach(function (x) { addRow(x.key, { score: x.score, count: x.count, source: 'scan' }); });
+      // Only catalogue items: the picker, the tiles and the kitchen defaults all come from produce.json.
+      var ticked = res.ticked.filter(function (x) { return P.item(x.key); }), chips = res.chips.filter(function (x) { return P.item(x.key); });
+      root.setAttribute('data-scan-last', JSON.stringify({ ticked: ticked.map(function (x) { return x.key; }), suggest: chips.map(function (x) { return x.key; }),
+        found: ticked.map(function (x) { return x.key; }), top: res.top, ms: res.ms || (Date.now() - t0), ep: res.ep || '' }));
+      ticked.forEach(function (x) { addRow(x.key, { score: x.score, source: 'scan' }); });
+      showChips(chips);
       paint();
       review.scrollIntoView({ block: 'start' });
-      if (out.unknown.length) { alsoEl.hidden = false; alsoEl.textContent = fmt(t('sc.also'), out.unknown.slice(0, 8).join(', ')); hiLang(alsoEl); }
-      if (!out.found.length) fallback(t('sc.nothing'));
-      else say(fmt(t('sc.found'), out.found.length), 'ok');
+      if (ticked.length) say(fmt(t('sc.found'), ticked.length), 'ok');
+      else if (chips.length) say(t('sc.foundunsure'), 'warn');
+      else fallback(t('sc.nothing'));
     }).catch(function (err) {
       clearTimeout(timer);
       if (mine !== run) return;
       busy.hidden = true;
       fallback(err && err.message === 'timeout' ? t('sc.slow') : (err && err.message === 'cancelled' ? t('sc.cancelled') : fmt(t('sc.failed'), t(window.RasoiAI && RasoiAI.userError ? RasoiAI.userError(err && err.message || '') : 'ai.err.generic').replace(/[.。।]\s*$/, ''))));
+    });
+  }
+  /** "Not sure — is it one of these?": up to 3 tap-to-add chips. Nothing is added until a chip is tapped. */
+  var chipKeys = [];
+  function showChips(list) {
+    chipKeys = (list || []).map(function (x) { return x.key; }).filter(function (k) { return !rows.some(function (r) { return r.key === k; }); });
+    paintChips();
+  }
+  function paintChips() {
+    if (!chipsEl) return;
+    var box = chipsEl.querySelector('[data-scan-chip-list]'), title = chipsEl.querySelector('[data-scan-chip-title]');
+    box.textContent = '';
+    chipsEl.hidden = !chipKeys.length;
+    if (title) { title.textContent = t('sc.unsure'); hiLang(title); }
+    chipKeys.forEach(function (k) {
+      var it = P.item(k); if (!it) return;
+      var b = h('button', 'chip scan-chip'); b.type = 'button'; b.setAttribute('data-scan-chip', k);
+      b.setAttribute('aria-label', fmt(t('sc.unsure.add'), R.lang() === 'hi' ? it.hi : it.en));
+      var ic = h('span', 'scan-chip-icon', it.icon); ic.setAttribute('aria-hidden', 'true');
+      var nm = h('span', '', R.lang() === 'hi' ? it.hi : it.en); if (R.lang() === 'hi') nm.lang = 'hi';
+      b.appendChild(ic); b.appendChild(nm);
+      var plus = h('span', 'scan-chip-plus', '+'); plus.setAttribute('aria-hidden', 'true'); b.appendChild(plus);
+      b.addEventListener('click', function () {
+        chipKeys = chipKeys.filter(function (x) { return x !== k; });
+        addRow(k, { source: 'chip' });
+        paint(); paintChips();
+        say(fmt(t('sc.ready'), rows.filter(function (r) { return r.on; }).length), 'ok');
+      });
+      box.appendChild(b);
     });
   }
   /** Detection unavailable or failed: say why, keep the photo, open the picker so the cook can tick what they see. */
@@ -135,16 +159,23 @@
   function addRow(key, meta) {
     var it = P.item(key), exists = rows.filter(function (r) { return r.key === key; })[0];
     if (exists) { if (meta && meta.score) exists.score = Math.max(exists.score || 0, meta.score); return exists; }
-    var d = P.defaults(key);
-    var r = { key: key, qty: meta && meta.qty || d.qty || 1, unit: meta && meta.unit || d.unit || 'pcs', on: true,
-              score: meta && meta.score || 0, count: meta && meta.count || 0, source: meta && meta.source || 'hand', it: it };
-    // Several of the same thing in the photo: "4 tomatoes" counts them (a sensible default otherwise).
-    if (r.source === 'scan' && r.count > 1 && (r.unit === 'pcs')) r.qty = Math.max(r.qty, r.count);
+    var d = P.defaults(key), seen = meta && (meta.source === 'scan' || meta.source === 'chip');
+    // A photo cannot count or weigh: scanned items start at 1 in a whole unit (g -> pcs, ml -> l) and the cook picks
+    // the unit and amount. Items picked by hand keep what the picker set.
+    var u0 = seen ? wholeUnit(d.unit) : (meta && meta.unit || d.unit || 'pcs');
+    var r = { key: key, qty: seen ? 1 : (meta && meta.qty || d.qty || 1), unit: u0, on: true,
+              score: meta && meta.score || 0, source: meta && meta.source || 'hand', it: it };
     rows.push(r);
     return r;
   }
+  function wholeUnit(u) { return u === 'g' ? 'pcs' : (u === 'ml' ? 'l' : (u || 'pcs')); }
+  /** The units a tile offers: the item's usual one first, then the other sensible ones. */
+  function unitsFor(r) {
+    var d = P.defaults(r.key), liquid = d.unit === 'l' || d.unit === 'ml';
+    var list = [r.unit, wholeUnit(d.unit), d.unit].concat(liquid ? ['l', 'ml', 'packet'] : ['pcs', 'kg', 'g', 'bunch', 'packet']);
+    return list.filter(function (u, i) { return u && list.indexOf(u) === i; });
+  }
   function label(r) { return r.it ? { en: r.it.en, hi: r.it.hi, icon: r.it.icon } : { en: r.key, hi: api && api.hi[r.key] || '', icon: '🥫' }; }
-  function amount(q, u) { return R.formatQty ? (Math.round(q * 100) / 100) + ' ' + unitLabel(u) : q + ' ' + u; }
   function unitLabel(u) { var k = 'k.u.' + (u || 'pcs'), v = t(k); return v === k ? u : v; }
   function gramsHint(r) {
     if (r.unit !== 'pcs' || !api || !K) return '';
@@ -171,9 +202,8 @@
     var names = h('span', 'scan-names');
     var en = h('span', 'scan-en', L.en); en.lang = 'en'; names.appendChild(en);
     if (L.hi) { var hn = h('span', 'scan-hi', L.hi); hn.lang = 'hi'; names.appendChild(hn); }
-    var conf = h('span', 'scan-conf', r.source === 'scan' ? fmt(t('sc.sure'), Math.round(r.score * 100)) : t('sc.byhand'));
+    var conf = h('span', 'scan-conf', r.source === 'scan' ? fmt(t('sc.sure'), Math.round(r.score * 100)) : t(r.source === 'chip' ? 'sc.chosen' : 'sc.byhand'));
     conf.setAttribute('data-scan-conf', r.source);
-    if (r.source === 'scan' && r.score < 0.5) conf.classList.add('is-low');
     names.appendChild(conf);
     var tick = h('span', 'scan-tick', r.on ? '✓' : ''); tick.setAttribute('aria-hidden', 'true');
     tog.appendChild(ic); tog.appendChild(names); tog.appendChild(tick);
@@ -185,13 +215,20 @@
     minus.type = plus.type = 'button';
     minus.setAttribute('aria-label', fmt(t('k.less'), L.en)); plus.setAttribute('aria-label', fmt(t('k.more'), L.en));
     minus.setAttribute('data-scan-minus', ''); plus.setAttribute('data-scan-plus', '');
-    var out = h('output', 'scan-amt', amount(r.qty, r.unit)); out.setAttribute('data-scan-amt', '');
+    var out = h('output', 'scan-amt', String(Math.round(r.qty * 100) / 100)); out.setAttribute('data-scan-amt', '');   // the unit is in the select next to it
     var gh = h('span', 'scan-g', gramsHint(r));
     var st = function () { return P.step(r.unit, r.qty); };
     minus.disabled = !r.on; plus.disabled = !r.on;
     minus.addEventListener('click', function () { r.qty = Math.max(st(), Math.round((r.qty - st()) * 100) / 100); paint(); focusTile(i, '[data-scan-minus]'); });
     plus.addEventListener('click', function () { r.qty = Math.round((r.qty + st()) * 100) / 100; paint(); focusTile(i, '[data-scan-plus]'); });
-    qty.appendChild(minus); qty.appendChild(out); qty.appendChild(plus); qty.appendChild(gh);
+    var sel = h('select', 'scan-unit'); sel.setAttribute('data-scan-unit', ''); sel.disabled = !r.on;
+    sel.setAttribute('aria-label', fmt(t('sc.unit'), L.en));
+    unitsFor(r).forEach(function (u) { var o = h('option', '', unitLabel(u)); o.value = u; if (u === r.unit) o.selected = true; sel.appendChild(o); });
+    sel.addEventListener('change', function () {
+      r.unit = sel.value; r.qty = (r.unit === 'g' || r.unit === 'ml') ? 250 : 1;
+      paint(); focusTile(i, '[data-scan-unit]');
+    });
+    qty.appendChild(minus); qty.appendChild(out); qty.appendChild(plus); qty.appendChild(sel); qty.appendChild(gh);
     li.appendChild(qty);
     var ch = h('button', 'linkish scan-change', t('sc.change')); ch.type = 'button'; ch.setAttribute('data-scan-change', '');
     ch.addEventListener('click', function () {
@@ -209,6 +246,7 @@
     return li;
   }
   function focusTile(i, sel) { var li = grid.children[i]; var b = li && li.querySelector(sel); if (b && !b.disabled) b.focus({ preventScroll: true }); }
+  document.addEventListener('rasoi:lang', function () { paintChips(); });
   function openPicker() {
     var selected = {};
     rows.forEach(function (r) { if (r.on) selected[r.key] = { qty: r.qty, unit: r.unit }; });
@@ -234,7 +272,7 @@
       var store = K.createStore(), now = Date.now();
       var add = on.map(function (r) { var d = P.defaults(r.key, now); return { key: r.key, name: r.key, qty: r.qty, unit: r.unit, loc: d.loc, expires: d.expires, low: d.low }; });
       store.add(add, api, now, { source: 'scan' });
-      rows = []; paint();
+      rows = []; paint(); showChips([]);
       review.hidden = true; preview.hidden = true;
       say(fmt(t('sc.added'), on.length), 'ok');
       var a = h('a', 'btn btn-sm btn-ink scan-go', t('sc.open')); a.href = root.getAttribute('data-kitchen-url');

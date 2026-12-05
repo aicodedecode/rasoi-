@@ -17,8 +17,10 @@ const PREFIX = ((process.argv[3] && !process.argv[3].startsWith('--')) ? process
 const NO_BROWSER = process.argv.includes('--no-browser');
 // "whistle" is also a cooking word (pressure-cooker whistles in the recipes), so the model names Whistle and Needle are
 // matched as capitalised proper nouns or next to "model"; the other names case-insensitively.
-const NAMES_CI = /cactus|mirage|hugging ?face|huggingface|\bhf\.co\b|liquid ?ai|\blfm\d?\b|\b(whistle|needle)\b[ -]*(speech |vision |stt )?(model|runtime|ai)\b/i;
-const NAMES_CS = /\bWhistle\b|\bNeedle\b|\bWHISTLE\b/;
+// v3.5 adds the Smart Scan engine's names: the runtime (ONNX Runtime), the model family and its makers, the exporter
+// and the JS library family. "Apple" is a fruit in the catalogue, so only the company forms are matched.
+const NAMES_CI = /cactus|mirage|hugging ?face|huggingface|\bhf\.co\b|liquid ?ai|\blfm\d?\b|\b(whistle|needle)\b[ -]*(speech |vision |stt )?(model|runtime|ai)\b|\bonnx|openai|open ai\b|xenova|transformers(\.js)?\b|mobileclip|\bvit-b|\bclip (model|vit)/i;
+const NAMES_CS = /\bWhistle\b|\bNeedle\b|\bWHISTLE\b|\bCLIP\b|\bApple (Inc|ML|Machine|Research)\b|\bby Apple\b|\bMicrosoft\b/;
 const NAMES = { test: s => NAMES_CI.test(String(s)) || NAMES_CS.test(String(s)), source: NAMES_CI.source + '|' + NAMES_CS.source };
 let passed = 0, failed = 0;
 const ok = (name, cond, extra) => { if (cond) passed++; else { failed++; console.error('FAIL:', name, extra === undefined ? '' : JSON.stringify(extra).slice(0, 400)); } };
@@ -28,20 +30,23 @@ const hits = (s) => [].concat(String(s).match(new RegExp('.{0,50}(' + NAMES_CI.s
 const dict = JSON.parse(execFileSync('php', ['-r', 'require "includes/helpers.php"; require "includes/i18n.php"; echo json_encode(i18n_dict(), JSON_UNESCAPED_UNICODE);'], { cwd: ROOT }).toString());
 const bad = Object.entries(dict).filter(([, v]) => v.some(s => NAMES.test(String(s))));
 ok('i18n: no string (English or Hindi) names the AI vendor or models (' + Object.keys(dict).length + ' keys)', bad.length === 0, bad.map(([k]) => k));
-for (const k of ['ai.model.mirage', 'ai.model.whistle', 'footer.licenses', 'ai.err.network', 'ai.err.verify', 'ai.err.memory', 'ai.err.runtime', 'ai.err.generic', 'ai.err.storage', 'ai.err.input']) {
+for (const k of ['ai.model.scan.title', 'ai.model.scan.use', 'ai.model.old', 'ai.model.old.use', 'sc.unsure', 'sc.foundunsure', 'ai.model.whistle', 'footer.licenses', 'ai.err.network', 'ai.err.verify', 'ai.err.memory', 'ai.err.runtime', 'ai.err.generic', 'ai.err.storage', 'ai.err.input']) {
   ok('i18n: ' + k + ' exists in both languages', Array.isArray(dict[k]) && dict[k][0] && dict[k][1] && dict[k][0] !== dict[k][1]);
 }
-ok('i18n: settings names are "Scan model (~N MB)" / "Voice model (~N MB)"', dict['ai.model.mirage'][0] === 'Scan model (~{1} MB)' && dict['ai.model.whistle'][0] === 'Voice model (~{1} MB)');
+ok('i18n: settings names are "Scan model (~N MB)" / "Voice model (~N MB)"', dict['ai.model.scan.title'][0] === 'Scan model (~{1} MB)' && dict['ai.model.whistle'][0] === 'Voice model (~{1} MB)');
 ok('i18n: footer link "Open-source licenses" / "खुला स्रोत लाइसेंस"', dict['footer.licenses'][0] === 'Open-source licenses' && dict['footer.licenses'][1] === 'खुला स्रोत लाइसेंस');
 
 // ---------------------------------------------------------------- 1b: JS string tables and error mapping
 const A = require(path.join(ROOT, 'assets/js/ai-core.js'));
-ok('model labels are neutral', Object.values(A.MODELS).every(m => !NAMES.test(m.label)), Object.values(A.MODELS).map(m => m.label));
+ok('model labels are neutral', Object.values(A.MODELS).concat([A.SCAN]).every(m => !NAMES.test(m.label)), Object.values(A.MODELS).map(m => m.label));
+ok('i18n: the old "Also seen" line is gone (raw labels such as "gingerbread man cookie" are never shown)', !dict['sc.also'] && !/data-scan-also/.test(fs.readFileSync(path.join(ROOT, 'scan.php'), 'utf8')));
 const workerErrors = [
   'model: HTTP 404', 'runtime: HTTP 500', 'Failed to fetch', 'NetworkError when attempting to fetch resource.',
   'The downloaded mirage.cact did not match its checksum. Please try again.', 'cactus.wasm does not match Cactus 4.0.0', 'whistle.cact is not the expected model',
   'Not enough memory for the model on this device.', 'cactus.js did not load', 'Mirage is not loaded', 'Whistle is not loaded', 'unknown model mirage',
   'cactus_describe failed: something', 'cactus_transcribe failed', 'cactus_load failed', 'worker error', 'bad image size', 'audio must be 0-30 s',
+  'The downloaded model did not match its checksum. Please try again.', 'The downloaded runtime did not match its checksum. Please try again.', 'runtime did not load', 'not loaded',
+  'labels: HTTP 404', "failed to call OrtRun(). ERROR_CODE: 6", 'no available backend found. ERR: [webgpu] RuntimeError: Aborted()', 'WebAssembly.instantiate(): Out of memory',
   'QuotaExceededError', 'deleted', 'done', '', undefined];
 const mapped = workerErrors.map(e => A.userError(e));
 ok('userError(): every worker/runtime error maps to an ai.err.* key', mapped.every(k => /^ai\.err\.[a-z]+$/.test(k) && dict[k]), mapped);
@@ -49,7 +54,7 @@ ok('userError(): the mapped words never name the engine or a model', mapped.ever
 ok('userError(): network, checksum, memory and runtime errors get their own advice',
   A.userError('model: HTTP 404') === 'ai.err.network' && A.userError(workerErrors[4]) === 'ai.err.verify' && A.userError(workerErrors[7]) === 'ai.err.memory'
   && A.userError('cactus.js did not load') === 'ai.err.runtime' && A.userError('QuotaExceededError') === 'ai.err.storage' && A.userError('bad image size') === 'ai.err.input');
-for (const f of ['ai.js', 'scan.js']) {
+for (const f of ['ai.js', 'scan.js', 'scan-worker.js']) {
   const src = fs.readFileSync(path.join(ROOT, 'assets/js', f), 'utf8');
   ok(f + ': raw error text is never put on the page', !/fmt\(t\('(ai|sc)\.failed'\),\s*err(\s*&&\s*err)?\.message/.test(src));
   ok(f + ': model label/repo never rendered', !/textContent\s*=\s*m\.(label|repo)|m\.repo\s*\+/.test(src));
@@ -91,11 +96,17 @@ ok('manifest: no vendor/model name', !NAMES.test(man), hits(man));
 const credits = fs.readFileSync(path.join(DIR, 'credits/index.html'), 'utf8');
 ok('/credits/: AI credit section removed, photo credits kept', !/id="cr-ai"/.test(credits) && /data-credit-list/.test(credits) && /creativecommons\.org/.test(credits));
 const lic = fs.readFileSync(path.join(DIR, 'licenses/index.html'), 'utf8');
-ok('/licenses/: prints the bundled NOTICE and the Apache-2.0 text', /Licensed under the Apache License, Version 2\.0/.test(lic) && /TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION/.test(lic) && (lic.match(/data-license-text/g) || []).length === 2);
+ok('/licenses/: prints the bundled NOTICE and the Apache-2.0 text', /Licensed under the Apache License, Version 2\.0/.test(lic) && /TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION/.test(lic) && (lic.match(/data-license-text/g) || []).length === 4);
+ok('/licenses/: prints the scan runtime MIT licence and the scan model licence (source, revision, SHA-256) inside the licence blocks only',
+  /MIT License\s+Copyright \(c\) Microsoft Corporation/.test(lic) && /Copyright \(c\) 2021 OpenAI/.test(lic) && lic.includes(A.SCAN.model.revision) && lic.includes(A.SCAN.model.sha256)
+  && /ThirdPartyNotices\.txt/.test(lic) && !NAMES.test(visible(lic)), hits(visible(lic)));
 ok('/licenses/ is noindex', /<meta name="robots" content="noindex/.test(lic));
 const home = fs.readFileSync(path.join(DIR, 'index.html'), 'utf8');
 ok('footer links to /licenses/ on every page (home checked)', new RegExp('href="' + PREFIX + '/licenses/"').test(home));
 for (const f of ['LICENSE', 'NOTICE']) ok('vendor ' + f + ' still shipped in the build', fs.existsSync(path.join(DIR, 'assets/vendor/cactus/4.0.0', f)) && fs.existsSync(path.join(ROOT, 'assets/vendor/cactus/4.0.0', f)));
+for (const f of ['LICENSE', 'ThirdPartyNotices.txt']) ok('scan runtime ' + f + ' shipped in the build', fs.existsSync(path.join(DIR, 'assets/vendor/ort/1.22.0', f)) && fs.existsSync(path.join(ROOT, 'assets/vendor/ort/1.22.0', f)));
+const docLic = fs.readFileSync(path.join(ROOT, 'docs/LICENSES.md'), 'utf8');
+ok('docs/LICENSES.md records the scan runtime and model licences', /ONNX Runtime Web 1\.22\.0/.test(docLic) && /MIT/.test(docLic) && docLic.includes(A.SCAN.model.revision));
 
 // ---------------------------------------------------------------- 2: rendered DOM in headless Chromium
 async function browser() {
@@ -126,7 +137,7 @@ async function browser() {
     for (const u of pages) {
       await p.go(u, 390, 844);
       if (lang === 'hi' && await p.eval('document.documentElement.dataset.lang') !== 'hi') { await p.click('[data-lang-toggle]'); await sleep(250); }
-      if (u === '/ai/') await until(p, `document.querySelectorAll('[data-ai-model] strong').length === 2 && [...document.querySelectorAll('[data-ai-model] [data-ai-model-status]')].every(s => s.textContent)`);
+      if (u === '/ai/') await until(p, `document.querySelectorAll('[data-ai-model]:not([hidden]) strong').length === 2 && [...document.querySelectorAll('[data-ai-model]:not([hidden]) [data-ai-model-status]')].every(s => s.textContent)`);
       if (u === '/cook/aloo-gobi/') await until(p, `!document.querySelector('[data-ai=voice]').hidden`);
       const text = await p.eval(DOM);
       ok(`rendered ${u} (${lang}): no vendor/model name in text, title, meta or aria/alt/title`, !NAMES.test(text), hits(text).slice(0, 3));
@@ -135,10 +146,13 @@ async function browser() {
   }
   // /ai/ model list in Hindi still shows the neutral names (we are in Hindi now)
   await p.go('/ai/', 390, 844);
-  await until(p, `document.querySelectorAll('[data-ai-model] strong').length === 2`);
-  ok('/ai/ (hi): models listed as स्कैन मॉडल / आवाज़ मॉडल with sizes', await p.eval(`(() => { const s = [...document.querySelectorAll('[data-ai-model] strong')].map(x => x.textContent); return /^स्कैन मॉडल \\(~23 MB\\)$/.test(s[0]) && /^आवाज़ मॉडल \\(~18 MB\\)$/.test(s[1]); })()`), await p.eval(`[...document.querySelectorAll('[data-ai-model] strong')].map(x => x.textContent)`));
+  await until(p, `document.querySelectorAll('[data-ai-model]:not([hidden]) strong').length === 2`);
+  const VIS = `[...document.querySelectorAll('[data-ai-model]:not([hidden]) strong')].map(x => x.textContent)`;
+  ok('/ai/ (hi): models listed as स्कैन मॉडल / आवाज़ मॉडल with sizes', await p.eval(`(() => { const s = ${VIS}; return /^स्कैन मॉडल \\(~86 MB\\)$/.test(s[0]) && /^आवाज़ मॉडल \\(~18 MB\\)$/.test(s[1]); })()`), await p.eval(VIS));
   await p.click('[data-lang-toggle]'); await sleep(250);
-  ok('/ai/ (en): models listed as "Scan model (~23 MB)" and "Voice model (~18 MB)"', await p.eval(`(() => { const s = [...document.querySelectorAll('[data-ai-model] strong')].map(x => x.textContent); return s[0] === 'Scan model (~23 MB)' && s[1] === 'Voice model (~18 MB)'; })()`), await p.eval(`[...document.querySelectorAll('[data-ai-model] strong')].map(x => x.textContent)`));
+  ok('/ai/ (en): models listed as "Scan model (~86 MB)" and "Voice model (~18 MB)"', await p.eval(`(() => { const s = ${VIS}; return s[0] === 'Scan model (~86 MB)' && s[1] === 'Voice model (~18 MB)'; })()`), await p.eval(VIS));
+  ok('/ai/ says "Scan model (~86 MB)" in the page text too', /Scan model \(~86 MB\)/.test(await p.eval('document.querySelector("main").innerText')));
+  ok('/ai/: the old scan model row is hidden while it is not saved', await p.eval(`document.querySelector('[data-ai-model=mirage]').hidden`));
   ok('/ai/ links to Open-source licenses', await p.eval(`!!document.querySelector('main a[href$="/licenses/"]') && !!document.querySelector('.site-footer a[href$="/licenses/"]')`));
   p.close();
 
@@ -146,17 +160,17 @@ async function browser() {
   const q = await openPage(BASE);
   await q.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__RASOI_AI_MODEL_BASE__ = ${JSON.stringify(ORIGIN + '/missing-models/')};` });
   await q.go('/ai/', 390, 844);
-  await until(q, `document.querySelectorAll('[data-ai-download]').length === 2`);
-  await q.click('[data-ai-download=mirage]');
-  const failedAi = await until(q, `/Couldn't start/.test(document.querySelector('[data-ai-model=mirage] [data-ai-model-status]').textContent)`, 30000);
-  const st = await q.eval(`document.querySelector('[data-ai-model=mirage] [data-ai-model-status]').textContent`);
-  ok('/ai/ download failure: says to check the connection, names nothing internal', failedAi && /internet connection/.test(st) && !NAMES.test(st) && !/\.cact|HTTP/.test(st), st);
+  await until(q, `document.querySelectorAll('[data-ai-download]').length === 3`);
+  await q.click('[data-ai-download=scan]');
+  const failedAi = await until(q, `/Couldn't start/.test(document.querySelector('[data-ai-model=scan] [data-ai-model-status]').textContent)`, 60000);
+  const st = await q.eval(`document.querySelector('[data-ai-model=scan] [data-ai-model-status]').textContent`);
+  ok('/ai/ download failure: says to check the connection, names nothing internal', failedAi && /internet connection/.test(st) && !NAMES.test(st) && !/\.cact|\.onnx|HTTP/.test(st), st);
   await q.go('/scan/', 390, 844);
   await until(q, `!document.querySelector('[data-ai=scan]').hidden`);
-  await q.click('[data-ai=scan] [data-ai-enable=mirage]');
-  const failedScan = await until(q, `/Couldn't start/.test(document.querySelector('[data-ai=scan] [data-ai-status]').textContent)`, 30000);
+  await q.click('[data-ai=scan] [data-ai-enable=scan]');
+  const failedScan = await until(q, `/Couldn't start/.test(document.querySelector('[data-ai=scan] [data-ai-status]').textContent)`, 60000);
   const st2 = await q.eval(`document.querySelector('[data-ai=scan] [data-ai-status]').textContent`);
-  ok('/scan/ enable failure: helpful, names nothing internal', failedScan && /internet connection/.test(st2) && !NAMES.test(st2) && !/\.cact|HTTP/.test(st2), st2);
+  ok('/scan/ enable failure: helpful, names nothing internal', failedScan && /internet connection/.test(st2) && !NAMES.test(st2) && !/\.cact|\.onnx|HTTP/.test(st2), st2);
   const all = await q.eval(DOM);
   ok('/scan/ after the failure: whole page still clean', !NAMES.test(all), hits(all).slice(0, 3));
   q.close();

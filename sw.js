@@ -7,11 +7,12 @@
    - Assets: versioned URLs, cache first; offline falls back to any cached copy.
    - Recipe photos (assets/photos/) are NOT precached: each one is cached the first time it is shown, in its own
      cache (PHOTOS, at most MAX_PHOTOS files, oldest dropped first) that also survives deploys.
-   - The on-device AI models live in Cache Storage under "cactus-models-…" (written by assets/js/ai-worker.js);
-     this worker never touches that cache and never intercepts the cross-origin model download.
+   - The on-device AI models live in Cache Storage under "cactus-models-…" (voice, assets/js/ai-worker.js) and
+     "scan-models-v1" (Smart Scan, assets/js/scan-worker.js); this worker never touches those caches, never precaches
+     a model and never intercepts the cross-origin model downloads or the scan runtime binary.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-v3.4.1';
+var VERSION = 'rasoi-v3.5.0';
 var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, PHOTOS = 'rasoi-photos', MAX_PHOTOS = 150, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
 var PRECACHE = ['', 'offline.php', 'list.php', 'planner.php', 'pantry.php', 'inventory.php', 'health.php', 'profile.php', 'scan.php', 'api.php?v=recipes', 'manifest.webmanifest',
@@ -88,6 +89,20 @@ self.addEventListener('message', function (ev) {
   if (ev.waitUntil) ev.waitUntil(work);
 });
 
+// Smart Scan runs its model on several CPU threads only in a cross-origin-isolated page (COOP + COEP headers), which
+// GitHub Pages cannot send. So the scan page, and the workers it starts, get those headers here. Only /scan/: it loads
+// nothing from other sites (the model download is a CORS fetch, which isolation allows), and isolation would break
+// the grocery-shop popups elsewhere. Without this worker (first visit) the scan still works, on one thread.
+function isolatedPage(url) { return url.pathname === SCOPE + 'scan/' || url.pathname === SCOPE + 'scan.php'; }
+function isolate(res) {
+  if (!res || res.type === 'opaque' || res.type === 'opaqueredirect' || res.type === 'error') return res;
+  var h = new Headers(res.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  h.set('Cross-Origin-Resource-Policy', 'same-origin');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+
 function cachedPage(req) {
   return caches.match(req, { ignoreSearch: false }).then(function (hit) {
     return hit || caches.match(req, { ignoreSearch: true });
@@ -101,11 +116,17 @@ self.addEventListener('fetch', function (ev) {
   var sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin) return;
   if (url.pathname.indexOf(SCOPE + 'admin/') === 0 || url.pathname === SCOPE + 'review.php' || url.pathname === SCOPE + 'install.php') return;
+  // Smart Scan's runtime binary (~22 MB) is never cached here: assets/js/scan-worker.js keeps it, checked, with the
+  // scan model in "scan-models-v1", and only after the cook turns Smart Scan on.
+  if (url.pathname.indexOf(SCOPE + 'assets/vendor/ort/') === 0 && /\.wasm$/.test(url.pathname)) return;
+  if (/\.(onnx|cact)$/.test(url.pathname)) return;   // model weights, wherever they are served from
 
   // Pages: network first; on a slow line show the saved copy after NET_TIMEOUT; offline → saved copy → offline page.
   if (req.mode === 'navigate') {
     var net = fetch(req).then(function (res) { savePage(req, res); return res; });
-    ev.respondWith(new Promise(function (resolve) {
+    var iso = isolatedPage(url);
+    ev.respondWith(new Promise(function (resolve0) {
+      var resolve = function (r) { resolve0(iso ? Promise.resolve(r).then(isolate) : r); };
       var done = false, timer = setTimeout(function () {
         cachedPage(req).then(function (hit) { if (hit && !done) { done = true; resolve(hit); } });
       }, NET_TIMEOUT);
@@ -142,11 +163,13 @@ self.addEventListener('fetch', function (ev) {
   }
 
   // Static assets: URLs carry a content version (?v=…), so an exact cache hit is always current.
+  // Worker scripts carry the isolation headers too, so the isolated scan page may start them.
+  var worker = req.destination === 'worker';
   ev.respondWith(caches.match(req).then(function (hit) {
     if (hit) return hit;
     return fetch(req).then(function (res) {
       if (cacheable(res)) { var copy = res.clone(); caches.open(SHELL).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () { return caches.match(req, { ignoreSearch: true }); });
-  }));
+  }).then(function (res) { return worker ? isolate(res) : res; }));
 });

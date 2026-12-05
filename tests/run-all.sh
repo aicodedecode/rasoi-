@@ -41,6 +41,7 @@ run node tests/kitchen.browser.test.js static /rasoi-
 for g in buy timer delete dialogs popular scan profile kitchen; do run node tests/v34.browser.test.js static /rasoi- "$g"; done
 # photos + on-device AI in the browser (fetches the pinned model weights with curl into tests/.models/ for the end-to-end part)
 run node tests/ai.browser.test.js static /rasoi-
+run node tests/scan.browser.test.js static /rasoi-
 # no AI vendor/model names in what a visitor sees or hears (i18n, every built page, rendered DOM in en + hi)
 run node tests/brand.test.js static /rasoi-
 # PHP edition (legacy): needs a running, freshly installed instance

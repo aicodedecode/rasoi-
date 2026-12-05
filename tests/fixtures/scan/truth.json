@@ -1,0 +1,25 @@
+{
+ "_about": "What a person sees in each photo, as kitchen keys from assets/data/produce.json. 'truth' must be found (recall); 'ok' is also acceptable (look-alikes such as zucchini for cucumber, or barely visible items) and is not counted as a wrong tick. Items outside the produce catalogue are left out. Used by tools/scan_quality.js.",
+ "photos": {
+  "scan/okra-potato-onion-tomato.jpg": { "truth": ["bhindi", "potato", "onion", "tomato", "raw banana"], "ok": ["banana"] },
+  "scan/colours-of-india-veg.jpg": { "truth": ["green chilli", "tomato", "onion", "potato"], "ok": ["capsicum"] },
+  "scan/sabzi-mandi.jpg": { "truth": ["tomato", "carrot", "capsicum", "brinjal", "cucumber", "coriander leaves", "potato"], "ok": ["green chilli", "onion", "cabbage", "cauliflower", "lemon"] },
+  "scan/limes-gourds-brinjal.jpg": { "truth": ["lemon", "brinjal"], "ok": ["lauki", "bitter gourd", "tondli"] },
+  "veg-bin.jpg": { "truth": ["brinjal", "cucumber", "tomato", "carrot"], "ok": [] },
+  "scan/potatoes-onions-vendor.jpg": { "truth": ["potato", "onion"], "ok": ["arbi"] },
+  "scan/onions-pile.jpg": { "truth": ["onion"], "ok": [] },
+  "scan/ooty-stall.jpg": { "truth": ["potato", "tomato", "french beans", "onion"], "ok": ["green chilli", "garlic"] },
+  "scan/tomatoes-koyambedu.jpg": { "truth": ["tomato"], "ok": [] },
+  "scan/tomatoes-mandi.jpg": { "truth": ["tomato"], "ok": ["french beans"] },
+  "scan/cauliflower.jpg": { "truth": ["cauliflower"], "ok": ["cabbage"] },
+  "scan/okra-bucket.jpg": { "truth": ["bhindi"], "ok": [] },
+  "scan/green-chillies.jpg": { "truth": ["green chilli"], "ok": ["capsicum", "dried red chilli"] },
+  "scan/spinach-bunches.jpg": { "truth": ["spinach"], "ok": ["mustard greens", "methi leaves"] },
+  "scan/paneer-cubes.jpg": { "truth": ["paneer"], "ok": [] },
+  "scan/eggs-tray.jpg": { "truth": ["egg"], "ok": [] },
+  "scan/fridge-veg.jpg": { "truth": ["spinach", "carrot", "orange", "lemon", "brinjal"], "ok": ["cucumber", "milk", "egg", "tomato"] }
+ },
+ "local": {
+  "local/user-potato-onion.jpg": { "truth": ["potato", "onion"], "ok": [], "never": ["coconut"] }
+ }
+}

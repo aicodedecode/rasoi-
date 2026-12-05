@@ -143,7 +143,11 @@ function render_footer(): void
 function ai_attrs(string $kind): string
 {
     return 'data-ai="' . e($kind) . '" data-ai-worker="' . e(asset('js/ai-worker.js')) . '" data-ai-core="' . e(asset('js/ai-core.js'))
-        . '" data-ai-js="' . e(asset('vendor/cactus/4.0.0/cactus.js')) . '" data-ai-wasm="' . e(asset('vendor/cactus/4.0.0/cactus.wasm')) . '" hidden';
+        . '" data-ai-js="' . e(asset('vendor/cactus/4.0.0/cactus.js')) . '" data-ai-wasm="' . e(asset('vendor/cactus/4.0.0/cactus.wasm'))
+        // Smart Scan (v3.5): its own worker on the vendored image runtime, plus the kitchen vocabulary vectors.
+        . '" data-ai-scan-worker="' . e(asset('js/scan-worker.js')) . '" data-ai-scan-js="' . e(asset('vendor/ort/1.22.0/ort.webgpu.min.js'))
+        . '" data-ai-scan-dir="' . e(url('assets/vendor/ort/1.22.0/')) . '" data-ai-scan-wasm="' . e(url('assets/vendor/ort/1.22.0/ort-wasm-simd-threaded.jsep.wasm'))
+        . '" data-ai-scan-labels="' . e(asset('data/scan-labels.json')) . '" hidden';
 }
 
 /** Where assets/js/cooked.js finds the kitchen logic and data (loaded on demand, only when the kitchen has items). */

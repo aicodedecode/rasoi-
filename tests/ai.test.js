@@ -161,7 +161,7 @@ t('RGBA -> packed RGB and fit to max edge', () => {
   assert.deepStrictEqual(A.fitSize(4000, 3000, 768), { w: 768, h: 576 });
   assert.deepStrictEqual(A.fitSize(300, 200, 768), { w: 300, h: 200 });
 });
-t('model registry: pinned, verified, sizes in MB for the button', () => {
+t('model registry (voice model + the pre-v3.5 scan model kept only for deletion): pinned, verified, sizes in MB', () => {
   for (const id of ['mirage', 'whistle']) {
     const m = A.MODELS[id];
     assert.ok(/^[0-9a-f]{40}$/.test(m.revision), id + ' revision pinned');
@@ -171,6 +171,88 @@ t('model registry: pinned, verified, sizes in MB for the button', () => {
   assert.strictEqual(A.RUNTIME.version, '4.0.0');
   assert.strictEqual(A.mb(A.MODELS.mirage.size + A.RUNTIME.wasmSize), '23');
   assert.strictEqual(A.mb(A.MODELS.whistle.size + A.RUNTIME.wasmSize), '18');
+});
+
+// ---------------------------------------------------------------- v3.5 Smart Scan engine (pure parts)
+const produce = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/data/produce.json'), 'utf8'));
+const labelsJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/data/scan-labels.json'), 'utf8'));
+const vocab = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/scan_vocab.json'), 'utf8'));
+t('scan model + runtime pinned (revision, SHA-256, sizes) and the size the UI shows is <= ~90 MB', () => {
+  const S = A.SCAN;
+  assert.ok(/^[0-9a-f]{40}$/.test(S.model.revision) && /^[0-9a-f]{64}$/.test(S.model.sha256) && /^[0-9a-f]{64}$/.test(S.runtime.wasmSha256));
+  assert.strictEqual(S.model.url, 'https://huggingface.co/' + S.model.repo + '/resolve/' + S.model.revision + '/' + S.model.file);
+  assert.strictEqual(S.cache.indexOf('rasoi-'), -1, 'cache name survives app updates (sw.js deletes rasoi-* caches)');
+  const wasm = path.join(ROOT, S.runtime.dir, S.runtime.wasm);
+  assert.strictEqual(fs.statSync(wasm).size, S.runtime.wasmSize, 'vendored runtime size');
+  assert.strictEqual(require('crypto').createHash('sha256').update(fs.readFileSync(wasm)).digest('hex'), S.runtime.wasmSha256, 'vendored runtime checksum');
+  for (const f of ['LICENSE', 'ThirdPartyNotices.txt', 'ort.webgpu.min.js', 'ort-wasm-simd-threaded.jsep.mjs']) assert.ok(fs.existsSync(path.join(ROOT, S.runtime.dir, f)), f);
+  assert.ok(S.bytes < 90e6, A.mb(S.bytes) + ' MB');
+  assert.strictEqual(A.mb(S.bytes), '86');
+  assert.strictEqual(labelsJson.model.revision, S.model.revision, 'labels made with the same model revision');
+});
+t('scan labels cover every catalogue item exactly once, plus background things; vocabulary in step with produce.json', () => {
+  const L = A.scanLabels(labelsJson);
+  const keys = L.classes.filter(c => c.key).map(c => c.key);
+  assert.deepStrictEqual(keys.slice().sort(), produce.items.map(i => i.key).sort());
+  assert.ok(L.classes.filter(c => !c.key).length >= 20, 'background classes');
+  assert.ok(L.classes.every(c => ['tick', 'chip', 'background'].includes(c.tier)));
+  assert.deepStrictEqual(Object.keys(vocab.items).sort(), produce.items.map(i => i.key).sort());
+  for (const k of ['potato', 'onion', 'tomato', 'cauliflower', 'bhindi', 'green chilli', 'spinach', 'paneer', 'egg']) assert.strictEqual(L.classes.find(c => c.key === k).tier, 'tick', k);
+  for (const k of ['salt', 'turmeric', 'rice', 'milk']) assert.strictEqual(L.classes.find(c => c.key === k).tier, 'chip', k + ' is never pre-ticked');
+  assert.ok(vocab.items.potato.names.some(n => /aloo/.test(n)) && vocab.items.onion.names.some(n => /pyaz/.test(n)), 'Hindi transliterations in the prompts');
+  // unit vectors: each row's norm is 1 after decoding
+  for (let i = 0; i < L.n; i += 17) { let s = 0; for (let j = 0; j < L.dim; j++) s += L.mat[i * L.dim + j] ** 2; assert.ok(Math.abs(Math.sqrt(s) - 1) < 1e-3); }
+  // each vector is its own best match (no two classes collapsed into one)
+  const self = L.classes.every((c, i) => { const pr = A.scanProbs(L.mat.subarray(i * L.dim, (i + 1) * L.dim), L); let top = 0; for (let j = 1; j < L.n; j++) if (pr[j] > pr[top]) top = j; return top === i; });
+  assert.ok(self, 'every class is its own nearest');
+});
+t('scan views: whole photo + 2x2 + 3x3 overlapping squares inside the photo; tiny photos skip blurry crops', () => {
+  const v = A.scanViews(768, 576);
+  assert.strictEqual(v.length, 14);
+  assert.deepStrictEqual(v.map(x => x.kind).join(','), 'full,' + 'g2,'.repeat(4) + 'g3,'.repeat(8) + 'g3');
+  assert.ok(v.every(b => b.x >= 0 && b.y >= 0 && b.x + b.w <= 768 && b.y + b.h <= 576 && Math.abs(b.w - b.h) <= 1), 'squares inside');
+  assert.deepStrictEqual(A.scanViews(204, 204).map(x => x.kind), ['full', 'g2', 'g2', 'g2', 'g2']);
+  assert.strictEqual(A.scanViews(80, 60).length, 1);
+});
+t('scan pixels: RGBA -> CHW float, normalised with the model mean/std', () => {
+  const px = new Uint8ClampedArray([255, 0, 128, 255, 0, 255, 0, 255, 10, 20, 30, 255, 255, 255, 255, 255]);
+  const out = A.scanPixels(px, 2);
+  assert.strictEqual(out.length, 12);
+  assert.ok(Math.abs(out[0] - (1 - A.SCAN.mean[0]) / A.SCAN.std[0]) < 1e-6, 'R of pixel 0');
+  assert.ok(Math.abs(out[4 + 1] - (1 - A.SCAN.mean[1]) / A.SCAN.std[1]) < 1e-6, 'G plane, pixel 1');
+  assert.ok(Math.abs(out[8 + 2] - (30 / 255 - A.SCAN.mean[2]) / A.SCAN.std[2]) < 1e-6, 'B plane, pixel 2');
+});
+// Synthetic views: a probability vector that puts mass on given keys (or background), to pin the decision rules.
+function fakeViews(L, spec) {
+  return spec.map(([kind, mass]) => {
+    const p = new Float32Array(L.n).fill(0);
+    let rest = 1;
+    for (const [k, m] of Object.entries(mass)) { const i = L.classes.findIndex(c => (c.key || c.name) === k); p[i] = m; rest -= m; }
+    const spread = rest / L.n; for (let i = 0; i < L.n; i++) p[i] += spread;
+    return { kind, probs: p };
+  });
+}
+t('scan decision: sure items pre-ticked, unsure ones become at most 3 chips, background never shown, packets never ticked', () => {
+  const L = A.scanLabels(labelsJson);
+  const r = A.scanDecide(fakeViews(L, [['full', { potato: 0.4, onion: 0.3 }], ['g2', { onion: 0.7 }], ['g2', { potato: 0.8 }], ['g2', { 'a wire rack': 0.9 }], ['g2', { coconut: 0.2, beetroot: 0.18 }]]), L);
+  assert.deepStrictEqual(r.ticked.map(x => x.key).sort(), ['onion', 'potato']);
+  assert.ok(!r.ticked.some(x => x.key === 'coconut'), 'a 20% guess is never ticked');
+  assert.ok(r.chips.length <= 3 && !r.chips.map(x => x.key).includes('coconut'), 'and not even suggested next to sure items (below the 30% chip bar)');
+  const unsure = A.scanDecide(fakeViews(L, [['full', { coconut: 0.2, beetroot: 0.18, 'a wire rack': 0.5 }], ['g2', { 'a wire rack': 0.6 }]]), L);
+  assert.strictEqual(unsure.ticked.length, 0, 'nothing sure');
+  assert.deepStrictEqual(unsure.chips.map(x => x.key), ['coconut', 'beetroot'], 'when nothing is sure, weak guesses are offered as chips (never ticked)');
+  assert.ok(![...r.ticked, ...r.chips, ...r.top].some(x => !x.key || /rack/.test(x.key)), 'no background labels');
+  const salt = A.scanDecide(fakeViews(L, [['full', { salt: 0.9 }], ['g2', { salt: 0.9 }]]), L);
+  assert.strictEqual(salt.ticked.length, 0); assert.deepStrictEqual(salt.chips.map(x => x.key), ['salt']);
+  const none = A.scanDecide(fakeViews(L, [['full', { 'a plastic bag': 0.95 }]]), L);
+  assert.strictEqual(none.ticked.length + none.chips.length, 0, 'nothing food-like: nothing shown');
+  assert.ok(A.SCAN_CAL.maxChips === 3 && A.SCAN_CAL.tick >= 0.3, 'calibrated floor');
+});
+t('scan: the 3x3 crops are skipped only when the coarse views agree on one thing', () => {
+  const L = A.scanLabels(labelsJson);
+  assert.ok(A.scanCoarseEnough(fakeViews(L, [['full', { egg: 0.9 }], ['g2', { egg: 0.8 }], ['g2', { egg: 0.7 }]]), L));
+  assert.ok(!A.scanCoarseEnough(fakeViews(L, [['full', { potato: 0.6 }], ['g2', { onion: 0.8 }]]), L));
+  assert.ok(!A.scanCoarseEnough(fakeViews(L, [['full', { egg: 0.4 }], ['g2', { egg: 0.8 }]]), L), 'not sure enough');
 });
 
 console.log(`ai: ${passed} passed` + (process.exitCode ? ', FAILURES above' : ''));

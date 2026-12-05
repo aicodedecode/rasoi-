@@ -1,0 +1,413 @@
+{
+ "measured": "2026-12-05",
+ "engine": "mirage",
+ "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Headless Chromium/156.0.0.0 Safari/537.36",
+ "cpu": "desktop CPU (2 cores, no GPU)",
+ "mean": {
+  "precision": 0.2715686274509804,
+  "recall": 0.16638655462184876,
+  "suggestRecall": 0.16638655462184876,
+  "microPrecision": 0.4,
+  "microRecall": 0.23809523809523808,
+  "msMean": 2137,
+  "msMax": 7232,
+  "photos": 17
+ },
+ "rows": [
+  {
+   "file": "scan/okra-potato-onion-tomato.jpg",
+   "truth": [
+    "bhindi",
+    "potato",
+    "onion",
+    "tomato",
+    "raw banana"
+   ],
+   "ok": [
+    "banana"
+   ],
+   "ticked": [
+    "tomato",
+    "french beans",
+    "cucumber",
+    "bread"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [],
+   "ms": 2366,
+   "wall": 2546,
+   "precision": 0.25,
+   "recall": 0.2,
+   "suggestRecall": 0.2
+  },
+  {
+   "file": "scan/colours-of-india-veg.jpg",
+   "truth": [
+    "green chilli",
+    "tomato",
+    "onion",
+    "potato"
+   ],
+   "ok": [
+    "capsicum"
+   ],
+   "ticked": [
+    "tomato"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [
+    "pepper gloves",
+    "paved ground"
+   ],
+   "ms": 1600,
+   "wall": 1771,
+   "precision": 1,
+   "recall": 0.25,
+   "suggestRecall": 0.25
+  },
+  {
+   "file": "scan/sabzi-mandi.jpg",
+   "truth": [
+    "tomato",
+    "carrot",
+    "capsicum",
+    "brinjal",
+    "cucumber",
+    "coriander leaves",
+    "potato"
+   ],
+   "ok": [
+    "green chilli",
+    "onion",
+    "cabbage",
+    "cauliflower",
+    "lemon"
+   ],
+   "ticked": [
+    "tomato",
+    "cabbage",
+    "mango",
+    "capsicum",
+    "cucumber"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [
+    "window"
+   ],
+   "ms": 2582,
+   "wall": 2781,
+   "precision": 0.8,
+   "recall": 0.42857142857142855,
+   "suggestRecall": 0.42857142857142855
+  },
+  {
+   "file": "scan/limes-gourds-brinjal.jpg",
+   "truth": [
+    "lemon",
+    "brinjal"
+   ],
+   "ok": [
+    "lauki",
+    "bitter gourd",
+    "tondli"
+   ],
+   "ticked": [
+    "chicken"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [],
+   "ms": 1858,
+   "wall": 2026,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "veg-bin.jpg",
+   "truth": [
+    "brinjal",
+    "cucumber",
+    "tomato",
+    "carrot"
+   ],
+   "ok": [],
+   "ticked": [
+    "tomato",
+    "cucumber",
+    "onion"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [],
+   "ms": 1727,
+   "wall": 1777,
+   "precision": 0.6666666666666666,
+   "recall": 0.5,
+   "suggestRecall": 0.5
+  },
+  {
+   "file": "scan/potatoes-onions-vendor.jpg",
+   "truth": [
+    "potato",
+    "onion"
+   ],
+   "ok": [
+    "arbi"
+   ],
+   "ticked": [
+    "garlic",
+    "tomato",
+    "chickpeas"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [
+    "green bowl"
+   ],
+   "ms": 2702,
+   "wall": 2784,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "scan/onions-pile.jpg",
+   "truth": [
+    "onion"
+   ],
+   "ok": [],
+   "ticked": [
+    "coconut"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [],
+   "ms": 1508,
+   "wall": 1775,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "scan/ooty-stall.jpg",
+   "truth": [
+    "potato",
+    "tomato",
+    "french beans",
+    "onion"
+   ],
+   "ok": [
+    "green chilli",
+    "garlic"
+   ],
+   "ticked": [
+    "tomato",
+    "chicken"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [
+    "green bowl",
+    "wicker basket"
+   ],
+   "ms": 2066,
+   "wall": 2276,
+   "precision": 0.5,
+   "recall": 0.25,
+   "suggestRecall": 0.25
+  },
+  {
+   "file": "scan/tomatoes-koyambedu.jpg",
+   "truth": [
+    "tomato"
+   ],
+   "ok": [],
+   "ticked": [
+    "orange"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [],
+   "ms": 1376,
+   "wall": 1539,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "scan/tomatoes-mandi.jpg",
+   "truth": [
+    "tomato"
+   ],
+   "ok": [
+    "french beans"
+   ],
+   "ticked": [],
+   "suggest": [],
+   "top": null,
+   "unknown": [
+    "pom pom",
+    "wooden board"
+   ],
+   "ms": 1483,
+   "wall": 1555,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "scan/cauliflower.jpg",
+   "truth": [
+    "cauliflower"
+   ],
+   "ok": [
+    "cabbage"
+   ],
+   "ticked": [
+    "capsicum"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [],
+   "ms": 1487,
+   "wall": 1772,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "scan/okra-bucket.jpg",
+   "truth": [
+    "bhindi"
+   ],
+   "ok": [],
+   "ticked": [],
+   "suggest": [],
+   "top": null,
+   "unknown": [
+    "green bell pepper"
+   ],
+   "ms": 1428,
+   "wall": 1547,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "scan/green-chillies.jpg",
+   "truth": [
+    "green chilli"
+   ],
+   "ok": [
+    "capsicum",
+    "dried red chilli"
+   ],
+   "ticked": [
+    "chicken",
+    "lemon"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [],
+   "ms": 1586,
+   "wall": 1768,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "scan/spinach-bunches.jpg",
+   "truth": [
+    "spinach"
+   ],
+   "ok": [
+    "mustard greens",
+    "methi leaves"
+   ],
+   "ticked": [],
+   "suggest": [],
+   "top": null,
+   "unknown": [
+    "rock",
+    "plant",
+    "tag"
+   ],
+   "ms": 1339,
+   "wall": 1524,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "scan/paneer-cubes.jpg",
+   "truth": [
+    "paneer"
+   ],
+   "ok": [],
+   "ticked": [],
+   "suggest": [],
+   "top": null,
+   "unknown": [],
+   "ms": 7232,
+   "wall": 7312,
+   "precision": 0,
+   "recall": 0,
+   "suggestRecall": 0
+  },
+  {
+   "file": "scan/eggs-tray.jpg",
+   "truth": [
+    "egg"
+   ],
+   "ok": [],
+   "ticked": [
+    "egg"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [],
+   "ms": 1340,
+   "wall": 1515,
+   "precision": 1,
+   "recall": 1,
+   "suggestRecall": 1
+  },
+  {
+   "file": "scan/fridge-veg.jpg",
+   "truth": [
+    "spinach",
+    "carrot",
+    "orange",
+    "lemon",
+    "brinjal"
+   ],
+   "ok": [
+    "cucumber",
+    "milk",
+    "egg",
+    "tomato"
+   ],
+   "ticked": [
+    "chicken",
+    "coconut",
+    "onion",
+    "tomato",
+    "carrot"
+   ],
+   "suggest": [],
+   "top": null,
+   "unknown": [
+    "yellow bell pepper"
+   ],
+   "ms": 2657,
+   "wall": 2778,
+   "precision": 0.4,
+   "recall": 0.2,
+   "suggestRecall": 0.2
+  }
+ ]
+}

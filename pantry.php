@@ -53,7 +53,7 @@ $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta'
         <h3 id="ai-fridge-title"><?= t('ai.fridge.title') ?></h3>
         <p><?= t('ai.fridge.lede') ?></p>
         <div class="ai-row">
-          <button type="button" class="btn btn-outline-ink" data-ai-enable="mirage"><?= t('ai.enable') ?></button>
+          <button type="button" class="btn btn-outline-ink" data-ai-enable="scan"><?= t('ai.enable') ?></button>
           <label class="btn btn-ink" data-ai-use hidden><input type="file" accept="image/*" capture="environment" class="visually-hidden" data-ai-photo><?= t('ai.fridge.photo') ?></label>
           <label class="btn btn-outline-ink" data-ai-use hidden><input type="file" accept="image/*" class="visually-hidden" data-ai-photo><?= t('ai.fridge.pick') ?></label>
         </div>

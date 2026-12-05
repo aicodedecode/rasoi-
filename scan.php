@@ -1,6 +1,6 @@
 <?php
 // Scan (सब्ज़ी स्कैन): photo of the fridge / sabzi basket -> a review grid you confirm -> Kitchen inventory or
-// "What can I cook?". Detection is the optional on-device Mirage model (assets/js/ai.js, opt-in, nothing uploaded);
+// "What can I cook?". Detection is the optional on-device Smart Scan (assets/js/ai.js + scan-worker.js, opt-in, nothing uploaded);
 // without it, or when it fails, the same review grid is filled from the manual picker (assets/js/produce.js).
 // Everything runs in the browser (assets/js/scan.js); docs/SCAN.md explains the flow.
 declare(strict_types=1);
@@ -37,7 +37,7 @@ render_header('Scan your fridge', [
       <p class="hint" data-ai-needs><?= t('sc.aihint') ?></p>
       <p class="hint" data-ai-unsupported hidden><?= t('sc.aino') ?></p>
       <div class="ai-row" data-ai-needs>
-        <button type="button" class="btn btn-sm btn-outline-ink" data-ai-enable="mirage" data-ai-label="ai.enable"><?= t('ai.enable') ?></button>
+        <button type="button" class="btn btn-sm btn-outline-ink" data-ai-enable="scan" data-ai-label="ai.enable"><?= t('ai.enable') ?></button>
       </div>
       <div data-ai-progress hidden><div class="ai-progress"><span></span></div><button type="button" class="btn btn-sm btn-quiet" data-ai-cancel><?= t('ai.cancel') ?></button></div>
       <p class="ai-status" data-ai-status aria-live="polite"></p>
@@ -55,7 +55,10 @@ render_header('Scan your fridge', [
     </div>
     <ul class="scan-grid" data-scan-grid></ul>
     <p class="note scan-empty" data-scan-empty hidden><?= t('sc.empty') ?></p>
-    <p class="hint" data-scan-also hidden></p>
+    <div class="scan-chips" data-scan-chips hidden>
+      <p class="scan-chips-title" data-scan-chip-title><?= t('sc.unsure') ?></p>
+      <div class="scan-chip-list" data-scan-chip-list></div>
+    </div>
     <p class="scan-more-wrap"><button type="button" class="btn btn-outline-ink" data-scan-more><?= icon('plus') ?><span><?= t('sc.more') ?></span></button></p>
     <div class="scan-actions">
       <button type="button" class="btn btn-chilli" data-scan-add disabled></button>
