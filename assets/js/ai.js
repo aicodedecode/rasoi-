@@ -1,5 +1,6 @@
-/* Rasoi on-device AI (opt-in): fridge-photo pantry (Mirage) and voice cook mode (Whistle), on the Cactus 4.0.0
-   WebAssembly runtime in a Web Worker (assets/js/ai-worker.js). Nothing is uploaded. The models are only
+/* Rasoi on-device AI (opt-in): Smart Scan (fridge / sabzi photo -> kitchen keys; v3.5: image-text matching on the
+   vendored image runtime in assets/js/scan-worker.js, see RasoiAI.SCAN) and voice cook mode (Whistle, on the
+   Cactus 4.0.0 WebAssembly runtime in assets/js/ai-worker.js). Each model runs in its own Web Worker. Nothing is uploaded. The models are only
    downloaded after the cook taps "Enable on-device AI", are kept in Cache Storage, and can be deleted on the
    On-device AI page. The panels stay hidden in browsers that can't run it.
    All model output goes into the page with textContent. */
@@ -28,9 +29,23 @@
   function setText(el, s) { if (!el) return; el.textContent = s; if (R.lang && R.lang() === 'hi') el.lang = 'hi'; else el.removeAttribute('lang'); }
   /** An error for the page: plain words from the ai.err.* strings, never the raw text (it can name internal files). */
   function errText(err) { return t(A.userError ? A.userError(err && err.message || err) : 'ai.err.generic'); }
-  function modelName(id) { return fmt(t('ai.model.' + id), sizeMB(id)); }
-  function modelUrl(id) { var m = A.MODELS[id]; return TEST_BASE ? TEST_BASE + m.file : m.url; }
-  function sizeMB(id) { return A.mb(A.MODELS[id].size + A.RUNTIME.wasmSize); }
+  function abs(u) { return new URL(u, location.href).href; }
+  /** What the page needs to know about a model, whichever engine runs it. 'mirage' is the pre-v3.5 scan model:
+      kept only so the settings page can offer to delete it. */
+  function spec(id) {
+    if (id === 'scan') {
+      var S = A.SCAN;
+      return { id: id, cache: S.cache, url: TEST_BASE ? TEST_BASE + S.model.name : S.model.url, bytes: S.bytes, size: S.model.size, revision: S.model.revision,
+               titleKey: S.titleKey, useKey: S.useKey };
+    }
+    var m = A.MODELS[id];
+    // The old scan model shares the voice model's runtime, so deleting it frees only its own file.
+    return { id: id, cache: A.CACHE, url: TEST_BASE ? TEST_BASE + m.file : m.url, bytes: m.size + (id === 'mirage' ? 0 : A.RUNTIME.wasmSize), size: m.size, revision: m.revision,
+             titleKey: id === 'mirage' ? 'ai.model.old' : 'ai.model.' + id, useKey: id === 'mirage' ? 'ai.model.old.use' : 'ai.model.' + id + '.use' };
+  }
+  function modelName(id) { return fmt(t(spec(id).titleKey), sizeMB(id)); }
+  function modelUrl(id) { return spec(id).url; }
+  function sizeMB(id) { return A.mb(spec(id).bytes); }
 
   // ---------------------------------------------------------------- engines (one worker per model)
   var engines = {};
@@ -45,7 +60,7 @@
     var e = engines[id];
     if (e) { if (onProgress) e.listeners.push(onProgress); return e; }
     e = engines[id] = { id: id, pending: {}, seq: 0, listeners: onProgress ? [onProgress] : [] };
-    e.worker = new Worker(cfg.aiWorker);
+    e.worker = new Worker(id === 'scan' ? cfg.aiScanWorker : cfg.aiWorker);
     e.worker.onmessage = function (ev) {
       var d = ev.data || {};
       if (d.type === 'progress') { e.listeners.forEach(function (f) { try { f(d); } catch (x) {} }); return; }
@@ -62,16 +77,23 @@
         e.worker.postMessage(msg, transfer || []);
       });
     };
-    e.ready = e.call('load', { model: id, core: cfg.aiCore, runtimeJs: cfg.aiJs, runtimeWasm: cfg.aiWasm, modelUrl: modelUrl(id) });
+    e.ready = id === 'scan'
+      ? e.call('load', { core: abs(cfg.aiCore), runtimeJs: abs(cfg.aiScanJs), runtimeDir: abs(cfg.aiScanDir), wasmUrl: abs(cfg.aiScanWasm), modelUrl: modelUrl(id), labelsUrl: abs(cfg.aiScanLabels) })
+      : e.call('load', { model: id, core: cfg.aiCore, runtimeJs: cfg.aiJs, runtimeWasm: cfg.aiWasm, modelUrl: modelUrl(id) });
     e.ready.then(function (r) { e.info = r; remember(id, true); }, function () { drop(id); });
     return e;
   }
   function isSaved(id) {
-    return caches.open(A.CACHE).then(function (c) { return c.match(modelUrl(id)); }).then(function (r) { return !!r; }).catch(function () { return false; });
+    return caches.open(spec(id).cache).then(function (c) { return c.match(modelUrl(id)); }).then(function (r) { return !!r; }).catch(function () { return false; });
   }
+  /** Deleting the scan model also drops its runtime binary (same cache); the voice model keeps the shared Cactus runtime. */
   function removeModel(id) {
     drop(id, 'deleted'); remember(id, false);
-    return caches.open(A.CACHE).then(function (c) { return c.delete(modelUrl(id)); }).catch(function () { return false; });
+    var sp = spec(id);
+    return caches.open(sp.cache).then(function (c) {
+      if (id !== 'scan') return c.delete(sp.url);
+      return c.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return c.delete(k); })); });
+    }).catch(function () { return false; });
   }
   var KEY = 'rasoi.ai.v1';
   function prefs() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
@@ -81,7 +103,8 @@
   function progressText(d) {
     if (d.phase === 'runtime') return t('ai.runtime');
     if (d.phase === 'verify') return t('ai.verifying');
-    if (d.phase === 'model' && d.cached) return t('ai.starting');
+    if ((d.phase === 'model' || d.phase === 'runtime') && d.cached) return t('ai.starting');
+    if (d.phase === 'start') return t('ai.starting');
     if (d.phase === 'model') return fmt(t('ai.downloading'), (d.loaded / 1e6).toFixed(1), (d.total / 1e6).toFixed(0));
     return t('ai.starting');
   }
@@ -128,12 +151,41 @@
     return { start: start, ensure: function () { return engines[id] ? engines[id].ready.then(function () { return engines[id]; }) : start().then(function () { return engines[id]; }); } };
   }
 
-  // ---------------------------------------------------------------- fridge photo -> pantry ticks (Mirage)
+  // ---------------------------------------------------------------- Smart Scan: photo -> crops -> kitchen keys
+  /** canvas (upright, longest side <= 768) -> Promise of {ticked, chips, top, ms, ep, views} from the scan worker.
+      The crops are drawn here (the worker has no DOM in older browsers) and sent as RGBA, 224 x 224 each. */
+  function scanCanvas(e, canvas) {
+    var S = A.SCAN, size = S.size, boxes = A.scanViews(canvas.width, canvas.height), c = document.createElement('canvas');
+    c.width = c.height = size;
+    var g = c.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    var views = boxes.map(function (b) {
+      g.clearRect(0, 0, size, size);
+      g.drawImage(canvas, b.x, b.y, b.w, b.h, 0, 0, size, size);
+      return { kind: b.kind, rgba: g.getImageData(0, 0, size, size).data.buffer };
+    });
+    var opts = window.__RASOI_SCAN_DEBUG__ ? { debug: true, cal: window.__RASOI_SCAN_CAL__ || null } : {};
+    return e.call('scan', { views: views, size: size, debug: !!opts.debug, cal: opts.cal || null }, views.map(function (v) { return v.rgba; })).then(function (r) {
+      if (opts.debug) window.__RASOI_SCAN_LAST__ = { embeds: r.embeds, kinds: r.kinds };
+      delete r.embeds; delete r.kinds;
+      return r;
+    });
+  }
+  function canvasFrom(file) {
+    return createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+      var s = A.fitSize(bmp.width, bmp.height, 768), c = document.createElement('canvas'); c.width = s.w; c.height = s.h;
+      c.getContext('2d').drawImage(bmp, 0, 0, s.w, s.h);
+      if (bmp.close) bmp.close();
+      return c;
+    });
+  }
+
+  // ---------------------------------------------------------------- "What can I cook?": fridge photo -> pantry ticks
   function fridge(panel) {
     var uses = panel.querySelectorAll('[data-ai-use]'), inputs = panel.querySelectorAll('[data-ai-photo]'), status = panel.querySelector('[data-ai-status]'),
         preview = panel.querySelector('[data-ai-preview]'), form = panel.querySelector('[data-ai-confirm]'),
         list = form.querySelector('[data-ai-found]'), also = form.querySelector('[data-ai-also]');
-    var ctl = setup(panel, 'mirage', function () { uses.forEach(function (u) { u.hidden = false; }); });
+    var ctl = setup(panel, 'scan', function () { uses.forEach(function (u) { u.hidden = false; }); });
     var url = null;
     function pantry() { return R.Pantry && R.Pantry.data(); }
     function reset() { form.hidden = true; list.textContent = ''; setText(also, ''); }
@@ -155,58 +207,45 @@
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(file); preview.src = url; preview.hidden = false;
       setText(status, t('ai.fridge.looking'));
-      Promise.all([ctl.ensure(), createImageBitmap(file)]).then(function (r) {
-        var e = r[0], bmp = r[1], s = A.fitSize(bmp.width, bmp.height, 768);
-        var c = document.createElement('canvas'); c.width = s.w; c.height = s.h;
-        var g = c.getContext('2d', { willReadFrequently: true });
-        g.drawImage(bmp, 0, 0, s.w, s.h);
-        if (bmp.close) bmp.close();
-        var rgb = A.rgbFromRGBA(g.getImageData(0, 0, s.w, s.h).data);
-        setText(status, t('ai.fridge.looking'));
-        var d = pantry();
-        return e.call('describe', { rgb: rgb.buffer, w: s.w, h: s.h, options: { sections: ['objects', 'text'] }, keywords: A.visionKeywords(d ? d.keys : {}) }, [rgb.buffer]);
-      }).then(function (res) {
+      Promise.all([ctl.ensure(), canvasFrom(file)]).then(function (r) { return scanCanvas(r[0], r[1]); }).then(function (res) {
         var d = pantry() || { keys: {}, hi: {}, alias: {} };
         var have = R.Pantry ? R.Pantry.have() : [];
-        var out = A.visionToKeys(res.result, { keys: d.keys, hi: d.hi, alias: d.alias, matchKey: R.matchKey }, { withUnknown: true });
-        panel.setAttribute('data-ai-last', JSON.stringify({ found: out.found.map(function (x) { return x.key; }), ms: res.ms }));
-        if (!out.found.length) { setText(status, t('ai.fridge.none')); }
-        out.found.forEach(function (x) {
+        // Sure items come ticked; "Not sure" ones are listed unticked. Only keys the recipes use can tick the pantry.
+        var items = res.ticked.map(function (x) { return { key: x.key, score: x.score, sure: true }; })
+          .concat(res.chips.map(function (x) { return { key: x.key, score: x.score, sure: false }; }))
+          .filter(function (x) { return d.keys[x.key] !== undefined; });
+        panel.setAttribute('data-ai-last', JSON.stringify({ found: items.filter(function (x) { return x.sure; }).map(function (x) { return x.key; }), chips: items.filter(function (x) { return !x.sure; }).map(function (x) { return x.key; }), ms: res.ms }));
+        if (!items.length) { setText(status, t('ai.fridge.none')); }
+        items.forEach(function (x) {
           var li = document.createElement('li'), lab = document.createElement('label'), cb = document.createElement('input'), sp = document.createElement('span');
           cb.type = 'checkbox'; cb.className = 'form-check-input'; cb.value = x.key;
           var already = have.indexOf(x.key) !== -1;
-          cb.checked = !already; cb.disabled = already;
+          cb.checked = x.sure && !already; cb.disabled = already;
           sp.textContent = R.lang && R.lang() === 'hi' && d.hi[x.key] ? d.hi[x.key] : x.key;
           var conf = document.createElement('span'); conf.className = 'ai-conf';
-          conf.textContent = already ? '(' + t('ai.fridge.have') + ')' : (x.count > 1 ? '×' + x.count + ' · ' : '') + Math.round(x.score * 100) + '%';
+          conf.textContent = already ? '(' + t('ai.fridge.have') + ')' : (x.sure ? Math.round(x.score * 100) + '%' : t('sc.unsure.short'));
           lab.appendChild(cb); lab.appendChild(sp); lab.appendChild(conf); li.appendChild(lab); list.appendChild(li);
         });
-        if (out.unknown.length) setText(also, fmt(t('ai.fridge.also'), out.unknown.slice(0, 8).join(', ')));
-        form.hidden = !out.found.length;
-        if (out.found.length) setText(status, fmt(t('ai.fridge.found'), out.found.length));
+        form.hidden = !items.length;
+        if (items.length) setText(status, fmt(t('ai.fridge.found'), items.length));
       }).catch(function (err) { setText(status, fmt(t('ai.failed'), errText(err))); });
     }); });
   }
 
   // ---------------------------------------------------------------- Scan page (assets/js/scan.js does the UI)
-  // Mirage stays opt-in: the page works without it (manual picker). Here: enable/download, and describe(canvas).
+  // Smart Scan stays opt-in: the page works without it (manual picker). Here: enable/download, and describe(canvas).
   function scanPanel(panel) {
     var state = 'off';
-    var ctl = setup(panel, 'mirage', function (e) { state = e ? 'ready' : 'saved'; document.dispatchEvent(new CustomEvent('rasoi:scan-ai', { detail: { state: state } })); });
+    var ctl = setup(panel, 'scan', function (e) { state = e ? 'ready' : 'saved'; document.dispatchEvent(new CustomEvent('rasoi:scan-ai', { detail: { state: state } })); });
     R.ScanAI = {
       state: function () { return state; },
+      engine: function () { var e = engines.scan; return 'scan:' + A.SCAN.model.name + (e && e.info ? ':' + e.info.ep : ''); },
       enable: function () { return ctl.start(); },
-      /** canvas (already rotated + downscaled) -> Promise of {result, ms} from cactus_describe. */
-      describe: function (canvas, keys) {
-        return ctl.ensure().then(function (e) {
-          state = 'ready';
-          var g = canvas.getContext('2d', { willReadFrequently: true });
-          var rgb = A.rgbFromRGBA(g.getImageData(0, 0, canvas.width, canvas.height).data);
-          return e.call('describe', { rgb: rgb.buffer, w: canvas.width, h: canvas.height, options: { sections: ['objects', 'text'] }, keywords: A.visionKeywords(keys || {}) }, [rgb.buffer]);
-        });
+      /** canvas (already rotated + downscaled) -> Promise of {ticked, chips, top, ms}. */
+      describe: function (canvas) {
+        return ctl.ensure().then(function (e) { state = 'ready'; return scanCanvas(e, canvas); });
       },
-      cancel: function () { drop('mirage', 'cancelled'); },
-      toKeys: function (result, ctx) { return A.visionToKeys(result, ctx, { withUnknown: true }); }
+      cancel: function () { drop('scan', 'cancelled'); }
     };
     document.dispatchEvent(new CustomEvent('rasoi:scan-ai', { detail: { state: state } }));
   }
@@ -395,8 +434,9 @@
       if (!storage || !navigator.storage || !navigator.storage.estimate) return;
       navigator.storage.estimate().then(function (s) { setText(storage, fmt(t('ai.models.storage'), (s.usage / 1e6).toFixed(1))); });
     }
-    Object.keys(A.MODELS).forEach(function (id) {
-      var m = A.MODELS[id], li = document.createElement('li'), name = document.createElement('div'), st = document.createElement('p');
+    // The scan model, the voice model, and (only while it is still saved) the pre-v3.5 scan model, so it can be deleted.
+    ['scan', 'whistle', 'mirage'].forEach(function (id) {
+      var m = spec(id), legacy = id === 'mirage', li = document.createElement('li'), name = document.createElement('div'), st = document.createElement('p');
       li.setAttribute('data-ai-model', id);
       var strong = document.createElement('strong'); name.appendChild(strong);
       var use = document.createElement('p'); use.className = 'hint'; use.setAttribute('data-ai-model-use', ''); name.appendChild(use);
@@ -408,16 +448,19 @@
       actions.appendChild(dl); actions.appendChild(del);
       li.appendChild(name); li.appendChild(st); li.appendChild(actions); listEl.appendChild(li);
       function paint() {
-        setText(strong, modelName(id)); setText(use, t('ai.model.' + id + '.use'));
+        setText(strong, legacy ? t('ai.model.old') : modelName(id)); setText(use, legacy ? fmt(t('ai.model.old.use'), sizeMB(id)) : t(m.useKey));
         setText(meta, fmt(t('ai.model.meta'), (m.size / 1e6).toFixed(1), m.revision.slice(0, 7)));
         setText(dl, fmt(t('ai.models.download'), sizeMB(id))); setText(del, t('ai.models.delete'));
-        return isSaved(id).then(function (saved) { li.setAttribute('data-saved', saved ? '1' : '0'); setText(st, t(saved ? 'ai.models.saved' : 'ai.models.notsaved')); dl.hidden = saved; del.hidden = !saved; refreshStorage(); });
+        return isSaved(id).then(function (saved) {
+          li.setAttribute('data-saved', saved ? '1' : '0'); setText(st, t(saved ? 'ai.models.saved' : 'ai.models.notsaved'));
+          dl.hidden = saved || legacy; del.hidden = !saved; if (legacy) li.hidden = !saved; refreshStorage();
+        });
       }
       dl.addEventListener('click', function () {
         dl.disabled = true;
         engine(id, function (d) { setText(st, progressText(d)); }).ready.then(function () { drop(id, 'done'); dl.disabled = false; return paint(); }, function (err) { dl.disabled = false; setText(st, fmt(t('ai.failed'), errText(err))); });
       });
-      del.addEventListener('click', function () { removeModel(id).then(paint).then(function () { if (R.toast) R.toast(fmt(t('ai.models.deleted'), t(id === 'mirage' ? 'ai.model.scan' : 'ai.model.voice'))); }); });
+      del.addEventListener('click', function () { removeModel(id).then(paint).then(function () { if (R.toast) R.toast(fmt(t('ai.models.deleted'), t(id === 'whistle' ? 'ai.model.voice' : (legacy ? 'ai.model.old' : 'ai.model.scan')))); }); });
       paint();
       document.addEventListener('rasoi:lang', paint);
     });

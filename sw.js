@@ -8,14 +8,15 @@
    - Assets: versioned URLs, cache first; offline falls back to any cached copy.
    - Recipe photos (assets/photos/) are NOT precached: each one is cached the first time it is shown, in its own
      cache (PHOTOS, at most MAX_PHOTOS files, oldest dropped first) that also survives deploys.
-   - The on-device AI models live in Cache Storage under "cactus-models-…" (written by assets/js/ai-worker.js);
-     this worker never touches that cache and never intercepts the cross-origin model download.
+   - The on-device AI models live in Cache Storage under "cactus-models-…" (voice, assets/js/ai-worker.js) and
+     "scan-models-v1" (Smart Scan, assets/js/scan-worker.js); this worker never touches those caches, never precaches
+     a model and never intercepts the cross-origin model downloads or the scan runtime binary.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-v3.4.1-static-1c127caab3';
+var VERSION = 'rasoi-v3.5.0-static-3d75db154c';
 var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, PHOTOS = 'rasoi-photos', MAX_PHOTOS = 150, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
-var PRECACHE = ["/rasoi-/","/rasoi-/saved/","/rasoi-/offline/","/rasoi-/list/","/rasoi-/planner/","/rasoi-/pantry/","/rasoi-/inventory/","/rasoi-/health/","/rasoi-/profile/","/rasoi-/scan/","/rasoi-/api/recipes.json","/rasoi-/manifest.webmanifest","/rasoi-/data/cards.html?v=4d81da013d","/rasoi-/assets/css/app.css?v=996bf252","/rasoi-/assets/js/lang.js?v=8444b461","/rasoi-/assets/js/core.js?v=f4949411","/rasoi-/assets/js/app.js?v=a3c29e04","/rasoi-/assets/js/static.js?v=68084223","/rasoi-/assets/js/recipe.js?v=99e136e4","/rasoi-/assets/js/list.js?v=8131ebbb","/rasoi-/assets/js/cook.js?v=7545d390","/rasoi-/assets/js/catalogue.js?v=88132f27","/rasoi-/assets/js/finder.js?v=dcd784dc","/rasoi-/assets/js/pantry.js?v=b83cbf07","/rasoi-/assets/js/planner.js?v=a090442e","/rasoi-/assets/js/health.js?v=2eed45f2","/rasoi-/assets/js/kitchen.js?v=0560d305","/rasoi-/assets/js/inventory.js?v=88dbeb75","/rasoi-/assets/js/cooked.js?v=6cb65447","/rasoi-/assets/js/produce.js?v=f0597d51","/rasoi-/assets/js/scan.js?v=e3282f3c","/rasoi-/assets/js/profile.js?v=c0776d15","/rasoi-/assets/js/ai.js?v=6fb88e76","/rasoi-/assets/data/produce.json?v=854ef57e","/rasoi-/assets/img/favicon.svg?v=840f78f7","/rasoi-/assets/fonts/eczar-latin.woff2","/rasoi-/assets/fonts/hind-400.woff2","/rasoi-/assets/fonts/hind-500.woff2","/rasoi-/assets/fonts/hind-600.woff2","/rasoi-/assets/fonts/hind-devanagari-400.woff2","/rasoi-/assets/fonts/hind-devanagari-600.woff2","/rasoi-/assets/img/icon-192.png"];
+var PRECACHE = ["/rasoi-/","/rasoi-/saved/","/rasoi-/offline/","/rasoi-/list/","/rasoi-/planner/","/rasoi-/pantry/","/rasoi-/inventory/","/rasoi-/health/","/rasoi-/profile/","/rasoi-/scan/","/rasoi-/api/recipes.json","/rasoi-/manifest.webmanifest","/rasoi-/data/cards.html?v=4d81da013d","/rasoi-/assets/css/app.css?v=25300cf3","/rasoi-/assets/js/lang.js?v=8444b461","/rasoi-/assets/js/core.js?v=f4949411","/rasoi-/assets/js/app.js?v=a3c29e04","/rasoi-/assets/js/static.js?v=68084223","/rasoi-/assets/js/recipe.js?v=99e136e4","/rasoi-/assets/js/list.js?v=8131ebbb","/rasoi-/assets/js/cook.js?v=7545d390","/rasoi-/assets/js/catalogue.js?v=88132f27","/rasoi-/assets/js/finder.js?v=dcd784dc","/rasoi-/assets/js/pantry.js?v=b83cbf07","/rasoi-/assets/js/planner.js?v=a090442e","/rasoi-/assets/js/health.js?v=2eed45f2","/rasoi-/assets/js/kitchen.js?v=0560d305","/rasoi-/assets/js/inventory.js?v=88dbeb75","/rasoi-/assets/js/cooked.js?v=6cb65447","/rasoi-/assets/js/produce.js?v=f0597d51","/rasoi-/assets/js/scan.js?v=145cd7dd","/rasoi-/assets/js/profile.js?v=c0776d15","/rasoi-/assets/js/ai.js?v=08bc9726","/rasoi-/assets/data/produce.json?v=854ef57e","/rasoi-/assets/img/favicon.svg?v=840f78f7","/rasoi-/assets/fonts/eczar-latin.woff2","/rasoi-/assets/fonts/hind-400.woff2","/rasoi-/assets/fonts/hind-500.woff2","/rasoi-/assets/fonts/hind-600.woff2","/rasoi-/assets/fonts/hind-devanagari-400.woff2","/rasoi-/assets/fonts/hind-devanagari-600.woff2","/rasoi-/assets/img/icon-192.png"];
 
 function isOurs(name) { return name.indexOf('rasoi-') === 0; }
 
@@ -83,6 +84,20 @@ self.addEventListener('message', function (ev) {
   if (ev.waitUntil) ev.waitUntil(work);
 });
 
+// Smart Scan runs its model on several CPU threads only in a cross-origin-isolated page (COOP + COEP headers), which
+// GitHub Pages cannot send. So the scan page, and the workers it starts, get those headers here. Only /scan/: it loads
+// nothing from other sites (the model download is a CORS fetch, which isolation allows), and isolation would break
+// the grocery-shop popups elsewhere. Without this worker (first visit) the scan still works, on one thread.
+function isolatedPage(url) { return url.pathname === SCOPE + 'scan/' || url.pathname === SCOPE + 'scan.php'; }
+function isolate(res) {
+  if (!res || res.type === 'opaque' || res.type === 'opaqueredirect' || res.type === 'error') return res;
+  var h = new Headers(res.headers);
+  h.set('Cross-Origin-Opener-Policy', 'same-origin');
+  h.set('Cross-Origin-Embedder-Policy', 'require-corp');
+  h.set('Cross-Origin-Resource-Policy', 'same-origin');
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
+
 function cachedPage(req) {
   return caches.match(req, { ignoreSearch: false }).then(function (hit) {
     return hit || caches.match(req, { ignoreSearch: true });
@@ -96,11 +111,17 @@ self.addEventListener('fetch', function (ev) {
   var sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin) return;
   if (url.pathname.indexOf(SCOPE + 'admin/') === 0 || url.pathname === SCOPE + 'review.php' || url.pathname === SCOPE + 'install.php') return;
+  // Smart Scan's runtime binary (~22 MB) is never cached here: assets/js/scan-worker.js keeps it, checked, with the
+  // scan model in "scan-models-v1", and only after the cook turns Smart Scan on.
+  if (url.pathname.indexOf(SCOPE + 'assets/vendor/ort/') === 0 && /\.wasm$/.test(url.pathname)) return;
+  if (/\.(onnx|cact)$/.test(url.pathname)) return;   // model weights, wherever they are served from
 
   // Pages: network first; on a slow line show the saved copy after NET_TIMEOUT; offline → saved copy → offline page.
   if (req.mode === 'navigate') {
     var net = fetch(req).then(function (res) { savePage(req, res); return res; });
-    ev.respondWith(new Promise(function (resolve) {
+    var iso = isolatedPage(url);
+    ev.respondWith(new Promise(function (resolve0) {
+      var resolve = function (r) { resolve0(iso ? Promise.resolve(r).then(isolate) : r); };
       var done = false, timer = setTimeout(function () {
         cachedPage(req).then(function (hit) { if (hit && !done) { done = true; resolve(hit); } });
       }, NET_TIMEOUT);
@@ -137,11 +158,13 @@ self.addEventListener('fetch', function (ev) {
   }
 
   // Static assets: URLs carry a content version (?v=…), so an exact cache hit is always current.
+  // Worker scripts carry the isolation headers too, so the isolated scan page may start them.
+  var worker = req.destination === 'worker';
   ev.respondWith(caches.match(req).then(function (hit) {
     if (hit) return hit;
     return fetch(req).then(function (res) {
       if (cacheable(res)) { var copy = res.clone(); caches.open(SHELL).then(function (c) { c.put(req, copy); }); }
       return res;
     }).catch(function () { return caches.match(req, { ignoreSearch: true }); });
-  }));
+  }).then(function (res) { return worker ? isolate(res) : res; }));
 });

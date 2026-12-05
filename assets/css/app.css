@@ -1099,6 +1099,17 @@ html:has(dialog[open]) { overflow: hidden; }
 .scan-g { flex: 1 0 100%; font-size: .78rem; color: var(--ink-faint); padding-left: .3rem; }
 .scan-g:empty { display: none; }
 .scan-change { justify-self: start; font-size: .9rem; }
+/* v3.5: the cook picks the unit (a photo cannot count or weigh); "Not sure" suggestions are tap-to-add chips */
+.scan-amt { min-width: 2.6rem; }
+.scan-unit { min-height: 44px; max-width: 6.5rem; padding: 0 .4rem; margin-left: .2rem; border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--paper-raised); color: var(--ink); font: inherit; font-weight: 600; }
+.scan-unit:disabled { opacity: .45; }
+.scan-chips { margin: 0 0 var(--s-4); padding: var(--s-3); border: 1.5px dashed var(--line-strong); border-radius: var(--radius-lg); background: var(--paper-sunk); }
+.scan-chips-title { margin: 0 0 var(--s-2); font-weight: 700; }
+.scan-chip-list { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.scan-chip { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; padding: .3rem .9rem; border-radius: var(--radius-pill); border: 1.5px solid var(--line-strong); background: var(--paper-raised); color: var(--ink); font-weight: 600; }
+.scan-chip:hover, .scan-chip:focus-visible { border-color: var(--ink); }
+.scan-chip-icon { font-size: 1.25rem; line-height: 1; }
+.scan-chip-plus { font-weight: 800; color: var(--ink-soft); }
 .scan-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); position: sticky; bottom: calc(4.6rem + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--paper) 94%, transparent); padding: var(--s-2) 0; z-index: 5; }
 @media (min-width: 44.01rem) { .scan-actions { bottom: 0; } }
 .scan-actions .btn-chilli { flex: 1 1 12rem; }

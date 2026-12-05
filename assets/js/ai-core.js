@@ -30,6 +30,138 @@
   var CACHE = 'cactus-models-4.0.0';   // Cache Storage name; not "rasoi-…", so app updates never delete the models
   function mb(bytes) { return String(Math.round(bytes / 1e6)); }
 
+  // ---------------------------------------------------------------- Smart Scan engine (v3.5)
+  // Image-text matching restricted to the kitchen's own vocabulary: the phone runs only the image half of a CLIP
+  // ViT-B/32 model (4-bit weights, MIT licence, pinned revision + SHA-256) on ONNX Runtime Web 1.22.0 (MIT, vendored,
+  // WebGPU when the browser has it, else WebAssembly). The text half ran once at build time (tools/scan_labels.js):
+  // assets/data/scan-labels.json holds one vector per kitchen key and per "background" thing. The scan scores the
+  // whole photo plus overlapping 2x2 and 3x3 crops (scanViews) and keeps, per key, the best crop (scanDecide).
+  // Mirage (above) is no longer used by the scan: it named 'coconut' for a photo of potatoes and onions.
+  var SCAN = {
+    id: 'scan', titleKey: 'ai.model.scan.title', useKey: 'ai.model.scan.use', label: 'Scan model',
+    model: { repo: 'Xenova/clip-vit-base-patch32', revision: '6b7c523703ae26e39be4b03774966f8571c7f523', file: 'onnx/vision_model_q4.onnx',
+             size: 63642858, sha256: '0769eb1d2f6f68927bbfa6e5330df4c4c3c112f89cd43eae28baafa9e6bd34b4' },
+    runtime: { version: '1.22.0', js: 'assets/vendor/ort/1.22.0/ort.webgpu.min.js', dir: 'assets/vendor/ort/1.22.0/',
+               wasm: 'ort-wasm-simd-threaded.jsep.wasm', wasmSize: 21872216, wasmSha256: 'b45970d0632383a057c27ca5b660b216f8e00c17cf8db9f6207b5e4abc839368' },
+    labels: 'assets/data/scan-labels.json',
+    cache: 'scan-models-v1',   // Cache Storage name; not "rasoi-…", so app updates never delete it
+    size: 224, mean: [0.48145466, 0.4578275, 0.40821073], std: [0.26862954, 0.26130258, 0.27577711]
+  };
+  SCAN.model.url = 'https://huggingface.co/' + SCAN.model.repo + '/resolve/' + SCAN.model.revision + '/' + SCAN.model.file;
+  SCAN.model.name = SCAN.model.file.split('/').pop();
+  SCAN.bytes = SCAN.model.size + SCAN.runtime.wasmSize;
+
+  /** The crops the scan looks at, in source pixels: the centred square of the whole photo, then 2x2 and 3x3 grids of
+      overlapping squares, so one onion in a corner of a mixed basket gets a crop of its own. */
+  function scanViews(w, h) {
+    var out = [], side = Math.min(w, h);
+    out.push({ x: Math.round((w - side) / 2), y: Math.round((h - side) / 2), w: side, h: side, kind: 'full' });
+    [2, 3].forEach(function (n) {
+      var cw = w / n, ch = h / n, s = Math.min(Math.max(cw, ch) * 1.25, side);
+      if (s < 112) return;   // a small photo: crops this size are a blur once enlarged (a screenshot's thumbnail, say)
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) {
+        var cx = (c + 0.5) * cw, cy = (r + 0.5) * ch;
+        var x = Math.min(Math.max(0, cx - s / 2), w - s), y = Math.min(Math.max(0, cy - s / 2), h - s);
+        out.push({ x: Math.round(x), y: Math.round(y), w: Math.round(s), h: Math.round(s), kind: 'g' + n });
+      }
+    });
+    return out;
+  }
+  /** RGBA pixels of one size x size view -> CHW float32, normalised the way the model was trained. */
+  function scanPixels(rgba, size, out, offset) {
+    var n = size * size, m = SCAN.mean, sd = SCAN.std;
+    out = out || new Float32Array(3 * n); offset = offset || 0;
+    for (var i = 0; i < n; i++) {
+      out[offset + i] = (rgba[i * 4] / 255 - m[0]) / sd[0];
+      out[offset + n + i] = (rgba[i * 4 + 1] / 255 - m[1]) / sd[1];
+      out[offset + 2 * n + i] = (rgba[i * 4 + 2] / 255 - m[2]) / sd[2];
+    }
+    return out;
+  }
+  function b64bytes(s) {
+    if (typeof atob === 'function') { var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+    return new Uint8Array(Buffer.from(s, 'base64'));
+  }
+  /** assets/data/scan-labels.json -> {classes, dim, n, mat (Float32Array n*dim), logitScale}. */
+  function scanLabels(json) {
+    var q = new Int8Array(b64bytes(json.vectors).buffer), dim = json.dim, n = json.classes.length, mat = new Float32Array(n * dim);
+    if (q.length !== n * dim) throw new Error('bad image size');
+    for (var i = 0; i < n; i++) {
+      var s = 0, j;
+      for (j = 0; j < dim; j++) { mat[i * dim + j] = q[i * dim + j] / json.scale; s += mat[i * dim + j] * mat[i * dim + j]; }
+      s = Math.sqrt(s) || 1;
+      for (j = 0; j < dim; j++) mat[i * dim + j] /= s;
+    }
+    return { classes: json.classes, dim: dim, n: n, mat: mat, logitScale: json.logitScale || 100 };
+  }
+  /** One view's image vector -> probability over every class (kitchen keys + background), softmax(scale * cosine). */
+  function scanProbs(emb, L, scale) {
+    var d = L.dim, s = 0, j, i, logits = new Float32Array(L.n), max = -1e9, k = scale || L.logitScale;
+    for (j = 0; j < d; j++) s += emb[j] * emb[j];
+    s = Math.sqrt(s) || 1;
+    for (i = 0; i < L.n; i++) {
+      var dot = 0;
+      for (j = 0; j < d; j++) dot += emb[j] * L.mat[i * d + j];
+      logits[i] = k * dot / s;
+      if (logits[i] > max) max = logits[i];
+    }
+    var z = 0;
+    for (i = 0; i < L.n; i++) { logits[i] = Math.exp(logits[i] - max); z += logits[i]; }
+    for (i = 0; i < L.n; i++) logits[i] /= z;
+    return logits;
+  }
+  /** The finer 3x3 crops are only worth their time when the coarse views disagree. If the whole photo and every
+      2x2 crop say the same kitchen key with >= `agree`, the photo is one thing (a tray of eggs, a pile of tomatoes). */
+  function scanCoarseEnough(views, L, agree) {
+    agree = agree || 0.5;
+    var key = null;
+    return views.length > 1 && views.every(function (v) {
+      var top = 0;
+      for (var i = 1; i < L.n; i++) if (v.probs[i] > v.probs[top]) top = i;
+      var c = L.classes[top];
+      if (!c.key || v.probs[top] < agree) return false;
+      if (key === null) key = c.key;
+      return c.key === key;
+    });
+  }
+  // Calibrated on the 17 photos in tests/fixtures/scan/ (tools/scan_calibrate.js, docs/SCAN.md). A key is pre-ticked
+  // when its best crop is >= tick AND it wins (is the top class, >= voteMin) in at least `votes` crops, or when the
+  // whole photo alone gives it >= tickFull. Otherwise it may be offered as a chip, at most maxChips: >= chip next to
+  // ticked items (fewer wrong guesses on screen), or >= chipAlone when nothing was sure (so the cook gets a start).
+  var SCAN_CAL = { logitScale: 100, tick: 0.3, tickFull: 0.3, votes: 1, voteMin: 0.15, agree: 0.5, chip: 0.3, chipAlone: 0.12, maxTicked: 6, maxChips: 3 };
+  /**
+   * Per-view probabilities -> {ticked: [{key, score}], chips: [{key, score}], top: [{key, score}]} for kitchen keys only.
+   * Keys of tier 'chip' (packets, powders, grains) are never pre-ticked. Background classes are never returned.
+   */
+  function scanDecide(views, L, cal) {
+    cal = cal || SCAN_CAL;
+    var best = {}, full = {}, votes = {};
+    views.forEach(function (v) {
+      var top = -1, topP = -1;
+      for (var i = 0; i < L.n; i++) {
+        var p = v.probs[i];
+        if (p > topP) { topP = p; top = i; }
+        var c = L.classes[i];
+        if (!c.key) continue;
+        if (v.kind === 'full') full[c.key] = p;
+        if (!best[c.key] || p > best[c.key].score) best[c.key] = { key: c.key, score: p, tier: c.tier };
+      }
+      var tc = L.classes[top];
+      if (tc && tc.key && topP >= cal.voteMin) votes[tc.key] = (votes[tc.key] || 0) + 1;
+    });
+    var all = Object.keys(best).map(function (k) { var b = best[k]; b.full = full[k] || 0; b.votes = votes[k] || 0; return b; })
+      .sort(function (a, b) { return b.score - a.score || (a.key < b.key ? -1 : 1); });
+    var ticked = [], rest = [];
+    all.forEach(function (b) {
+      var sure = b.tier === 'tick' && ((b.score >= cal.tick && b.votes >= cal.votes) || b.full >= cal.tickFull);
+      if (sure && ticked.length < cal.maxTicked) ticked.push({ key: b.key, score: Math.max(b.score, b.full) });
+      else rest.push(b);
+    });
+    var floor = ticked.length ? cal.chip : (cal.chipAlone === undefined ? cal.chip : cal.chipAlone);
+    var chips = rest.filter(function (b) { return b.score >= floor; }).slice(0, cal.maxChips).map(function (b) { return { key: b.key, score: b.score }; });
+    return { ticked: ticked, chips: chips, top: all.slice(0, 5).map(function (b) { return { key: b.key, score: Math.round(b.score * 1000) / 1000 }; }) };
+  }
+
   // ---------------------------------------------------------------- text helpers
   function norm(s) {
     return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9\u0900-\u097f\s'-]/g, ' ').replace(/['-]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -271,7 +403,8 @@
     return { w: Math.max(1, Math.round(w * s)), h: Math.max(1, Math.round(h * s)) };
   }
 
-  return { RUNTIME: RUNTIME, MODELS: MODELS, CACHE: CACHE, mb: mb, visionToKeys: visionToKeys, visionKeywords: visionKeywords,
+  return { RUNTIME: RUNTIME, MODELS: MODELS, CACHE: CACHE, mb: mb, SCAN: SCAN, SCAN_CAL: SCAN_CAL, scanViews: scanViews, scanPixels: scanPixels,
+           scanLabels: scanLabels, scanProbs: scanProbs, scanDecide: scanDecide, scanCoarseEnough: scanCoarseEnough, visionToKeys: visionToKeys, visionKeywords: visionKeywords,
            VISION_ALIAS: VISION_ALIAS, parseVoiceCommand: parseVoiceCommand, VOICE_KEYWORDS: VOICE_KEYWORDS,
            downsample: downsample, createSegmenter: createSegmenter, rgbFromRGBA: rgbFromRGBA, fitSize: fitSize, norm: norm, userError: userError };
 });

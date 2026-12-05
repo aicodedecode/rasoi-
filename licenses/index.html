@@ -16,7 +16,7 @@
 <link rel="preload" href="/rasoi-/assets/fonts/hind-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/rasoi-/assets/fonts/hind-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/rasoi-/assets/fonts/hind-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=996bf252">
+<link rel="stylesheet" href="/rasoi-/assets/css/app.css?v=25300cf3">
 <script src="/rasoi-/assets/js/lang.js?v=8444b461"></script>
 </head>
 <body class="app" data-base="/rasoi-" data-sw="/rasoi-/sw.js" data-produce="/rasoi-/assets/data/produce.json?v=854ef57e">
@@ -45,7 +45,7 @@
   </section>
 
   <section class="panel credits-block" aria-labelledby="lic-ai">
-    <h2 id="lic-ai" class="panel-title"><span data-l="en">On-device AI runtime and models</span><span data-l="hi" lang="hi">ऑन-डिवाइस AI रनटाइम और मॉडल</span></h2>
+    <h2 id="lic-ai" class="panel-title"><span data-l="en">Voice runtime and model</span><span data-l="hi" lang="hi">आवाज़ रनटाइम और मॉडल</span></h2>
     <p><span data-l="en">Apache License 2.0. Notice:</span><span data-l="hi" lang="hi">Apache License 2.0। सूचना:</span></p>
     <pre class="license-text" lang="en" data-license-text>Cactus runtime 4.0.0 (WebAssembly build: cactus.js, cactus.wasm)
 Copyright the Cactus Compute authors (see the source repository).
@@ -272,6 +272,49 @@ they turn on on-device AI; not redistributed here), each licensed Apache-2.0 by 
    limitations under the License.
 </pre>
     </details>
+  </section>
+
+  <section class="panel credits-block" aria-labelledby="lic-scan">
+    <h2 id="lic-scan" class="panel-title"><span data-l="en">Smart Scan runtime and model</span><span data-l="hi" lang="hi">स्मार्ट स्कैन रनटाइम और मॉडल</span></h2>
+    <p><span data-l="en">MIT License. Runtime (bundled):</span><span data-l="hi" lang="hi">MIT License। रनटाइम (साथ में शामिल):</span></p>
+    <pre class="license-text" lang="en" data-license-text>MIT License
+
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</pre>
+    <p class="hint"><a href="/rasoi-/assets/vendor/ort/1.22.0/ThirdPartyNotices.txt" lang="en"><span data-l="en">Third-party notices of the runtime (text file)</span><span data-l="hi" lang="hi">रनटाइम की तृतीय-पक्ष सूचनाएँ (टेक्स्ट फ़ाइल)</span></a></p>
+    <p><span data-l="en">Model (downloaded after you turn Smart Scan on):</span><span data-l="hi" lang="hi">मॉडल (स्मार्ट स्कैन चालू करने के बाद डाउनलोड होता है):</span></p>
+    <pre class="license-text" lang="en" data-license-text>Smart Scan model: image encoder of CLIP ViT-B/32 (OpenAI), ONNX export with 4-bit weights by Xenova
+Source: https://huggingface.co/Xenova/clip-vit-base-patch32 (onnx/vision_model_q4.onnx)
+Revision: 6b7c523703ae26e39be4b03774966f8571c7f523
+SHA-256: 0769eb1d2f6f68927bbfa6e5330df4c4c3c112f89cd43eae28baafa9e6bd34b4
+Licence: MIT License
+
+Copyright (c) 2021 OpenAI
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the &quot;Software&quot;), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+</pre>
   </section>
 
   <section class="panel credits-block" aria-labelledby="lic-fonts">
