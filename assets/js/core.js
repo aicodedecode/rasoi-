@@ -224,7 +224,9 @@
   var List = {
     data: function () {
       var d = read(LIST_KEY, null);
-      if (!d || !Array.isArray(d.items)) d = { items: [], got: {} };
+      if (!d || typeof d !== 'object' || !Array.isArray(d.items)) d = { items: [], got: {} };
+      // old or hand-edited data: an entry with no name would show as "undefined" on the list (v3.5.1 A13)
+      d.items = d.items.filter(function (x) { return x && typeof x === 'object' && typeof x.name === 'string' && x.name.trim(); });
       if (!d.got || typeof d.got !== 'object') d.got = {};
       return d;
     },
@@ -665,7 +667,29 @@
     return items;
   }
 
-  return { formatQty: formatQty, scaleQty: scaleQty, scaleIngredient: scaleIngredient, scaleText: scaleText, isWhole: isWhole, unitLabel: unitLabel, qtyText: qtyText,
+  /** The planner's dish box (v3.5.1 A11): the exact English or Hindi title, else the most popular dish whose title
+      has the typed words, else the best search match on the titles; null for junk or under 2 letters. */
+  function pickDish(q, recipes) {
+    var f = searchFold(q || '');
+    if (f.length < 2 || !recipes || !recipes.length) return null;
+    var exact = null, part = [];
+    recipes.forEach(function (r) {
+      var t = searchFold(r.title || ''), h = searchFold(r.hi || '');
+      if (t === f || (h && h === f)) exact = exact || r;
+      else if ((' ' + t + ' ').indexOf(' ' + f) !== -1 || (h && (' ' + h + ' ').indexOf(' ' + f) !== -1)) part.push(r);
+    });
+    if (exact) return exact;
+    var byPop = function (a, b) { return (b.pop || 0) - (a.pop || 0); };
+    if (part.length) return part.sort(byPop)[0];
+    var best = null, bestScore = 0;
+    recipes.forEach(function (r) {
+      var s = searchScore(q, [r.title || '', r.hi || '', '', '', '', ''], null);
+      if (s > bestScore || (s === bestScore && s > 0 && best && (r.pop || 0) > (best.pop || 0))) { best = r; bestScore = s; }
+    });
+    return bestScore > 0 ? best : null;
+  }
+
+  return { pickDish: pickDish, formatQty: formatQty, scaleQty: scaleQty, scaleIngredient: scaleIngredient, scaleText: scaleText, isWhole: isWhole, unitLabel: unitLabel, qtyText: qtyText,
            storeLinks: storeLinks, mergeList: mergeList, gotValue: gotValue, isGot: isGot, shoppable: shoppable, listRecipes: listRecipes, listText: listText, whatsappUrl: whatsappUrl,
            matchKey: matchKey, searchMatch: searchMatch, searchFold: searchFold, searchScore: searchScore, searchExpand: searchExpand, searchRank: searchRank, searchIntents: searchIntents,
            searchVocab: searchVocab, searchDidYouMean: searchDidYouMean, searchSuggest: searchSuggest, searchEntries: searchEntries, searchHighlight: searchHighlight, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,

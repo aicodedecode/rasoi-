@@ -214,7 +214,8 @@ $notices = [
         <?php if ($nutri['protein'] >= 5 && $r['category'] !== 'sweet'): $pct = (string)(int)round($nutri['protein'] / 112 * 100); ?>
         <p class="gym-line" data-gym-line><?= icon('pulse') ?><span><?= bi(str_replace(['{1}', '{2}'], [(string)$nutri['protein'], $pct], tr('r.gym')), str_replace(['{1}', '{2}'], [(string)$nutri['protein'], $pct], tr('r.gym', 'hi'))) ?></span></p>
         <?php endif; ?>
-        <p class="hint">Approximate, per serving of <?= $servings ?>. Worked out from <?= $nutri['counted'] ?> of <?= $nutri['total'] ?> ingredients with the Indian Food Composition Tables 2017 (IFCT, NIN) and USDA values; deep-frying oil counted as what the food absorbs, sodium includes the salt in the recipe. General guidance, not medical advice. <a href="<?= e(url('health.php')) ?>"><?= t('r.healthhub') ?></a></p>
+        <?php $nh = [(string)$servings, (string)$nutri['counted'], (string)$nutri['total']]; ?>
+        <p class="hint" data-nutri-hint><?= bi(str_replace(['{1}', '{2}', '{3}'], $nh, tr('r.nutrihint')), str_replace(['{1}', '{2}', '{3}'], $nh, tr('r.nutrihint', 'hi'))) ?> <a href="<?= e(url('health.php')) ?>"><?= t('r.healthhub') ?></a></p>
       </section>
       </div>
 

@@ -25,6 +25,11 @@ return [
     'c.keeping' => ['Runs in background ✓', 'बैकग्राउंड में चलेगा ✓'],
     'c.keepon' => ['The timer keeps running when you leave cook mode', 'कुक मोड छोड़ने पर भी टाइमर चलता रहेगा'],
     'c.keepoff' => ['Leaving cook mode will stop the timer', 'कुक मोड छोड़ने पर टाइमर रुक जाएगा'],
+    // v3.5.1: Android back while a timer runs asks instead of silently stopping it
+    'c.bk.title' => ['A timer is still running', 'टाइमर अभी चल रहा है'],
+    'c.bk.text' => ['Keep it running while you leave cook mode, or stop it?', 'कुक मोड छोड़ते समय इसे चलने दें, या रोक दें?'],
+    'c.bk.stop' => ['Stop timer and leave', 'टाइमर रोकें और जाएँ'],
+    'c.bk.stay' => ['Stay in cook mode', 'कुक मोड में रहें'],
     // catalogue sort
     'sort.label' => ['Sort', 'क्रम'],
     'sort.go' => ['Sort', 'लगाएँ'],
@@ -84,6 +89,12 @@ return [
     'sc.ready' => ['{1} ready to add. Check the amounts.', '{1} जोड़ने को तैयार। मात्रा जाँचें।'],
     'sc.added' => ['Added {1} to your kitchen', 'भंडार में {1} जोड़े'],
     'sc.open' => ['Open Kitchen', 'भंडार खोलें'],
+    'sc.cook' => ['See what I can cook', 'देखें क्या बना सकते हैं'],
+    'p.jump' => ['See {1} recipes', '{1} व्यंजन देखें'],
+    'p.jump1' => ['See 1 recipe', '1 व्यंजन देखें'],
+    // v3.5.1: the skip link and the recipe nutrition note were English-only
+    'a11y.skip' => ['Skip to content', 'सीधे सामग्री पर जाएँ'],
+    'r.nutrihint' => ['Approximate, per serving of {1}. Worked out from {2} of {3} ingredients with the Indian Food Composition Tables 2017 (IFCT, NIN) and USDA values; deep-frying oil counted as what the food absorbs, sodium includes the salt in the recipe. General guidance, not medical advice.', 'अनुमानित, {1} लोगों के हिसाब से एक हिस्सा। {3} में से {2} सामग्री के आधार पर, भारतीय खाद्य संरचना तालिका 2017 (IFCT, NIN) और USDA के आँकड़ों से; तलने का तेल उतना गिना जितना खाना सोखता है, सोडियम में रेसिपी का नमक शामिल है। सामान्य जानकारी, डॉक्टरी सलाह नहीं।'],
     'p.picker' => ['Pick vegetables & more', 'सब्ज़ी वगैरह चुनें'],
     // picker
     'pk.title' => ['Pick what you have', 'जो है वो चुनें'],

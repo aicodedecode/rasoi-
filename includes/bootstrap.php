@@ -231,8 +231,17 @@ function fail_page(int $code, string $title, string $message): never
     http_response_code($code);
     require_once __DIR__ . '/layout.php';
     render_header($title);
-    echo '<main id="main" class="page-narrow"><h1>' . e($title) . '</h1><p class="lede">' . e($message) . '</p>';
-    echo '<p><a class="btn btn-ink" href="' . e(url('')) . '">Back to all recipes</a></p></main>';
+    // Both languages, like every other page (the 404 page stayed English in Hindi mode: v3.5.1 A6).
+    $hi = [
+        'Page not found' => ['पेज नहीं मिला', 'यह पेज मेन्यू में नहीं है। हो सकता है यह हट गया हो या लिंक ग़लत लिखा हो। पूरा संग्रह देखें।'],
+        'Recipe not found' => ['व्यंजन नहीं मिला', 'हो सकता है इस व्यंजन का नाम बदल गया हो या यह हटा दिया गया हो। पूरा संग्रह देखें।'],
+        'Form expired' => ['फ़ॉर्म की समय सीमा ख़त्म', 'यह फ़ॉर्म बहुत देर खुला रहा। वापस जाएँ, पेज रीलोड करें और फिर कोशिश करें।'],
+        'Something burnt in the kitchen' => ['रसोई में कुछ जल गया', 'एक अनचाही गड़बड़ी से यह पेज रुक गया। थोड़ी देर में फिर कोशिश करें।'],
+        'The kitchen is closed for a moment' => ['रसोई थोड़ी देर के लिए बंद है', 'व्यंजनों का डेटाबेस नहीं मिला। कुछ मिनट बाद फिर कोशिश करें।'],
+    ][$title] ?? [null, null];
+    $two = static fn(string $en, ?string $h): string => $h === null ? e($en) : '<span data-l="en">' . e($en) . '</span><span data-l="hi" lang="hi">' . e($h) . '</span>';
+    echo '<main id="main" class="page-narrow"><h1>' . $two($title, $hi[0]) . '</h1><p class="lede">' . $two($message, $hi[0] === null ? null : $hi[1]) . '</p>';
+    echo '<p><a class="btn btn-ink" href="' . e(url('')) . '">' . $two('Back to all recipes', 'सभी व्यंजनों पर लौटें') . '</a></p></main>';
     render_footer();
     exit;
 }

@@ -16,7 +16,7 @@ render_header('Scan your fridge', [
     'i18n' => ['sc.', 'pk.', 'k.', 'ai.', 'loc.'],
 ]);
 ?>
-<main id="main" class="wrap scan" data-scan data-api="<?= e(url('api.php', ['v' => 'recipes'])) ?>" data-kitchen-url="<?= e(url('inventory.php')) ?>" data-pantry-url="<?= e(url('pantry.php')) ?>">
+<main id="main" class="wrap scan" data-scan data-api="<?= e(url('api.php', ['v' => 'recipes'])) ?>" data-kitchen-url="<?= e(url('inventory.php')) ?>" data-pantry-url="<?= e(url('pantry.php')) ?>" data-cooknow-url="<?= e(url('index.php', ['cook' => 'now'])) ?>">
   <section class="intro intro-tight">
     <h1><?= icon('camera') ?> <?= t('sc.title') ?></h1>
     <p class="lede"><?= t('sc.lede') ?></p>

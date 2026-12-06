@@ -20,7 +20,8 @@
   function title(r) { return R.lang() === 'hi' && r.hi ? r.hi : r.title; }
 
   var haveEl = root.querySelector('[data-pantry-have]'), results = root.querySelector('[data-pantry-results]'),
-      count = root.querySelector('[data-pantry-count]'), input = root.querySelector('#pantry-input');
+      count = root.querySelector('[data-pantry-count]'), input = root.querySelector('#pantry-input'),
+      jump = root.querySelector('[data-pantry-jump]');
 
   function addKey(k) {
     if (k && state.have.indexOf(k) === -1) { state.have.push(k); save(); render(); }
@@ -43,8 +44,11 @@
   function renderResults() {
     results.textContent = '';
     if (!data) return;
+    if (jump) jump.hidden = true;
     if (!state.have.length) { setText(count, fmt(t('p.ready'), data.recipes.length)); return; }
     var m = R.pantryMatch(data.recipes, state.have, { basics: state.basics, staples: data.staples, vegOnly: state.veg });
+    // The matches sit below the picker, a screen or more down on a phone: one tap takes you there (v3.5.1 A5).
+    if (jump && m.length) { setText(jump, m.length === 1 ? t('p.jump1') : fmt(t('p.jump'), m.length)); jump.hidden = false; }
     setText(count, m.length ? (m.length === 1 ? t('p.count1') : fmt(t('p.count'), m.length)) : t('p.none'));
     m.slice(0, 30).forEach(function (x) {
       var r = x.recipe, li = h('li', 'match' + (x.pct === 100 ? ' is-full' : ''));

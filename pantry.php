@@ -47,6 +47,7 @@ $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta'
         <button type="button" class="btn btn-outline-ink btn-sm" data-pantry-kitchen><?= icon('jar') ?><span><?= t('k.usekitchen') ?></span></button>
         <button type="button" class="btn btn-quiet btn-sm" data-pantry-clear><?= t('p.clear') ?></button>
       </div>
+      <a class="btn btn-chilli pantry-jump" href="#pantry-results" data-pantry-jump hidden></a>
 
       <section class="ai-panel" <?= ai_attrs('fridge') ?> aria-labelledby="ai-fridge-title">
         <p class="hint"><?= t('ai.badge') ?></p>
@@ -72,7 +73,7 @@ $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta'
       </section>
     </section>
 
-    <section class="pantry-results" aria-labelledby="res-title">
+    <section class="pantry-results" id="pantry-results" aria-labelledby="res-title">
       <h2 id="res-title" class="visually-hidden"><?= t('p.matching') ?></h2>
       <p class="results-count" data-pantry-count aria-live="polite"><?= t('p.loading') ?></p>
       <ol class="match-list" data-pantry-results></ol>

@@ -54,7 +54,7 @@
           form.addEventListener('submit', function (ev) {
             ev.preventDefault();
             if (inp.dataset.done) return;
-            var r = byTitle[inp.value.trim().toLowerCase()];
+            var r = byTitle[inp.value.trim().toLowerCase()] || (R.pickDish ? R.pickDish(inp.value, recipes) : null);   // "rajma" -> Rajma Masala (A11)
             if (!r) { R.toast(t('pl.pick')); return; }
             inp.dataset.done = '1';
             R.Plan.add(dd, mm, r.id, (R.Profile && R.Profile.get().servings) || r.servings); render();

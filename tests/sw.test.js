@@ -97,8 +97,8 @@ function harness(initial = {}, fetchImpl) {
     assert.strictEqual(r, undefined);
   });
   // v3.5 Smart Scan
-  await t('VERSION is rasoi-v3.5.0', async () => {
-    assert.ok(/var VERSION = 'rasoi-v3\.5\.0(-static-[0-9a-f]+)?';/.test(fs.readFileSync(SW, 'utf8')));
+  await t('VERSION is rasoi-v3.5.1', async () => {
+    assert.ok(/var VERSION = 'rasoi-v3\.5\.1(-static-[0-9a-f]+)?';/.test(fs.readFileSync(SW, 'utf8')));
   });
   await t('the scan model is never precached and the scan runtime binary is never intercepted', async () => {
     const h = harness({});
@@ -126,6 +126,24 @@ function harness(initial = {}, fetchImpl) {
     assert.ok(!home.headers.get('Cross-Origin-Embedder-Policy'), 'other pages keep their popups working');
     const w = await h.fire('fetch', { request: { url: 'https://x.test/rasoi-/assets/js/scan-worker.js?v=1', method: 'GET', mode: 'same-origin', destination: 'worker' } });
     assert.strictEqual(w.headers.get('Cross-Origin-Embedder-Policy'), 'require-corp');
+  });
+  // v3.5.1 A1: GitHub Pages sends max-age=600, so a network-first fetch(req) could answer from the HTTP cache and show
+  // the page from before a deploy (old asset hashes) for 10 minutes, and keep that stale copy for offline.
+  await t('A1 page navigations and warm fetches revalidate with the server (cache: no-cache)', async () => {
+    const seen = [];
+    const h = harness({}, async (req, init) => { seen.push({ url: typeof req === 'string' ? req : req.url, cache: init && init.cache }); return { ok: true, type: 'basic', headers: { get: () => '' }, clone() { return this; } }; });
+    await h.fire('fetch', { request: { url: 'https://x.test/rasoi-/recipe/chole/', method: 'GET', mode: 'navigate', destination: 'document' } });
+    await h.fire('message', { data: { type: 'warm', urls: ['https://x.test/rasoi-/cook/chole/'] } });
+    await new Promise(r => setTimeout(r, 20));
+    const nav = seen.find(x => /recipe\/chole/.test(x.url)), warm = seen.find(x => /cook\/chole/.test(x.url));
+    assert.ok(nav && nav.cache === 'no-cache', 'navigation: ' + JSON.stringify(nav));
+    assert.ok(warm && warm.cache === 'no-cache', 'warm: ' + JSON.stringify(warm));
+  });
+  await t('A1 versioned assets still come from the cache first (no extra network)', async () => {
+    let calls = 0;
+    const h = harness({ 'rasoi-v3.5.1-shell': { 'https://x.test/rasoi-/assets/js/app.js?v=1': { ok: true, hit: 1 } } }, async () => { calls++; return { ok: true }; });
+    const r = await h.fire('fetch', { request: { url: 'https://x.test/rasoi-/assets/js/app.js?v=1', method: 'GET', mode: 'no-cors', destination: 'script' } });
+    assert.ok(r && r.hit === 1 && calls === 0);
   });
   console.log(passed + ' passed' + (process.exitCode ? ', some FAILED' : ', 0 failed'));
 })();

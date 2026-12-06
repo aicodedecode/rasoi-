@@ -12,7 +12,7 @@
      a model and never intercepts the cross-origin model downloads or the scan runtime binary.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-v3.5.0';
+var VERSION = 'rasoi-v3.5.1';
 var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, PHOTOS = 'rasoi-photos', MAX_PHOTOS = 150, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
 var PRECACHE = ['', 'offline.php', 'list.php', 'planner.php', 'pantry.php', 'inventory.php', 'health.php', 'profile.php', 'scan.php', 'api.php?v=recipes', 'manifest.webmanifest',
@@ -83,7 +83,7 @@ self.addEventListener('message', function (ev) {
     if (!inScope(url)) return null;
     return caches.open(PAGES).then(function (c) { return c.match(url.href); }).then(function (hit) {
       if (hit) return null;
-      return fetch(new Request(url.href, { credentials: 'same-origin' })).then(function (res) { return savePage(url.href, res); }).catch(function () {});
+      return fetch(url.href, { credentials: 'same-origin', cache: 'no-cache' }).then(function (res) { return savePage(url.href, res); }).catch(function () {});
     });
   }));
   if (ev.waitUntil) ev.waitUntil(work);
@@ -122,8 +122,10 @@ self.addEventListener('fetch', function (ev) {
   if (/\.(onnx|cact)$/.test(url.pathname)) return;   // model weights, wherever they are served from
 
   // Pages: network first; on a slow line show the saved copy after NET_TIMEOUT; offline → saved copy → offline page.
+  // cache: 'no-cache' revalidates with the server (a cheap 304 when nothing changed): GitHub Pages sends max-age=600,
+  // so a plain fetch could answer from the HTTP cache with the page from before a deploy (v3.5.1 A1).
   if (req.mode === 'navigate') {
-    var net = fetch(req).then(function (res) { savePage(req, res); return res; });
+    var net = fetch(req, { cache: 'no-cache' }).then(function (res) { savePage(req, res); return res; });
     var iso = isolatedPage(url);
     ev.respondWith(new Promise(function (resolve0) {
       var resolve = function (r) { resolve0(iso ? Promise.resolve(r).then(isolate) : r); };

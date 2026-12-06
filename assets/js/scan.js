@@ -277,6 +277,9 @@
       say(fmt(t('sc.added'), on.length), 'ok');
       var a = h('a', 'btn btn-sm btn-ink scan-go', t('sc.open')); a.href = root.getAttribute('data-kitchen-url');
       statusEl.appendChild(document.createTextNode(' ')); statusEl.appendChild(a);
+      // the next step after stocking up: recipes the kitchen can cook now (v3.5.1 A4: "Open Kitchen" was the only way on)
+      var c = h('a', 'btn btn-sm btn-chilli scan-go', t('sc.cook')); c.href = root.getAttribute('data-cooknow-url');
+      statusEl.appendChild(document.createTextNode(' ')); statusEl.appendChild(c);
       R.toast(fmt(t('sc.added'), on.length));
     }, function () { say(t('k.loadfail'), 'error'); });
   });

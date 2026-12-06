@@ -70,7 +70,7 @@ function render_header(string $title, array $o = []): void
 <?php if (!empty($o['jsonld'])): ?><script type="application/ld+json"><?= $o['jsonld'] ?></script><?php endif; ?>
 </head>
 <body class="<?= e($bodyClass) ?>" data-base="<?= e(base_path()) ?>" data-sw="<?= e(url('sw.js')) ?>" data-produce="<?= e(asset('data/produce.json')) ?>">
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main"><?= t('a11y.skip') ?></a>
 <?php if (empty($o['bare'])): ?>
 <header class="site-header">
   <div class="wrap header-inner">
