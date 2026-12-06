@@ -118,7 +118,43 @@
     keepBtn.addEventListener('click', function () { keep = !keep; store(); paintKeep(); if (R.toast) R.toast(t(keep ? 'c.keepon' : 'c.keepoff')); });
     pill.parentNode.insertBefore(keepBtn, pill.nextSibling);
   }
+  // v3.5.1: Android back / the back gesture while a timer runs (and is not kept) asks "keep running or stop?" first,
+  // instead of the pagehide below silently stopping it. Chromium asks the page's close watchers before going back;
+  // without CloseWatcher back works as before (stops the timer, as the Keep button explains).
+  var backWatch = null, backSheet = null, leaving = false, backUrl = (root.querySelector('.cook-bar a[href]') || {}).href || '';
+  function armBack() {
+    var want = !leaving && !keep && typeof window.CloseWatcher === 'function' && !(backSheet && backSheet.open) &&
+      timers.some(function (x) { return x.running; });
+    if (want && !backWatch) {
+      try { var w = backWatch = new window.CloseWatcher(); w.onclose = function () { if (backWatch === w) { backWatch = null; askBack(); } }; } catch (e) { backWatch = null; }
+    } else if (!want && backWatch) { var o = backWatch; backWatch = null; try { o.destroy(); } catch (e) { /* gone */ } }
+  }
+  function leave() {
+    leaving = true; armBack();
+    if (backSheet && backSheet.open) backSheet.close();
+    if (history.length > 1) history.back(); else if (backUrl) location.href = backUrl;
+  }
+  function askBack() {
+    if (!backSheet) {
+      backSheet = document.createElement('dialog');
+      backSheet.className = 'sheet tback'; backSheet.setAttribute('aria-labelledby', 'tback-title'); backSheet.setAttribute('data-timer-back', '');
+      backSheet.innerHTML = '<div class="sheet-head"><h2 id="tback-title" tabindex="-1" autofocus></h2></div><div class="sheet-body"><p class="tback-text"></p>' +
+        '<div class="tback-actions"><button type="button" class="btn btn-ink" data-tback-keep></button><button type="button" class="btn btn-outline-ink" data-tback-stop></button>' +
+        '<button type="button" class="btn btn-quiet" data-tback-stay></button></div></div>';
+      document.body.appendChild(backSheet);
+      backSheet.querySelector('[data-tback-keep]').addEventListener('click', function () { keep = true; store(); paintKeep(); if (R.toast) R.toast(t('c.keepon')); leave(); });
+      backSheet.querySelector('[data-tback-stop]').addEventListener('click', function () { stopAll(); timers.forEach(paint); leave(); });
+      backSheet.querySelector('[data-tback-stay]').addEventListener('click', function () { backSheet.close(); });
+      backSheet.addEventListener('click', function (ev) { if (ev.target === backSheet) backSheet.close(); });
+      backSheet.addEventListener('close', function () { armBack(); });   // "Stay" (or back again on the sheet): watch again
+    }
+    [['#tback-title', 'c.bk.title'], ['.tback-text', 'c.bk.text'], ['[data-tback-keep]', 'c.keep'], ['[data-tback-stop]', 'c.bk.stop'], ['[data-tback-stay]', 'c.bk.stay']].forEach(function (p) {
+      var el = backSheet.querySelector(p[0]); el.textContent = t(p[1]); hiLang(el);
+    });
+    if (!backSheet.open) { if (typeof backSheet.showModal === 'function') backSheet.showModal(); else backSheet.setAttribute('open', ''); }
+  }
   function paintKeep() {
+    armBack();
     if (!keepBtn) return;
     var any = timers.some(function (x) { return x.running; });
     keepBtn.hidden = !any;

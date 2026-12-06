@@ -13,10 +13,10 @@
      a model and never intercepts the cross-origin model downloads or the scan runtime binary.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-v3.5.0-static-3d75db154c';
+var VERSION = 'rasoi-v3.5.1-static-79b3000650';
 var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, PHOTOS = 'rasoi-photos', MAX_PHOTOS = 150, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
-var PRECACHE = ["/rasoi-/","/rasoi-/saved/","/rasoi-/offline/","/rasoi-/list/","/rasoi-/planner/","/rasoi-/pantry/","/rasoi-/inventory/","/rasoi-/health/","/rasoi-/profile/","/rasoi-/scan/","/rasoi-/api/recipes.json","/rasoi-/manifest.webmanifest","/rasoi-/data/cards.html?v=4d81da013d","/rasoi-/assets/css/app.css?v=25300cf3","/rasoi-/assets/js/lang.js?v=8444b461","/rasoi-/assets/js/core.js?v=f4949411","/rasoi-/assets/js/app.js?v=a3c29e04","/rasoi-/assets/js/static.js?v=68084223","/rasoi-/assets/js/recipe.js?v=99e136e4","/rasoi-/assets/js/list.js?v=8131ebbb","/rasoi-/assets/js/cook.js?v=7545d390","/rasoi-/assets/js/catalogue.js?v=88132f27","/rasoi-/assets/js/finder.js?v=dcd784dc","/rasoi-/assets/js/pantry.js?v=b83cbf07","/rasoi-/assets/js/planner.js?v=a090442e","/rasoi-/assets/js/health.js?v=2eed45f2","/rasoi-/assets/js/kitchen.js?v=0560d305","/rasoi-/assets/js/inventory.js?v=88dbeb75","/rasoi-/assets/js/cooked.js?v=6cb65447","/rasoi-/assets/js/produce.js?v=f0597d51","/rasoi-/assets/js/scan.js?v=145cd7dd","/rasoi-/assets/js/profile.js?v=c0776d15","/rasoi-/assets/js/ai.js?v=08bc9726","/rasoi-/assets/data/produce.json?v=854ef57e","/rasoi-/assets/img/favicon.svg?v=840f78f7","/rasoi-/assets/fonts/eczar-latin.woff2","/rasoi-/assets/fonts/hind-400.woff2","/rasoi-/assets/fonts/hind-500.woff2","/rasoi-/assets/fonts/hind-600.woff2","/rasoi-/assets/fonts/hind-devanagari-400.woff2","/rasoi-/assets/fonts/hind-devanagari-600.woff2","/rasoi-/assets/img/icon-192.png"];
+var PRECACHE = ["/rasoi-/","/rasoi-/saved/","/rasoi-/offline/","/rasoi-/list/","/rasoi-/planner/","/rasoi-/pantry/","/rasoi-/inventory/","/rasoi-/health/","/rasoi-/profile/","/rasoi-/scan/","/rasoi-/api/recipes.json","/rasoi-/manifest.webmanifest","/rasoi-/data/cards.html?v=4d81da013d","/rasoi-/assets/css/app.css?v=9819bd53","/rasoi-/assets/js/lang.js?v=8444b461","/rasoi-/assets/js/core.js?v=f07680c4","/rasoi-/assets/js/app.js?v=8e1a524e","/rasoi-/assets/js/static.js?v=68084223","/rasoi-/assets/js/recipe.js?v=99e136e4","/rasoi-/assets/js/list.js?v=8131ebbb","/rasoi-/assets/js/cook.js?v=cec40efc","/rasoi-/assets/js/catalogue.js?v=686f3911","/rasoi-/assets/js/finder.js?v=dcd784dc","/rasoi-/assets/js/pantry.js?v=bc54dcb8","/rasoi-/assets/js/planner.js?v=681d1715","/rasoi-/assets/js/health.js?v=2eed45f2","/rasoi-/assets/js/kitchen.js?v=0560d305","/rasoi-/assets/js/inventory.js?v=88dbeb75","/rasoi-/assets/js/cooked.js?v=6cb65447","/rasoi-/assets/js/produce.js?v=f0597d51","/rasoi-/assets/js/scan.js?v=fb8da4a0","/rasoi-/assets/js/profile.js?v=c0776d15","/rasoi-/assets/js/ai.js?v=08bc9726","/rasoi-/assets/data/produce.json?v=854ef57e","/rasoi-/assets/img/favicon.svg?v=840f78f7","/rasoi-/assets/fonts/eczar-latin.woff2","/rasoi-/assets/fonts/hind-400.woff2","/rasoi-/assets/fonts/hind-500.woff2","/rasoi-/assets/fonts/hind-600.woff2","/rasoi-/assets/fonts/hind-devanagari-400.woff2","/rasoi-/assets/fonts/hind-devanagari-600.woff2","/rasoi-/assets/img/icon-192.png"];
 
 function isOurs(name) { return name.indexOf('rasoi-') === 0; }
 
@@ -78,7 +78,7 @@ self.addEventListener('message', function (ev) {
     if (!inScope(url)) return null;
     return caches.open(PAGES).then(function (c) { return c.match(url.href); }).then(function (hit) {
       if (hit) return null;
-      return fetch(new Request(url.href, { credentials: 'same-origin' })).then(function (res) { return savePage(url.href, res); }).catch(function () {});
+      return fetch(url.href, { credentials: 'same-origin', cache: 'no-cache' }).then(function (res) { return savePage(url.href, res); }).catch(function () {});
     });
   }));
   if (ev.waitUntil) ev.waitUntil(work);
@@ -117,8 +117,10 @@ self.addEventListener('fetch', function (ev) {
   if (/\.(onnx|cact)$/.test(url.pathname)) return;   // model weights, wherever they are served from
 
   // Pages: network first; on a slow line show the saved copy after NET_TIMEOUT; offline → saved copy → offline page.
+  // cache: 'no-cache' revalidates with the server (a cheap 304 when nothing changed): GitHub Pages sends max-age=600,
+  // so a plain fetch could answer from the HTTP cache with the page from before a deploy (v3.5.1 A1).
   if (req.mode === 'navigate') {
-    var net = fetch(req).then(function (res) { savePage(req, res); return res; });
+    var net = fetch(req, { cache: 'no-cache' }).then(function (res) { savePage(req, res); return res; });
     var iso = isolatedPage(url);
     ev.respondWith(new Promise(function (resolve0) {
       var resolve = function (r) { resolve0(iso ? Promise.resolve(r).then(isolate) : r); };

@@ -1216,3 +1216,26 @@ html:has(dialog[open]) { overflow: hidden; }
 
 /* Open-source licenses page: plain licence text */
 .license-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: .8rem; line-height: 1.45; max-height: 24rem; overflow: auto; padding: var(--s-3); background: var(--paper-sunk); border-radius: 8px; }
+
+/* v3.5.1 A3: 44 px touch targets on phones (small buttons were 36 px, the servings stepper 40 px, the brand 34 px) */
+@media (pointer: coarse) {
+  .btn-sm { min-height: 44px; }
+  .step-btn, .icon-btn-sm { width: 44px; height: 44px; }
+  .brand { min-height: 44px; }
+  .meal-add .form-control, .meal-serv .form-control { min-height: 44px; }
+}
+/* v3.5.1 A5: "See N recipes" under the pantry picker jumps to the matches */
+.pantry-jump { display: flex; justify-content: center; width: 100%; margin-top: var(--s-3); position: sticky; z-index: 2; box-shadow: var(--shadow);
+  bottom: calc(4.75rem + env(safe-area-inset-bottom)); }   /* stays above the phone tab bar while the matches are off screen */
+@media (min-width: 60rem) { .pantry-jump { display: none; } }   /* side-by-side layout: the matches are already in view */
+.pantry-results { scroll-margin-top: 4.5rem; }
+/* v3.5.1 A3b: recipe tag links (region, cuisine, course, diet and festival tags) are 44 px tall on phones */
+@media (pointer: coarse) {
+  .recipe-tags a, a.tag, a.hbadge { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  .recipe-tags { gap: 0 .5rem; margin-top: calc(-1 * var(--s-2)); }
+  a.tag { padding: 0 .8rem; font-size: .85rem; }
+}
+/* v3.5.1: cook mode "A timer is still running" sheet (Android back while a timer runs) */
+@media (max-width: 47.99rem) { dialog.tback { height: auto; } }
+.tback-actions { display: flex; flex-direction: column; gap: var(--s-3); margin-top: var(--s-4); }
+.tback-actions .btn { width: 100%; justify-content: center; }

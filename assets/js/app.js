@@ -83,6 +83,17 @@
   document.addEventListener('pointerdown', function (ev) { var d = ev.target.closest && ev.target.closest('details.buy'); closeBuy(d); }, true);
   document.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.matches && d.matches('details.buy') && d.open) closeBuy(d); }, true);
   document.addEventListener('click', function (ev) { var a = ev.target.closest && ev.target.closest('details.buy a'); if (a) { var d = a.closest('details'); setTimeout(function () { d.open = false; }, 0); } });
+  // Android back / the back gesture closes an open Buy menu instead of leaving the page (v3.5.1 A2). Chromium asks
+  // close watchers first (native <dialog> sheets already get this); without CloseWatcher, back works as before.
+  var buyWatch = null;
+  document.addEventListener('toggle', function (ev) {
+    var d = ev.target;
+    if (!d || !d.matches || !d.matches('details.buy') || typeof window.CloseWatcher !== 'function') return;
+    if (d.open) {
+      if (buyWatch) buyWatch.destroy();
+      try { var w = buyWatch = new window.CloseWatcher(); w.onclose = function () { if (buyWatch === w) buyWatch = null; d.open = false; }; } catch (e) { buyWatch = null; }
+    } else if (buyWatch && !document.querySelector('details.buy[open]')) { buyWatch.destroy(); buyWatch = null; }
+  }, true);
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var o = document.querySelector('details.buy[open]'); if (o) { o.open = false; var sm2 = o.querySelector('summary'); if (sm2) sm2.focus(); } } });
 
   // (<option data-text-hi> follows the language: assets/js/lang.js)
