@@ -47,6 +47,9 @@ run node tests/hindi.test.js
 run node tests/v360.browser.test.js static /rasoi- hindi
 run node tests/v360.browser.test.js static /rasoi- video
 run node tests/v360.browser.test.js static /rasoi- touch
+# v3.6.1: ingredient rows line up when names wrap (recipe, cook mode, list; en/hi; 360/390/430; light/dark) + nothing hides under the tab bar
+run node tests/v361.browser.test.js static /rasoi- rows
+run node tests/v361.browser.test.js static /rasoi- nav
 # photos + on-device AI in the browser (fetches the pinned model weights with curl into tests/.models/ for the end-to-end part)
 run node tests/ai.browser.test.js static /rasoi-
 run node tests/scan.browser.test.js static /rasoi-

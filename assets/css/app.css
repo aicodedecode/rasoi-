@@ -1263,3 +1263,20 @@ html[data-video="off"] [data-video-ui] { display: none; }
   .site-footer a, .photo-credit a { display: inline-flex; align-items: center; min-height: 44px; }
   .ing-label, .mise label, .shop-label, .kd-name { min-height: 44px; padding-block: .35rem; align-content: center; }
 }
+/* v3.6.1: ingredient rows line up when the name wraps. The checkbox used to be centred on the whole row while the amount and
+   name sat at the top, so on 2-3 line names the amount looked raised above the checkbox. Now every row has one first line,
+   --row-line tall (the Add / Buy button height): checkbox, amount, the name's first line and the buttons are all centred on it. */
+.ing, .shop-item { --row-line: 40px; align-items: start; }
+.mise label { --row-line: 32px; }
+@media (pointer: coarse) { .ing, .shop-item, .mise label { --row-line: 44px; } }
+.ing-label, .shop-label { align-content: start; align-items: baseline; padding-top: calc((var(--row-line) - 1lh) / 2); padding-bottom: .35rem; }
+.ing > .ing-tick, .shop-item > .form-check-input { margin-top: calc((var(--row-line) - 1.35rem) / 2); }
+.mise label { align-items: baseline; padding-top: calc((var(--row-line) - 1lh) / 2); padding-bottom: .35rem; }
+.mise label > .form-check-input { align-self: flex-start; margin-top: calc(.5lh - .675rem); }
+/* v3.6.1: phones - the tab bar's background runs on below it (edge-to-edge Android draws the page behind the system
+   gesture bar, where it showed through faded), the bar itself is opaque, and anything scrolled or focused into view stops above the tab bar. */
+@media (max-width: 44rem) {
+  html:has(body.app:not(.admin-body)) { scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+  .main-nav { background: var(--paper-raised); }   /* opaque: page text scrolling under the tab bar no longer shows through it */
+  .main-nav::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 80px; background: inherit; pointer-events: none; }
+}

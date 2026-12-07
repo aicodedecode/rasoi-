@@ -129,3 +129,11 @@ Dark mode was checked by computed WCAG contrast (`work/audit35/contrast.js`) on 
 
 Release run (2026-12-07, clean `php tools/build_static.php`, headless Chromium 156 at 390 px): v360-browser video 24, hindi 30, touch 7; hindi 27; sw 14; static 136; regress 77; brand 72 — 0 failures. Screenshots `docs/screenshots/v360-hindi.png` (chole, Hindi ingredients) and `v360-video.png` (video sheet with the YouTube player poster, through the sandbox proxy).
 
+
+## v3.6.1 (2026-12-07): ingredient rows line up, tab bar
+
+- **Ingredient rows** (user report, Android ~390 px): when a name wrapped to 2-3 lines the amount sat at the top of the row while the checkbox was centred on the whole row, so "2 cups" / "4" looked raised above the checkbox. Rows now share one first line (`--row-line`, the 44 px Add / Buy height on touch): checkbox, amount, the name's first line and the Add / Buy buttons are centred on it. Same for cook-mode mise en place and the shopping list (on phones the list keeps the amount as a small line above the name; the checkbox lines up with it). 44 px tap targets kept.
+- **Tab bar** (same screenshot): the page showed through under the bottom tab bar (96 % background, and on edge-to-edge Android below it, behind the gesture bar). The bar is opaque, its background runs on below it, and `scroll-padding-bottom` keeps focused / scrolled-to controls ("Add the rest to list", "I cooked this") above it. They were never stuck behind it: the footer scrolls clear of the bar at 390x844.
+- Checked by `tests/v361.browser.test.js` (rows: recipe en/hi x 360/390/430 x light/dark, scaled amounts, cook mode, list; nav). Screenshot `docs/screenshots/v361-ingredients.png` (aloo paratha, 390x844).
+
+Release run (2026-12-07, clean `php tools/build_static.php`, headless Chromium 156): v361-browser 94; v360-browser touch 7, hindi 30, video 24; v351-browser 30; static 136; regress 77; brand 72; sw 14; v34-browser buy 13, timer 9, dialogs 6, kitchen 18, delete 13 — 0 failures.
