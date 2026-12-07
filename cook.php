@@ -45,11 +45,11 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
     <section class="cook-screen" data-screen="0" aria-labelledby="s0-title">
       <h1 id="s0-title" class="cook-heading"><?= t('c.readyh') ?></h1>
       <p class="cook-sub"><?= bi('For ', 'इतने लोगों के लिए: ') ?><span data-cook-servings><?= (int)$servings ?></span><?= bi(' servings. Tick things off as you lay them out.', '। जो चीज़ें रख लें, उन पर टिक करें।') ?></p>
-      <?php if (!empty($r['advance_prep'])): ?><p class="callout"><?= icon('clock') ?><span><strong><?= t('r.ahead') ?></strong> <span lang="en"><?= e($r['advance_prep']) ?></span></span></p><?php endif; ?>
+      <?php if (!empty($r['advance_prep'])): ?><p class="callout"><?= icon('clock') ?><span><strong><?= t('r.ahead') ?></strong> <span><?= bi($r['advance_prep'], $r['advance_prep_hi'] ?? null) ?></span></span></p><?php endif; ?>
       <ul class="mise">
         <?php foreach ($r['ingredients'] as $i):
             [$q, $u] = scale_ingredient($i['quantity'], $i['unit'], $i['name'], $base, $servings); ?>
-          <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty><?= e(qty_text($q, $u)) ?></span> <span lang="en"><?= e($i['name']) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= e($i['note']) ?></span><?php endif; ?></span></label></li>
+          <li><label><input type="checkbox" class="form-check-input"> <span class="ing-qty" data-mise-qty><?= qty_bi($q, (string)$u) ?></span> <span><?= bi($i['name'], $i['name_hi'] ?? null) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= bi($i['note'], $i['note_hi'] ?? null) ?></span><?php endif; ?></span></label></li>
         <?php endforeach; ?>
       </ul>
     </section>
@@ -57,7 +57,7 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
     <?php foreach ($steps as $n => $s): $num = $n + 1; ?>
       <section class="cook-screen" data-screen="<?= $num ?>" aria-labelledby="s<?= $num ?>-title">
          <h2 id="s<?= $num ?>-title" class="cook-step-num"><?= t('c.stepn') ?> <?= $num ?> <span><?= t('c.of') ?> <?= $count ?></span></h2>
-        <p class="cook-text" lang="en" data-step-text="<?= (int)$n ?>"><?= e(scale_text($s['instruction'], $base, $servings)) ?></p>
+        <p class="cook-text" data-step-text="<?= (int)$n ?>"><?= bi(scale_text($s['instruction'], $base, $servings), ($s['instruction_hi'] ?? '') !== '' ? scale_text($s['instruction_hi'], $base, $servings) : null) ?></p>
         <?php if ($s['timer_seconds']): $sec = (int)$s['timer_seconds']; ?>
           <div class="timer" data-timer="<?= $sec ?>" data-step="<?= $num ?>">
             <p class="timer-face"><?= icon('timer') ?><span class="timer-read" data-timer-read><?= sprintf('%d:%02d', intdiv($sec, 60), $sec % 60) ?></span></p>
@@ -75,7 +75,7 @@ render_header('Cooking: ' . $r['title'], ['body' => 'cook-body', 'bare' => true,
       <div class="finish-art"><?= ($fp = recipe_photo($r['slug'])) ? photo_img($fp, $r['title'], 'finish') : dish_art($r, 'hero') ?></div>
       <h2 id="fin-title" class="cook-heading"><?= bi(str_replace('{1}', $r['title'], tr('c.done')), str_replace('{1}', (string)($r['title_hi'] ?: $r['title']), tr('c.done', 'hi'))) ?></h2>
       <?php if (!empty($r['serving_tips'])): ?>
-        <div class="serve"><h3><?= t('c.plating') ?></h3><p lang="en"><?= e($r['serving_tips']) ?></p></div>
+        <div class="serve"><h3><?= t('c.plating') ?></h3><p><?= bi($r['serving_tips'], $r['serving_tips_hi'] ?? null) ?></p></div>
       <?php endif; ?>
       <div class="finish-actions">
         <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e(recipe_url($r['slug']) . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>

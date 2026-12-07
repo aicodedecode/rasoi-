@@ -44,7 +44,7 @@
   function toItem(ing) {
     var sc = scaled(ing);
     return { id: itemId(ing), recipeId: recipe.id, recipeTitle: recipe.title, recipeSlug: recipe.slug, recipeUrl: recipe.url,
-             name: ing.name, key: ing.key, qty: sc.qty, unit: sc.unit, search: ing.search, servings: servings };
+             name: ing.name, hi: ing.hi || null, recipeHi: recipe.hi || null, key: ing.key, qty: sc.qty, unit: sc.unit, search: ing.search, servings: servings };
   }
 
   function paint() {
@@ -53,7 +53,7 @@
     if (lbl) lbl.textContent = servings;
     recipe.ingredients.forEach(function (ing) {
       var q = document.querySelector('[data-qty-for="' + ing.id + '"]');
-      if (q) { var sc = scaled(ing); q.textContent = R.qtyText(sc.qty, sc.unit); }
+      if (q) { var sc = scaled(ing); R.setBi(q, R.qtyText(sc.qty, sc.unit), R.qtyTextHi(sc.qty, sc.unit)); }
       var have = haveList().indexOf(Number(ing.id)) !== -1, on = R.List.has(itemId(ing));
       var box = document.querySelector('[data-have-toggle="' + ing.id + '"]');
       if (box) { box.checked = have; box.closest('.ing').classList.toggle('is-have', have); }
@@ -67,7 +67,7 @@
     });
     document.querySelectorAll('[data-step-text]').forEach(function (p) {
       var st = recipe.steps[parseInt(p.getAttribute('data-step-text'), 10)];
-      if (st) p.textContent = R.scaleText(st.text, base, servings);
+      if (st) R.setBi(p, R.scaleText(st.text, base, servings), st.hi ? R.scaleText(st.hi, base, servings) : null);
     });
     document.querySelectorAll('[data-cook-link]').forEach(function (a) {
       var u = new URL(a.href, location.href);
@@ -121,8 +121,9 @@
     if (btn) {
       var ing = byId(btn.getAttribute('data-list-toggle'));
       if (!ing) return;
-      if (R.List.has(itemId(ing))) { R.List.remove([itemId(ing)]); R.toast(R.fmt(R.t('toast.removed'), ing.name)); }
-      else { R.List.upsert(toItem(ing)); R.toast(R.fmt(R.t('toast.onlist'), ing.name)); }
+      var nm = R.lang() === 'hi' && ing.hi ? ing.hi : ing.name;
+      if (R.List.has(itemId(ing))) { R.List.remove([itemId(ing)]); R.toast(R.fmt(R.t('toast.removed'), nm)); }
+      else { R.List.upsert(toItem(ing)); R.toast(R.fmt(R.t('toast.onlist'), nm)); }
       paint(); R.refreshCount();
     }
   });
@@ -198,4 +199,62 @@
   // Keep this recipe and its cook mode for offline use, so "Start cooking" works with no signal (B2).
   var cookLink = document.querySelector('[data-cook-link]');
   if (R.warm && cookLink) R.warm([location.pathname + location.search, cookLink.getAttribute('href')]);
+})();
+
+/* v3.6 recipe video: a "Watch video" button opens a sheet; only then is a youtube-nocookie.com iframe created
+   (nothing from YouTube loads before the tap). Hindi video first when the page is in Hindi. Android back (a close
+   watcher), Esc or the close button closes the sheet and removes the iframe, which stops the video. */
+(function () {
+  'use strict';
+  var R = window.Rasoi || {}, sheet = document.querySelector('[data-video-sheet]'), dataEl = document.getElementById('video-data');
+  if (!sheet || !dataEl) return;
+  var vids = [];
+  try { vids = JSON.parse(dataEl.textContent) || []; } catch (e) { vids = []; }
+  if (!vids.length) return;
+  var frame = sheet.querySelector('[data-video-frame]'), meta = sheet.querySelector('[data-video-meta]'), yt = sheet.querySelector('[data-video-yt]');
+  var picks = Array.prototype.slice.call(sheet.querySelectorAll('[data-video-pick]'));
+  var watcher = null, cur = -1;
+  function lang() { return R.lang && R.lang() === 'hi' ? 'hi' : 'en'; }
+  function firstFor(l) {
+    for (var i = 0; i < vids.length; i++) if (vids[i].lang === l) return i;
+    return 0;
+  }
+  function load(i) {
+    var v = vids[i];
+    if (!v || !/^[A-Za-z0-9_-]{11}$/.test(v.id)) return;
+    cur = i;
+    frame.textContent = '';
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + v.id + '?rel=0&playsinline=1&hl=' + (lang() === 'hi' ? 'hi' : 'en');
+    f.title = v.title || 'YouTube';
+    f.setAttribute('loading', 'lazy');
+    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+    f.setAttribute('allowfullscreen', '');
+    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    f.setAttribute('data-video-iframe', v.id);
+    frame.appendChild(f);
+    meta.textContent = (v.title || '') + (v.channel ? ' · ' + v.channel : '');
+    yt.href = 'https://www.youtube.com/watch?v=' + v.id;
+    picks.forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-video-pick')) === i)); });
+  }
+  function unload() { frame.textContent = ''; cur = -1; }
+  function release() { if (watcher) { var w = watcher; watcher = null; try { w.destroy(); } catch (e) {} } }
+  function open() {
+    if (!sheet.open) { if (typeof sheet.showModal === 'function') sheet.showModal(); else sheet.setAttribute('open', ''); }
+    load(firstFor(lang()));
+    release();
+    if (typeof window.CloseWatcher === 'function') {
+      try { var w = watcher = new window.CloseWatcher(); w.onclose = function () { if (watcher === w) watcher = null; close(); }; } catch (e) { watcher = null; }
+    }
+  }
+  function close() {
+    unload(); release();
+    if (sheet.open) { if (typeof sheet.close === 'function') sheet.close(); else sheet.removeAttribute('open'); }
+  }
+  document.querySelectorAll('[data-video-open]').forEach(function (b) { b.addEventListener('click', open); });
+  sheet.querySelector('[data-video-close]').addEventListener('click', close);
+  sheet.addEventListener('close', function () { unload(); release(); });
+  sheet.addEventListener('click', function (ev) { if (ev.target === sheet) close(); });   // a tap on the backdrop
+  picks.forEach(function (b) { b.addEventListener('click', function () { load(Number(b.getAttribute('data-video-pick'))); }); });
+  R.Video = { open: open, close: close, current: function () { return cur < 0 ? null : vids[cur]; } };
 })();

@@ -97,8 +97,18 @@ function harness(initial = {}, fetchImpl) {
     assert.strictEqual(r, undefined);
   });
   // v3.5 Smart Scan
-  await t('VERSION is rasoi-v3.5.1', async () => {
-    assert.ok(/var VERSION = 'rasoi-v3\.5\.1(-static-[0-9a-f]+)?';/.test(fs.readFileSync(SW, 'utf8')));
+  await t('VERSION is rasoi-v3.6.0', async () => {
+    assert.ok(/var VERSION = 'rasoi-v3\.6\.0(-static-[0-9a-f]+)?';/.test(fs.readFileSync(SW, 'utf8')));
+  });
+  // v3.6 recipe videos: the worker never touches YouTube (not cached, not intercepted)
+  await t('v3.6 YouTube player, thumbnails and video streams are never intercepted or cached', async () => {
+    const h = harness({});
+    for (const url of ['https://www.youtube-nocookie.com/embed/b7yuoRk227Y?rel=0', 'https://i.ytimg.com/vi/b7yuoRk227Y/hqdefault.jpg', 'https://rr1---sn-x.googlevideo.com/videoplayback?id=1']) {
+      const r = await h.fire('fetch', { request: { url, method: 'GET', mode: url.indexOf('/embed/') > 0 ? 'navigate' : 'no-cors', destination: url.indexOf('/embed/') > 0 ? 'iframe' : 'image' } });
+      assert.strictEqual(r, undefined, url);
+    }
+    const all = [...h.stores.values()].flatMap(m => [...m.keys()]);
+    assert.ok(!all.some(k => /youtube|ytimg|googlevideo/.test(k)));
   });
   await t('the scan model is never precached and the scan runtime binary is never intercepted', async () => {
     const h = harness({});
@@ -141,7 +151,7 @@ function harness(initial = {}, fetchImpl) {
   });
   await t('A1 versioned assets still come from the cache first (no extra network)', async () => {
     let calls = 0;
-    const h = harness({ 'rasoi-v3.5.1-shell': { 'https://x.test/rasoi-/assets/js/app.js?v=1': { ok: true, hit: 1 } } }, async () => { calls++; return { ok: true }; });
+    const h = harness({ 'rasoi-v3.6.0-shell': { 'https://x.test/rasoi-/assets/js/app.js?v=1': { ok: true, hit: 1 } } }, async () => { calls++; return { ok: true }; });
     const r = await h.fire('fetch', { request: { url: 'https://x.test/rasoi-/assets/js/app.js?v=1', method: 'GET', mode: 'no-cors', destination: 'script' } });
     assert.ok(r && r.hit === 1 && calls === 0);
   });

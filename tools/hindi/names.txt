@@ -1,0 +1,406 @@
+# Ingredient names, English|Hindi (hand-written). One line per name used in tools/recipes_*.py.
+Ajwain (carom seeds)|अजवाइन
+Almonds|बादाम
+Almonds and cashews|बादाम और काजू
+Almonds and pistachios|बादाम और पिस्ता
+Amchur (dry mango powder)|अमचूर पाउडर
+Anardana powder (dried pomegranate seed)|अनारदाना पाउडर
+Arbi (colocasia, taro root)|अरबी
+Asafoetida (hing)|हींग
+Ash gourd (petha)|पेठा (सफ़ेद कद्दू)
+Ash gourd (white pumpkin)|पेठा (सफ़ेद कद्दू)
+Baby potatoes|छोटे आलू
+Bajra flour (pearl millet)|बाजरे का आटा
+Baking powder|बेकिंग पाउडर
+Baking soda|खाने का सोडा
+Bamboo shoot|बाँस की कोंपल (बैम्बू शूट)
+Banana flower (mocha)|केले का फूल (मोचा)
+Banana leaves|केले के पत्ते
+Basmati rice|बासमती चावल
+Bathua|बथुआ
+Bay leaf|तेज पत्ता
+Bay leaf (tej patta)|तेज पत्ता
+Bay leaves|तेज पत्ते
+Beetroot|चुकंदर
+Besan (gram flour)|बेसन
+Bhetki fillets|भेटकी मछली के फ़िले
+Bhindi (okra)|भिंडी
+Biryani masala|बिरयानी मसाला
+Bisi bele bath powder|बिसी बेले भात मसाला
+Bitter gourd (karela)|करेला
+Black cardamom|बड़ी इलायची
+Black carrots (kali gajar)|काली गाजर
+Black mustard seeds|काली राई
+Black pepper|काली मिर्च
+Black pepper powder|काली मिर्च पाउडर
+Black peppercorns|साबुत काली मिर्च
+Black rice (chak-hao)|काला चावल (चक-हाओ)
+Black salt|काला नमक
+Black salt (kala namak)|काला नमक
+Black sesame seeds|काले तिल
+Black sesame seeds (kala til)|काले तिल
+Black soybeans (kala bhatt)|काला भट्ट (काला सोयाबीन)
+Boiled potato|उबला आलू
+Bombay rava (sooji)|बॉम्बे रवा (सूजी)
+Boneless chicken|बोनलेस चिकन
+Boneless chicken breast|बोनलेस चिकन ब्रेस्ट
+Bottle gourd (lauki/dudhi)|लौकी (दूधी)
+Bread slices|ब्रेड स्लाइस
+Brinjal (baingan)|बैंगन
+Broken wheat (daliya)|दलिया (टूटा गेहूँ)
+Bura or powdered sugar|बूरा या पिसी चीनी
+Butter|मक्खन
+Buttermilk (chaas)|छाछ
+Button mushrooms|बटन मशरूम
+Cabbage|पत्ता गोभी
+Capsicum|शिमला मिर्च
+Cardamom powder|इलायची पाउडर
+Carrot|गाजर
+Carrots|गाजर
+Cashews|काजू
+Cauliflower|फूलगोभी
+Cauliflower (phool gobi)|फूलगोभी
+Chaat masala|चाट मसाला
+Chana dal|चना दाल
+Chanachur|चानाचूर (नमकीन)
+Chhena|छेना
+Chicken|चिकन
+Chicken legs|चिकन लेग
+Chicken mince|चिकन कीमा
+Chicken mince (keema)|चिकन कीमा
+Chicken on the bone|हड्डी वाला चिकन
+Chicken stock|चिकन स्टॉक
+Chilled full-fat milk|ठंडा फुल क्रीम दूध
+Chilled water|ठंडा पानी
+Chironji (charoli)|चिरौंजी
+Chole masala|छोले मसाला
+Cinnamon stick|दालचीनी का टुकड़ा
+Citric acid (nimbu ke phool)|नींबू सत (साइट्रिक एसिड)
+Cloves|लौंग
+Cluster beans (gawar)|ग्वार फली
+Coarse besan (gram flour)|मोटा बेसन
+Coconut|नारियल
+Coconut bits|नारियल के टुकड़े
+Coconut milk|नारियल का दूध
+Coconut oil|नारियल तेल
+Coconut slivers|नारियल की पतली कतरन
+Coconut vinegar|नारियल का सिरका
+Cold milk|ठंडा दूध
+Collard greens (haak)|हाक साग (कॉलर्ड ग्रीन्स)
+Colocasia leaves (arbi/alu)|अरबी के पत्ते
+Cooked rice|पका हुआ चावल
+Coriander leaves|हरा धनिया
+Coriander powder|धनिया पाउडर
+Coriander seeds|साबुत धनिया
+Cornflour|कॉर्नफ्लोर
+Cucumber|खीरा
+Cucumbers|खीरे
+Cumin powder|जीरा पाउडर
+Cumin seeds|जीरा
+Cumin seeds (jeera)|जीरा
+Curd (dahi)|दही
+Curry leaves|करी पत्ता
+Dabeli masala|दाबेली मसाला
+Dates (khajur)|खजूर
+Desiccated coconut|नारियल बुरादा
+Dhansak masala|धनसाक मसाला
+Dill leaves (sabsige soppu)|सोआ (सब्बसिगे सोप्पू)
+Dill leaves (suva)|सोआ (सुवा) पत्ते
+Dosa rice (or idli rice)|डोसा चावल (या इडली चावल)
+Dried apricots (qubani)|सूखी ख़ुबानी
+Dried mint|सूखा पुदीना
+Dried red chilli|सूखी लाल मिर्च
+Dried red chillies|सूखी लाल मिर्च
+Dried red chillies (Byadgi)|सूखी लाल मिर्च (ब्याडगी)
+Drumstick (sahjan)|सहजन की फली
+Drumsticks|सहजन की फलियाँ
+Drumsticks (moringa, murungakkai)|सहजन की फलियाँ (मुरुंगक्काई)
+Dry coconut|सूखा नारियल (गोला)
+Dry coconut (kopra)|सूखा नारियल (खोपरा)
+Dry garlic chutney|सूखी लहसुन की चटनी
+Dry ginger powder (sonth)|सोंठ पाउडर
+Duck|बत्तख
+Edible camphor (pachai karpooram)|खाने वाला कपूर (पच्चई कर्पूरम)
+Edible gum (gond)|गोंद
+Egg noodles|एग नूडल्स
+Egg yolks|अंडे की ज़र्दी
+Eggs|अंडे
+Eno fruit salt|ईनो फ्रूट सॉल्ट
+Falooda sev|फालूदा सेव
+Farsan|फ़रसाण (नमकीन)
+Fennel powder (saunf)|सौंफ पाउडर
+Fennel seeds (saunf)|सौंफ
+Fenugreek seeds (methi dana)|मेथी दाना
+Fenugreek seeds (methi)|मेथी दाना
+Fermented bamboo shoot|फ़र्मेंटेड बाँस की कोंपल
+Fermented soybean (axone)|फ़र्मेंटेड सोयाबीन (अखुनी)
+Filter coffee powder|फ़िल्टर कॉफ़ी पाउडर
+Fine rava (sooji)|बारीक रवा (सूजी)
+Fine sooji (rava)|बारीक सूजी (रवा)
+Firm tofu|सख़्त टोफ़ू
+Fish|मछली
+Fish fillets|मछली के फ़िले (बिना काँटे के टुकड़े)
+Fish steaks|मछली के मोटे टुकड़े
+Fish steaks (surmai or pomfret)|मछली के मोटे टुकड़े (सुरमई या पॉम्फ्रेट)
+Flaxseeds (alsi)|अलसी
+Foxtail millet (korra, kangni)|कंगनी (फ़ॉक्सटेल मिलेट)
+Foxtail millet (navane, kangni)|कंगनी (नवणे)
+French beans|फ्रेंच बीन्स
+Fresh coconut|ताज़ा नारियल
+Fresh cream|फ्रेश क्रीम
+Fresh cream (malai)|फ्रेश क्रीम (मलाई)
+Fresh grated coconut|ताज़ा कसा नारियल
+Fresh methi leaves|हरी मेथी
+Fresh methi leaves (fenugreek)|हरी मेथी
+Fried onions (birista)|तला प्याज़ (बिरिस्ता)
+Full-fat cow's milk|गाय का फुल क्रीम दूध
+Full-fat milk|फुल क्रीम दूध
+Garam masala|गरम मसाला
+Garden cress seeds (halim, aliv)|हलीम के बीज (अलिव)
+Garlic|लहसुन
+Ghee|घी
+Ghee or oil|घी या तेल
+Gingelly (sesame) oil|तिल का तेल
+Gingelly oil (sesame oil)|तिल का तेल
+Ginger|अदरक
+Ginger paste|अदरक पेस्ट
+Ginger-garlic paste|अदरक-लहसुन पेस्ट
+Ginger-green chilli paste|अदरक-हरी मिर्च पेस्ट
+Gobindobhog rice|गोबिंदोभोग चावल
+Goda masala|गोडा मसाला
+Gongura leaves (sorrel, ambadi)|गोंगुरा (अंबाड़ी) पत्ते
+Grated coconut|कसा नारियल
+Green cardamom|हरी इलायची
+Green chilli|हरी मिर्च
+Green chillies|हरी मिर्च
+Green chutney|हरी चटनी
+Green garlic|हरा लहसुन
+Green peas|हरी मटर
+Green peas (matar)|हरी मटर
+Green tea leaves|ग्रीन टी की पत्ती
+Hara chana (fresh green chana, cholia)|हरा चना (छोलिया)
+Horse gram (kulthi, hurali)|कुलथी
+Hot water|गरम पानी
+Hung curd|हंग कर्ड (टँगा दही)
+Hung curd (dahi)|हंग कर्ड (टँगा दही)
+Ice cubes|बर्फ़ के टुकड़े
+Ice-cold water|बर्फ़ जैसा ठंडा पानी
+Idli rice|इडली चावल
+Idli-dosa batter|इडली-डोसा का घोल
+Instant yeast|इंस्टेंट यीस्ट
+Jaggery|गुड़
+Jakhiya (pahadi tempering seeds)|जखिया (पहाड़ी तड़के के बीज)
+Jhangora (barnyard millet, samak)|झंगोरा (सामक)
+Jowar flour (sorghum)|ज्वार का आटा
+Kabuli chana (chickpeas)|काबुली चना
+Kachampuli (Coorg black vinegar)|कचम्पुली (कूर्ग का काला सिरका)
+Kala chana (black chickpeas)|काला चना
+Kalpasi (stone flower)|कल्पासी (दगड़ फूल)
+Kashmiri dried red chillies|कश्मीरी सूखी लाल मिर्च
+Kashmiri red chilli powder|कश्मीरी लाल मिर्च पाउडर
+Kashmiri tea leaves|कश्मीरी चाय पत्ती
+Kasuri methi|कसूरी मेथी
+Ker (dried desert berries)|केर (सूखे)
+Kewra water|केवड़ा जल
+Khoya (mawa)|खोया (मावा)
+King chilli (raja mircha)|राजा मिर्चा
+Kokum|कोकम
+Kola khar (banana-ash water)|कोला खार (केले की राख का पानी)
+Kolhapuri masala|कोल्हापुरी मसाला
+Kudampuli (Malabar tamarind)|कुडमपुली (मालाबार इमली)
+Kuttu atta (buckwheat flour)|कुट्टू का आटा
+Large brinjal (bharta baingan)|बड़ा बैंगन (भरते वाला)
+Lauki (bottle gourd)|लौकी
+Lemon|नींबू
+Lemon juice|नींबू का रस
+Lemons|नींबू
+Lime juice|नींबू का रस
+Lobia (chawli)|लोबिया (चवली)
+Long green chillies (bhavnagri)|लंबी हरी मिर्च (भावनगरी)
+Lotus stem (kamal kakdi)|कमल ककड़ी
+Lotus stem (nadru / kamal kakdi)|कमल ककड़ी (नदरू)
+Mace (javitri)|जावित्री
+Mackerel (bangda)|बांगड़ा (मैकरेल)
+Maida|मैदा
+Maida (all-purpose flour)|मैदा
+Makhana (fox nuts)|मखाना
+Makki ka atta (maize flour)|मक्की का आटा
+Malai (fresh cream)|मलाई
+Malvani masala|मालवणी मसाला
+Mandua flour (ragi / finger millet)|मंडुआ (रागी) का आटा
+Masala peanuts|मसाला मूँगफली
+Masoor dal|मसूर दाल
+Masoor dal (red lentils)|मसूर दाल
+Mathania or Kashmiri dried red chillies|मथानिया या कश्मीरी सूखी लाल मिर्च
+Melon seeds (magaz)|मगज़ (खरबूजे के बीज)
+Methia masala|मेथिया मसाला
+Milk|दूध
+Mint leaves|पुदीना
+Mint leaves (pudina)|पुदीना
+Misal masala|मिसल मसाला
+Mixed dals|मिली-जुली दालें
+Mixed vegetables|मिली-जुली सब्ज़ियाँ
+Mooli (white radish)|मूली
+Moong dal|मूंग दाल
+Moong dal (split green, with skin)|छिलके वाली मूंग दाल
+Moong dal (yellow)|पीली मूंग दाल
+Moong sprouts (sprouted green moong)|अंकुरित मूंग
+Muri (murmura)|मुरमुरे (मुड़ी)
+Mustard greens (lai patta)|लाई पत्ता (सरसों का साग)
+Mustard greens (sarson)|सरसों का साग
+Mustard oil|सरसों का तेल
+Mustard seeds|राई
+Mustard seeds (rai)|राई
+Mutton|मटन
+Mutton keema (mince)|मटन कीमा
+Mutton shank (nalli) or bone-in mutton|मटन नल्ली या हड्डी वाला मटन
+Ngari (fermented dried fish)|नगरी (फ़र्मेंटेड सूखी मछली)
+Nigella seeds (kalonji)|कलौंजी
+Nolen gur (date palm jaggery)|नोलेन गुड़ (खजूर का गुड़)
+Nutmeg|जायफल
+Nutmeg (jaiphal)|जायफल
+Nutmeg powder|जायफल पाउडर
+Nylon sev|नायलॉन सेव
+Oil|तेल
+Oil or ghee|तेल या घी
+Okra (bhindi)|भिंडी
+Onion|प्याज़
+Onions|प्याज़
+Panch phoron|पंच फोरन
+Paneer|पनीर
+Pav (bread rolls)|पाव
+Pav (ladi pav)|लादी पाव
+Pav bhaji masala|पाव भाजी मसाला
+Peanuts|मूँगफली
+Perilla seeds (thoiding)|पेरिला बीज (थोइडिंग)
+Pickle masala|अचार मसाला
+Pistachios|पिस्ता
+Pomegranate seeds|अनार के दाने
+Pomegranate seeds (anar)|अनार के दाने
+Pomfret fillets|पॉम्फ्रेट के फ़िले
+Poppy seeds|खसखस
+Poppy seeds (khus khus)|खसखस
+Pork|पोर्क
+Potato|आलू
+Potatoes|आलू
+Powdered sugar|पिसी चीनी
+Prawns|झींगे
+Pumpkin (kaddu)|कद्दू
+Purple yam (kand)|कंद (बैंगनी रतालू)
+Radish (mooli)|मूली
+Ragi flour (finger millet)|रागी का आटा
+Raisins|किशमिश
+Raja mircha (king chilli)|राजा मिर्चा
+Rajma (kidney beans)|राजमा
+Rajma (red kidney beans)|लाल राजमा
+Rasam powder|रसम पाउडर
+Raw banana|कच्चा केला
+Raw banana (kachha kela)|कच्चा केला
+Raw papaya|कच्चा पपीता
+Raw rice|कच्चा चावल
+Red chilli flakes|चिली फ्लेक्स (कुटी लाल मिर्च)
+Red chilli powder|लाल मिर्च पाउडर
+Red cowpeas (vanpayar, lobia)|लाल लोबिया (वनपयर)
+Red pumpkin (bhopla)|लाल कद्दू (भोपला)
+Rice|चावल
+Rice flour|चावल का आटा
+Rice flour (puttu podi)|चावल का आटा (पुट्टू पोडी)
+Ripe banana|पका केला
+Ripe bananas|पके केले
+Ripe mango pulp|पके आम का गूदा
+Ripe nendran bananas|पके नेंद्रन केले
+Roasted chana (bhuna chana)|भुने चने
+Roasted chana dal (dalia)|भुनी चना दाल (दालिया)
+Roasted cumin powder|भुना जीरा पाउडर
+Roasted cumin powder (bhuna jeera)|भुना जीरा पाउडर
+Roasted peanuts|भुनी मूँगफली
+Rock salt (sendha namak)|सेंधा नमक
+Rohu or katla fish|रोहू या कतला मछली
+Rose syrup|रोज़ सिरप (गुलाब शरबत)
+Rose water|गुलाब जल
+Sabja seeds (sweet basil seeds)|सब्जा (तुकमलंगा) बीज
+Sabudana (tapioca pearls)|साबूदाना
+Safed vatana|सफ़ेद वटाणा (सूखी सफ़ेद मटर)
+Saffron|केसर
+Sali (crisp potato straws)|साली (आलू के कुरकुरे लच्छे)
+Salt|नमक
+Sambar powder|सांभर पाउडर
+Sangri (dried khejri pods)|सांगरी (सूखी खेजड़ी की फली)
+Sattu|सत्तू
+Sattu (roasted gram flour)|सत्तू
+Sendha namak (rock salt)|सेंधा नमक
+Sesame oil (gingelly)|तिल का तेल
+Sesame seeds|तिल
+Sesame seeds (til)|तिल
+Sev|सेव
+Shahi jeera|शाही जीरा
+Shallots|छोटे प्याज़
+Shallots (sambar onions)|छोटे प्याज़ (सांभर प्याज़)
+Shallots (small onions)|छोटे प्याज़
+Short-grain rice|छोटे दाने का चावल
+Small brinjal|छोटा बैंगन
+Small brinjals|छोटे बैंगन
+Snake gourd (pudalangai)|चिचिंडा (पुडलंगाई)
+Sooji (fine rava)|सूजी (बारीक रवा)
+Sooji (rava)|सूजी (रवा)
+Sooji (semolina)|सूजी
+Sour curd (dahi)|खट्टा दही
+Soy sauce|सोया सॉस
+Soya chunks|सोया चंक्स (सोयाबड़ी)
+Spinach (palak)|पालक
+Spring onion|हरा प्याज़
+Spring onions|हरा प्याज़
+Sprouted matki (moth beans)|अंकुरित मटकी (मोठ)
+Star anise|चक्र फूल
+Sticky rice (bora saul)|चिपचिपा चावल (बोरा चावल)
+Sugar|चीनी
+Sundakkai vathal (dried turkey berry)|सुंडक्काई वत्तल (सूखी भटकटैया)
+Surmai (kingfish) steaks|सुरमई के मोटे टुकड़े
+Surti papdi (flat beans)|सुरती पापड़ी (सेम)
+Sweet corn cob|स्वीट कॉर्न भुट्टा
+Sweet corn kernels|स्वीट कॉर्न के दाने
+Sweet potato|शकरकंद
+Sweet potato (shakarkand)|शकरकंद
+Tamarind|इमली
+Tamarind chutney|इमली की चटनी
+Tamarind chutney (saunth)|इमली की मीठी चटनी (सोंठ)
+Tamarind paste|इमली का पेस्ट
+Tamarind pulp|इमली का गूदा
+Tamarind-date chutney|इमली-खजूर की चटनी
+Tea bag|टी बैग
+Tea leaves|चाय पत्ती
+Tea leaves (CTC)|चाय पत्ती (सीटीसी)
+Thick coconut milk|गाढ़ा नारियल दूध
+Thick curd (dahi)|गाढ़ा दही
+Thick poha|मोटा पोहा
+Thick sev|मोटी सेव
+Thin coconut milk|पतला नारियल दूध
+Tinda (Indian round gourd)|टिंडा
+Tirphal (teppal berries)|तिरफल (तेप्पल)
+Tomato|टमाटर
+Tomato purée|टमाटर प्यूरी
+Tomatoes|टमाटर
+Tondli (ivy gourd)|टिंडोरा (कुंदरू)
+Toor dal|अरहर (तुअर) दाल
+Toor dal (arhar)|अरहर (तुअर) दाल
+Turmeric powder|हल्दी पाउडर
+Turnips (gogji, shalgam)|शलजम (गोगजी)
+Urad dal|उड़द दाल
+Urad dal (split black, with skin)|छिलके वाली उड़द दाल
+Urad dal (split, washed)|धुली उड़द दाल
+Vanilla ice cream|वनीला आइसक्रीम
+Vinegar|सिरका
+Walnuts (akhrot)|अखरोट
+Warm water|गुनगुना पानी
+Water|पानी
+Wheat flour (atta)|गेहूँ का आटा
+White bread slices|सफ़ेद ब्रेड स्लाइस
+White butter (makkhan)|सफ़ेद मक्खन
+White poppy seeds (posto)|सफ़ेद खसखस (पोस्तो)
+White sesame seeds|सफ़ेद तिल
+Whole black urad dal|साबुत काली उड़द
+Whole green moong|साबुत हरी मूंग
+Whole wheat flour (atta)|गेहूँ का आटा
+Yellow moong dal|पीली मूंग दाल
+Yellow mustard seeds|पीली सरसों
+Yellow pumpkin (kaddu)|पीला कद्दू

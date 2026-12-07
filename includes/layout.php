@@ -31,7 +31,7 @@ function render_header(string $title, array $o = []): void
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<?php if (is_static_site()): ?><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co; worker-src 'self'; media-src 'self' blob:; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<?php if (is_static_site()): ?><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://huggingface.co https://*.hf.co; worker-src 'self'; media-src 'self' blob:; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <?php endif; ?>
 <title><?= e($fullTitle) ?></title>
@@ -212,18 +212,18 @@ function recipe_card(array $r, string $tag = 'li'): string
       <?php if ($hi): ?><p class="rcard-alt"><span data-l="en" lang="hi"><?= e_text($hi) ?></span><span data-l="hi"><?= e_text($r['title']) ?></span></p><?php endif; ?>
       <p class="rcard-meta">
         <?= diet_mark($r['diet']) ?>
-        <span><?= !empty($r['cuisine']) ? '<span lang="en">' . e($r['cuisine']) . '</span>' : t('region.' . $r['region']) ?></span>
+        <span><?= !empty($r['cuisine']) ? bi($r['cuisine'], $r['cuisine_hi'] ?? null) : t('region.' . $r['region']) ?></span>
         <span aria-hidden="true">·</span>
         <span><?= t('cat.' . $r['category']) ?></span>
         <?= spice_mark((int)($r['spice'] ?? 1)) ?>
       </p>
-      <p class="rcard-desc" lang="en"><?= e($r['description']) ?></p>
+      <p class="rcard-desc"><?= bi($r['description'], $r['description_hi'] ?? null) ?></p>
       <p class="rcard-time"><?= icon('clock') ?><span><?= bi(format_minutes_compact($total), format_minutes_compact_hi($total)) ?></span><?= icon('people') ?><span><?= bi(str_replace('{1}', (string)(int)$r['servings'], tr('serves.n')), str_replace('{1}', (string)(int)$r['servings'], tr('serves.n', 'hi'))) ?></span><?= rating_mark(isset($r['avg_rating']) ? (float)$r['avg_rating'] : null, (int)($r['review_count'] ?? 0)) ?></p>
       <?php $ahead = (int)($r['passive_minutes'] ?? 0) >= 60; $chips = tag_chips($tags, true, $ahead ? 1 : 2); ?>
       <?php if ($chips || $ahead): ?><p class="rcard-tags"><?php if ($ahead): ?><span class="tag tag-ahead"><?= icon('clock') ?><?= t('r.planahead') ?></span><?php endif; ?><?= $chips ?></p><?php endif; ?>
     </div>
   </a>
-  <button type="button" class="save-btn" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e($href . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false" aria-label="Save <?= e($r['title']) ?>"><?= icon('heart') ?></button>
+  <button type="button" class="save-btn" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e($href . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false" aria-label="Save <?= e($r['title']) ?>" data-aria-label-en="Save <?= e($r['title']) ?>" data-aria-label-hi="<?= e(($hi ?: $r['title']) . ' सहेजें') ?>"><?= icon('heart') ?></button>
 </<?= $tag ?>>
 <?php
     return (string)ob_get_clean();

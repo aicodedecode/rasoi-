@@ -288,7 +288,7 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   ok('Hindi name, nutrition, swaps, similar', await p.eval('document.querySelector(".title-alt").innerText.includes("पाव भाजी") && /Approximate/.test(document.querySelector("[data-nutrition]").innerText) && document.querySelectorAll(".similar .rcard").length === 4 && document.querySelector(".similar .rcard-desc").textContent.length > 10'));
   ok('dish photo (SVG plate is the fallback)', await p.eval('!!document.querySelector(".recipe-art img.dish-photo") && !!document.querySelector(".recipe-art .photo-credit")'));
   ok('reviews section hidden, no review form', await p.eval('document.querySelector("#reviews").hidden && !document.querySelector("[data-review-form]")'));
-  const firstQty = () => p.eval('document.querySelector("[data-qty-for]").textContent');
+  const firstQty = () => p.eval('document.querySelector("[data-qty-for]").innerText.trim()');   // v3.6: both languages in the span, CSS shows one
   ok('base qty 3', (await firstQty()) === '3', await firstQty());
   for (let i = 0; i < 4; i++) await p.click('[data-scale="1"]');
   ok('scaler: 8 servings', await p.eval('document.querySelector("[data-servings-num]").textContent') === '8');
@@ -310,7 +310,7 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   // ---- cook mode
   await p.go(cookHref.slice(PREFIX.length));
   ok('cook mode: checklist for 8', await p.eval('document.querySelector(".cook-sub").innerText.startsWith("For 8 servings")'));
-  ok('cook mode: quantities scaled', await p.eval('[...document.querySelectorAll(".mise li")].some(li => /^\\s*6\\s+Potatoes/.test(li.textContent))'), await p.eval('document.querySelector(".mise li").textContent'));
+  ok('cook mode: quantities scaled', await p.eval('[...document.querySelectorAll(".mise li")].some(li => /^\\s*6\\s+Potatoes/.test(li.innerText))'), await p.eval('document.querySelector(".mise li").innerText'));
   ok('no horizontal scroll in cook mode (390px)', await p.eval(noScroll));
   const nSteps = await p.eval('document.querySelectorAll("[data-screen]").length - 2');
   ok('cook mode: Get ready', await p.eval('document.querySelector("[data-cook-pos]").textContent') === 'Get ready');

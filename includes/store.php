@@ -30,7 +30,7 @@ final class RecipeStore
             if (!is_array($data) || !isset($data['recipes']) || !is_array($data['recipes'])) {
                 throw new RuntimeException("Recipe data not found or invalid: $file (run python3 tools/build_seed.py)");
             }
-            $cache[$file] = new self($data['recipes']);
+            $cache[$file] = new self(recipes_with_hindi($data['recipes'], dirname($file) . '/recipes_hi.json'));
         }
         return $cache[$file];
     }
@@ -52,4 +52,38 @@ final class RecipeStore
     {
         return isset($this->bySlug[$slug]) ? $this->byId[$this->bySlug[$slug]] : null;
     }
+}
+
+/**
+ * Attach the Hindi text of each recipe (tools/recipes_hi.json, see docs/HINDI.md): description_hi, advance_prep_hi,
+ * serving_tips_hi, substitutions_hi, cuisine_hi, ingredients[i].name_hi / note_hi and steps[n].instruction_hi.
+ * Matched by slug and position; a recipe without Hindi simply keeps English (tools/check_hindi.py fails the build then).
+ */
+function recipes_with_hindi(array $recipes, string $file): array
+{
+    $hi = [];
+    if (is_file($file)) {
+        $d = json_decode((string)file_get_contents($file), true);
+        $hi = is_array($d['recipes'] ?? null) ? $d['recipes'] : [];
+    }
+    foreach ($recipes as &$r) {
+        $h = $hi[$r['slug'] ?? ''] ?? null;
+        if (!is_array($h)) {
+            continue;
+        }
+        foreach (['description', 'advance_prep', 'serving_tips', 'substitutions', 'cuisine'] as $k) {
+            $r[$k . '_hi'] = (string)($h[$k] ?? '');
+        }
+        foreach ($r['ingredients'] as $i => &$ing) {
+            $ing['name_hi'] = (string)($h['ingredients'][$i]['name'] ?? '');
+            $ing['note_hi'] = (string)($h['ingredients'][$i]['note'] ?? '');
+        }
+        unset($ing);
+        foreach ($r['steps'] as $n => &$st) {
+            $st['instruction_hi'] = (string)($h['steps'][$n] ?? '');
+        }
+        unset($st);
+    }
+    unset($r);
+    return $recipes;
 }

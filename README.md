@@ -10,6 +10,8 @@ Repository: <https://github.com/aicodedecode/rasoi->
 
 Optional **on-device AI** (off until you turn it on): recognise vegetables, fruit, eggs, paneer and more in a fridge or sabzi photo on the Scan page (v3.5: image–text matching against Rasoi's own 86-item list), and cook hands-free with voice commands. It runs in your browser on bundled runtimes; nothing is uploaded.
 
+**v3.6:** every recipe is fully in Hindi when हिंदी is selected (steps, ingredients, notes, cook mode, list), and each recipe has a **Watch video** button that opens a privacy-mode YouTube player only when tapped. See [docs/HINDI.md](docs/HINDI.md) and [docs/VIDEOS.md](docs/VIDEOS.md).
+
 The repository also keeps the original **PHP + MySQL edition** (`*.php`, `admin/`, `database.sql`). It adds visitor reviews and an admin area. It is optional and legacy: it is still tested, but it is not how Rasoi is deployed. See [PHP edition (legacy, optional)](#php-edition-legacy-optional).
 
 ## Quick start (static web app)

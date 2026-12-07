@@ -27,6 +27,7 @@ $token = review_token(app_secret(), (int)$r['id'], $visitor, time());
 $notice = is_string($_GET['review'] ?? null) ? $_GET['review'] : '';
 $canonical = recipe_url($r['slug']);
 $photo = recipe_photo($r['slug']);
+$videos = recipe_videos($r['slug']);   // v3.6: checked YouTube videos (tools/videos.json), loaded only when tapped
 
 // ---- schema.org Recipe (JSON-LD) for rich results
 $ld = [
@@ -71,7 +72,7 @@ render_header($r['title'], [
     'og_image' => $photo ? photo_absolute_urls($r['slug'])[0] : null,
     'og_image_alt' => $photo ? 'Photo of ' . $r['title'] : null,
     'jsonld' => $jsonld,
-    'i18n' => ['day.', 'meal.', 'r.', 'toast.', 'save.', 'k.', 'pr.av.', 'pr.diet.'],
+    'i18n' => ['day.', 'meal.', 'r.', 'toast.', 'save.', 'k.', 'pr.av.', 'pr.diet.', 'v.'],
 ]);
 $notices = [
     'thanks' => ['ok-line', 'Thank you! Your review will appear once the kitchen office has had a look.'],
@@ -98,13 +99,13 @@ $notices = [
         <p class="recipe-tags">
           <?= diet_mark($r['diet']) ?>
           <a href="<?= e(url('index.php', ['region' => $r['region']])) ?>"><?= bi($r['region'] . ' India', tr('region.' . $r['region'], 'hi') . ' भारत') ?></a>
-          <?php if (!empty($r['cuisine'])): ?><span aria-hidden="true">·</span><a href="<?= e(url('index.php', ['cuisine' => $r['cuisine']])) ?>"><?= e($r['cuisine']) ?></a><?php endif; ?>
+          <?php if (!empty($r['cuisine'])): ?><span aria-hidden="true">·</span><a href="<?= e(url('index.php', ['cuisine' => $r['cuisine']])) ?>"><?= bi($r['cuisine'], $r['cuisine_hi'] ?? null) ?></a><?php endif; ?>
           <span aria-hidden="true">·</span>
           <a href="<?= e(url('index.php', ['category' => $r['category']])) ?>"><?= t('cat.' . $r['category']) ?></a>
         </p>
         <h1><?= bi($r['title'], $r['title_hi'] ?? null) ?></h1>
         <?php if (!empty($r['title_hi'])): ?><p class="title-alt"><span data-l="en" lang="hi"><?= e_text($r['title_hi']) ?></span><span data-l="hi"><?= e_text($r['title']) ?></span></p><?php endif; ?>
-        <p class="lede" lang="en"><?= e($r['description']) ?></p>
+        <p class="lede"><?= bi($r['description'], $r['description_hi'] ?? null) ?></p>
         <p class="recipe-badges">
           <span class="badge-spice"><?= spice_mark((int)$r['spice']) ?><?= t('spice.' . (int)$r['spice']) ?></span>
           <?php foreach ($tags as $tg): ?><a class="tag tag-<?= e($tg) ?>" href="<?= e(url('index.php', ['tag' => $tg])) ?>"><?= t('tag.' . $tg) ?></a><?php endforeach; ?>
@@ -122,6 +123,11 @@ $notices = [
           <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e(recipe_url($r['slug']) . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
           <button type="button" class="btn btn-outline-ink" data-plan-open hidden aria-expanded="false" aria-controls="plan-add"><?= icon('calendar') ?><?= t('r.plan') ?></button>
           <button type="button" class="btn btn-quiet" data-print><?= icon('print') ?><?= t('r.print') ?></button>
+          <?php if ($videos): ?>
+          <button type="button" class="btn btn-outline-ink" data-video-ui data-video-open aria-haspopup="dialog" aria-controls="video-sheet"><?= icon('video') ?><?= t('r.video') ?></button>
+          <?php else: ?>
+          <a class="btn btn-outline-ink" data-video-ui data-video-search href="<?= e(youtube_search_url($r['title'])) ?>" target="_blank" rel="noopener noreferrer"><?= icon('video') ?><?= t('r.videosearch') ?></a>
+          <?php endif; ?>
         </div>
         <form class="plan-add" id="plan-add" data-plan-form hidden>
           <div class="field"><label for="plan-day"><?= t('r.day') ?></label><select class="form-select" id="plan-day" name="day">
@@ -134,7 +140,7 @@ $notices = [
           <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>"><?= t('r.openplanner') ?></a>
         </form>
         <?php if (!empty($r['advance_prep'])): ?>
-          <p class="callout"><?= icon('clock') ?><span><strong><?= t('r.ahead') ?></strong> <span lang="en"><?= e($r['advance_prep']) ?></span></span></p>
+          <p class="callout"><?= icon('clock') ?><span><strong><?= t('r.ahead') ?></strong> <span><?= bi($r['advance_prep'], $r['advance_prep_hi'] ?? null) ?></span></span></p>
         <?php endif; ?>
       </div>
     </header>
@@ -162,13 +168,13 @@ $notices = [
             <li class="ing" data-ing="<?= (int)$i['id'] ?>">
               <input class="form-check-input ing-tick" type="checkbox" id="ing-<?= (int)$i['id'] ?>" data-have-toggle="<?= (int)$i['id'] ?>">
               <label class="ing-label" for="ing-<?= (int)$i['id'] ?>">
-                <span class="ing-qty" data-qty-for="<?= (int)$i['id'] ?>"><?= $qtyText === '' ? 'to taste' : e($qtyText) ?></span>
-                <span class="ing-name" lang="en"><?= e($i['name']) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= e($i['note']) ?></span><?php endif; ?></span>
+                <span class="ing-qty" data-qty-for="<?= (int)$i['id'] ?>"><?= qty_bi($i['quantity'], (string)$i['unit']) ?></span>
+                <span class="ing-name"><?= bi($i['name'], $i['name_hi'] ?? null) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= bi($i['note'], $i['note_hi'] ?? null) ?></span><?php endif; ?></span>
                 <span class="visually-hidden"><?= t('r.have') ?></span>
               </label>
-              <button type="button" class="list-btn" data-list-toggle="<?= (int)$i['id'] ?>" aria-pressed="false" aria-label="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-en="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-hi="<?= e(tr('r.tolist', 'hi')) ?>: <?= e($i['name']) ?>"><?= icon('plus') ?><span><?= t('r.list') ?></span></button>
+              <button type="button" class="list-btn" data-list-toggle="<?= (int)$i['id'] ?>" aria-pressed="false" aria-label="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-en="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-hi="<?= e(tr('r.tolist', 'hi')) ?>: <?= e(($i['name_hi'] ?? '') ?: $i['name']) ?>"><?= icon('plus') ?><span><?= t('r.list') ?></span></button>
               <details class="buy">
-                <summary aria-label="Buy <?= e($i['name']) ?> online"><?= icon('basket') ?><span><?= t('r.buy') ?></span></summary>
+                <summary aria-label="Buy <?= e($i['name']) ?> online" data-aria-label-en="Buy <?= e($i['name']) ?> online" data-aria-label-hi="<?= e(($i['name_hi'] ?? '') ?: $i['name']) ?> ऑनलाइन ख़रीदें"><?= icon('basket') ?><span><?= t('r.buy') ?></span></summary>
                 <ul class="buy-menu">
                   <?php foreach ($links as $key => $l): ?>
                     <li><a href="<?= e($l['url']) ?>" target="_blank" rel="noopener noreferrer" class="store store-<?= e($key) ?>"><?= e($l['name']) ?><?= icon('external') ?></a></li>
@@ -221,10 +227,10 @@ $notices = [
 
       <section class="method" aria-labelledby="method-title">
         <h2 id="method-title"><?= t('r.method') ?></h2>
-        <ol class="steps" lang="en">
+        <ol class="steps">
           <?php foreach ($r['steps'] as $n => $s): ?>
             <li>
-              <p data-step-text="<?= (int)$n ?>"><?= e($s['instruction']) ?></p>
+              <p data-step-text="<?= (int)$n ?>"><?= bi($s['instruction'], $s['instruction_hi'] ?? null) ?></p>
               <?php if ($s['timer_seconds']): $tm = max(1, intdiv((int)$s['timer_seconds'], 60)); ?><p class="step-timer"><?= icon('timer') ?><?= bi(str_replace('{1}', format_minutes($tm), tr('r.about')), str_replace('{1}', format_minutes_hi($tm), tr('r.about', 'hi'))) ?></p><?php endif; ?>
             </li>
           <?php endforeach; ?>
@@ -232,19 +238,40 @@ $notices = [
         <?php if (!empty($r['serving_tips'])): ?>
           <div class="serve">
             <h3><?= t('r.serve') ?></h3>
-            <p lang="en"><?= e($r['serving_tips']) ?></p>
+            <p><?= bi($r['serving_tips'], $r['serving_tips_hi'] ?? null) ?></p>
           </div>
         <?php endif; ?>
         <?php if ($subs): ?>
           <div class="subs" data-subs>
             <h3><?= icon('leaf') ?><?= t('r.subs') ?></h3>
-            <ul lang="en"><?php foreach ($subs as $tip): ?><li><?= e($tip) ?></li><?php endforeach; ?></ul>
+            <?php $subsHi = tip_lines($r['substitutions_hi'] ?? ''); ?>
+            <ul><?php foreach ($subs as $k => $tip): ?><li><?= bi($tip, $subsHi[$k] ?? null) ?></li><?php endforeach; ?></ul>
           </div>
         <?php endif; ?>
         <p class="no-print"><a class="btn btn-chilli" data-cook-link href="<?= e(cook_url($r['slug'], ['servings' => $servings])) ?>"><?= icon('play') ?><?= t('r.cookstep') ?></a></p>
       </section>
     </div>
   </article>
+
+  <?php if ($videos): ?>
+  <dialog class="sheet video-sheet no-print" id="video-sheet" aria-labelledby="video-title" data-video-sheet>
+    <div class="video-head">
+      <h2 id="video-title"><?= t('v.title') ?></h2>
+      <button type="button" class="icon-btn" data-video-close <?= t_attr('aria-label', 'v.close') ?>><?= icon('close') ?></button>
+    </div>
+    <div class="video-frame" data-video-frame></div>
+    <p class="video-meta" data-video-meta></p>
+    <div class="video-langs" role="group" <?= t_attr('aria-label', 'v.choose') ?> data-video-langs<?= count($videos) < 2 ? ' hidden' : '' ?>>
+      <?php foreach ($videos as $n => $v): $lk = in_array($v['lang'], ['hi', 'en'], true) ? $v['lang'] : 'other'; ?>
+      <button type="button" class="vchip" data-video-pick="<?= (int)$n ?>" aria-pressed="false"><?= t('v.lang.' . $lk) ?></button>
+      <?php endforeach; ?>
+    </div>
+    <p class="video-links"><a data-video-yt href="https://www.youtube.com/watch?v=<?= e($videos[0]['id']) ?>" target="_blank" rel="noopener noreferrer"><?= icon('external') ?><?= t('v.open') ?></a>
+      <a href="<?= e(youtube_search_url($r['title'])) ?>" target="_blank" rel="noopener noreferrer"><?= icon('search') ?><?= t('v.search') ?></a></p>
+    <p class="hint"><?= t('v.note') ?></p>
+    <script type="application/json" id="video-data"><?= json_encode($videos, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
+  </dialog>
+  <?php endif; ?>
 
   <?php if ($similar): ?>
   <section class="similar no-print" aria-labelledby="similar-title">

@@ -1,0 +1,55 @@
+# Cuisine names, English|Hindi
+Andhra|आंध्र
+Arunachali|अरुणाचली
+Assamese|असमिया
+Awadhi|अवधी
+Awadhi (Lucknow)|अवधी (लखनऊ)
+Bengali|बंगाली
+Bihari|बिहारी
+Chettinad (Tamil)|चेट्टिनाड (तमिल)
+Coorg (Kodava)|कूर्ग (कोडवा)
+Delhi|दिल्ली
+Garhwali (Uttarakhand)|गढ़वाली (उत्तराखंड)
+Goan|गोवा
+Goan (Konkani)|गोवा (कोंकणी)
+Gujarati|गुजराती
+Gujarati (Kathiyawadi)|गुजराती (काठियावाड़ी)
+Gujarati (Kutchi)|गुजराती (कच्छी)
+Gujarati (Surti)|गुजराती (सूरती)
+Gujarati / Maharashtrian|गुजराती / महाराष्ट्रीय
+Haryanvi|हरियाणवी
+Himachali|हिमाचली
+Hyderabadi|हैदराबादी
+Jharkhandi|झारखंडी
+Karnataka|कर्नाटक
+Karnataka (Udupi)|कर्नाटक (उडुपी)
+Kashmiri|कश्मीरी
+Kerala|केरल
+Khasi (Meghalaya)|खासी (मेघालय)
+Konkani / Goan|कोंकणी / गोवा
+Konkani / Maharashtrian|कोंकणी / महाराष्ट्रीय
+Kumaoni (Uttarakhand)|कुमाऊँनी (उत्तराखंड)
+Maharashtrian|महाराष्ट्रीय
+Maharashtrian (Kolhapuri)|महाराष्ट्रीय (कोल्हापुरी)
+Maharashtrian (Konkani)|महाराष्ट्रीय (कोंकणी)
+Maharashtrian (Malvani)|महाराष्ट्रीय (मालवणी)
+Maharashtrian (Vidarbha)|महाराष्ट्रीय (विदर्भ)
+Mangalorean|मैंगलोरी
+Manipuri|मणिपुरी
+Mizo|मिज़ो
+Mumbai|मुंबई
+Mumbai street|मुंबई स्ट्रीट फ़ूड
+Naga|नागा
+North Indian|उत्तर भारतीय
+North Indian street|उत्तर भारतीय स्ट्रीट फ़ूड
+Odia|ओड़िया
+Parsi|पारसी
+Punjabi|पंजाबी
+Rajasthani|राजस्थानी
+Sikkimese|सिक्किमी
+Sikkimese / Tibetan|सिक्किमी / तिब्बती
+Sindhi|सिंधी
+South Indian|दक्षिण भारतीय
+Tamil|तमिल
+Tripuri|त्रिपुरी
+Uttar Pradesh|उत्तर प्रदेश

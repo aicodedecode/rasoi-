@@ -36,18 +36,19 @@
       var id = 'got-' + idx;
       var box = h('input', 'form-check-input');
       box.type = 'checkbox'; box.id = id; box.checked = got;
-      box.setAttribute('aria-label', t('l.got') + ': ' + m.name);
+      var hi = R.lang() === 'hi', name = hi && m.hi ? m.hi : m.name;
+      box.setAttribute('aria-label', t('l.got') + ': ' + name);
       box.addEventListener('change', function () { R.List.setGot(m.key, box.checked, m.base); render(); });
       var label = h('label', 'shop-label'); label.htmlFor = id;
-      label.appendChild(h('span', 'ing-qty', m.qty === null ? t('l.asneeded') : R.qtyText(m.qty, m.unit) + (m.plusExtra ? ' +' : '')));
-      var nm = h('span', 'shop-name'); nm.lang = 'en'; nm.textContent = m.name;
-      nm.appendChild(h('span', 'shop-for', fmt(t('l.for'), m.recipes.join(', '))));
+      label.appendChild(h('span', 'ing-qty', m.qty === null ? t('l.asneeded') : (hi ? R.qtyTextHi(m.qty, m.unit) : R.qtyText(m.qty, m.unit)) + (m.plusExtra ? ' +' : '')));
+      var nm = h('span', 'shop-name'); nm.lang = hi && m.hi ? 'hi' : 'en'; nm.textContent = name;
+      nm.appendChild(h('span', 'shop-for', fmt(t('l.for'), (hi ? m.recipesHi || m.recipes : m.recipes).join(', '))));
       label.appendChild(nm);
 
       var buy = h('details', 'buy');
       var sum = h('summary');
       sum.innerHTML = ICON_BASKET; sum.appendChild(h('span', '', t('r.buy')));
-      sum.setAttribute('aria-label', fmt(t('buy.aria'), m.name));
+      sum.setAttribute('aria-label', fmt(t('buy.aria'), name));
       buy.appendChild(sum);
       var menu = h('ul', 'buy-menu');
       R.storeLinks(m.search || m.name).forEach(function (s) {
@@ -59,8 +60,8 @@
       buy.appendChild(menu);
 
       var del = h('button', 'icon-btn icon-btn-sm');
-      del.type = 'button'; del.innerHTML = ICON_X; del.setAttribute('aria-label', fmt(t('x.remove'), m.name));
-      del.addEventListener('click', function () { deleting(function () { R.List.remove(m.ids); }, m.name); });
+      del.type = 'button'; del.innerHTML = ICON_X; del.setAttribute('aria-label', fmt(t('x.remove'), name));
+      del.addEventListener('click', function () { deleting(function () { R.List.remove(m.ids); }, name); });
 
       li.appendChild(box); li.appendChild(label); li.appendChild(buy); li.appendChild(del);
       ul.appendChild(li);
@@ -97,7 +98,7 @@
     var share = document.querySelector('[data-share]');
     if (share) {
       var pending = merged.filter(function (m) { return !isGot(m); });
-      share.href = R.whatsappUrl(R.listText(pending.length ? pending : merged, document.title.split('·').pop().trim()));
+      share.href = R.whatsappUrl(R.listText(pending.length ? pending : merged, document.title.split('·').pop().trim(), R.lang()));
     }
   }
 

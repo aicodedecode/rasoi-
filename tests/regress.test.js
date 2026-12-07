@@ -178,9 +178,10 @@ test('hindi', async (p) => {
   await p.eval('localStorage.setItem("rasoi.lang", "hi")');
   await p.go(PREFIX + '/');
   ok('U13 cards say "N लोगों के लिए", not "परोसें N"', await p.eval('document.querySelector(".rcard-time").innerText.includes("लोगों के लिए") && !document.querySelector(".rcard-time").innerText.includes("परोसें")'));
-  ok('B16 English recipe text is marked lang="en" in Hindi mode', await p.eval('document.querySelector(".rcard-desc").closest("[lang]").getAttribute("lang") === "en"'));
+  // v3.6: recipe text is now Hindi in Hindi mode (was English marked lang="en"); the visible copy must be marked lang="hi"
+  ok('B16 card description shows Hindi, marked lang="hi", in Hindi mode', await p.eval('(() => { const s = [...document.querySelector(".rcard-desc").querySelectorAll("[data-l]")].find(e => e.getClientRects().length); return !!s && s.getAttribute("lang") === "hi" && /[\\u0900-\\u097F]/.test(s.textContent); })()'));
   await p.go(PREFIX + '/recipe/masala-chai/');
-  ok('B16 steps marked lang="en"', await p.eval('document.querySelector(".steps").closest("[lang]").getAttribute("lang") === "en"'));
+  ok('B16 steps show Hindi, marked lang="hi"', await p.eval('[...document.querySelectorAll(".steps [data-step-text]")].every(p => { const s = [...p.querySelectorAll("[data-l]")].find(e => e.getClientRects().length); return s && s.getAttribute("lang") === "hi"; })'));
   ok('B12 Save button in Hindi', await p.eval('document.querySelector(".recipe-actions [data-save-label]").textContent') === 'सहेजें');
   await p.go(PREFIX + '/recipe/shikanji/');
   ok('B12 "No cooking" is translated', !(await p.eval('document.querySelector(".facts").innerText.includes("No cooking")')), await p.eval('document.querySelector(".facts").innerText'));

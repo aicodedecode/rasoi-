@@ -30,6 +30,8 @@ Run each suite on its own. `tests/run-all.sh` runs them all in a few minutes, wh
 | v34-browser | `node tests/v34.browser.test.js static /rasoi- <group>` | phone regressions with **real touch taps** at 390×844; groups buy 13, timer 9, delete 13, dialogs 6, popular 11, scan 25, profile 11, kitchen 18 | 106 |
 | v351 | `node tests/v351.test.js` | planner dish picker (partial / Hindi / typo names), list ignores nameless items | 7 |
 | v351-browser | `node tests/v351.browser.test.js static /rasoi-` | Android back closes a Buy menu, 44 px touch targets on 10 pages and on recipe tag/breadcrumb links, Scan → "See what I can cook", pantry "See N recipes", Hindi /saved/ count, 404, skip link and nutrition note, planner "rajma" + Enter, cook mode: Android back with a timer running asks Keep running / Stop / Stay | 30 |
+| hindi | `node tests/hindi.test.js` | every recipe/field/ingredient/step has Hindi, counts match, step numbers match English (`tools/check_hindi.py`), video data shape | 27 |
+| v360-browser | `node tests/v360.browser.test.js static /rasoi- <hindi\|video\|touch>` | Hindi recipe, switch, scaler, cook mode, list, planner, kitchen, search, offline; video sheet (no YouTube request before tap, youtube-nocookie iframe, chips, back/Esc closes and removes iframe, hide setting); A16/A17 touch targets | 30 / 24 / 7 |
 | PHP smoke + browser | `bash tests/smoke.sh`, `node tests/browser.test.js` | the legacy PHP edition (needs a MariaDB-backed install) | 176 + 97, not re-run for v3.4 |
 
 **v3.5.0 total: 1,699 checks, 0 failures** (2026-12-05, PHP 8.4, headless Chromium 156).
@@ -118,3 +120,12 @@ From the audit in `work/AUDIT-v35.md` (project workspace). Each fix has a regres
 | Cook mode: Android back with a timer running silently stopped it | Back asks **A timer is still running**: Keep running in background / Stop timer and leave / Stay in cook mode (a `CloseWatcher` while an un-kept timer runs) | `v351.browser` A15 |
 
 Dark mode was checked by computed WCAG contrast (`work/audit35/contrast.js`) on home, a recipe, Kitchen, Scan, Planner and cook mode at 390 px, in English and Hindi, empty and with kitchen items and a plan: no text below AA (tightest 5.06:1, white on chilli buttons).
+
+## v3.6.0 (2026-12-07): Hindi recipe content, recipe videos, A16/A17
+
+- **Hindi recipe content** ([HINDI.md](HINDI.md)): all 302 recipes fully in Hindi (1,483 steps, 3,466 ingredients, 1,670 notes, 1,604 text fields) from `tools/recipes_hi.json`, rendered side by side so the switch needs no reload and works offline. Checked by `tests/hindi.test.js` (completeness + numeric parity) and `v360-browser hindi`.
+- **Recipe videos** ([VIDEOS.md](VIDEOS.md)): a Watch video button opens a sheet with a lazy `youtube-nocookie.com` iframe; nothing from YouTube loads before the tap. 262 recipes have a Hindi video, 289 an English one, 1 regional only, 3 none (Search on YouTube). Checked by `v360-browser video`.
+- **A16/A17** touch targets: `v360-browser touch`.
+
+Release run (2026-12-07, clean `php tools/build_static.php`, headless Chromium 156 at 390 px): v360-browser video 24, hindi 30, touch 7; hindi 27; sw 14; static 136; regress 77; brand 72 — 0 failures. Screenshots `docs/screenshots/v360-hindi.png` (chole, Hindi ingredients) and `v360-video.png` (video sheet with the YouTube player poster, through the sandbox proxy).
+

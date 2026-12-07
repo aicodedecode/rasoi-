@@ -64,6 +64,7 @@ function chip_group(string $type, string $name, string $legendKey, array $option
     <?php chip_group('radio', 'region', 'pr.region', ['' => 'pr.region.any', 'North' => 'region.North', 'South' => 'region.South', 'East' => 'region.East', 'West' => 'region.West', 'North-East' => 'region.North-East']); ?>
     <?php chip_group('radio', 'lang', 'pr.lang', ['en' => 'pr.lang.en', 'hi' => 'pr.lang.hi']); ?>
     <?php chip_group('radio', 'units', 'pr.units', ['auto' => 'pr.units.auto', 'small' => 'pr.units.small']); ?>
+    <?php chip_group('radio', 'video', 'pr.video', ['on' => 'pr.video.on', 'off' => 'pr.video.off']); ?>
     <p class="pr-summary" data-pr-summary aria-live="polite"></p>
     <div class="pr-actions">
       <button type="submit" class="btn btn-chilli" data-pr-save><?= t('pr.save') ?></button>

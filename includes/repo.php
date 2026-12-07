@@ -33,7 +33,8 @@ function read_filters(array $src): array
 function recipe_search_fields(array $r, array $ingredientNames): array
 {
     $tags = array_map(static fn($t) => TAGS[$t] ?? $t, parse_tags($r['tags'] ?? ''));
-    return [(string)$r['title'], (string)($r['title_hi'] ?? ''), (string)($r['cuisine'] ?? ''), implode("\n", $tags), implode("\n", $ingredientNames), (string)$r['description']];
+    $cuisine = (string)($r['cuisine'] ?? '') . (!empty($r['cuisine_hi']) ? "\n" . $r['cuisine_hi'] : '');
+    return [(string)$r['title'], (string)($r['title_hi'] ?? ''), $cuisine, implode("\n", $tags), implode("\n", $ingredientNames), (string)$r['description']];
 }
 
 /** The same as one string, for search_matches(): titles, cuisine, description, ingredient names and tag labels. */
@@ -41,6 +42,12 @@ function recipe_search_text(array $r, array $ingredientNames): string
 {
     $f = recipe_search_fields($r, $ingredientNames);
     return implode("\n", [$f[0], $f[1], $f[2], $f[5], $f[4], $f[3]]);
+}
+
+/** Ingredient names a recipe is searched by: English and Hindi (v3.6), so "आलू" or "पनीर" finds it as well as "aloo" or "paneer". */
+function recipe_ingredient_names(array $r): array
+{
+    return array_values(array_unique(array_merge(array_column($r['ingredients'], 'name'), array_filter(array_column($r['ingredients'], 'name_hi')))));
 }
 
 /** Text search over already-filtered rows, best match first (catalogue order breaks ties). $names: [id => ingredient names]. */
@@ -119,7 +126,7 @@ function find_recipes(PDO|RecipeStore $pdo, array $f): array
         foreach ($pdo->all() as $r) {
             if (recipe_passes_filters($r, $nf, $r['ingredients'])) {
                 $out[] = $r + ['avg_rating' => null, 'review_count' => 0];
-                $names[(int)$r['id']] = array_column($r['ingredients'], 'name');
+                $names[(int)$r['id']] = recipe_ingredient_names($r);
             }
         }
         $out = catalogue_sort($out);
@@ -255,9 +262,11 @@ function recipe_client_json(array $r): string
             'id' => (int)$i['id'], 'name' => $i['name'], 'qty' => $i['quantity'],
             'unit' => $i['unit'], 'note' => $i['note'], 'search' => $i['search'], 'key' => $i['key'],
             'staple' => is_staple($i['key']),
+            'hi' => ($i['name_hi'] ?? '') !== '' ? $i['name_hi'] : null, 'note_hi' => ($i['note_hi'] ?? '') !== '' ? $i['note_hi'] : null,
         ], $r['ingredients']),
         'steps' => array_map(static fn(array $s): array => [
             'text' => $s['instruction'], 'timer' => $s['timer_seconds'] === null ? null : (int)$s['timer_seconds'],
+            'hi' => ($s['instruction_hi'] ?? '') !== '' ? $s['instruction_hi'] : null,
         ], $r['steps']),
     ];
     // JSON_HEX_* keeps "</script>" and quotes inert inside a <script type="application/json"> block.
@@ -302,7 +311,7 @@ function recipe_index(PDO|RecipeStore $pdo): array
             $r['ing'] = array_map(static fn($i) => [
                 'id' => (int)$i['id'], 'name' => $i['name'], 'qty' => $i['quantity'] === null ? null : (float)$i['quantity'],
                 'unit' => $i['unit'], 'search' => ($i['search_term'] ?? '') !== '' ? $i['search_term'] : $i['name'],
-                'key' => ingredient_key($i['name'], $i['search_term']),
+                'key' => ingredient_key($i['name'], $i['search_term']), 'hi' => $i['name_hi'] ?? '',
             ], $r['ingredients']);
             unset($r['ingredients'], $r['steps']);
             $recipes[] = $r;
@@ -340,7 +349,7 @@ function recipe_index_json(array $index): string
             'tags' => parse_tags($r['tags']), 'servings' => (int)$r['servings'], 'time' => recipe_total_minutes($r), 'pop' => popularity_of((string)$r['slug']),
             'cuisine' => $r['cuisine'] ?? '',
             'ing' => array_map(static fn($i) => [$i['id'], $i['name'], $i['qty'], $i['unit'], $i['search'], $i['key'],
-                                                ingredient_weight($i['name'], $i['search'], $i['qty'], (string)$i['unit'])], $r['ing']),
+                                                ingredient_weight($i['name'], $i['search'], $i['qty'], (string)$i['unit']), ($i['hi'] ?? '') ?: null], $r['ing']),
         ];
         foreach ($r['ing'] as $i) {
             $keys[$i['key']] = ($keys[$i['key']] ?? 0) + 1;
@@ -446,7 +455,8 @@ function catalogue_static_json(PDO|RecipeStore $pdo, array $recipes): string
     $names = [];
     if ($pdo instanceof RecipeStore) {
         foreach ($pdo->all() as $r) {
-            $names[$r['id']] = array_column($r['ingredients'], 'name');
+            // English and Hindi ingredient names, so "आलू" or "पनीर" finds a recipe as well as "aloo" or "paneer"
+            $names[$r['id']] = recipe_ingredient_names($r);
         }
     } else {
         foreach ($pdo->query('SELECT recipe_id, name FROM ingredients ORDER BY recipe_id, position, id') as $i) {
@@ -502,4 +512,30 @@ function recipes_for_goal(PDO|RecipeStore $pdo, string $goal): array
         return $c ?: strcasecmp($a['recipe']['title'], $b['recipe']['title']);
     });
     return $list;
+}
+
+// ---------------------------------------------------------------- recipe videos (tools/videos.json, docs/VIDEOS.md)
+
+/** Checked YouTube videos for a recipe, Hindi first: [{id, lang, channel, title}]. Empty when none was good enough. */
+function recipe_videos(string $slug): array
+{
+    static $all = null;
+    if ($all === null) {
+        $f = dirname(__DIR__) . '/tools/videos.json';
+        $d = is_file($f) ? json_decode((string)file_get_contents($f), true) : null;
+        $all = is_array($d['videos'] ?? null) ? $d['videos'] : [];
+    }
+    $out = [];
+    foreach ($all[$slug] ?? [] as $v) {
+        if (is_string($v['id'] ?? null) && preg_match('/^[A-Za-z0-9_-]{11}$/', $v['id'])) {
+            $out[] = ['id' => $v['id'], 'lang' => (string)($v['lang'] ?? ''), 'channel' => (string)($v['channel'] ?? ''), 'title' => (string)($v['title'] ?? '')];
+        }
+    }
+    return $out;
+}
+
+/** YouTube search for a dish, for dishes without a checked video. */
+function youtube_search_url(string $title): string
+{
+    return 'https://www.youtube.com/results?search_query=' . rawurlencode(trim((string)preg_replace('/\s*\(.*?\)/', '', $title)) . ' recipe');
 }

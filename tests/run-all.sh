@@ -42,6 +42,11 @@ run node tests/kitchen.browser.test.js static /rasoi-
 for g in buy timer delete dialogs popular scan profile kitchen; do run node tests/v34.browser.test.js static /rasoi- "$g"; done
 # v3.5.1 audit regressions (touch taps at 390x844)
 run node tests/v351.browser.test.js static /rasoi-
+# v3.6: full Hindi recipe content (completeness + parity), click-to-load recipe videos, A16/A17 touch targets
+run node tests/hindi.test.js
+run node tests/v360.browser.test.js static /rasoi- hindi
+run node tests/v360.browser.test.js static /rasoi- video
+run node tests/v360.browser.test.js static /rasoi- touch
 # photos + on-device AI in the browser (fetches the pinned model weights with curl into tests/.models/ for the end-to-end part)
 run node tests/ai.browser.test.js static /rasoi-
 run node tests/scan.browser.test.js static /rasoi-

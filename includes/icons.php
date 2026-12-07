@@ -23,6 +23,7 @@ function icon_paths(): array
         'plus'     => '<path d="M12 5v14M5 12h14"/>',
         'minus'    => '<path d="M5 12h14"/>',
         'close'    => '<path d="m6 6 12 12M18 6 6 18"/>',
+        'video'    => '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/>',
         'external' => '<path d="M13.5 5H19v5.5M19 5l-8 8"/><path d="M17 13.5V18a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4.5"/>',
         'filter'   => '<path d="M4 6h16M7 12h10M10 18h4"/>',
         'pot'      => '<path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4Z"/><path d="M2 10h2M20 10h2M9 6.5c0-1 1-1.5 1-2.5M14 6.5c0-1 1-1.5 1-2.5"/>',

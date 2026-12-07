@@ -514,6 +514,8 @@ function i18n_dict(): array
     }
     // v3.4: scan, profile, kitchen locations / expiry, undo snackbars, sort, timers in the background.
     $d = array_merge($d, require __DIR__ . '/i18n_v34.php');
+    // v3.6: recipe videos.
+    $d = array_merge($d, require __DIR__ . '/i18n_v36.php');
     return $d;
 }
 

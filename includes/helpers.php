@@ -120,7 +120,7 @@ function qty_text(?float $q, string $unit): string
     return $s === '' ? 'to taste' : $s;
 }
 
-/** Scale measured amounts in step text ("1 tsp chilli", "½–1 cup water"); times and counts stay. Mirrors scaleText(). */
+/** Scale measured amounts in step text ("1 tsp chilli", "½–1 cup water", Hindi "1 छोटा चम्मच", "2 कप"); times and counts stay. Mirrors scaleText(). */
 function scale_text(string $text, int $from, int $to): string
 {
     if ($from <= 0 || $to <= 0 || $from === $to) {
@@ -133,16 +133,46 @@ function scale_text(string $text, int $from, int $to): string
         $g = ['¼' => 0.25, '½' => 0.5, '¾' => 0.75, '⅓' => 1 / 3, '⅔' => 2 / 3];
         return (isset($m[1]) && $m[1] !== '' ? (float)$m[1] : 0.0) + (isset($m[2]) ? $g[$m[2]] : 0.0);
     };
-    return preg_replace_callback('/(' . $num . ')(?:(\s?(?:–|-|to)\s?)(' . $num . '))?(\s)(tsp|tbsp|cups?|g|kg|ml|l|litres?|liters?)(?![A-Za-z])/u',
+    $units = '(tsp|tbsp|cups?|g|kg|ml|l|litres?|liters?|(?:छोटा|छोटे|छोटी|बड़ा|बड़े|बड़ी)\s?चम्मच|कप|ग्राम|किलो|मिली|लीटर)';
+    return preg_replace_callback('/(' . $num . ')(?:(\s?(?:–|-|to|से)\s?)(' . $num . '))?(\s)' . $units . '(?![A-Za-z\x{0900}-\x{097F}])/u',
         static function (array $m) use ($parse, $from, $to): string {
             $x = scale_qty($parse($m[1]), $from, $to);
             $y = isset($m[3]) && $m[3] !== '' ? scale_qty($parse($m[3]), $from, $to) : null;
             $unit = $m[5];
+            $top = $y ?? $x;
             if (preg_match('/^cups?$/', $unit)) {
-                $unit = ($y ?? $x) > 1 ? 'cups' : 'cup';
+                $unit = $top > 1 ? 'cups' : 'cup';
+            } elseif (preg_match('/^(छोट|बड़)[ाेी](\s?)चम्मच$/u', $unit, $sp)) {
+                $unit = $sp[1] . ($top > 1 ? 'े' : 'ा') . $sp[2] . 'चम्मच';
             }
             return format_qty($x) . ($y !== null ? $m[2] . format_qty($y) : '') . $m[4] . $unit;
         }, $text) ?? $text;
+}
+
+/** Hindi unit words for recipe units (कप, छोटा चम्मच, ग्राम…); "2 बड़े चम्मच", "3 कलियाँ". Mirrors unitLabelHi() in core.js. */
+function unit_label_hi(string $unit, ?float $qty): string
+{
+    $many = $qty !== null && $qty > 1 && format_qty($qty) !== '1';
+    $map = [
+        'tsp' => ['छोटा चम्मच', 'छोटे चम्मच'], 'tbsp' => ['बड़ा चम्मच', 'बड़े चम्मच'], 'cup' => ['कप', 'कप'], 'pinch' => ['चुटकी', 'चुटकी'],
+        'inch' => ['इंच', 'इंच'], 'g' => ['ग्राम', 'ग्राम'], 'kg' => ['किलो', 'किलो'], 'ml' => ['मिली', 'मिली'], 'l' => ['लीटर', 'लीटर'],
+        'clove' => ['कली', 'कलियाँ'], 'cloves' => ['कली', 'कलियाँ'], 'sprig' => ['डंठल', 'डंठल'], 'bunch' => ['गड्डी', 'गड्डी'],
+        'lemon-size' => ['नींबू जितनी', 'नींबू जितनी'], 'small ball' => ['छोटी गोली', 'छोटी गोली'], 'pcs' => ['नग', 'नग'],
+    ];
+    return isset($map[$unit]) ? $map[$unit][$many ? 1 : 0] : $unit;
+}
+
+/** "1 छोटा चम्मच", "½ कप"; no amount = "स्वाद अनुसार". */
+function qty_text_hi(?float $q, string $unit): string
+{
+    $s = trim(format_qty($q) . ' ' . unit_label_hi($unit, $q));
+    return $s === '' ? 'स्वाद अनुसार' : $s;
+}
+
+/** Both languages of an amount (for bi()). */
+function qty_bi(?float $q, string $unit): string
+{
+    return bi(qty_text($q, $unit), qty_text_hi($q, $unit));
 }
 
 /**
@@ -220,7 +250,8 @@ function search_fold(string $s): string
     }
     $s = strtr($s, ['é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'á' => 'a', 'à' => 'a', 'â' => 'a', 'ä' => 'a', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
                     'ó' => 'o', 'ô' => 'o', 'ö' => 'o', 'ú' => 'u', 'û' => 'u', 'ü' => 'u', 'ç' => 'c', 'ñ' => 'n']);
-    $s = preg_replace('/[\x{0300}-\x{036f}]/u', '', $s) ?? $s;
+    $s = preg_replace('/[\x{0300}-\x{036f}\x{093C}]/u', '', $s) ?? $s;   // Hindi: nukta dropped, chandrabindu = anusvara (mirrors core.js)
+    $s = str_replace('ँ', 'ं', $s);
     $s = preg_replace('/[^a-z0-9\x{0900}-\x{097F}]+/u', ' ', $s) ?? $s;
     return trim($s);
 }
