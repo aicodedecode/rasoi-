@@ -61,7 +61,7 @@
   /** Scale measured amounts written in step text ("1 tsp chilli", "½–1 cup water"); times and counts stay. */
   var GLYPH = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3 };
   var NUM = '(?:\\d+(?:\\.\\d+)?\\s?[¼½¾⅓⅔]?|[¼½¾⅓⅔])';
-  var TEXT_RE = new RegExp('(' + NUM + ')(?:(\\s?(?:–|-|to)\\s?)(' + NUM + '))?(\\s)(tsp|tbsp|cups?|g|kg|ml|l|litres?|liters?)(?![A-Za-z])', 'g');
+  var TEXT_RE = new RegExp('(' + NUM + ')(?:(\\s?(?:–|-|to|से)\\s?)(' + NUM + '))?(\\s)(tsp|tbsp|cups?|g|kg|ml|l|litres?|liters?|(?:छोटा|छोटे|छोटी|बड़ा|बड़े|बड़ी)\\s?चम्मच|कप|ग्राम|किलो|मिली|लीटर)(?![A-Za-z\\u0900-\\u097F])', 'g');
   function parseNum(s) {
     s = s.replace(/\s/g, '');
     var m = /^(\d+(?:\.\d+)?)?([¼½¾⅓⅔])?$/.exec(s);
@@ -74,6 +74,7 @@
       var x = scaleQty(parseNum(a), from, to), y = b ? scaleQty(parseNum(b), from, to) : null;
       var top = y === null ? x : y;
       if (/^cups?$/.test(unit)) unit = top > 1 ? 'cups' : 'cup';
+      else { var spn = /^(छोट|बड़)[ाेी](\s?)चम्मच$/.exec(unit); if (spn) unit = spn[1] + (top > 1 ? 'े' : 'ा') + spn[2] + 'चम्मच'; }
       return formatQty(x) + (b ? sep + formatQty(y) : '') + sp + unit;
     });
   }
@@ -87,6 +88,36 @@
   function qtyText(qty, unit) {
     var s = (formatQty(qty) + ' ' + unitLabel(unit, qty)).trim();
     return s === '' ? 'to taste' : s;
+  }
+
+  // Hindi unit words (mirrors unit_label_hi() in includes/helpers.php).
+  var UNIT_HI = { tsp: ['छोटा चम्मच', 'छोटे चम्मच'], tbsp: ['बड़ा चम्मच', 'बड़े चम्मच'], cup: ['कप', 'कप'], cups: ['कप', 'कप'], pinch: ['चुटकी', 'चुटकी'],
+                  inch: ['इंच', 'इंच'], g: ['ग्राम', 'ग्राम'], kg: ['किलो', 'किलो'], ml: ['मिली', 'मिली'], l: ['लीटर', 'लीटर'],
+                  clove: ['कली', 'कलियाँ'], cloves: ['कली', 'कलियाँ'], sprig: ['डंठल', 'डंठल'], bunch: ['गड्डी', 'गड्डी'],
+                  'lemon-size': ['नींबू जितनी', 'नींबू जितनी'], 'small ball': ['छोटी गोली', 'छोटी गोली'], pcs: ['नग', 'नग'] };
+  function unitLabelHi(unit, qty) {
+    unit = unit || '';
+    var many = qty !== null && qty !== undefined && qty > 1 && formatQty(qty) !== '1';
+    return UNIT_HI[unit] ? UNIT_HI[unit][many ? 1 : 0] : unit;
+  }
+  function qtyTextHi(qty, unit) {
+    var s = (formatQty(qty) + ' ' + unitLabelHi(unit, qty)).trim();
+    return s === '' ? 'स्वाद अनुसार' : s;
+  }
+  /** Text of an element in the language on screen (pages carry both: <span data-l="en">…<span data-l="hi">…). */
+  function activeText(el) {
+    if (!el) return '';
+    var lang = (typeof document !== 'undefined' && document.documentElement.getAttribute('data-lang')) === 'hi' ? 'hi' : 'en';
+    var c = el.cloneNode(true);
+    Array.prototype.slice.call(c.querySelectorAll('[data-l]')).forEach(function (x) { if (x.getAttribute('data-l') !== lang) x.parentNode.removeChild(x); });
+    return (c.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  /** Fill an element with both languages of an amount (CSS shows the active one, like PHP bi()). */
+  function setBi(el, en, hi) {
+    el.textContent = '';
+    var a = document.createElement('span'); a.setAttribute('data-l', 'en'); a.textContent = en;
+    var b = document.createElement('span'); b.setAttribute('data-l', 'hi'); b.lang = 'hi'; b.textContent = hi === undefined || hi === null || hi === '' ? en : hi;
+    el.appendChild(a); el.appendChild(b);
   }
 
   // Same output as PHP urlencode() / rawurlencode().
@@ -135,8 +166,8 @@
       var fam = family(it.unit), key = norm(it.key || it.name) + '|' + fam;
       var m = map[key];
       if (!m) {
-        m = map[key] = { key: key, name: String(it.name).trim(), unit: it.unit || '', qty: null, base: null, plusExtra: false,
-                         recipes: [], ids: [], units: {}, fam: fam, search: it.search || it.name };
+        m = map[key] = { key: key, name: String(it.name).trim(), hi: it.hi || null, unit: it.unit || '', qty: null, base: null, plusExtra: false,
+                         recipes: [], recipesHi: [], ids: [], units: {}, fam: fam, search: it.search || it.name };
         order.push(key);
       }
       if (it.qty === null || it.qty === undefined) {
@@ -146,7 +177,8 @@
         m.base = (m.base || 0) + toBase(Number(it.qty), it.unit);
         m.units[norm(it.unit)] = 1;
       }
-      if (it.recipeTitle && m.recipes.indexOf(it.recipeTitle) === -1) m.recipes.push(it.recipeTitle);
+      if (!m.hi && it.hi) m.hi = it.hi;
+      if (it.recipeTitle && m.recipes.indexOf(it.recipeTitle) === -1) { m.recipes.push(it.recipeTitle); m.recipesHi.push(it.recipeHi || it.recipeTitle); }
       m.ids.push(it.id);
     });
     return order.map(function (k) {
@@ -192,11 +224,12 @@
     return order.map(function (id) { var r = by[id]; delete r.src; return r; });
   }
 
-  function listText(merged, appName) {
-    var lines = ['Shopping list' + (appName ? ' (' + appName + ')' : '') + ':'];
+  function listText(merged, appName, lang) {
+    var hi = lang === 'hi';
+    var lines = [(hi ? 'ख़रीदारी की सूची' : 'Shopping list') + (appName ? ' (' + appName + ')' : '') + ':'];
     merged.forEach(function (m) {
-      var q = m.qty === null ? '' : qtyText(m.qty, m.unit) + ' ';
-      lines.push('• ' + q + m.name + (m.qty === null ? ' (as needed)' : '') + (m.plusExtra ? ' + extra' : ''));
+      var q = m.qty === null ? '' : (hi ? qtyTextHi(m.qty, m.unit) : qtyText(m.qty, m.unit)) + ' ';
+      lines.push('• ' + q + (hi && m.hi ? m.hi : m.name) + (m.qty === null ? (hi ? ' (ज़रूरत के हिसाब से)' : ' (as needed)') : '') + (m.plusExtra ? (hi ? ' + थोड़ा और' : ' + extra') : ''));
     });
     return lines.join('\n');
   }
@@ -347,7 +380,7 @@
 
   // ---------- catalogue search (mirrors search_matches() in includes/helpers.php) ----------
   function searchFold(s) {
-    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim();
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u093c]/g, '').replace(/\u0901/g, '\u0902').replace(/[^a-z0-9\u0900-\u097f]+/g, ' ').trim();   // Hindi: प्याज़ = प्याज, आँच = आंच
   }
   function searchSlack(w) { return /[^a-z]/.test(w) ? 0 : (w.length < 5 ? 0 : (w.length < 7 ? 1 : 2)); }
   /** Every query word found, in any order: substring, synonym (aloo ↔ potato) or within a typo or two (biriyani). */
@@ -619,6 +652,7 @@
       lang: p.lang === 'hi' ? 'hi' : (p.lang === 'en' ? 'en' : ''),
       region: REGIONS_P.indexOf(p.region) !== -1 ? p.region : '',
       units: p.units === 'small' ? 'small' : 'auto',
+      video: p.video !== false && p.video !== 'off',   // v3.6: show the "Watch video" button (default on)
       updated: typeof p.updated === 'string' ? p.updated : ''
     };
     return out;
@@ -659,8 +693,8 @@
         r.ing.forEach(function (row) {
           if (row[5] === 'water') return;
           var sc = scaleIngredient(row[2], row[3], row[1], r.servings, entry.servings);
-          items.push({ id: 'p:' + slot + ':' + n + ':' + row[0], recipeId: r.id, recipeTitle: r.title, recipeSlug: r.slug, recipeUrl: r.url,
-                       name: row[1], key: row[5], qty: sc.qty, unit: sc.unit, search: row[4], servings: entry.servings, entry: slot + ':' + n });
+          items.push({ id: 'p:' + slot + ':' + n + ':' + row[0], recipeId: r.id, recipeTitle: r.title, recipeHi: r.hi || null, recipeSlug: r.slug, recipeUrl: r.url,
+                       name: row[1], hi: row[7] || null, key: row[5], qty: sc.qty, unit: sc.unit, search: row[4], servings: entry.servings, entry: slot + ':' + n });
         });
       });
     });
@@ -689,7 +723,7 @@
     return bestScore > 0 ? best : null;
   }
 
-  return { pickDish: pickDish, formatQty: formatQty, scaleQty: scaleQty, scaleIngredient: scaleIngredient, scaleText: scaleText, isWhole: isWhole, unitLabel: unitLabel, qtyText: qtyText,
+  return { pickDish: pickDish, formatQty: formatQty, scaleQty: scaleQty, scaleIngredient: scaleIngredient, scaleText: scaleText, isWhole: isWhole, unitLabel: unitLabel, qtyText: qtyText, unitLabelHi: unitLabelHi, qtyTextHi: qtyTextHi, setBi: setBi, activeText: activeText,
            storeLinks: storeLinks, mergeList: mergeList, gotValue: gotValue, isGot: isGot, shoppable: shoppable, listRecipes: listRecipes, listText: listText, whatsappUrl: whatsappUrl,
            matchKey: matchKey, searchMatch: searchMatch, searchFold: searchFold, searchScore: searchScore, searchExpand: searchExpand, searchRank: searchRank, searchIntents: searchIntents,
            searchVocab: searchVocab, searchDidYouMean: searchDidYouMean, searchSuggest: searchSuggest, searchEntries: searchEntries, searchHighlight: searchHighlight, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,

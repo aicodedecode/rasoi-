@@ -22,11 +22,11 @@
     var qs = root.querySelectorAll('[data-mise-qty]');
     recipe.ingredients.forEach(function (ing, i) {
       var sc = R.scaleIngredient(ing.qty, ing.unit, ing.name, recipe.servings, servings);
-      if (qs[i]) qs[i].textContent = R.qtyText(sc.qty, sc.unit);
+      if (qs[i]) R.setBi(qs[i], R.qtyText(sc.qty, sc.unit), R.qtyTextHi(sc.qty, sc.unit));
     });
     root.querySelectorAll('[data-step-text]').forEach(function (p) {
       var st = recipe.steps[parseInt(p.getAttribute('data-step-text'), 10)];
-      if (st) p.textContent = R.scaleText(st.text, recipe.servings, servings);
+      if (st) R.setBi(p, R.scaleText(st.text, recipe.servings, servings), st.hi ? R.scaleText(st.hi, recipe.servings, servings) : null);
     });
     root.querySelectorAll('[data-cook-servings]').forEach(function (n) { n.textContent = servings; });
   }
@@ -67,7 +67,8 @@
   }
   function stepText(i) {
     var s = screens[i], p = s && s.querySelector('.cook-text'), h = s && s.querySelector('h1, h2');
-    return ((h && i !== 0 && i !== last ? (h.textContent || '').replace(/\s+/g, ' ').trim() + '. ' : '') + (p ? p.textContent : (h ? h.textContent : ''))).trim();
+    var at = R.activeText;
+    return ((h && i !== 0 && i !== last ? at(h) + '. ' : '') + (p ? at(p) : (h ? at(h) : ''))).trim();
   }
 
   prev.addEventListener('click', function () { show(cur - 1, -1); });

@@ -263,8 +263,10 @@
       try {
         synth.cancel();
         var u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-IN'; u.rate = 0.95;
-        var v = synth.getVoices().filter(function (x) { return /^en[-_]IN/i.test(x.lang); })[0] || synth.getVoices().filter(function (x) { return /^en/i.test(x.lang); })[0];
+        var hiv = R.lang && R.lang() === 'hi' && /[\u0900-\u097F]/.test(text);   // Hindi steps are read in Hindi
+        u.lang = hiv ? 'hi-IN' : 'en-IN'; u.rate = 0.95;
+        var v = hiv ? synth.getVoices().filter(function (x) { return /^hi/i.test(x.lang); })[0]
+                    : (synth.getVoices().filter(function (x) { return /^en[-_]IN/i.test(x.lang); })[0] || synth.getVoices().filter(function (x) { return /^en/i.test(x.lang); })[0]);
         if (v) u.voice = v;
         u.onstart = function () { speaking = true; };
         u.onend = u.onerror = function () { speaking = false; };

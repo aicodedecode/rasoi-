@@ -13,7 +13,7 @@
     form.elements.servings.value = p.servings || '';
     form.elements.weight.value = p.weight || '';
     setRadio('diet', p.diet); setRadio('spice', p.spice === null ? '' : String(p.spice)); setRadio('region', p.region);
-    setRadio('lang', p.lang || (R.lang() === 'hi' ? 'hi' : 'en')); setRadio('units', p.units);
+    setRadio('lang', p.lang || (R.lang() === 'hi' ? 'hi' : 'en')); setRadio('units', p.units); setRadio('video', p.video === false ? 'off' : 'on');
     each('avoid', function (b) { b.checked = p.avoid.indexOf(b.value) !== -1; });
     each('goals', function (b) { b.checked = p.goals.indexOf(b.value) !== -1; });
     form.elements.custom.value = p.avoid.filter(function (a) { return GROUPS.indexOf(a) === -1; }).join(', ');
@@ -28,7 +28,7 @@
     var goals = [];
     each('goals', function (b) { if (b.checked) goals.push(b.value); });
     return { name: form.elements.name.value, servings: form.elements.servings.value, diet: radio('diet') || 'any', avoid: avoid, spice: radio('spice'),
-             goals: goals, weight: form.elements.weight.value, lang: radio('lang'), region: radio('region'), units: radio('units') || 'auto' };
+             goals: goals, weight: form.elements.weight.value, lang: radio('lang'), region: radio('region'), units: radio('units') || 'auto', video: radio('video') !== 'off' };
   }
   function summary(p) {
     if (!index) return;
@@ -43,6 +43,7 @@
     var p = R.Profile.save(read());
     if (p.lang && window.RasoiLang && window.RasoiLang.get() !== p.lang) window.RasoiLang.set(p.lang);
     paintAvatar(p); summary(p); saved = true;
+    if (p.video === false) document.documentElement.setAttribute('data-video', 'off'); else document.documentElement.removeAttribute('data-video');
     if (!quiet) R.toast(t('pr.saved'));
     return p;
   }

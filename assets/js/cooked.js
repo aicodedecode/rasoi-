@@ -73,7 +73,8 @@
     var v = n ? parseInt(n.textContent, 10) : NaN;
     return v >= 1 && v <= 50 ? v : recipe.servings;
   }
-  function ings() { return recipe.ingredients.map(function (i) { return { id: i.id, name: i.name, qty: i.qty, unit: i.unit || '', key: i.key, search: i.search }; }); }
+  function ings() { return recipe.ingredients.map(function (i) { return { id: i.id, name: i.name, hi: i.hi || null, qty: i.qty, unit: i.unit || '', key: i.key, search: i.search }; }); }
+  function lname(l) { var hi = l.ing && l.ing.hi; return R.lang() === 'hi' && hi ? hi : l.name; }
 
   function toList(lines) {
     var s = servings(), n = 0;
@@ -82,7 +83,7 @@
       if (l.status === 'short') { q = l.short; u = l.unit; }
       else { var sc = R.scaleIngredient(ing.qty, ing.unit, ing.name, recipe.servings, s); q = sc.qty; u = sc.unit; }
       R.List.upsert({ id: recipe.id + ':' + ing.id, recipeId: recipe.id, recipeTitle: recipe.title, recipeSlug: recipe.slug, recipeUrl: recipe.url,
-                      name: ing.name, key: ing.key, qty: q, unit: u, search: ing.search || ing.name, servings: s });
+                      name: ing.name, hi: ing.hi || null, recipeHi: recipe.hi || null, key: ing.key, qty: q, unit: u, search: ing.search || ing.name, servings: s });
       n++;
     });
     R.refreshCount();
@@ -99,10 +100,10 @@
     var txt = stBox.querySelector('[data-kstatus-text]'), btn = stBox.querySelector('[data-kmissing]');
     stBox.hidden = false;
     stBox.classList.toggle('is-ok', s.canCook);
-    var names = s.missingLines.map(function (l) { return l.name; }).join(', ');
+    var names = s.missingLines.map(lname).join(', ');
     txt.textContent = (s.canCook ? t('k.haveall') : (s.missing === 1 ? t('k.missing1') : fmt(t('k.missingn'), s.missing))) + (names ? ': ' : '');
     if (R.lang() === 'hi') txt.lang = 'hi'; else txt.removeAttribute('lang');
-    if (names) { var nm = document.createElement('span'); nm.lang = 'en'; nm.textContent = names; txt.appendChild(nm); }
+    if (names) { var nm = document.createElement('span'); nm.lang = R.lang() === 'hi' ? 'hi' : 'en'; nm.textContent = names; txt.appendChild(nm); }
     btn.hidden = s.canCook;
     // Idempotent (QA A1): items go on the list by id, so a second tap adds nothing; the button says so.
     var lines0 = s.missingLines, on = lines0.length > 0 && lines0.every(function (l) { return R.List.has(recipe.id + ':' + l.ing.id); });
@@ -172,14 +173,14 @@
       var editable = !!l.itemId && l.status !== 'unknown';
       box.disabled = !editable;
       var lab = h('label', 'kd-name'); lab.htmlFor = id;
-      var nm = h('span', 'kd-ing', l.name); nm.lang = 'en'; lab.appendChild(nm);
+      var nm = h('span', 'kd-ing', lname(l)); nm.lang = R.lang() === 'hi' ? 'hi' : 'en'; lab.appendChild(nm);
       lab.appendChild(h('span', 'kd-need', fmt(t('k.need'), needText(l.need))));
       var note = stLabel(l); if (note) lab.appendChild(h('span', 'kd-note', note));
       li.appendChild(box); li.appendChild(lab);
       if (editable) {
         var take = h('div', 'kd-take');
         var inp = h('input', 'form-control form-control-sm'); inp.type = 'number'; inp.min = '0'; inp.step = 'any'; inp.inputMode = 'decimal';
-        inp.value = String(l.amount || 0); inp.setAttribute('aria-label', fmt(t('k.amount'), l.name, unitLabel(l.unit)));
+        inp.value = String(l.amount || 0); inp.setAttribute('aria-label', fmt(t('k.amount'), lname(l), unitLabel(l.unit)));
         inp.setAttribute('data-kd-amount', '');
         take.appendChild(h('span', 'kd-minus', '−')); take.lastChild.setAttribute('aria-hidden', 'true');
         take.appendChild(inp); take.appendChild(h('span', 'kd-unit', unitLabel(l.unit)));
@@ -192,7 +193,7 @@
     });
     var sf = K.shortfalls(lines), shortEl = sheet.querySelector('[data-kd-short]');
     shortEl.hidden = !sf.length;
-    shortEl.textContent = sf.length ? fmt(t('k.shortn'), sf.map(function (l) { return l.name; }).join(', ')) : '';
+    shortEl.textContent = sf.length ? fmt(t('k.shortn'), sf.map(lname).join(', ')) : '';
     miss.hidden = !sf.length; miss.textContent = t('k.addmissing');
     ok.hidden = false;
     count();

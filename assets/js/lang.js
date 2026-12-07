@@ -21,6 +21,8 @@
     if (document.readyState !== 'loading') applyAttrs(lang);
   }
   set(get());
+  // v3.6: the profile's "Show video button" setting, applied before first paint (CSS hides [data-video-ui]).
+  try { var prof = JSON.parse(localStorage.getItem('rasoi.profile.v1') || 'null'); if (prof && prof.video === false) html.setAttribute('data-video', 'off'); } catch (e) { /* no profile */ }
   window.RasoiLang = {
     get: get,
     set: function (lang) {
