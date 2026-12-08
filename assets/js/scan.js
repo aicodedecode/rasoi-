@@ -23,6 +23,12 @@
       addBtn = $('[data-scan-add]'), recBtn = $('[data-scan-recipes]'), emptyEl = $('[data-scan-empty]'),
       busy = $('[data-scan-busy]'), sub = $('[data-scan-sub]'), chipsEl = $('[data-scan-chips]');
   var api = null, rows = [], run = 0, MAX_SIDE = 768, TIMEOUT = 45000;
+  // v3.7: opened from "What can I cook?" (/scan/?then=pantry): "Find recipes" is the main next step
+  if (/[?&]then=pantry\b/.test(location.search) && recBtn && addBtn && recBtn.parentNode === addBtn.parentNode) {
+    recBtn.classList.remove('btn-ink'); recBtn.classList.add('btn-chilli');
+    addBtn.classList.remove('btn-chilli'); addBtn.classList.add('btn-outline-ink');
+    addBtn.parentNode.insertBefore(recBtn, addBtn);
+  }
 
   function hiLang(el) { if (R.lang() === 'hi') el.lang = 'hi'; else el.removeAttribute('lang'); return el; }
   function say(msg, kind) { statusEl.textContent = msg; hiLang(statusEl); statusEl.setAttribute('data-kind', kind || ''); }

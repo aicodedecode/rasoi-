@@ -10,6 +10,12 @@
   var ICON_BASKET = '<svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16l-1.6 8.3a2 2 0 0 1-2 1.7H7.6a2 2 0 0 1-2-1.7Z"/><path d="m8.5 10 3-5.5M15.5 10l-3-5.5M9.5 14v2.5M14.5 14v2.5"/></svg>';
 
   var h = R.el, t = R.t, fmt = R.fmt;
+  // v3.7: the planner's "Add week to shopping list" leaves a note saying what it added and what the Kitchen covered
+  try {
+    var flash = JSON.parse(sessionStorage.getItem('rasoi.flash') || 'null');
+    sessionStorage.removeItem('rasoi.flash');
+    if (flash && /^l\.week(added|kitchen)$/.test(flash.k) && Array.isArray(flash.a)) setTimeout(function () { R.toast(fmt(t(flash.k), Number(flash.a[0]) || 0, Number(flash.a[1]) || 0)); }, 60);
+  } catch (e) { /* private mode */ }
 
   function render() {
     var data = R.List.data(), merged = R.mergeList(data.items);

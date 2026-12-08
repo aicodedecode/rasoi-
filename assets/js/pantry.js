@@ -106,7 +106,7 @@
 
   function render() { renderHave(); renderResults(); }
 
-  // For the fridge-photo scan (assets/js/ai.js): the pantry's ingredient index, what is ticked, and a way to add.
+  // Rasoi.Pantry: the ingredient index, what is ticked, and a way to add (the fridge-photo scan lives on /scan/ since v3.7).
   R.Pantry = {
     data: function () { return data; },
     have: function () { return state.have.slice(); },

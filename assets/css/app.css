@@ -1280,3 +1280,83 @@ html[data-video="off"] [data-video-ui] { display: none; }
   .main-nav { background: var(--paper-raised); }   /* opaque: page text scrolling under the tab bar no longer shows through it */
   .main-nav::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 80px; background: inherit; pointer-events: none; }
 }
+/* ---- v3.7 planner: tool row, day jump, meals with servings stepper + shuffle / swap / lock, dish picker sheet */
+.plan-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); gap: var(--s-2); margin: 0 0 var(--s-3); }
+.plan-tools .btn { width: 100%; }
+.plan-tools .btn[hidden] { display: none; }
+.planner .results-count { margin: 0 0 var(--s-2); }
+.day-jump { display: flex; gap: var(--s-1); overflow-x: auto; scrollbar-width: none; margin: 0 0 var(--s-4); padding-bottom: 2px; }
+.day-jump::-webkit-scrollbar { display: none; }
+.day-jump a { flex: 1 0 44px; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 .4rem; border-radius: var(--radius-pill);
+  border: 1.5px solid var(--line-strong); color: var(--ink-soft); font-weight: 600; font-size: .9rem; text-decoration: none; white-space: nowrap; background: var(--paper-raised); }
+.day-jump a.is-today { border-color: var(--haldi); color: var(--ink); box-shadow: inset 0 0 0 1px var(--haldi); }
+.day { scroll-margin-top: 5rem; }
+.day-today { font-family: var(--font-body); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: var(--haldi-tint); border-radius: var(--radius-pill); padding: .1rem .5rem; vertical-align: middle; }
+.meal-items { margin: 0; }
+.meal-item { display: block; padding: var(--s-1) 0 var(--s-2); }
+.meal-item + .meal-item { border-top: 1px dotted var(--line); padding-top: var(--s-2); }
+.meal-dish { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+.meal-ctl { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
+.meal-serv { display: inline-flex; align-items: center; gap: 2px; margin-right: auto; color: var(--ink-soft); }
+.meal-serv .step-btn { width: 44px; height: 44px; box-shadow: none; border: 1.5px solid var(--line-strong); background: transparent; }
+.meal-serv .step-btn .icon { width: 1.1rem; height: 1.1rem; }
+.meal-serv-n { display: inline-flex; align-items: center; gap: .2rem; min-width: 3rem; justify-content: center; font-variant-numeric: tabular-nums; }
+.meal-serv-n .icon { width: 1rem; height: 1rem; color: var(--ink-faint); }
+.meal-serv-n b { font-weight: 700; color: var(--ink); }
+.meal-ctl .icon-btn { width: 44px; height: 44px; color: var(--ink-soft); }
+.meal-ctl .icon-btn .icon { width: 1.25rem; height: 1.25rem; }
+.meal-ctl .icon-btn:disabled { opacity: .35; }
+.meal-lock[aria-pressed="true"] { color: var(--ink); background: var(--haldi-tint); }
+.meal-pick { width: 100%; min-height: 44px; justify-content: flex-start; border: 1.5px dashed var(--line-strong); background: transparent; color: var(--ink-soft); font-weight: 600; margin-top: var(--s-1); }
+.meal-pick .icon { width: 1.1rem; height: 1.1rem; }
+.meal-pick:hover { border-color: var(--ink); color: var(--ink); }
+.meal-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 1.5rem; }
+.meal-head .meal-name { margin: 0; }
+.meal-pick-more { width: 44px; height: 44px; margin: -6px -6px -6px 0; color: var(--ink-soft); }
+.meal-pick-more .icon { width: 1.25rem; height: 1.25rem; }
+/* the dish picker: a tall bottom sheet on phones */
+dialog.pick-sheet { height: 90dvh; }
+.pick-tools { padding: var(--s-2) var(--s-5) var(--s-1); display: grid; gap: var(--s-2); border-bottom: 1px solid var(--line); }
+.pick-search { position: relative; }
+.pick-search .finder-icon { position: absolute; left: .9rem; top: 50%; transform: translateY(-50%); width: 1.2rem; height: 1.2rem; color: var(--ink-faint); pointer-events: none; }
+.pick-q { min-height: 48px; border-radius: var(--radius-pill); padding-left: 2.6rem; }
+.pick-chips { display: flex; gap: var(--s-2); overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; margin-inline: calc(-1 * var(--s-5)); padding-inline: var(--s-5); }
+.pick-chips::-webkit-scrollbar { display: none; }
+.pchip { flex: 0 0 auto; min-height: 44px; padding: .25rem .9rem; border-radius: var(--radius-pill); border: 1.5px solid var(--line-strong); background: var(--paper-raised); color: var(--ink-soft); font-weight: 600; white-space: nowrap; cursor: pointer; }
+.pchip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.pick-meta { margin: 0; font-size: .85rem; color: var(--ink-faint); }
+.pick-body { padding-top: 0; }
+.pick-sec { position: sticky; top: 0; z-index: 1; margin: 0; padding: var(--s-3) 0 var(--s-1); background: var(--paper-raised); font-family: var(--font-body); font-size: .78rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-faint); }
+.pick-row { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 56px; padding: .4rem .25rem; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.pick-row:hover, .pick-row:focus-visible { background: var(--paper-sunk); }
+.pick-dot { flex: none; width: 14px; height: 14px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; }
+.pick-dot::after { content: ''; position: absolute; inset: 2.5px; border-radius: 50%; background: currentColor; }
+.pick-dot-veg { color: var(--veg); } .pick-dot-nonveg { color: var(--nonveg); }
+.pick-text { display: grid; min-width: 0; }
+.pick-name { font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.pick-sub { font-size: .85rem; color: var(--ink-faint); line-height: 1.3; overflow-wrap: anywhere; }
+.pick-none { margin: var(--s-4) 0; }
+@media (min-width: 48rem) { .plan-tools { grid-template-columns: repeat(4, auto); justify-content: start; } .plan-tools .btn { width: auto; } .day-jump a { flex: 0 0 auto; padding: 0 1rem; } }
+/* ---- v3.7 home hero on phones: the title and two actions (Scan · What can I cook?), so the first recipe card and
+   its name show above the fold at 390x844. The intro text stays for screen readers; Planner is in the tab bar,
+   Health goals in the footer. */
+.cta-short { display: none; }
+@media (max-width: 47.99rem) {
+  .home-intro { padding: var(--s-4) 0 var(--s-3); }
+  .home-intro h1 { font-size: clamp(1.6rem, 7.4vw, 2.1rem); max-width: none; margin-bottom: var(--s-3); }
+  .home-intro .lede { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .home-intro .intro-links { margin: 0; flex-wrap: nowrap; }
+  .home-intro .intro-links .btn { flex: 1 1 auto; min-width: 0; padding-inline: .7rem; gap: .35rem; font-size: .95rem; white-space: nowrap; }
+  .home-intro .intro-links .btn .icon { flex: none; }
+  .home-intro .intro-more { display: none; }
+  .home-intro .cta-full { display: none; }
+  .home-intro .cta-short { display: inline; }
+}
+/* v3.7: on phones a card's text column never grows past its track (a long Hindi time/serving line widened the
+   whole page by 4-6 px at 360-390 px, so the layout viewport and the tab bar were wider than the screen) */
+@media (max-width: 34rem) {
+  .rcard-link { grid-template-columns: 8.5rem minmax(0, 1fr); }
+  .rcard-time { flex-wrap: wrap; row-gap: .15rem; }
+}
+/* v3.7: on phones the planner's intro is shorter so the tools and Monday start on the first screen */
+@media (max-width: 47.99rem) { .planner .intro-tight { padding: var(--s-4) 0 var(--s-3); } .planner .intro-tight h1 { margin-bottom: var(--s-2); } .planner .intro-tight .lede { font-size: 1rem; } }

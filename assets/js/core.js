@@ -568,11 +568,52 @@
   }
 
   // ---------- weekly planner ----------
-  var PLAN_KEY = 'rasoi.plan.v1', MEALS = ['breakfast', 'lunch', 'dinner'];
+  // rasoi.plan.v1 = { week: 'YYYY-MM-DD' (its Monday), slots: { 'day:meal': [{id, servings, lock?}] }, last: { week, slots } }.
+  // v3.7: a plan belongs to a week. When a new week starts it opens empty and the old one is kept as "last week"
+  // (Copy last week). A plan saved before v3.7 has no week: it is kept and stamped with the current one.
+  var PLAN_KEY = 'rasoi.plan.v1', RECENT_KEY = 'rasoi.plan.recent.v1', MEALS = ['breakfast', 'lunch', 'dinner'];
+  function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  /** The local Monday of the week `now` falls in, as YYYY-MM-DD. */
+  function weekStart(now) {
+    var d = now ? new Date(now) : new Date();
+    d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    return ymd(d);
+  }
+  function cleanEntry(e) {
+    if (!e || typeof e !== 'object' || !(Number(e.id) > 0)) return null;
+    var o = { id: Number(e.id), servings: Math.max(1, Math.min(50, Math.round(Number(e.servings)) || 1)) };
+    if (e.lock === true) o.lock = true;
+    return o;
+  }
+  function cleanSlots(slots) {
+    var out = {};
+    if (!slots || typeof slots !== 'object') return out;
+    Object.keys(slots).forEach(function (k) {
+      var m = /^([0-6]):(breakfast|lunch|dinner)$/.exec(k);
+      if (!m || !Array.isArray(slots[k])) return;
+      var list = slots[k].map(cleanEntry).filter(Boolean).slice(0, 8);
+      if (list.length) out[k] = list;
+    });
+    return out;
+  }
+  function slotCount(slots) { var n = 0; for (var k in slots) n += slots[k].length; return n; }
+  function pread(k, fb) { return Store.get(k, fb); }
+  function pwrite(k, v) { return Store.set(k, v); }
   var Plan = {
-    data: function () {
-      var d = read(PLAN_KEY, null);
-      if (!d || typeof d.slots !== 'object' || d.slots === null) d = { slots: {} };
+    /** The plan for the week `now` (default today); rolls a finished week over to `last`. */
+    data: function (now) {
+      var raw = pread(PLAN_KEY, null), wk = weekStart(now);
+      var d = { week: wk, slots: {} };
+      if (raw && typeof raw === 'object') {
+        d.slots = cleanSlots(raw.slots);
+        if (typeof raw.week === 'string' && /^\d{4}-\d\d-\d\d$/.test(raw.week)) d.week = raw.week;
+        if (raw.last && typeof raw.last === 'object') { var ls = cleanSlots(raw.last.slots); if (slotCount(ls)) d.last = { week: String(raw.last.week || ''), slots: ls }; }
+      }
+      if (d.week < wk) {
+        if (slotCount(d.slots)) d.last = { week: d.week, slots: d.slots };
+        d.slots = {}; d.week = wk;
+        pwrite(PLAN_KEY, d);
+      }
       return d;
     },
     slot: function (day, meal) { return Plan.data().slots[day + ':' + meal] || []; },
@@ -580,21 +621,166 @@
       day = Number(day); if (!(day >= 0 && day <= 6) || MEALS.indexOf(meal) === -1) return false;
       var d = Plan.data(), k = day + ':' + meal;
       (d.slots[k] = d.slots[k] || []).push({ id: Number(id), servings: Math.max(1, Math.min(50, Number(servings) || 1)) });
-      return write(PLAN_KEY, d);
+      return pwrite(PLAN_KEY, d);
+    },
+    /** Put another dish in a planned meal; servings stay, the lock goes. */
+    replace: function (day, meal, idx, id) {
+      var d = Plan.data(), s = d.slots[day + ':' + meal];
+      if (!s || !s[idx]) return false;
+      s[idx] = { id: Number(id), servings: s[idx].servings };
+      return pwrite(PLAN_KEY, d);
+    },
+    setLock: function (day, meal, idx, on) {
+      var d = Plan.data(), s = d.slots[day + ':' + meal];
+      if (!s || !s[idx]) return false;
+      if (on) s[idx].lock = true; else delete s[idx].lock;
+      return pwrite(PLAN_KEY, d);
     },
     setServings: function (day, meal, idx, servings) {
       var d = Plan.data(), s = d.slots[day + ':' + meal];
-      if (s && s[idx]) { s[idx].servings = Math.max(1, Math.min(50, Number(servings) || 1)); write(PLAN_KEY, d); }
+      if (s && s[idx]) { s[idx].servings = Math.max(1, Math.min(50, Math.round(Number(servings)) || 1)); pwrite(PLAN_KEY, d); }
     },
     remove: function (day, meal, idx) {
       var d = Plan.data(), s = d.slots[day + ':' + meal];
-      if (s) { s.splice(idx, 1); if (!s.length) delete d.slots[day + ':' + meal]; write(PLAN_KEY, d); }
+      if (s) { s.splice(idx, 1); if (!s.length) delete d.slots[day + ':' + meal]; pwrite(PLAN_KEY, d); }
     },
-    count: function () { var n = 0, s = Plan.data().slots; for (var k in s) n += s[k].length; return n; },
-    clear: function () { write(PLAN_KEY, { slots: {} }); },
-    save: function (d) { return write(PLAN_KEY, d && d.slots ? d : { slots: {} }); }
+    count: function () { return slotCount(Plan.data().slots); },
+    /** Empties this week; last week stays copyable. */
+    clear: function () { var d = Plan.data(); d.slots = {}; pwrite(PLAN_KEY, d); },
+    save: function (d) { var c = Plan.data(); c.slots = cleanSlots(d && d.slots); if (d && d.last) c.last = d.last; return pwrite(PLAN_KEY, c); },
+    setSlots: function (slots) { var d = Plan.data(); d.slots = cleanSlots(slots); return pwrite(PLAN_KEY, d); },
+    hasLast: function (now) { var d = Plan.data(now); return !!(d.last && slotCount(d.last.slots)); },
+    /** Copy last week's meals into the meals still empty this week. Returns how many meals were filled. */
+    copyLast: function (now) {
+      var d = Plan.data(now), n = 0;
+      if (!d.last) return 0;
+      Object.keys(d.last.slots).forEach(function (k) {
+        if (d.slots[k] && d.slots[k].length) return;
+        d.slots[k] = d.last.slots[k].map(function (e) { var o = { id: e.id, servings: e.servings }; if (e.lock) o.lock = true; return o; });
+        n++;
+      });
+      if (n) pwrite(PLAN_KEY, d);
+      return n;
+    },
+    /** Dishes picked in the planner, newest first (the picker lists them first). */
+    recent: function () { var l = pread(RECENT_KEY, []); return Array.isArray(l) ? l.map(Number).filter(function (x) { return x > 0; }) : []; },
+    noteRecent: function (id) {
+      id = Number(id); if (!(id > 0)) return;
+      var l = Plan.recent().filter(function (x) { return x !== id; }); l.unshift(id);
+      pwrite(RECENT_KEY, l.slice(0, 12));
+    }
   };
 
+  // ---------- planner: dish search (the picker) and "Fill my week" ----------
+  function recipeFields(r) {
+    if (!r._sf) {
+      var names = [];
+      (r.ing || []).forEach(function (row) { names.push(row[1]); if (row[7]) names.push(row[7]); });
+      r._sf = [r.title || '', r.hi || '', r.cuisine || '', (r.tags || []).join('\n'), names.join('\n'), ''];
+    }
+    return r._sf;
+  }
+  function ingNames(r) { return (r.ing || []).map(function (row) { return row[1]; }); }
+  /** Does a recipe pass the picker's chips and the profile? o: {veg, quick, region, diet, avoid}. */
+  function dishFits(r, o) {
+    if (o.veg && r.diet !== 'veg') return false;
+    if (o.quick && !(r.time > 0 && r.time <= 30)) return false;
+    if (o.region && r.region !== o.region) return false;
+    if (o.diet && o.diet !== 'any' && !dietFits(r, ingNames(r), o.diet)) return false;
+    if (o.avoid && o.avoid.length && avoidHits(ingNames(r), o.avoid).length) return false;
+    return true;
+  }
+  /**
+   * The planner's dish picker: every recipe that fits the chips, ranked by the catalogue search (English, Hindi,
+   * Hinglish synonyms, typos) when there is a query, else most popular first. Nothing for a query that matches nothing.
+   */
+  function dishSearch(q, recipes, syn, o) {
+    o = o || {};
+    var list = (recipes || []).filter(function (r) { return dishFits(r, o); });
+    var f = searchFold(q || '');
+    var byPop = function (a, b) { return ((b.pop || 0) - (a.pop || 0)) || String(a.title).localeCompare(String(b.title)); };
+    if (!f) return list.slice().sort(byPop);
+    var scored = [];
+    list.forEach(function (r, i) {
+      var s = searchScore(q, recipeFields(r), syn || null);
+      var tt = searchFold(r.title || ''), th = searchFold(r.hi || '');
+      if (tt === f || th === f) s += 1000;                                     // exact title
+      else if ((' ' + tt + ' ').indexOf(' ' + f) !== -1 || (th && (' ' + th + ' ').indexOf(' ' + f) !== -1)) s += 100;   // a word of the title
+      if (s > 0) scored.push([s + (r.pop || 0) / 1000, i, r]);
+    });
+    if (!scored.length) { var best = pickDish(q, list); return best ? [best] : []; }
+    return searchRank(scored);
+  }
+
+  /** Which courses suit which meal when the planner picks for you. */
+  function mealFits(r, meal) { return meal === 'breakfast' ? r.category === 'breakfast' : (r.category === 'main' || r.category === 'rice'); }
+  function slotOrder(today) {
+    var out = [], d0 = today >= 0 && today <= 6 ? today : 0;
+    for (var i = 0; i < 7; i++) { var d = (d0 + i) % 7; MEALS.forEach(function (m) { out.push(d + ':' + m); }); }
+    return out;
+  }
+  /**
+   * "Fill my week" / shuffle. opts:
+   *   recipes (api rows), slots (the current week), diet, avoid (profile), servings (profile; else each recipe's),
+   *   today (0 = Monday; days from today on are filled first and get what expires soonest),
+   *   kitchen: { can: {id: true} cookable now, cover: {id: 0..1} share of ingredients in stock, soon: {key: days left} },
+   *   only: ['d:meal'] slots to (re)pick (shuffle one), reshuffle: re-pick every unlocked meal, rng: () => [0, 1).
+   * Never repeats a dish in the week while the pool lasts, mixes regions, keeps locked meals.
+   * Returns { slots, filled } (a new slots object; the input is not changed).
+   */
+  function autoPlan(opts) {
+    opts = opts || {};
+    var rng = opts.rng || Math.random, today = opts.today === undefined ? 0 : opts.today;
+    var kit = opts.kitchen || {}, can = kit.can || {}, cover = kit.cover || {}, soon = kit.soon || {};
+    var slots = JSON.parse(JSON.stringify(cleanSlots(opts.slots))), filled = 0;
+    var fits = { diet: opts.diet, avoid: opts.avoid };
+    var pool = (opts.recipes || []).filter(function (r) { return dishFits(r, fits); });
+    var targets = [];
+    slotOrder(today).forEach(function (k) {
+      var cur = slots[k] || [];
+      if (opts.only) { if (opts.only.indexOf(k) !== -1 && !(cur[0] && cur[0].lock)) targets.push(k); }
+      else if (!cur.length) targets.push(k);
+      else if (opts.reshuffle && !cur.some(function (e) { return e.lock; })) targets.push(k);
+    });
+    var was = {};
+    targets.forEach(function (k) { was[k] = slots[k] || []; delete slots[k]; });
+    var used = {}, regionN = {}, soonUsed = {};
+    Object.keys(slots).forEach(function (k) { slots[k].forEach(function (e) { used[e.id] = (used[e.id] || 0) + 1; }); });
+    var byId = {}; pool.forEach(function (r) { byId[r.id] = r; });
+    Object.keys(slots).forEach(function (k) { if (k.slice(-9) !== 'breakfast') slots[k].forEach(function (e) { var r = byId[e.id]; if (r) regionN[r.region] = (regionN[r.region] || 0) + 1; }); });
+    targets.forEach(function (k) {
+      var day = Number(k.charAt(0)), meal = k.slice(2), dist = (day - today + 7) % 7;
+      var other = MEALS.filter(function (m) { return m !== meal && m !== 'breakfast'; }).map(function (m) { var e = (slots[day + ':' + m] || [])[0]; return e && byId[e.id] ? byId[e.id].region : null; });
+      var prev = (was[k] || []).map(function (e) { return e.id; });
+      var cands = pool.filter(function (r) { return mealFits(r, meal) && prev.indexOf(r.id) === -1 && (opts.exclude || []).indexOf(r.id) === -1; });
+      if (!cands.length) return;
+      var minUse = Math.min.apply(null, cands.map(function (r) { return used[r.id] || 0; }));
+      var best = null, bestS = -Infinity;
+      cands.forEach(function (r) {
+        var s = (r.pop || 0) / 40 + rng() * 2.5;                     // popular, with variety
+        s -= ((used[r.id] || 0) - minUse) * 50;                       // no repeats while the pool lasts
+        if (can[r.id]) s += 4;
+        s += 2 * (cover[r.id] || 0);
+        (r.ing || []).forEach(function (row) {                          // what expires soon goes into the next meals
+          var left = soon[row[5]];
+          if (left === undefined || left === null) return;
+          var urgency = Math.max(0, 4 - Math.max(0, left)), near = Math.max(0, 4 - dist);
+          s += (2 + urgency + 1.5 * near) / (1 + 2 * (soonUsed[row[5]] || 0));
+        });
+        if (meal !== 'breakfast') {
+          s -= 1.2 * (regionN[r.region] || 0);
+          if (other.indexOf(r.region) !== -1) s -= 4;                // lunch and dinner from different regions
+        }
+        if (s > bestS) { bestS = s; best = r; }
+      });
+      var serv = (was[k][0] && was[k][0].servings) || opts.servings || best.servings || 1;
+      slots[k] = [{ id: best.id, servings: Math.max(1, Math.min(50, serv)) }];
+      used[best.id] = (used[best.id] || 0) + 1; filled++;
+      if (meal !== 'breakfast') regionN[best.region] = (regionN[best.region] || 0) + 1;
+      (best.ing || []).forEach(function (row) { if (soon[row[5]] !== undefined) soonUsed[row[5]] = (soonUsed[row[5]] || 0) + 1; });
+    });
+    return { slots: slots, filled: filled };
+  }
 
   // ------------------------------------------------------------------ v3.4: store + profile
   /**
@@ -727,5 +913,6 @@
            storeLinks: storeLinks, mergeList: mergeList, gotValue: gotValue, isGot: isGot, shoppable: shoppable, listRecipes: listRecipes, listText: listText, whatsappUrl: whatsappUrl,
            matchKey: matchKey, searchMatch: searchMatch, searchFold: searchFold, searchScore: searchScore, searchExpand: searchExpand, searchRank: searchRank, searchIntents: searchIntents,
            searchVocab: searchVocab, searchDidYouMean: searchDidYouMean, searchSuggest: searchSuggest, searchEntries: searchEntries, searchHighlight: searchHighlight, pantryMatch: pantryMatch, planToListItems: planToListItems, MEALS: MEALS,
+           weekStart: weekStart, dishSearch: dishSearch, dishFits: dishFits, autoPlan: autoPlan, mealFits: mealFits,
            Saved: Saved, List: List, Plan: Plan, Store: Store, Profile: Profile, avoidHits: avoidHits, dietFits: dietFits };
 });
