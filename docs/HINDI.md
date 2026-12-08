@@ -37,16 +37,19 @@ Amounts inside Hindi steps scale with servings too: `scaleText()` (JS) and `scal
   Hindi (टेबल स्पून → बड़ा चम्मच, धनिया पत्ती → हरा धनिया, प्रयोग करें → इस्तेमाल करें, रद्द करना (“set aside”) → अलग रख दें,
   "with a little heat" गर्मी → तीखापन, सरसों के बीज छिड़कें → राई चटकाएँ, -िये / -ो imperatives → -ें, Hindi full stops,
   "vegan" always वीगन, never शाकाहारी), keeps the cooker in "pressure cook" steps, and normalises ½ / ¼ amounts.
-* **Read line by line and rewritten by hand: 15 recipes across regions** (`tools/hindi/reviewed.json`): Butter Chicken,
-  Chole, Dal Makhani, Rogan Josh, Gajar ka Halwa (North); Masala Dosa, Sambar, Avial (South); Kanda Poha, Pav Bhaji,
-  Khaman Dhokla (West); Machher Jhol, Litti Chokha, Sattu Paratha (East); Dohneiiong (North-East), plus single lines in
-  Aloo Paratha, Anda Chaat and Chicken Yakhni Shorba found by the number check.
-* **Not yet read by a person: the other 287 recipes' long text.** It is understandable and correct in amounts and
-  times (the check enforces that), but some sentences still read like a translation. Fix them in
-  `tools/recipes_hi.json` (or add them to `reviewed.json`) and run `python3 tools/check_hindi.py`.
+* **Read line by line and rewritten by hand: all 302 recipes** (`tools/hindi/reviewed.json`, 302 slugs). Every
+  description, make-ahead note, serving tip, substitution and step was compared with `tools/recipes.json` and rewritten
+  in North-Indian home-kitchen Hindi (भूनें, तड़का, धीमी आँच, कुकर, मिक्सी; कप / छोटा चम्मच / बड़ा चम्मच), region by
+  region (North 106, South 76, West 61, East 39, North-East 20), keeping every number, temperature and time and every
+  step. Regional dish words stay as cooks say them (करील, ङारी, अखुनी, खार, पखाल). The machine draft and `post_edit()`
+  remain only as the fallback for new recipes that have not been reviewed yet.
 
 ## Checks
 
+* `python3 tools/check_hindi.py [--warn]`: reports how many recipes are reviewed by hand, and fails on a missing
+  field, count mismatch, a step whose numbers differ from the English, a temperature unit (°C/°F) lost or added,
+  leftover Latin-script words beyond the allowed loanwords (cooker brand names, °C, etc.), or vendor/model names in
+  the text. `--warn` also prints softer warnings.
 * `node tests/hindi.test.js`: completeness and parity (302 recipes, 1,483 steps, 3,466 ingredients), no mostly-English
   step, वीगन, Hindi unit words, JS/PHP parity of Hindi step scaling and folding.
 * `node tests/v360.browser.test.js static /rasoi- hindi`: a recipe fully in Hindi at 390×844, instant switch and back,
