@@ -340,7 +340,7 @@ function recipe_index(PDO|RecipeStore $pdo): array
 /** Compact JSON for the browser (pantry + planner). Cached by the service worker for offline use. */
 function recipe_index_json(array $index): string
 {
-    $out = ['recipes' => [], 'staples' => staple_keys(), 'hi' => []];
+    $out = ['recipes' => [], 'staples' => staple_keys(), 'hi' => [], 'syn' => search_synonyms()];   // syn: the planner's dish picker searches like the catalogue
     $keys = [];
     foreach ($index as $r) {
         $out['recipes'][] = [

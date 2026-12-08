@@ -50,6 +50,9 @@ run node tests/v360.browser.test.js static /rasoi- touch
 # v3.6.1: ingredient rows line up when names wrap (recipe, cook mode, list; en/hi; 360/390/430; light/dark) + nothing hides under the tab bar
 run node tests/v361.browser.test.js static /rasoi- rows
 run node tests/v361.browser.test.js static /rasoi- nav
+# v3.7: planner dish picker, Fill my week, shuffle/swap/lock, servings, copy last week, week list minus the Kitchen; home hero; pantry -> /scan/
+run node tests/v370.test.js
+for g in picker fill list week hindi touch offline home pantry; do run node tests/v370.browser.test.js static /rasoi- "$g"; done
 # photos + on-device AI in the browser (fetches the pinned model weights with curl into tests/.models/ for the end-to-end part)
 run node tests/ai.browser.test.js static /rasoi-
 run node tests/scan.browser.test.js static /rasoi-

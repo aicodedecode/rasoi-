@@ -516,6 +516,8 @@ function i18n_dict(): array
     $d = array_merge($d, require __DIR__ . '/i18n_v34.php');
     // v3.6: recipe videos.
     $d = array_merge($d, require __DIR__ . '/i18n_v36.php');
+    // v3.7: planner dish picker, Fill my week, copy last week, week list minus the Kitchen.
+    $d = array_merge($d, require __DIR__ . '/i18n_v37.php');
     return $d;
 }
 

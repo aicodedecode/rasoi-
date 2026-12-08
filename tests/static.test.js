@@ -352,8 +352,9 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   await p.go('/planner/');
   await sleep(500);
   ok('planner: 7 days x 3 meals', await p.eval('document.querySelectorAll(".day").length === 7 && document.querySelectorAll(".meal").length === 21'));
-  await p.eval('(() => { const f = document.querySelectorAll(".meal-add")[0]; f.querySelector("input").value = "Idli"; f.requestSubmit(); })()');
-  await p.eval('(() => { const f = document.querySelectorAll(".meal-add")[8]; f.querySelector("input").value = "Idli"; f.requestSubmit(); })()');
+  // v3.7: each meal opens the dish picker; typing + Enter (submit) takes the best match
+  const planIdli = i => p.eval(`(() => { document.querySelectorAll(".meal-pick")[${i}].click(); const q = document.querySelector("[data-pick-q]"); q.value = "Idli"; q.dispatchEvent(new Event("input")); document.querySelector("[data-pick-form]").requestSubmit(); })()`);
+  await planIdli(0); await planIdli(8);
   ok('planner: 2 dishes', await p.eval('document.querySelectorAll(".meal-item").length') === 2);
   ok('no horizontal scroll on planner (390px)', await p.eval(noScroll));
   await p.click('[data-plan-list]');

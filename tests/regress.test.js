@@ -191,7 +191,7 @@ test('hindi', async (p) => {
   await sleep(500);
   ok('B11 planner day names carry lang="hi"', await p.eval('[...document.querySelectorAll(".day-name")].every(h => h.lang === "hi")'));
   ok('B12 planner summary in Hindi', /[\u0900-\u097F]/.test(await p.eval('document.querySelector("[data-plan-summary]").textContent')) && !/planned this week/.test(await p.eval('document.querySelector("[data-plan-summary]").textContent')), await p.eval('document.querySelector("[data-plan-summary]").textContent'));
-  ok('B12 planner "+ dish" placeholder in Hindi', !/dish/.test(await p.eval('document.querySelector(".meal-add input").placeholder')));
+  ok('B12 planner "+ Add dish" button in Hindi', !/dish/i.test(await p.eval('document.querySelector(".meal-pick").getAttribute("aria-label")')) && /[\u0900-\u097F]/.test(await p.eval('document.querySelector(".meal-pick").getAttribute("aria-label")')));
   // pantry
   await p.eval('localStorage.setItem("rasoi.pantry.v1", JSON.stringify({have: ["chicken"], basics: true}))');
   await p.go(PREFIX + '/pantry/');

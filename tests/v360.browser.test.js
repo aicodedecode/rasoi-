@@ -96,8 +96,9 @@ async function page(BASE, lang) {
     ok('H4 read-aloud text is the Hindi step only', await p.eval('(() => { const t = window.Rasoi.Cook.text(); return /[\\u0900-\\u097F]/.test(t) && !/Mix curd|Step/.test(t); })()'), await p.eval('window.Rasoi.Cook.text()'));
     // ---------------------------------------------------------------- H6 planner → shopping list in Hindi
     await p.go2(PREFIX + '/planner/');
-    await until(p, 'document.querySelectorAll("[data-week] .meal-add input").length >= 21');
-    await p.tap('[data-week] .meal-add input', 0);
+    await until(p, '!!document.querySelector("[data-plan-fill]") && !document.querySelector("[data-plan-fill]").disabled');   // v3.7: the dish picker sheet; typing + Enter in it
+    await p.tap('[data-week] .meal-pick', 0);
+    await until(p, '!!document.querySelector("dialog[data-pick-sheet][open]")');
     await p.send('Input.insertText', { text: 'rajma' });
     await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
     await p.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });

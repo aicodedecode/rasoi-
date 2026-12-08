@@ -598,6 +598,44 @@
     var prof = C && C.Profile ? C.Profile.get() : null;
     return JSON.stringify({ app: 'rasoi', kind: 'kitchen', version: 2, exported: today(), items: store.items(), log: store.log(), profile: prof }, null, 2);
   }
+  /**
+   * v3.7 planner: the week's shopping list with what the Kitchen already has taken off. Meals are taken in day
+   * order and each one uses up stock, so stock is never counted twice. A line the Kitchen covers is left off; a line
+   * it covers in part ("short") asks for the rest in the Kitchen's unit; anything missing keeps the recipe's amount.
+   * Untracked basics (salt, oil…) count as there when opts.basics is on, as everywhere else in the Kitchen.
+   * Returns { items: planner list items (C.planToListItems shape), covered: [keys taken off] }.
+   */
+  function weekList(planData, byId, items, data, opts) {
+    opts = opts || {};
+    var stock = (items || []).map(function (it) { return { id: it.id, key: it.key, name: it.name, qty: it.qty, unit: it.unit }; });
+    var out = [], covered = [];
+    Object.keys((planData && planData.slots) || {}).sort().forEach(function (slot) {
+      (planData.slots[slot] || []).forEach(function (entry, n) {
+        var r = byId[entry.id];
+        if (!r) return;
+        var rows = {}; (r.ing || []).forEach(function (row) { rows[row[0]] = row; });
+        var lines = plan((r.ing || []).map(ingFromRow), r.servings, entry.servings, stock, data, { basics: opts.basics });
+        lines.forEach(function (l) {
+          if (l.on && l.itemId && num(l.amount)) stock.forEach(function (it) { if (it.id === l.itemId && num(it.qty)) it.qty = Math.max(0, it.qty - l.amount); });
+          var row = rows[l.ing.id];
+          if (!row) return;
+          var base = { id: 'p:' + slot + ':' + n + ':' + row[0], recipeId: r.id, recipeTitle: r.title, recipeHi: r.hi || null, recipeSlug: r.slug, recipeUrl: r.url,
+                       name: row[1], hi: row[7] || null, key: row[5], search: row[4], servings: entry.servings, entry: slot + ':' + n };
+          if (l.status === 'missing' || (l.status === 'skip' && !l.itemId)) {
+            var sc = C.scaleIngredient(row[2], row[3], row[1], r.servings, entry.servings);
+            base.qty = sc.qty; base.unit = sc.unit; out.push(base);
+          } else if (l.status === 'short') {
+            base.qty = l.short; base.unit = l.unit === 'pcs' ? '' : l.unit; out.push(base);
+            if (covered.indexOf(l.key) === -1) covered.push(l.key);
+          } else if (l.status !== 'assumed') {
+            if (covered.indexOf(l.key) === -1) covered.push(l.key);
+          }
+        });
+      });
+    });
+    return { items: out, covered: covered };
+  }
+
   /** Validate a backup; returns {items, log} or throws. */
   function parseBackup(text) {
     var j = JSON.parse(text);
@@ -612,5 +650,5 @@
   return { parse: parse, chunks: chunks, matchName: matchName, label: label, convert: convert, unitGrams: unitGrams, tidy: tidy, amountText: amountText,
            unitName: unitName, STORE_UNITS: STORE_UNITS, createStore: createStore, memStorage: memStorage, mergeInto: mergeInto, isLow: isLow, step: step,
            plan: plan, status: status, shortfalls: shortfalls, apply: apply, undo: undo, ingFromRow: ingFromRow, exportJson: exportJson, parseBackup: parseBackup,
-           cleanItem: cleanItem, foldDeva: foldDeva, daysLeft: daysLeft, useSoon: useSoon, recipesFor: recipesFor, LOCS: LOCS };
+           cleanItem: cleanItem, foldDeva: foldDeva, weekList: weekList, daysLeft: daysLeft, useSoon: useSoon, recipesFor: recipesFor, LOCS: LOCS };
 });

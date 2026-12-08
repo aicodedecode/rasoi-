@@ -32,6 +32,8 @@ Run each suite on its own. `tests/run-all.sh` runs them all in a few minutes, wh
 | v351-browser | `node tests/v351.browser.test.js static /rasoi-` | Android back closes a Buy menu, 44 px touch targets on 10 pages and on recipe tag/breadcrumb links, Scan → "See what I can cook", pantry "See N recipes", Hindi /saved/ count, 404, skip link and nutrition note, planner "rajma" + Enter, cook mode: Android back with a timer running asks Keep running / Stop / Stay | 30 |
 | hindi | `node tests/hindi.test.js` | every recipe/field/ingredient/step has Hindi, counts match, step numbers match English (`tools/check_hindi.py`), video data shape | 27 |
 | v360-browser | `node tests/v360.browser.test.js static /rasoi- <hindi\|video\|touch>` | Hindi recipe, switch, scaler, cook mode, list, planner, kitchen, search, offline; video sheet (no YouTube request before tap, youtube-nocookie iframe, chips, back/Esc closes and removes iframe, hide setting); A16/A17 touch targets | 30 / 24 / 7 |
+| v370 | `node tests/v370.test.js` | planner logic: week roll-over + copy last week, locks, servings, recent picks, picker search (Hindi, typos, Hinglish, chips, profile), Fill my week (diet, avoid, no repeats, regions, Kitchen, use-soon), shuffle one / shuffle week, week list minus the Kitchen | 23 |
+| v370-browser | `node tests/v370.browser.test.js static /rasoi- <picker\|fill\|list\|week\|hindi\|touch\|offline\|home\|pantry>` | planner dish picker sheet, Fill my week, shuffle / swap / lock, servings stepper, Add week to shopping list minus the Kitchen, copy last week, Hindi, 44 px at 360/390, offline; home first card above the fold; pantry → one Scan link | 23 / 20 / 5 / 5 / 11 / 16 / 4 / 12 / 4 |
 | PHP smoke + browser | `bash tests/smoke.sh`, `node tests/browser.test.js` | the legacy PHP edition (needs a MariaDB-backed install) | 176 + 97, not re-run for v3.4 |
 
 **v3.5.0 total: 1,699 checks, 0 failures** (2026-12-05, PHP 8.4, headless Chromium 156).
@@ -137,3 +139,33 @@ Release run (2026-12-07, clean `php tools/build_static.php`, headless Chromium 1
 - Checked by `tests/v361.browser.test.js` (rows: recipe en/hi x 360/390/430 x light/dark, scaled amounts, cook mode, list; nav). Screenshot `docs/screenshots/v361-ingredients.png` (aloo paratha, 390x844).
 
 Release run (2026-12-07, clean `php tools/build_static.php`, headless Chromium 156): v361-browser 94; v360-browser touch 7, hindi 30, video 24; v351-browser 30; static 136; regress 77; brand 72; sw 14; v34-browser buy 13, timer 9, dialogs 6, kitchen 18, delete 13 — 0 failures.
+
+
+## v3.7.0 (2026-12-08): planner upgrade, shorter home hero, one scan place
+
+### Planner audit (390x844, touch, English and Hindi, before the change)
+
+| # | Pain point | Now |
+|---|---|---|
+| 1 | Dishes were typed into 21 free-text boxes backed by a native `<datalist>`: it looks different on every Android browser, shows no photos, filters or recent/saved dishes, and in Hindi mode it listed only Hindi titles, so typing "rajma" suggested nothing. A miss ended in "Pick a dish from the suggestions". | A **dish picker sheet** per meal: search over all 302 dishes with the catalogue search (English, Hindi, Hinglish synonyms, typos: "biryni", "panner", "राजमा"), chips for Veg, 30 min or less and the five regions, and with an empty search **Recently planned**, **Saved**, **Popular for <meal>**, then the rest. Typing + Enter still takes the best match (the v3.5.1 fuzzy fallback). |
+| 2 | Typed names ignored the profile: "biryni" planned Hyderabadi Chicken Dum Biryani for a vegetarian. | A veg / Jain / vegan profile opens the picker with Veg on; Fill my week and shuffle only pick dishes that fit the profile's diet and avoid list. |
+| 3 | Planning a week meant 21 separate entries on a 2,915 px page with no way to jump to a day. | **Fill my week** plans every empty meal; a **day strip** (Mon–Sun, today marked) jumps to a day. |
+| 4 | Servings was a number field (the keyboard opened for every change). | A − / + stepper per meal (44 px), starting at the profile's household size. |
+| 5 | "Make shopping list" ignored the Kitchen, so everything in stock was bought again. | **Add week to shopping list** merges amounts across recipes and leaves off what the Kitchen has (partly covered lines ask only for the rest; stock is used up meal by meal, never counted twice). The list says what it added and how many items the Kitchen covered. |
+| 6 | The plan had no week: last week's dishes stayed as "this week" forever and could not be reused. Clear week dropped everything. | A plan belongs to a week. A new week opens empty and the old one is kept: **Copy last week** fills the empty meals from it. Clear week keeps last week copyable (and has Undo). A pre-3.7 plan is kept as this week. |
+| 7 | No way to change one planned dish except remove + retype. | Each meal has **Shuffle** (another dish by the same rules), **Swap** (the picker, replacing it) and **Lock** (kept when the week is shuffled). With every meal planned, Fill my week becomes **Shuffle week**. |
+
+Found while testing: on Home in Hindi (360 and 390 px) and in English at 360 px the page was 4–6 px wider than the screen (a recipe card's text column grew past its grid track), which widened the layout viewport and the tab bar. Fixed (`minmax(0, 1fr)` track, the time line may wrap); `v370-browser home` checks the page is exactly the screen wide.
+
+### What Fill my week does
+
+`Rasoi.autoPlan` (assets/js/core.js): breakfast dishes at breakfast, mains or rice at lunch and dinner; no dish twice in the week while the pool lasts; lunch and dinner of a day from different regions, and no region piling up; dishes the Kitchen can cook now and dishes that use most of its stock first; items that expire within 3 days go into the next meals (from today); a little randomness so Shuffle gives a different week. Locked meals are never changed. Undo puts the week back.
+
+### Home and pantry
+
+- **Home hero on phones** (proposal 3 of the v3.5 audit): the title plus Scan your fridge · What can I cook? on one row. The intro text stays for screen readers; Plan the week is in the tab bar and Health goals in the footer. At 390x844 the first recipe card starts at y≈386 (was 715) and its title is fully visible.
+- **One scan place** (proposal 1): the pantry's on-device scan panel is gone, with its scripts. "What can I cook?" has one compact **Scan your fridge instead** link to `/scan/?then=pantry`, where **Find recipes** becomes the main button and returns to the pantry with the picks ticked. Scan → Add to Kitchen → **See what I can cook** is unchanged.
+
+Screenshots at 390x844: `docs/screenshots/v370-planner.png` (a filled week), `v370-picker.png` (the picker, "paneer", Veg on), `v370-home.png` (home above the fold). `node tools/screenshots_v370.js` makes them from a build.
+
+Release run (2026-12-08, clean `php tools/build_static.php`, PHP 8.4.28, headless Chromium 156, each suite on its own): v370 23; v370-browser picker 23, fill 20, list 5, week 5, hindi 11, touch 16, offline 4, home 12, pantry 4; v361-browser rows 86, nav 8; v360-browser hindi 30, video 24, touch 7; v351-browser 30; static 136; regress 77; brand 72; sw 14; hindi 27; v34-browser buy 13, timer 9, delete 13, dialogs 6, popular 11, scan 25, profile 11, kitchen 18; core 183; v2 14; v34 13; v351 7; kitchen 105; ai 26; ai-browser 38 (the pantry scan-panel checks moved to `/scan/`; the photo run is in scan-browser); scan-browser 22; kitchen-browser 67; health-browser 37; unit 75; features 266 — 0 failures.

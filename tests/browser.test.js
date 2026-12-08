@@ -224,9 +224,9 @@ async function swOffline(on) {
   await p.go('/planner.php');
   await sleep(400);
   ok('7 days x 3 meals', await p.eval('document.querySelectorAll(".day").length === 7 && document.querySelectorAll(".meal").length === 21'));
-  await p.eval('(() => { const f = document.querySelectorAll(".meal-add")[0]; f.querySelector("input").value = "Idli"; f.requestSubmit(); })()');
-  await p.eval('(() => { const f = document.querySelectorAll(".meal-add")[5]; f.querySelector("input").value = "Sambar"; f.requestSubmit(); })()');
-  await p.eval('(() => { const f = document.querySelectorAll(".meal-add")[8]; f.querySelector("input").value = "Idli"; f.requestSubmit(); })()');
+  await p.eval('(() => { document.querySelectorAll(".meal-pick")[0].click(); const q = document.querySelector("[data-pick-q]"); q.value = "Idli"; q.dispatchEvent(new Event("input")); document.querySelector("[data-pick-form]").requestSubmit(); })()');
+  await p.eval('(() => { document.querySelectorAll(".meal-pick")[5].click(); const q = document.querySelector("[data-pick-q]"); q.value = "Sambar"; q.dispatchEvent(new Event("input")); document.querySelector("[data-pick-form]").requestSubmit(); })()');
+  await p.eval('(() => { document.querySelectorAll(".meal-pick")[8].click(); const q = document.querySelector("[data-pick-q]"); q.value = "Idli"; q.dispatchEvent(new Event("input")); document.querySelector("[data-pick-form]").requestSubmit(); })()');
   ok('planner shows 3 dishes', await p.eval('document.querySelectorAll(".meal-item").length') === 3);
   ok('summary counts', /3 dishes planned/.test(await p.eval('document.querySelector("[data-plan-summary]").textContent')));
   await p.eval('(() => { const n = document.querySelector(".meal-item input"); n.value = "8"; n.dispatchEvent(new Event("change")); })()');

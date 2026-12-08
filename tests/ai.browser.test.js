@@ -98,10 +98,14 @@ async function waitFor(p, expr, ms = 60000) {
 
   // ---------------------------------------------------------------- AI panels: shown only when supported, nothing loaded before the tap
   p = await openPage(BASE);
+  // v3.7: one scan place. The pantry ("What can I cook?") links to /scan/ and has no scan panel or AI scripts of its own.
   await p.go('/pantry/', 390, 900);
-  ok('pantry: AI panel visible with the size on the button', await p.eval(`(() => { const r = document.querySelector('[data-ai=fridge]'); const b = r && r.querySelector('[data-ai-enable=scan]');
+  ok('pantry: no scan panel, one link to /scan/', await p.eval(`!document.querySelector('[data-ai=fridge]') && document.querySelectorAll('main a[href*="/scan/"]').length === 1`));
+  ok('pantry: no worker, runtime, vocabulary or model fetched', await p.eval(`!performance.getEntriesByType('resource').some(e => /ai-worker|scan-worker|cactus\\.(js|wasm)|\\.cact|vendor\\/ort|\\.onnx|scan-labels|\\/ai\\.js/.test(e.name))`));
+  await p.go('/scan/', 390, 900);
+  ok('scan: AI panel visible with the size on the button', await p.eval(`(() => { const r = document.querySelector('[data-ai=scan]'); const b = r && r.querySelector('[data-ai-enable=scan]');
     return !!r && !r.hidden && !!b && !b.hidden && /~86 MB/.test(b.textContent); })()`));
-  ok('pantry: no worker, runtime, vocabulary or model fetched before the tap', await p.eval(`!performance.getEntriesByType('resource').some(e => /ai-worker|scan-worker|cactus\\.(js|wasm)|\\.cact|vendor\\/ort|\\.onnx|scan-labels/.test(e.name))`));
+  ok('scan: no worker, runtime, vocabulary or model fetched before the tap', await p.eval(`!performance.getEntriesByType('resource').some(e => /ai-worker|scan-worker|cactus\\.(js|wasm)|\\.cact|vendor\\/ort|\\.onnx|scan-labels/.test(e.name))`));
   await p.go('/cook/idli/', 390, 900);
   ok('cook: voice bar with read-aloud and an enable button (~18 MB)', await p.eval(`(() => { const r = document.querySelector('[data-ai=voice]');
     return !!r && !r.hidden && /~18 MB/.test(r.querySelector('[data-ai-enable=whistle]').textContent) && !!r.querySelector('[data-voice-read]'); })()`));
@@ -120,7 +124,7 @@ async function waitFor(p, expr, ms = 60000) {
   p = await openPage(BASE);
   await p.send('Page.addScriptToEvaluateOnNewDocument', { source: 'delete window.WebAssembly;' });
   await p.go('/pantry/', 390, 900);
-  ok('no WebAssembly: the pantry AI panel stays hidden, the pantry still works', await p.eval(`document.querySelector('[data-ai=fridge]').hidden && document.querySelectorAll('[data-pick]').length > 10`));
+  ok('no WebAssembly: the pantry still works', await p.eval(`document.querySelectorAll('[data-pick]').length > 10`));
   await p.go('/ai/', 390, 900);
   ok('no WebAssembly: the settings page says why', await p.eval(`!document.querySelector('[data-ai=settings]').hidden && !document.querySelector('[data-ai-unsupported]').hidden`));
   p.close();
@@ -131,31 +135,14 @@ async function waitFor(p, expr, ms = 60000) {
   if (e2e) {
     p = await openPage(BASE);
     await p.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.__RASOI_AI_MODEL_BASE__ = ${JSON.stringify(ORIGIN + '/models/')};` });
-    await p.go('/pantry/', 390, 900);
-    await waitFor(p, `!!(Rasoi.Pantry && Rasoi.Pantry.data())`, 8000);
-    await p.click('[data-ai-enable=scan]');
-    ok('progress bar shows while downloading', await waitFor(p, `!document.querySelector('[data-ai=fridge] [data-ai-progress]').hidden || /Ready/.test(document.querySelector('[data-ai=fridge] [data-ai-status]').textContent)`, 10000));
-    const ready = await waitFor(p, `/Ready/.test(document.querySelector('[data-ai=fridge] [data-ai-status]').textContent)`, 120000);
-    ok('the scan model loads in its worker (runtime + model, checksums ok)', ready, await p.eval(`document.querySelector('[data-ai=fridge] [data-ai-status]').textContent`));
-    ok('the scan worker runs the pinned runtime 1.22.0 with all 130 vocabulary classes', await p.eval(`(() => { const i = RasoiAIPage.engine('scan').info; return !!i && i.runtime === '1.22.0' && i.classes === 130 && /^(wasm|webgpu)$/.test(i.ep); })()`), await p.eval(`JSON.stringify(RasoiAIPage.engine('scan').info)`));
+    // v3.7: the scan model loads on /scan/ (the pantry has no scan panel); a real photo is run by scan.browser.test.js
+    await p.go('/scan/', 390, 900);
+    await p.click('[data-ai=scan] [data-ai-enable=scan]');
+    const ready = await waitFor(p, `/Ready/.test(document.querySelector('[data-ai=scan] [data-ai-status]').textContent)`, 120000);
+    ok('the scan model loads in its worker (runtime + model, checksums ok)', ready, await p.eval(`document.querySelector('[data-ai=scan] [data-ai-status]').textContent`));
     ok('model and runtime binary kept in Cache Storage (scan-models-v1), not in the app caches', await p.eval(`(async () => { const k = (await (await caches.open('scan-models-v1')).keys()).map(r => r.url);
       const app = []; for (const n of (await caches.keys()).filter(n => /^rasoi-/.test(n))) app.push(...(await (await caches.open(n)).keys()).map(r => r.url));
       return k.some(u => /vision_model_q4\\.onnx$/.test(u)) && k.some(u => /jsep\\.wasm$/.test(u)) && !app.some(u => /\\.onnx|jsep\\.wasm/.test(u)); })()`));
-    ok('the pantry page is not cross-origin isolated (only /scan/ is)', await p.eval(`!self.crossOriginIsolated`));
-    // A real photo through the file input.
-    const doc = await p.send('DOM.getDocument', {});
-    const node = await p.send('DOM.querySelector', { nodeId: doc.result.root.nodeId, selector: '[data-ai-photo]' });
-    await p.send('DOM.setFileInputFiles', { nodeId: node.result.nodeId, files: [path.join(__dirname, 'fixtures/veg-bin.jpg')] });
-    const got = await waitFor(p, `!document.querySelector('[data-ai-confirm]').hidden || /Couldn't/.test(document.querySelector('[data-ai=fridge] [data-ai-status]').textContent)`, 120000);
-    const found = await p.eval(`[...document.querySelectorAll('[data-ai-found] input')].map(c => c.value)`);
-    ok('the scan on a real fridge-bin photo finds tomato and brinjal (ticks to confirm)', got && found.includes('tomato') && found.includes('brinjal'), found);
-    ok('…and offers nothing that is not food', await p.eval(`!document.querySelector('[data-ai-also]').textContent`));
-    ok('the photo was never uploaded (no request with image data)', await p.eval(`!performance.getEntriesByType('resource').some(e => /upload|describe/.test(e.name))`));
-    await p.eval(`document.querySelectorAll('[data-ai-found] input').forEach(c => { c.checked = c.value === 'tomato'; })`);
-    await p.eval(`document.querySelector('[data-ai-confirm]').requestSubmit()`);
-    await sleep(300);
-    ok('confirming adds only the ticked ingredients to the pantry', await p.eval(`Rasoi.Pantry.have().includes('tomato') && JSON.parse(localStorage.getItem('rasoi.pantry.v1')).have.includes('tomato') && document.querySelector('[data-pantry-results]').children.length > 0`));
-    console.log('  scan:', await p.eval(`document.querySelector('[data-ai=fridge]').getAttribute('data-ai-last')`));
 
     // Voice: real speech through Whistle in the worker.
     await p.go('/cook/kanda-poha/', 390, 900);
@@ -186,11 +173,11 @@ async function waitFor(p, expr, ms = 60000) {
     ok('settings: deleting the scan model removes it and its runtime binary', await waitFor(p, `document.querySelector('[data-ai-model=scan]').dataset.saved === '0'`, 5000)
       && await p.eval(`caches.open('scan-models-v1').then(c => c.keys()).then(k => k.length === 0)`));
     // Cancel: start the download again and cancel it at once.
-    await p.go('/pantry/', 390, 900);
-    await p.click('[data-ai-enable=scan]');
-    await p.click('[data-ai-cancel]');
+    await p.go('/scan/', 390, 900);
+    await p.click('[data-ai=scan] [data-ai-enable=scan]');
+    await p.click('[data-ai=scan] [data-ai-cancel]');
     await sleep(500);
-    ok('cancel stops the download and nothing half-done is cached', await p.eval(`/cancelled/i.test(document.querySelector('[data-ai=fridge] [data-ai-status]').textContent) && !document.querySelector('[data-ai-enable=scan]').hidden`)
+    ok('cancel stops the download and nothing half-done is cached', await p.eval(`/cancelled/i.test(document.querySelector('[data-ai=scan] [data-ai-status]').textContent) && !document.querySelector('[data-ai-enable=scan]').hidden`)
       && await p.eval(`caches.open('scan-models-v1').then(c => c.keys()).then(k => !k.some(r => /\\.onnx/.test(r.url)))`));
     p.close();
   }

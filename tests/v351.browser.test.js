@@ -74,7 +74,7 @@ async function page(BASE, lang) {
     const small = [];
     for (const pg of ['/', '/recipe/butter-chicken/', '/cook/butter-chicken/', '/inventory/', '/scan/', '/planner/', '/pantry/', '/profile/', '/ai/', '/list/']) {
       await p.go2(PREFIX + pg); await sleep(300);
-      const s = await p.eval(`[...document.querySelectorAll('.btn, .step-btn, .icon-btn, .lang-btn, .brand, [data-week] .meal-add input, .bnav a')].filter(e => e.getClientRects().length && !e.closest('[hidden], dialog:not([open])'))
+      const s = await p.eval(`[...document.querySelectorAll('.btn, .step-btn, .icon-btn, .lang-btn, .brand, [data-week] .meal-pick, .bnav a')].filter(e => e.getClientRects().length && !e.closest('[hidden], dialog:not([open])'))
         .map(e => { const b = e.getBoundingClientRect(); return [(e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30), Math.round(b.width), Math.round(b.height)]; }).filter(x => x[2] < 44 || x[1] < 44)`);
       s.forEach(x => small.push(pg + ' ' + x.join(' ')));
     }
@@ -130,8 +130,9 @@ async function page(BASE, lang) {
     if (process.env.V) console.log('  .. A11');
     const p = await page(BASE);
     await p.go2(PREFIX + '/planner/');
-    await until(p, 'document.querySelectorAll("[data-week] .meal-add input").length >= 21');
-    await p.tap('[data-week] .meal-add input', 0);
+    await until(p, '!!document.querySelector("[data-plan-fill]") && !document.querySelector("[data-plan-fill]").disabled');   // v3.7: the dish picker sheet; typing + Enter in it
+    await p.tap('[data-week] .meal-pick', 0);
+    await until(p, '!!document.querySelector("dialog[data-pick-sheet][open]")');
     await p.send('Input.insertText', { text: 'rajma' });
     await p.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
     await p.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });

@@ -56,7 +56,7 @@ $current = array_filter(array_intersect_key($f, array_flip(FILTER_KEYS)), static
 $nOn = count(array_diff_key($current, ['q' => 1]));
 ?>
 <main id="main" class="wrap">
-  <section class="intro" aria-labelledby="page-title">
+  <section class="intro<?= $saved ? '' : ' home-intro' ?>" aria-labelledby="page-title">
     <?php if ($saved): ?>
       <h1 id="page-title"><?= t('saved.title') ?></h1>
       <p class="lede"><?= t('saved.lede') ?></p>
@@ -64,10 +64,11 @@ $nOn = count(array_diff_key($current, ['q' => 1]));
       <h1 id="page-title"><?= t('home.title') ?></h1>
       <p class="lede"><?= t('home.lede') ?></p>
       <p class="intro-links">
-        <a class="btn btn-chilli scan-home" href="<?= e(url('scan.php')) ?>" data-scan-link><?= icon('camera') ?><span><?= t('sc.cta') ?></span></a>
+        <?php // v3.7: on phones the hero is the title plus these two actions, so the first recipe card shows above the fold ?>
+        <a class="btn btn-chilli scan-home" href="<?= e(url('scan.php')) ?>" data-scan-link><?= icon('camera') ?><span class="cta-full"><?= t('sc.cta') ?></span><span class="cta-short"><?= t('sc.title') ?></span></a>
         <a class="btn btn-outline-ink" href="<?= e(url('pantry.php')) ?>"><?= icon('jar') ?><?= t('p.title') ?></a>
-        <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>"><?= icon('calendar') ?><?= t('pl.title') ?></a>
-        <a class="btn btn-quiet" href="<?= e(url('health.php')) ?>" data-health-link><?= icon('pulse') ?><?= t('footer.health') ?></a>
+        <a class="btn btn-quiet intro-more" href="<?= e(url('planner.php')) ?>"><?= icon('calendar') ?><?= t('pl.title') ?></a>
+        <a class="btn btn-quiet intro-more" href="<?= e(url('health.php')) ?>" data-health-link><?= icon('pulse') ?><?= t('footer.health') ?></a>
       </p>
     <?php endif; ?>
   </section>

@@ -6,10 +6,10 @@ require __DIR__ . '/includes/layout.php';
 
 render_header('What can I cook? Pantry matcher', [
     'active' => 'pantry',
-    'scripts' => ['produce.js', 'pantry.js', 'ai-core.js', 'ai.js'],
+    'scripts' => ['produce.js', 'pantry.js'],   // v3.7: scanning happens on /scan/ only (one scan place)
     'canonical' => url('pantry.php'),
     'description' => 'Tell Rasoi what is in your kitchen and get Indian recipes ranked by how many ingredients you already have, with one-tap grocery links for the rest.',
-    'i18n' => ['p.', 'cat.', 'tag.', 'r.buy', 'r.addall', 'buy.', 'diet.', 'u.', 'ai.', 'k.usekitchen', 'k.usedkitchen', 'k.nokitchen', 'k.addeddone', 'pk.', 'k.u.', 'k.less', 'k.more'],
+    'i18n' => ['p.', 'cat.', 'tag.', 'r.buy', 'r.addall', 'buy.', 'diet.', 'u.', 'k.usekitchen', 'k.usedkitchen', 'k.nokitchen', 'k.addeddone', 'pk.', 'k.u.', 'k.less', 'k.more'],
 ]);
 $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta', 'besan', 'chicken', 'egg', 'ginger', 'garlic',
            'green chilli', 'coriander leaves', 'ghee', 'coconut', 'toor dal', 'moong dal', 'chana dal', 'urad dal', 'lemon',
@@ -32,7 +32,7 @@ $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta'
       </form>
       <p class="pantry-pickers">
         <button type="button" class="btn btn-outline-ink btn-sm" data-pantry-picker><?= icon('plus') ?><span><?= t('p.picker') ?></span></button>
-        <a class="btn btn-quiet btn-sm" href="<?= e(url('scan.php')) ?>"><?= icon('camera') ?><span><?= t('sc.title') ?></span></a>
+        <a class="btn btn-quiet btn-sm pantry-scan" href="<?= e(url('scan.php', ['then' => 'pantry'])) ?>" data-scan-link><?= icon('camera') ?><span><?= t('p.scan') ?></span></a>
       </p>
       <ul class="chip-list" data-pantry-have aria-live="polite"></ul>
       <p class="hint" data-pantry-none><?= t('p.common') ?>:</p>
@@ -49,28 +49,6 @@ $common = ['onion', 'tomato', 'potato', 'paneer', 'curd', 'milk', 'rice', 'atta'
       </div>
       <a class="btn btn-chilli pantry-jump" href="#pantry-results" data-pantry-jump hidden></a>
 
-      <section class="ai-panel" <?= ai_attrs('fridge') ?> aria-labelledby="ai-fridge-title">
-        <p class="hint"><?= t('ai.badge') ?></p>
-        <h3 id="ai-fridge-title"><?= t('ai.fridge.title') ?></h3>
-        <p><?= t('ai.fridge.lede') ?></p>
-        <div class="ai-row">
-          <button type="button" class="btn btn-outline-ink" data-ai-enable="scan"><?= t('ai.enable') ?></button>
-          <label class="btn btn-ink" data-ai-use hidden><input type="file" accept="image/*" capture="environment" class="visually-hidden" data-ai-photo><?= t('ai.fridge.photo') ?></label>
-          <label class="btn btn-outline-ink" data-ai-use hidden><input type="file" accept="image/*" class="visually-hidden" data-ai-photo><?= t('ai.fridge.pick') ?></label>
-        </div>
-        <div data-ai-progress hidden><div class="ai-progress"><span></span></div><button type="button" class="btn btn-sm btn-quiet" data-ai-cancel><?= t('ai.cancel') ?></button></div>
-        <p class="ai-status" data-ai-status aria-live="polite"></p>
-        <img class="ai-photo" data-ai-preview hidden <?= t_attr('alt', 'ai.fridge.yourphoto') ?>>
-        <form data-ai-confirm hidden>
-          <ul class="ai-found" data-ai-found></ul>
-          <p class="hint" data-ai-also></p>
-          <div class="ai-row">
-            <button type="submit" class="btn btn-ink btn-sm"><?= t('ai.fridge.add') ?></button>
-            <button type="button" class="btn btn-quiet btn-sm" data-ai-discard><?= t('ai.fridge.discard') ?></button>
-          </div>
-        </form>
-        <p class="hint"><a href="<?= e(url('ai.php')) ?>"><?= t('ai.settings') ?></a></p>
-      </section>
     </section>
 
     <section class="pantry-results" id="pantry-results" aria-labelledby="res-title">
