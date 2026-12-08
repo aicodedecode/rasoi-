@@ -12,7 +12,7 @@
      a model and never intercepts the cross-origin model downloads or the scan runtime binary.
    - Never caches POSTs, the admin area, the review endpoint or responses marked no-store. */
 'use strict';
-var VERSION = 'rasoi-v3.7.0';
+var VERSION = 'rasoi-v3.7.1';
 var SHELL = VERSION + '-shell', PAGES = 'rasoi-pages', MAX_PAGES = 120, PHOTOS = 'rasoi-photos', MAX_PHOTOS = 150, NET_TIMEOUT = 4000;
 var SCOPE = new URL(self.registration ? self.registration.scope : './', self.location).pathname; // e.g. "/" or "/recipes/"
 var PRECACHE = ['', 'offline.php', 'list.php', 'planner.php', 'pantry.php', 'inventory.php', 'health.php', 'profile.php', 'scan.php', 'api.php?v=recipes', 'manifest.webmanifest',

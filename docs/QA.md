@@ -169,3 +169,9 @@ Found while testing: on Home in Hindi (360 and 390 px) and in English at 360 px 
 Screenshots at 390x844: `docs/screenshots/v370-planner.png` (a filled week), `v370-picker.png` (the picker, "paneer", Veg on), `v370-home.png` (home above the fold). `node tools/screenshots_v370.js` makes them from a build.
 
 Release run (2026-12-08, clean `php tools/build_static.php`, PHP 8.4.28, headless Chromium 156, each suite on its own): v370 23; v370-browser picker 23, fill 20, list 5, week 5, hindi 11, touch 16, offline 4, home 12, pantry 4; v361-browser rows 86, nav 8; v360-browser hindi 30, video 24, touch 7; v351-browser 30; static 136; regress 77; brand 72; sw 14; hindi 27; v34-browser buy 13, timer 9, delete 13, dialogs 6, popular 11, scan 25, profile 11, kitchen 18; core 183; v2 14; v34 13; v351 7; kitchen 105; ai 26; ai-browser 38 (the pantry scan-panel checks moved to `/scan/`; the photo run is in scan-browser); scan-browser 22; kitchen-browser 67; health-browser 37; unit 75; features 266 — 0 failures.
+
+### v3.7.1 — Hindi polish
+
+All 302 Hindi recipes hand-reviewed (merged from `hindi-polish`; `tools/check_hindi.py --warn`: 302/302 reviewed, 0 problems, 0 warnings). Planner meal slots checked: lunch/dinner draw only from `main`/`rice` and breakfast only from `breakfast`; porridge-style one-pot meals (Zan, Galho, Sawhchiar, the khichdis) are traditionally eaten as lunch or dinner, so they keep their categories.
+
+Release run (2026-12-08, clean `php tools/build_static.php`, headless Chromium 156, each suite on its own): hindi 27; v360-browser hindi 30; v370-browser hindi 11, picker 23; v361-browser rows 86; static 136; regress 77; brand 72; sw 14 — 0 failures.
