@@ -518,6 +518,8 @@ function i18n_dict(): array
     $d = array_merge($d, require __DIR__ . '/i18n_v36.php');
     // v3.7: planner dish picker, Fill my week, copy last week, week list minus the Kitchen.
     $d = array_merge($d, require __DIR__ . '/i18n_v37.php');
+    // v3.8: the simplified layout (short ledes, ⋯ menus, collapsible sections, three-step empty states, trust line).
+    $d = array_merge($d, require __DIR__ . '/i18n_v38.php');
     return $d;
 }
 

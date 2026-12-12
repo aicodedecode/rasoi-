@@ -279,6 +279,10 @@
       b.querySelector('[data-ks-loccount]').textContent = n ? '(' + n + ')' : '';
     });
     $('[data-ks-locs]').hidden = !items.length;
+    // v3.8: an empty kitchen shows three small steps instead of empty tools
+    var steps = $('[data-ks-steps]'), tools = $('[data-ks-tools]');
+    if (steps) steps.hidden = items.length > 0;
+    if (tools) tools.hidden = !items.length;
     $('.ks-selectbar').hidden = !items.length;
     // Restock: low or empty items, one tap puts the usual amount back
     var low = items.filter(function (it) { return K.isLow(it, data); });

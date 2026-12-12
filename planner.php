@@ -21,9 +21,12 @@ render_header('Weekly meal planner', [
   </section>
   <div class="plan-tools" data-plan-tools>
     <button type="button" class="btn btn-chilli" data-plan-fill disabled><?= icon('sparkle') ?><span data-plan-fill-text><?= t('pl.fill') ?></span></button>
-    <button type="button" class="btn btn-ink" data-plan-list disabled><?= icon('basket') ?><span><?= t('pl.makelist') ?></span></button>
-    <button type="button" class="btn btn-outline-ink" data-plan-copy hidden><?= icon('calendar') ?><span><?= t('pl.copy') ?></span></button>
-    <button type="button" class="btn btn-quiet" data-plan-clear disabled><?= icon('trash') ?><span><?= t('pl.clear') ?></span></button>
+    <?php // v3.8: one primary action; the week's other actions sit in this ⋯ menu ?>
+    <?= menu_open('pl.tools', 'plan-more') ?>
+      <button type="button" class="menu-item" data-plan-list disabled><?= icon('basket') ?><span><?= t('pl.makelist') ?></span></button>
+      <button type="button" class="menu-item" data-plan-copy hidden><?= icon('calendar') ?><span><?= t('pl.copy') ?></span></button>
+      <button type="button" class="menu-item" data-plan-clear disabled><?= icon('trash') ?><span><?= t('pl.clear') ?></span></button>
+    <?= menu_close() ?>
   </div>
   <p class="results-count" data-plan-summary aria-live="polite"><?= t('pl.loading') ?></p>
   <nav class="day-jump" <?= t_attr('aria-label', 'pl.jump') ?>>

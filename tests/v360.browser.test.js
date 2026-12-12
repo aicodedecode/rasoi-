@@ -23,6 +23,9 @@ async function page(BASE, lang) {
   p.go2 = u => p.go(u, 390, 844);
   p.tap = async (sel, idx = 0) => {
     const q = `[...document.querySelectorAll(${JSON.stringify(sel)})].filter(x => x.getClientRects().length)[${idx}]`;
+    // v3.8: a control inside a closed "⋯" menu or collapsible section takes one more real tap, on its summary, first
+    const shut = await p.eval(`(() => { const e = ${q}; const d = e && !e.matches('summary') && e.closest('details:not([open])'); if (!d) return false; d.querySelector(':scope > summary').setAttribute('data-test-open', ''); return true; })()`);
+    if (shut) { await p.tap('[data-test-open]'); await p.eval('document.querySelector("[data-test-open]").removeAttribute("data-test-open"); 1'); }
     const r = await p.eval(`(() => { const e = ${q}; if (!e) return null; e.scrollIntoView({ block: 'center' }); return 1; })()`);
     if (!r) return false;
     await sleep(350);
@@ -32,6 +35,7 @@ async function page(BASE, lang) {
     await sleep(250);
     return true;
   };
+  p.openFolds = () => p.eval('document.querySelectorAll("details.fold").forEach(d => { d.open = true; }); 1');   // v3.8: read what the collapsible sections hold
   // visible text of the elements matching sel (CSS hides the other language)
   p.vis = sel => p.eval(`[...document.querySelectorAll(${JSON.stringify(sel)})].filter(e => e.getClientRects().length).map(e => e.innerText.trim()).join('\\n')`);
   p.yt = () => p.events.filter(m => m.method === 'Network.requestWillBeSent' && /youtube|ytimg|googlevideo|doubleclick|ggpht/.test(m.params.request.url)).map(m => m.params.request.url);
@@ -48,9 +52,9 @@ async function page(BASE, lang) {
   if (run('hindi')) {
     // ---------------------------------------------------------------- H1 recipe page fully in Hindi
     const p = await page(BASE, 'hi');
-    await p.go2(PREFIX + '/recipe/butter-chicken/');
+    await p.go2(PREFIX + '/recipe/butter-chicken/'); await p.openFolds();
     ok('H1 page is in Hindi', await p.eval('document.documentElement.getAttribute("data-lang")') === 'hi');
-    const lede = await p.vis('.recipe-intro .lede'), ing = await p.vis('.ing-list .ing-label'), stepsT = await p.vis('.steps li p[data-step-text]');
+    const lede = await p.vis('.recipe-folds .lede'), ing = await p.vis('.ing-list .ing-label'), stepsT = await p.vis('.steps li p[data-step-text]');
     const serve = await p.vis('.serve p'), subs = await p.vis('.subs li'), ahead = await p.vis('.callout');
     ok('H1 description in Hindi', DEV.test(lede) && !/Delhi's famous/.test(lede), lede.slice(0, 80));
     ok('H1 ingredient names in Hindi (no English names visible)', DEV.test(ing) && !/Boneless chicken|Kasuri methi|Fresh cream/.test(ing), ing.slice(0, 160));
@@ -69,8 +73,8 @@ async function page(BASE, lang) {
     ok('H2 English ingredient names', /Boneless chicken/.test(await p.vis('.ing-list .ing-label')));
     await p.tap('[data-lang-toggle]'); await sleep(200);
     ok('H2 back to Hindi', DEV.test(await p.vis('.steps li p[data-step-text]')));
-    await p.reload();
-    ok('H2 Hindi persists after reload', await p.eval('localStorage.getItem("rasoi.lang")') === 'hi' && DEV.test(await p.vis('.recipe-intro .lede')));
+    await p.reload(); await p.openFolds();
+    ok('H2 Hindi persists after reload', await p.eval('localStorage.getItem("rasoi.lang")') === 'hi' && DEV.test(await p.vis('.recipe-folds .lede')));
     // ---------------------------------------------------------------- H3 servings scaler keeps Hindi
     const before = await p.vis('[data-qty-for="3"]');   // 1 tbsp ginger-garlic paste at 4 servings
     await p.tap('[data-scale="1"]'); await p.tap('[data-scale="1"]'); await p.tap('[data-scale="1"]'); await p.tap('[data-scale="1"]');
@@ -156,6 +160,7 @@ async function page(BASE, lang) {
     await p.eval('window.scrollTo(0, document.body.scrollHeight); 1'); await sleep(500); await p.eval('window.scrollTo(0, 0); 1');
     ok('V1 no YouTube request before the tap', p.yt().length === 0, p.yt());
     ok('V1 no iframe in the page before the tap', await p.eval('document.querySelectorAll("iframe").length') === 0);
+    await p.tap('.recipe-more > summary'); await sleep(200);   // v3.8: the video sits in the recipe's ⋯ menu
     ok('V1 "वीडियो देखें" button shown', /वीडियो देखें/.test(await p.vis('[data-video-open]')));
     ok('V1 CSP allows only youtube-nocookie.com frames', await p.eval(`(() => { const c = document.querySelector('meta[http-equiv="Content-Security-Policy"]').content; return /frame-src https:\\/\\/www\\.youtube-nocookie\\.com(;|$)/.test(c) && !/frame-src[^;]*youtube\\.com\\b(?!-)/.test(c.replace('youtube-nocookie.com', '')); })()`));
     ok('V1 recipe page is not cross-origin isolated (the player needs that)', await p.eval('self.crossOriginIsolated === false'));

@@ -191,7 +191,9 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   await p.go('/?q=zzzznotadish');
   ok('no match -> empty state', await p.eval('!document.querySelector("[data-static-empty]").hidden && document.querySelector("[data-grid]").hidden'));
   await p.go('/?region=South&category=breakfast');
-  ok('region + course filter', await p.eval(visibleCards + '.some(c => /Masala Dosa/.test(c.textContent)) && ' + visibleCards + '.every(c => /Breakfast/.test(c.textContent))'));
+  // v3.8: cards show photo, name, time and the veg dot only, so the course is read from the catalogue data by card id
+  const catOf = '((c) => { const d = JSON.parse(document.getElementById("catalogue-data").textContent).recipes.find(r => String(r.id) === c.getAttribute("data-recipe-id")); return d && d.category; })';
+  ok('region + course filter', await p.eval(visibleCards + '.some(c => /Masala Dosa/.test(c.textContent)) && ' + visibleCards + '.every(c => ' + catOf + '(c) === "breakfast")'));
   ok('sheet radios follow the URL', await p.eval('document.querySelector("form.finder").elements.region.value === "South" && document.querySelector("form.finder").elements.category.value === "breakfast"'));
   ok('Filters badge counts 2', await p.eval('document.querySelector("[data-filters-count]").textContent === "2" && !document.querySelector("[data-filters-count]").hidden'));
   ok('active filters: one removable chip each + Clear all', await p.eval('[...document.querySelectorAll(".active-row .achip")].map(a => a.dataset.k).join() === "region,category" && !document.querySelector("[data-static-clear]").hidden'));
@@ -201,9 +203,10 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   ok('veg filter hides Butter Chicken', await p.eval('!' + visibleCards + '.some(c => /Butter Chicken/.test(c.textContent))'));
   // ---- compact finder: quick chips, the filter sheet
   await p.go('/');
-  ok('one row of quick chips, no wrap', await p.eval('(() => { const n = document.querySelector(".quick-chips"); const ys = new Set([...n.children].map(a => Math.round(a.getBoundingClientRect().top))); return ys.size === 1 && n.children.length >= 8; })()'));
-  ok('finder is compact on a phone (< 170 px tall without the sheet)', await p.eval('document.querySelector("form.finder").getBoundingClientRect().height') < 170, await p.eval('document.querySelector("form.finder").getBoundingClientRect().height'));
-  ok('touch targets ≥ 44 px (search, Filters, chips)', await p.eval('[document.querySelector("#f-q"), document.querySelector("[data-filters-open]"), ...document.querySelectorAll(".quick-chips .qchip")].every(e => e.getBoundingClientRect().height >= 44)'));
+  // v3.8: one row, four chips + "More filters" showing (every option stays in the markup and in the Filters sheet)
+  ok('one row of quick chips, no wrap', await p.eval('(() => { const n = document.querySelector(".quick-chips"); const shown = [...n.children].filter(a => a.getClientRects().length); const ys = new Set(shown.map(a => Math.round(a.getBoundingClientRect().top))); return ys.size === 1 && n.children.length >= 8 && shown.length === 5; })()'));
+  ok('finder is compact on a phone (search + three ways in + chips < 260 px tall)', await p.eval('document.querySelector("form.finder").getBoundingClientRect().height') < 260, await p.eval('document.querySelector("form.finder").getBoundingClientRect().height'));
+  ok('touch targets ≥ 44 px (search, Filters, chips)', await p.eval('[document.querySelector("#f-q"), document.querySelector("[data-filters-open]"), ...[...document.querySelectorAll(".quick-chips .qchip")].filter(e => e.getClientRects().length)].every(e => e.getBoundingClientRect().height >= 44)'));
   await p.eval('[...document.querySelectorAll(".quick-chips .qchip")].find(a => a.dataset.k === "goal" && a.dataset.v === "high-protein").click()'); await sleep(150);
   const nGym = ALL.length ? await p.eval(visibleCards + '.length') : 0;
   ok('quick chip "High protein" filters and is marked', /goal=high-protein/.test(await p.eval('location.search')) && nGym > 5 && nGym < N && await p.eval('document.querySelector(".qchip[data-v=high-protein]").getAttribute("aria-current") === "true"'), nGym);
@@ -285,7 +288,7 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   const ld = await p.eval('JSON.parse(document.querySelector(\'script[type="application/ld+json"]\').textContent)');
   ok('JSON-LD Recipe with absolute Pages URL', ld['@type'] === 'Recipe' && ld.url === 'https://aicodedecode.github.io/rasoi-/recipe/pav-bhaji/' && ld.recipeIngredient.length > 5 && /kcal/.test(ld.nutrition.calories) && !ld.aggregateRating);
   ok('OpenGraph + canonical', await p.eval('document.querySelector(\'meta[property="og:url"]\').content === "https://aicodedecode.github.io/rasoi-/recipe/pav-bhaji/" && document.querySelector(\'meta[property="og:image"]\').content.startsWith("https://aicodedecode.github.io/rasoi-/assets/photos/pav-bhaji-og.jpg?v=") && document.querySelector("link[rel=canonical]").href.endsWith("/rasoi-/recipe/pav-bhaji/")'));
-  ok('Hindi name, nutrition, swaps, similar', await p.eval('document.querySelector(".title-alt").innerText.includes("पाव भाजी") && /Approximate/.test(document.querySelector("[data-nutrition]").innerText) && document.querySelectorAll(".similar .rcard").length === 4 && document.querySelector(".similar .rcard-desc").textContent.length > 10'));
+  ok('Hindi name, nutrition, swaps, similar', await p.eval('document.querySelector(".title-alt").innerText.includes("पाव भाजी") && /Approximate/.test(document.querySelector("[data-nutrition]").textContent) && document.querySelectorAll(".similar .rcard").length === 4 && document.querySelector(".similar .rcard-title").textContent.length > 3 && !!document.querySelector(".similar .rcard-time .diet")'));
   ok('dish photo (SVG plate is the fallback)', await p.eval('!!document.querySelector(".recipe-art img.dish-photo") && !!document.querySelector(".recipe-art .photo-credit")'));
   ok('reviews section hidden, no review form', await p.eval('document.querySelector("#reviews").hidden && !document.querySelector("[data-review-form]")'));
   const firstQty = () => p.eval('document.querySelector("[data-qty-for]").innerText.trim()');   // v3.6: both languages in the span, CSS shows one
@@ -296,7 +299,7 @@ const countText = 'document.querySelector("[data-results-count] [data-l=en]") ? 
   const cookHref = await p.eval('document.querySelector("[data-cook-link]").getAttribute("href")');
   ok('cook link under base with servings', /^\/rasoi-\/cook\/pav-bhaji\/\?servings=8$/.test(cookHref), cookHref);
   await p.eval('document.querySelector("details.buy").open = true');
-  ok('buy links: 5 stores, new tab', await p.eval('document.querySelector("details.buy[open] .buy-menu").children.length === 5 && [...document.querySelectorAll(".store")].every(a => a.target === "_blank" && a.rel.includes("noopener"))'));
+  ok('buy links: 5 stores, new tab', await p.eval('document.querySelector("details.buy[open] .menu-stores").children.length === 5 && [...document.querySelectorAll(".store")].every(a => a.target === "_blank" && a.rel.includes("noopener"))'));
   ok('category link goes to filtered catalogue', await p.eval('[...document.querySelectorAll(".recipe-tags a")].some(a => a.getAttribute("href") === "/rasoi-/?category=street")'));
   await p.eval('localStorage.removeItem("rasoi.list.v1")');
   await p.click('[data-add-all]');

@@ -77,24 +77,53 @@
     HTMLDialogElement.prototype.__rasoi = true;
   }
 
-  // ---- "Buy" menus (<details class="buy">): one open at a time, closed by a tap anywhere else, by picking a
-  // store, by Esc and when the page scrolls a screen away (QA A2: they never closed by themselves).
-  function closeBuy(except) { Array.prototype.forEach.call(document.querySelectorAll('details.buy[open]'), function (d) { if (d !== except) d.open = false; }); }
-  document.addEventListener('pointerdown', function (ev) { var d = ev.target.closest && ev.target.closest('details.buy'); closeBuy(d); }, true);
-  document.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.matches && d.matches('details.buy') && d.open) closeBuy(d); }, true);
-  document.addEventListener('click', function (ev) { var a = ev.target.closest && ev.target.closest('details.buy a'); if (a) { var d = a.closest('details'); setTimeout(function () { d.open = false; }, 0); } });
-  // Android back / the back gesture closes an open Buy menu instead of leaving the page (v3.5.1 A2). Chromium asks
+  // ---- "Buy" menus (<details class="buy">) and, since v3.8, every "⋯" menu (<details class="menu">): one open at a
+  // time, closed by a tap anywhere else, by picking an item, by Esc and when the page scrolls a screen away (QA A2).
+  var MENU = 'details.buy, details.menu';
+  function closeBuy(except) { Array.prototype.forEach.call(document.querySelectorAll('details.buy[open], details.menu[open]'), function (d) { if (d !== except) d.open = false; }); }
+  document.addEventListener('pointerdown', function (ev) { var d = ev.target.closest && ev.target.closest(MENU); closeBuy(d); }, true);
+  document.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.matches && d.matches(MENU) && d.open) closeBuy(d); }, true);
+  // picking an item closes its menu; a servings stepper and an ingredient's "Add to list" toggle keep it open (a fast
+  // double tap must never fall through to the row underneath)
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('details.buy a, details.menu .menu-list a, details.menu .menu-list button');
+    if (!a || a.closest('[data-serv], [data-scale], .meal-serv, [data-list-toggle]')) return;   // steppers and the list toggle keep it open
+    var d = a.closest('details'); setTimeout(function () { d.open = false; }, 0);
+  });
+  // Android back / the back gesture closes an open menu instead of leaving the page (v3.5.1 A2). Chromium asks
   // close watchers first (native <dialog> sheets already get this); without CloseWatcher, back works as before.
   var buyWatch = null;
   document.addEventListener('toggle', function (ev) {
     var d = ev.target;
-    if (!d || !d.matches || !d.matches('details.buy') || typeof window.CloseWatcher !== 'function') return;
+    if (!d || !d.matches || !d.matches(MENU) || typeof window.CloseWatcher !== 'function') return;
     if (d.open) {
       if (buyWatch) buyWatch.destroy();
       try { var w = buyWatch = new window.CloseWatcher(); w.onclose = function () { if (buyWatch === w) buyWatch = null; d.open = false; }; } catch (e) { buyWatch = null; }
-    } else if (buyWatch && !document.querySelector('details.buy[open]')) { buyWatch.destroy(); buyWatch = null; }
+    } else if (buyWatch && !document.querySelector('details.buy[open], details.menu[open]')) { buyWatch.destroy(); buyWatch = null; }
   }, true);
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var o = document.querySelector('details.buy[open]'); if (o) { o.open = false; var sm2 = o.querySelector('summary'); if (sm2) sm2.focus(); } } });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var o = document.querySelector('details.buy[open], details.menu[open]'); if (o) { o.open = false; var sm2 = o.querySelector('summary'); if (sm2) sm2.focus(); } } });
+
+  // ---- v3.8 collapsible sections (<details class="fold">): a link to something inside one opens it
+  function openTo(hash) {
+    if (!hash || hash.length < 2) return;
+    var el; try { el = document.querySelector(hash); } catch (e) { return; }
+    if (!el) return;
+    var n = 0;
+    for (var d = el.closest('details:not([open])'); d; d = d.parentElement && d.parentElement.closest('details:not([open])')) { d.open = true; n++; }
+    if (n) el.scrollIntoView();
+  }
+  openTo(location.hash);
+  // a menu low on the screen opens upwards, so the tab bar never covers it
+  document.addEventListener('toggle', function (ev) {
+    var d = ev.target;
+    if (!d || !d.matches || !d.matches('details.menu') || !d.open) return;
+    var r = d.getBoundingClientRect(), list = d.querySelector('.menu-list'), h = list ? list.offsetHeight : 0;
+    d.classList.toggle('menu-up', r.bottom + h + 84 > window.innerHeight && r.top - h > 64);   // 84: the phone tab bar + a gap
+  }, true);
+  // printing a recipe card shows what the folds hold
+  window.addEventListener('beforeprint', function () { Array.prototype.forEach.call(document.querySelectorAll('details.fold:not([open])'), function (d) { d.open = true; d.setAttribute('data-print-opened', ''); }); });
+  window.addEventListener('afterprint', function () { Array.prototype.forEach.call(document.querySelectorAll('details[data-print-opened]'), function (d) { d.open = false; d.removeAttribute('data-print-opened'); }); });
+  window.addEventListener('hashchange', function () { openTo(location.hash); });
 
   // (<option data-text-hi> follows the language: assets/js/lang.js)
 

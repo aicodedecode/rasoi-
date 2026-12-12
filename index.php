@@ -63,13 +63,6 @@ $nOn = count(array_diff_key($current, ['q' => 1]));
     <?php else: ?>
       <h1 id="page-title"><?= t('home.title') ?></h1>
       <p class="lede"><?= t('home.lede') ?></p>
-      <p class="intro-links">
-        <?php // v3.7: on phones the hero is the title plus these two actions, so the first recipe card shows above the fold ?>
-        <a class="btn btn-chilli scan-home" href="<?= e(url('scan.php')) ?>" data-scan-link><?= icon('camera') ?><span class="cta-full"><?= t('sc.cta') ?></span><span class="cta-short"><?= t('sc.title') ?></span></a>
-        <a class="btn btn-outline-ink" href="<?= e(url('pantry.php')) ?>"><?= icon('jar') ?><?= t('p.title') ?></a>
-        <a class="btn btn-quiet intro-more" href="<?= e(url('planner.php')) ?>"><?= icon('calendar') ?><?= t('pl.title') ?></a>
-        <a class="btn btn-quiet intro-more" href="<?= e(url('health.php')) ?>" data-health-link><?= icon('pulse') ?><?= t('footer.health') ?></a>
-      </p>
     <?php endif; ?>
   </section>
 
@@ -85,19 +78,31 @@ $nOn = count(array_diff_key($current, ['q' => 1]));
       <button type="button" class="btn filters-btn" data-filters-open aria-haspopup="dialog" aria-controls="filters-sheet" aria-expanded="false"><?= icon('filter') ?><span class="filters-btn-text"><?= t('filters') ?></span><span class="fcount" data-filters-count <?= $nOn ? '' : 'hidden' ?>><?= $nOn ?: '' ?></span></button>
       <ul class="suggest" id="f-q-list" role="listbox" <?= t_attr('aria-label', 'search.sugg') ?> hidden></ul>
     </div>
+    <?php if (!$saved): // v3.8: three big ways in, one tap each ?>
+    <nav class="entry" <?= t_attr('aria-label', 'home.entry') ?>>
+      <a class="entry-card entry-cook" href="<?= e(url('pantry.php')) ?>"><?= icon('jar', 'entry-icon') ?><span class="entry-name"><?= t('home.cook') ?></span><span class="entry-sub"><?= t('home.cook.sub') ?></span></a>
+      <a class="entry-card entry-scan" href="<?= e(url('scan.php')) ?>" data-scan-link><?= icon('camera', 'entry-icon') ?><span class="entry-name"><?= t('home.scan') ?></span><span class="entry-sub"><?= t('home.scan.sub') ?></span></a>
+      <a class="entry-card entry-plan" href="<?= e(url('planner.php')) ?>"><?= icon('calendar', 'entry-icon') ?><span class="entry-name"><?= t('home.plan') ?></span><span class="entry-sub"><?= t('home.plan.sub') ?></span></a>
+    </nav>
+    <?php endif; ?>
+    <?php if (!$saved): // v3.8: the saved page keeps search + Filters only ?>
     <nav class="quick quick-chips" <?= t_attr('aria-label', 'quick.label') ?>>
       <?php
       if (is_static_site()) {   // "Can cook now": recipes the kitchen inventory covers (assets/js/cooked.js + static.js)
           echo '<a class="qchip qchip-cook" data-k="cook" data-v="now" href="' . e(url('index.php', $base + $current + ['cook' => 'now'])) . '">' . icon('jar') . t('quick.cooknow') . '</a>';
       }
+      // v3.8: four chips show by default (CSS hides the rest unless one is on, and the profile's goals move first);
+      // every filter is one tap away in the sheet through "More filters"
       foreach (QUICK_CHIPS as [$k, $v, $lk]) {
           $on = ($f[$k] ?? '') === $v;
           $q = $current;
           if ($on) { unset($q[$k]); } else { $q[$k] = $v; }
           echo '<a class="qchip" data-k="' . e($k) . '" data-v="' . e($v) . '" href="' . e(url('index.php', $base + $q)) . '"' . ($on ? ' aria-current="true"' : '') . '>' . t($lk) . '</a>';
       }
+      echo '<button type="button" class="qchip qchip-more" data-filters-open aria-haspopup="dialog" aria-controls="filters-sheet">' . t('quick.more') . '</button>';
       ?>
     </nav>
+    <?php endif; ?>
     <?= is_static_site() ? kitchen_boot() : '' ?>
     <dialog class="sheet" id="filters-sheet" aria-labelledby="filters-title">
       <div class="sheet-head">

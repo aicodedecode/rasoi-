@@ -34,7 +34,7 @@ const MEASURE = (row, box, qty, name) => `(() => {
     if (!qa || !na) return null;
     const nc = (na.top + na.bottom) / 2, qc = (qa.top + qa.bottom) / 2;
     return { text: li.innerText.replace(/\\s+/g, ' ').slice(0, 40), lines: na.lines, boxTop: br.top, boxMid: br.top + br.height / 2, qTop: qa.top, qMid: qc, nTop: na.top, nMid: nc,
-      btn: [...li.querySelectorAll('.list-btn, details.buy > summary')].filter(vis).map(x => { const r = x.getBoundingClientRect(); return { mid: r.top + r.height / 2, h: r.height, w: r.width }; }),
+      btn: [...li.querySelectorAll('.list-btn, details.buy > summary')].filter(vis).filter(x => !x.checkVisibility || x.checkVisibility({ contentVisibilityAuto: true })).map(x => { const r = x.getBoundingClientRect(); return { mid: r.top + r.height / 2, h: r.height, w: r.width }; }),
       boxTap: (() => { const l = li.querySelector('label'); const r = l ? l.getBoundingClientRect() : br; return r.height; })() };
   }).filter(Boolean);
 })()`;
@@ -68,7 +68,8 @@ function checkRows(tag, rows, opts = {}) {
       for (const w of [360, 390, 430]) {
         await p.go(PREFIX + '/recipe/' + SLUG + '/', w, 844);
         const rows = await p.eval(MEASURE('.ing-list .ing', '.ing-tick', '.ing-qty', '.ing-name'));
-        checkRows(`recipe ${lang} ${dark ? 'dark' : 'light'} ${w}`, rows, { needWrap: true, buttons: true });
+        // v3.8: one ⋯ per row (list + buy) leaves the names more room, so Hindi at 430 px no longer wraps
+        checkRows(`recipe ${lang} ${dark ? 'dark' : 'light'} ${w}`, rows, { needWrap: !(lang === 'hi' && w >= 430), buttons: true });
       }
       if (!dark) {
         // servings scaled so amounts become fractions like "1½ cups"
@@ -102,7 +103,7 @@ function checkRows(tag, rows, opts = {}) {
     const alpha = c => { const m = c.match(/\/\s*([\d.]+)\)$/) || c.match(/rgba\([^)]*,\s*([\d.]+)\)$/); return m ? parseFloat(m[1]) : 1; };
     ok('nav: tab bar is opaque (page text under it does not show through)', alpha(nav.bg) === 1, nav.bg);
     // focusing / scrolling to the footer buttons brings them fully above the tab bar
-    for (const sel of ['[data-add-all]', '.ingredients .panel-foot .btn-quiet']) {
+    for (const sel of ['[data-add-all]', '.ingredients .panel-foot [data-cooked]']) {   // v3.8: "Open list" moved to the ⋯ menu
       await p.eval(`window.scrollTo(0, 0)`); await sleep(100);
       await p.eval(`document.querySelector(${JSON.stringify(sel)}).focus()`); await sleep(250);
       const r = await p.eval(`(() => { const b = document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect(); const n = document.querySelector('.main-nav').getBoundingClientRect(); return { b: b.bottom, t: b.top, nav: n.top }; })()`);

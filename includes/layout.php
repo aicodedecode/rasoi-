@@ -24,6 +24,9 @@ function render_header(string $title, array $o = []): void
     $GLOBALS['__page_i18n'] = $o['i18n'] ?? [];
     $fullTitle = $title . ' · ' . app_name();
     $canonical = isset($o['canonical']) ? absolute_url($o['canonical']) : null;
+    if (cfg('preview', false)) {
+        $o['noindex'] = true;   // v3.8 preview build (tools/build_static.php --preview): never indexed
+    }
     $isPublic = empty($o['admin']) && empty($o['noindex']);
     ?>
 <!doctype html>
@@ -77,7 +80,7 @@ function render_header(string $title, array $o = []): void
     <a class="brand" href="<?= e(url($GLOBALS['__page_admin'] ? 'admin/index.php' : '')) ?>" aria-label="<?= e(app_name()) ?> home">
       <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" class="bm-rim"/><circle cx="20" cy="20" r="7" class="bm-c"/><circle cx="20" cy="8.5" r="4" class="bm-1"/><circle cx="31.5" cy="20" r="4" class="bm-2"/><circle cx="20" cy="31.5" r="4" class="bm-3"/><circle cx="8.5" cy="20" r="4" class="bm-4"/></svg>
       <span class="brand-word"><?= e(app_name()) ?></span>
-      <?php if ($GLOBALS['__page_admin']): ?><span class="brand-tag">Kitchen office</span><?php endif; ?>
+      <?php if ($GLOBALS['__page_admin']): ?><span class="brand-tag">Kitchen office</span><?php elseif (cfg('preview', false)): ?><span class="brand-tag" data-preview-tag><?= bi('Preview', 'प्रीव्यू') ?></span><?php endif; ?>
     </a>
     <?php if ($GLOBALS['__page_admin']): ?>
     <nav class="admin-nav" aria-label="Kitchen office">
@@ -112,8 +115,9 @@ function render_footer(): void
 <?php if (empty($GLOBALS['__page_admin']) && empty($GLOBALS['__page_bare'])): ?>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p><?= e(app_name()) ?> — <?= t('footer.about') ?></p>
-    <p class="footer-links"><a href="<?= e(url('health.php')) ?>"><?= t('footer.health') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('credits.php')) ?>"><?= t('footer.credits') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('ai.php')) ?>"><?= t('footer.ai') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('licenses.php')) ?>"><?= t('footer.licenses') ?></a></p>
+    <?= is_static_site() ? trust_line() : '' ?>
+    <p class="footer-about"><?= e(app_name()) ?> — <?= t('footer.about') ?></p>
+    <p class="footer-links"><a href="<?= e(url('health.php')) ?>" data-health-link><?= t('footer.health') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('credits.php')) ?>"><?= t('footer.credits') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('ai.php')) ?>"><?= t('footer.ai') ?></a> <span aria-hidden="true">·</span> <a href="<?= e(url('licenses.php')) ?>"><?= t('footer.licenses') ?></a></p>
     <?php if (is_static_site()): ?>
     <p class="static-note"><?= t('footer.static') ?></p>
     <?php else: ?>
@@ -196,6 +200,31 @@ function tag_chips(array $tags, bool $dietOnly = false, int $max = 99): string
     return $o;
 }
 
+/** v3.8: a "⋯" menu (<details class="menu">): one tap opens it, a tap elsewhere, Esc or Android back closes it (assets/js/app.js). */
+function menu_open(string $labelKey, string $class = '', string $summaryAttrs = ''): string
+{
+    return '<details class="menu' . ($class !== '' ? ' ' . e($class) : '') . '"><summary class="menu-btn" ' . t_attr('aria-label', $labelKey) . ' ' . t_attr('title', $labelKey) . ($summaryAttrs !== '' ? ' ' . $summaryAttrs : '') . '>'
+        . icon('more') . '</summary><div class="menu-list">';
+}
+function menu_close(): string
+{
+    return '</div></details>';
+}
+/** v3.8: a collapsible section (<details class="fold">) with a plain title; closed by default. */
+function fold_open(string $titleHtml, string $attrs = '', bool $open = false): string
+{
+    return '<details class="fold"' . ($attrs !== '' ? ' ' . $attrs : '') . ($open ? ' open' : '') . '><summary class="fold-head"><span class="fold-title">' . $titleHtml . '</span>' . icon('down', 'fold-chev') . '</summary><div class="fold-body">';
+}
+function fold_close(): string
+{
+    return '</div></details>';
+}
+/** v3.8: the trust line (true for the static edition: no sign-in, no ads, no analytics, works offline). */
+function trust_line(string $class = ''): string
+{
+    return '<p class="trust' . ($class !== '' ? ' ' . e($class) : '') . '" data-trust>' . t('trust') . '</p>';
+}
+
 /** Recipe card used on the catalogue and in "similar recipes". */
 function recipe_card(array $r, string $tag = 'li'): string
 {
@@ -209,18 +238,8 @@ function recipe_card(array $r, string $tag = 'li'): string
     <div class="rcard-art"><?= card_art($r) ?></div>
     <div class="rcard-body">
       <h2 class="rcard-title"><?= bi($r['title'], $hi) ?></h2>
-      <?php if ($hi): ?><p class="rcard-alt"><span data-l="en" lang="hi"><?= e_text($hi) ?></span><span data-l="hi"><?= e_text($r['title']) ?></span></p><?php endif; ?>
-      <p class="rcard-meta">
-        <?= diet_mark($r['diet']) ?>
-        <span><?= !empty($r['cuisine']) ? bi($r['cuisine'], $r['cuisine_hi'] ?? null) : t('region.' . $r['region']) ?></span>
-        <span aria-hidden="true">·</span>
-        <span><?= t('cat.' . $r['category']) ?></span>
-        <?= spice_mark((int)($r['spice'] ?? 1)) ?>
-      </p>
-      <p class="rcard-desc"><?= bi($r['description'], $r['description_hi'] ?? null) ?></p>
-      <p class="rcard-time"><?= icon('clock') ?><span><?= bi(format_minutes_compact($total), format_minutes_compact_hi($total)) ?></span><?= icon('people') ?><span><?= bi(str_replace('{1}', (string)(int)$r['servings'], tr('serves.n')), str_replace('{1}', (string)(int)$r['servings'], tr('serves.n', 'hi'))) ?></span><?= rating_mark(isset($r['avg_rating']) ? (float)$r['avg_rating'] : null, (int)($r['review_count'] ?? 0)) ?></p>
-      <?php $ahead = (int)($r['passive_minutes'] ?? 0) >= 60; $chips = tag_chips($tags, true, $ahead ? 1 : 2); ?>
-      <?php if ($chips || $ahead): ?><p class="rcard-tags"><?php if ($ahead): ?><span class="tag tag-ahead"><?= icon('clock') ?><?= t('r.planahead') ?></span><?php endif; ?><?= $chips ?></p><?php endif; ?>
+      <?php // v3.8: one quiet line (veg dot + time); region, category, spice, serves and diet tags live on the recipe page ?>
+      <p class="rcard-time"><?= diet_mark($r['diet']) ?><span><?= bi(format_minutes_compact($total), format_minutes_compact_hi($total)) ?></span><?= rating_mark(isset($r['avg_rating']) ? (float)$r['avg_rating'] : null, (int)($r['review_count'] ?? 0)) ?></p>
     </div>
   </a>
   <button type="button" class="save-btn" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e($href . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false" aria-label="Save <?= e($r['title']) ?>" data-aria-label-en="Save <?= e($r['title']) ?>" data-aria-label-hi="<?= e(($hi ?: $r['title']) . ' सहेजें') ?>"><?= icon('heart') ?></button>

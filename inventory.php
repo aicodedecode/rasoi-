@@ -15,24 +15,28 @@ render_header('Kitchen inventory', [
 ]);
 ?>
 <main id="main" class="wrap kitchen" data-kitchen data-api="<?= e(url('api.php', ['v' => 'recipes'])) ?>" data-list-url="<?= e(url('list.php')) ?>" data-home="<?= e(url('')) ?>">
-  <section class="intro intro-tight">
-    <h1><?= t('k.title') ?></h1>
-    <p class="lede"><?= t('k.lede') ?></p>
-    <p class="scan-cta">
-      <a class="btn btn-chilli" href="<?= e(url('scan.php')) ?>" data-scan-link><?= icon('camera') ?><span><?= t('sc.cta') ?></span></a>
-      <button type="button" class="btn btn-outline-ink" data-ks-pick><?= icon('plus') ?><span><?= t('kv.pick') ?></span></button>
-    </p>
+  <section class="intro intro-tight intro-row">
+    <div>
+      <h1><?= t('k.title') ?></h1>
+      <p class="lede"><?= t('k.lede') ?></p>
+    </div>
+    <?php // v3.8: one primary action on this screen (add what you bought); the other ways in sit in this ⋯ menu ?>
+    <?= menu_open('k.tools', 'page-more') ?>
+      <a class="menu-item" href="<?= e(url('scan.php')) ?>" data-scan-link><?= icon('camera') ?><span><?= t('sc.title') ?></span></a>
+      <button type="button" class="menu-item" data-ks-pick><?= icon('plus') ?><span><?= t('kv.pick') ?></span></button>
+      <a class="menu-item" href="<?= e(url('index.php', ['cook' => 'now'])) ?>" data-ks-cancook><?= icon('pot') ?><span><?= t('k.cancooknow') ?></span></a>
+      <a class="menu-item" href="<?= e(url('pantry.php')) ?>"><?= icon('jar') ?><span><?= t('k.cancook') ?></span></a>
+    <?= menu_close() ?>
   </section>
 
   <div class="kitchen-layout">
     <section class="panel kq" aria-labelledby="kq-title">
-      <h2 id="kq-title" class="panel-title"><?= t('k.quick') ?></h2>
+      <h2 id="kq-title" class="visually-hidden"><?= t('k.quick') ?></h2>
       <form class="kq-form" data-kq-form novalidate>
         <label for="kq-input" class="kq-label"><?= t('k.quicklabel') ?></label>
         <textarea class="form-control kq-input" id="kq-input" rows="3" maxlength="1500" autocomplete="off" autocapitalize="off" spellcheck="false" data-kq-input <?= t_attr('placeholder', 'k.quickph') ?> aria-describedby="kq-hint"></textarea>
-        <p class="hint" id="kq-hint"><?= t('k.quickhint') ?></p>
         <div class="kq-actions">
-          <button type="submit" class="btn btn-ink"><?= icon('check') ?><span><?= t('k.read') ?></span></button>
+          <button type="submit" class="btn btn-chilli"><?= icon('check') ?><span><?= t('k.read') ?></span></button>
           <span class="kq-voice" data-kq-voice hidden>
             <button type="button" class="btn btn-outline-ink kq-mic" data-kq-mic aria-pressed="false"><?= icon('mic') ?><span data-kq-mic-label><?= t('k.mic') ?></span></button>
             <label class="visually-hidden" for="kq-lang"><?= t('k.speechlang') ?></label>
@@ -43,8 +47,8 @@ render_header('Kitchen inventory', [
           </span>
         </div>
         <p class="ai-status" data-kq-status aria-live="polite"></p>
-        <p class="hint kq-note" data-kq-note hidden><?= t('k.chromenote') ?></p>
         <p class="hint kq-note" data-kq-nomic hidden><?= t('k.nomic') ?></p>
+        <?= fold_open(t('k.howto'), 'data-fold="howto"') ?><p class="hint" id="kq-hint"><?= t('k.quickhint') ?></p><p class="hint kq-note" data-kq-note hidden><?= t('k.chromenote') ?></p><?= fold_close() ?>
       </form>
 
       <div class="ai-panel kq-whistle" <?= ai_attrs('dictate') ?>>
@@ -67,9 +71,13 @@ render_header('Kitchen inventory', [
     <section class="kitchen-stock" aria-labelledby="ks-title">
       <div class="ks-head">
         <h2 id="ks-title" class="panel-title"><?= t('k.stock') ?> <span class="ks-count" data-ks-count></span></h2>
-        <a class="btn btn-sm btn-outline-ink" href="<?= e(url('index.php', ['cook' => 'now'])) ?>" data-ks-cancook><?= t('k.cancooknow') ?></a>
       </div>
-      <div class="ks-tools">
+      <ol class="steps3" data-ks-steps hidden <?= t_attr('aria-label', 'k.steps') ?>>
+        <li><b><?= t('k.step1') ?></b><span><?= t('k.step1t') ?></span></li>
+        <li><b><?= t('k.step2') ?></b><span><?= t('k.step2t') ?></span></li>
+        <li><b><?= t('k.step3') ?></b><span><?= t('k.step3t') ?></span></li>
+      </ol>
+      <div class="ks-tools" data-ks-tools>
         <label class="visually-hidden" for="ks-search"><?= t('k.search') ?></label>
         <input class="form-control" type="search" id="ks-search" data-ks-search maxlength="40" autocomplete="off" <?= t_attr('placeholder', 'k.search') ?>>
         <label class="visually-hidden" for="ks-sort"><?= t('k.sort') ?></label>
@@ -123,6 +131,7 @@ render_header('Kitchen inventory', [
 
       <label class="check pantry-opt"><input class="form-check-input" type="checkbox" data-ks-basics> <span><?= t('k.basics') ?></span></label>
 
+      <?= fold_open(t('k.records'), 'data-fold="records"') ?>
       <section class="ks-history" aria-labelledby="kh-title">
         <h3 id="kh-title"><?= t('k.history') ?></h3>
         <ul class="kh-list" data-kh-list></ul>
@@ -144,8 +153,8 @@ render_header('Kitchen inventory', [
           <label class="btn btn-sm btn-outline-ink"><input type="file" accept="application/json,.json" class="visually-hidden" data-kb-import><?= t('k.import') ?></label>
           <button type="button" class="btn btn-sm btn-danger-quiet" data-kb-clear><?= t('k.clear') ?></button>
         </div>
-        <p class="hint"><a href="<?= e(url('pantry.php')) ?>"><?= t('k.cancook') ?></a></p>
       </section>
+      <?= fold_close() ?>
     </section>
   </div>
 </main>

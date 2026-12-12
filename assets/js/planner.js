@@ -13,6 +13,7 @@
   var IC = {
     people: SVG('<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><path d="M15.5 5.8a3 3 0 0 1 0 5.4M17 14.4c1.9.5 3.1 2 3.5 4.6"/>'),
     x: SVG('<path d="m6 6 12 12M18 6 6 18"/>'),
+    more: SVG('<circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>'),
     minus: SVG('<path d="M6 12h12"/>'),
     plus: SVG('<path d="M12 6v12M6 12h12"/>'),
     shuffle: SVG('<path d="M4 7h3.5c4 0 5 10 9 10H20M4 17h3.5c1.6 0 2.7-1.6 3.6-3.6M13 9.6C13.9 8 15 7 16.5 7H20M17.5 4.5 20 7l-2.5 2.5M17.5 14.5 20 17l-2.5 2.5"/>'),
@@ -36,6 +37,11 @@
   function slotName(key) { var p = key.split(':'); return fmt(t('pl.pk.title'), t('day.' + p[0]), t('meal.' + p[1])); }
   function iconBtn(cls, icon, label, act) {
     var b = h('button', 'icon-btn ' + cls); b.type = 'button'; b.innerHTML = icon; b.setAttribute('aria-label', label); b.title = label; b.setAttribute('data-act', act);
+    return b;
+  }
+  function menuBtn(cls, icon, label, act, text) {
+    var b = h('button', 'menu-item ' + cls); b.type = 'button'; b.innerHTML = icon; b.setAttribute('aria-label', label); b.setAttribute('data-act', act);
+    var sp = h('span'); setText(sp, text); b.appendChild(sp);
     return b;
   }
   function refocus(sel) { var el = week.querySelector(sel); if (el && !el.disabled) el.focus({ preventScroll: true }); }
@@ -65,6 +71,9 @@
     listBtn.disabled = !n || !api; clearBtn.disabled = !n;
     copyBtn.hidden = !R.Plan.hasLast();
     Array.prototype.forEach.call(root.querySelectorAll('[data-day-jump]'), function (a) { a.classList.toggle('is-today', Number(a.getAttribute('data-day-jump')) === today); if (a.getAttribute('data-day-jump') == today) a.setAttribute('aria-current', 'date'); else a.removeAttribute('aria-current'); });
+    var openMenu = week.querySelector('details.meal-more[open]'), openAt = openMenu && openMenu.closest('[data-slot]');
+    openAt = openAt && openAt.getAttribute('data-slot') + '#' + openAt.getAttribute('data-idx');
+    var keepOpen = openAt && render.keep; render.keep = false;
     week.textContent = '';
     for (var d = 0; d < 7; d++) {
       var day = h('section', 'day' + (d === today ? ' is-today' : ''));
@@ -86,21 +95,29 @@
           li.setAttribute('data-slot', key); li.setAttribute('data-idx', String(idx));
           var a = h('a', 'meal-dish'); setText(a, name); a.href = r.url + (r.url.indexOf('?') === -1 ? '?' : '&') + 'servings=' + entry.servings;   // B19
           li.appendChild(a);
-          var ctl = h('div', 'meal-ctl');
+          // v3.8: the dish name and its servings show; servings, shuffle, swap, lock and remove sit in one ⋯ menu per dish
+          var sn = h('span', 'meal-serv-q'); sn.innerHTML = IC.people; sn.appendChild(h('b', '', String(entry.servings))); sn.title = fmt(t('pl.servn'), entry.servings);
+          li.appendChild(sn);
+          var menu = h('details', 'menu meal-more'), msum = h('summary', 'menu-btn'); msum.innerHTML = IC.more;
+          msum.setAttribute('aria-label', fmt(t('pl.mealmore'), name)); msum.title = fmt(t('pl.mealmore'), name);
+          menu.appendChild(msum);
+          var ctl = h('div', 'menu-list meal-ctl');
           var sv = h('div', 'meal-serv'); sv.setAttribute('role', 'group'); sv.setAttribute('aria-label', fmt(t('pl.servings'), name));
+          var svl = h('span', 'meal-serv-label'); setText(svl, t('pl.serv')); sv.appendChild(svl);
           var less = h('button', 'step-btn'); less.type = 'button'; less.innerHTML = IC.minus; less.setAttribute('data-serv', '-1'); less.setAttribute('aria-label', fmt(t('pl.servless'), name)); less.disabled = entry.servings <= 1;
           var more = h('button', 'step-btn'); more.type = 'button'; more.innerHTML = IC.plus; more.setAttribute('data-serv', '1'); more.setAttribute('aria-label', fmt(t('pl.servmore'), name)); more.disabled = entry.servings >= 50;
           var num = h('span', 'meal-serv-n'); num.innerHTML = IC.people; num.appendChild(h('b', '', String(entry.servings)));
           num.setAttribute('aria-live', 'polite'); num.title = fmt(t('pl.servn'), entry.servings);
           sv.appendChild(less); sv.appendChild(num); sv.appendChild(more);
           ctl.appendChild(sv);
-          var sh = iconBtn('meal-shuffle', IC.shuffle, fmt(t('pl.shuffle'), name), 'shuffle'); sh.disabled = !!entry.lock;
+          var sh = menuBtn('meal-shuffle', IC.shuffle, fmt(t('pl.shuffle'), name), 'shuffle', t('pl.shufflet')); sh.disabled = !!entry.lock;
           ctl.appendChild(sh);
-          ctl.appendChild(iconBtn('meal-swap', IC.swap, fmt(t('pl.swap'), name), 'swap'));
-          var lk = iconBtn('meal-lock', entry.lock ? IC.lock : IC.unlock, fmt(t('pl.lock'), name), 'lock'); lk.setAttribute('aria-pressed', entry.lock ? 'true' : 'false');
+          ctl.appendChild(menuBtn('meal-swap', IC.swap, fmt(t('pl.swap'), name), 'swap', t('pl.swapt')));
+          var lk = menuBtn('meal-lock', entry.lock ? IC.lock : IC.unlock, fmt(t('pl.lock'), name), 'lock', t('pl.lockt')); lk.setAttribute('aria-pressed', entry.lock ? 'true' : 'false');
           ctl.appendChild(lk);
-          ctl.appendChild(iconBtn('meal-remove', IC.x, fmt(t('pl.remove'), name), 'remove'));
-          li.appendChild(ctl);
+          ctl.appendChild(menuBtn('meal-remove', IC.x, fmt(t('pl.remove'), name), 'remove', t('pl.removet')));
+          menu.appendChild(ctl);
+          li.appendChild(menu);
           ul.appendChild(li);
         });
         box.appendChild(ul);
@@ -114,6 +131,10 @@
         day.appendChild(box);
       });
       week.appendChild(day);
+    }
+    if (keepOpen) {
+      var sp = openAt.split('#'), li2 = week.querySelector('[data-slot="' + sp[0] + '"][data-idx="' + sp[1] + '"] details.meal-more');
+      if (li2) li2.open = true;
     }
     fillBtn.disabled = !api;
     setText(fillText, emptyMeals ? t('pl.fill') : t('pl.shuffleall'));
@@ -131,8 +152,8 @@
     if (!entry || !r) return;
     var here = '[data-slot="' + key + '"][data-idx="' + idx + '"] ';
     var serv = b.getAttribute('data-serv');
-    if (serv) { R.Plan.setServings(d, meal, idx, entry.servings + Number(serv)); render(); refocus(here + '[data-serv="' + serv + '"]'); return; }
-    if (act === 'lock') { R.Plan.setLock(d, meal, idx, !entry.lock); render(); refocus(here + '.meal-lock'); return; }
+    if (serv) { R.Plan.setServings(d, meal, idx, entry.servings + Number(serv)); render.keep = true; render(); refocus(here + '[data-serv="' + serv + '"]'); return; }
+    if (act === 'lock') { R.Plan.setLock(d, meal, idx, !entry.lock); render.keep = true; render(); refocus(here + '.meal-lock'); return; }
     if (act === 'swap') { openPicker(key, idx, b); return; }
     if (act === 'shuffle') {
       if (R.tooSoon(b, 300)) return;

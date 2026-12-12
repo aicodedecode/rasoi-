@@ -174,11 +174,13 @@ async function page(BASE, lang) {
     await p.go2(PREFIX + '/recipe/butter-chicken/'); await sleep(300);
     const sk = await p.eval('document.querySelector(".skip-link").innerText.trim()');
     ok('A14 the skip link reads in Hindi in Hindi mode', /सामग्री/.test(sk) && !/Skip/.test(sk), sk);
+    await p.tap('details[data-fold=nutrition] > summary'); await sleep(200);   // v3.8: nutrition is a collapsible section
     const nh = await p.eval('document.querySelector("[data-nutri-hint]").innerText.trim()');
     ok('A14 the nutrition note is in Hindi in Hindi mode, with the numbers', /अनुमानित/.test(nh) && !/Approximate, per serving/.test(nh) && /\d/.test(nh), nh.slice(0, 80));
     p.close();
     const e = await page(BASE, 'en');
     await e.go2(PREFIX + '/recipe/butter-chicken/'); await sleep(300);
+    await e.tap('details[data-fold=nutrition] > summary'); await sleep(200);
     ok('A14 English mode keeps the English skip link and note', await e.eval('/Skip to content/.test(document.querySelector(".skip-link").innerText) && /Approximate, per serving of \\d+\\. Worked out from \\d+ of \\d+/.test(document.querySelector("[data-nutri-hint]").innerText)'));
     e.close();
   }

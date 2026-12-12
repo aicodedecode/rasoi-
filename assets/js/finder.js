@@ -20,6 +20,8 @@
   }
   sheet.addEventListener('close', function () { openBtn.setAttribute('aria-expanded', 'false'); openBtn.focus({ preventScroll: true }); });
   openBtn.addEventListener('click', open);
+  // v3.8: the "More filters" chip at the end of the quick row opens the same sheet
+  Array.prototype.forEach.call(form.querySelectorAll('[data-filters-open]'), function (b) { if (b !== openBtn) b.addEventListener('click', open); });
   sheet.querySelector('[data-filters-close]').addEventListener('click', close);
   // A tap on the dimmed backdrop lands on the <dialog> itself.
   sheet.addEventListener('click', function (ev) { if (ev.target === sheet) close(); });

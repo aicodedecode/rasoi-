@@ -96,38 +96,28 @@ $notices = [
       <div class="recipe-art"><?= dish_art($r, 'hero') ?></div>
       <?php endif; ?>
       <div class="recipe-intro">
-        <p class="recipe-tags">
-          <?= diet_mark($r['diet']) ?>
-          <a href="<?= e(url('index.php', ['region' => $r['region']])) ?>"><?= bi($r['region'] . ' India', tr('region.' . $r['region'], 'hi') . ' भारत') ?></a>
-          <?php if (!empty($r['cuisine'])): ?><span aria-hidden="true">·</span><a href="<?= e(url('index.php', ['cuisine' => $r['cuisine']])) ?>"><?= bi($r['cuisine'], $r['cuisine_hi'] ?? null) ?></a><?php endif; ?>
-          <span aria-hidden="true">·</span>
-          <a href="<?= e(url('index.php', ['category' => $r['category']])) ?>"><?= t('cat.' . $r['category']) ?></a>
-        </p>
         <h1><?= bi($r['title'], $r['title_hi'] ?? null) ?></h1>
         <?php if (!empty($r['title_hi'])): ?><p class="title-alt"><span data-l="en" lang="hi"><?= e_text($r['title_hi']) ?></span><span data-l="hi"><?= e_text($r['title']) ?></span></p><?php endif; ?>
-        <p class="lede"><?= bi($r['description'], $r['description_hi'] ?? null) ?></p>
-        <p class="recipe-badges">
-          <span class="badge-spice"><?= spice_mark((int)$r['spice']) ?><?= t('spice.' . (int)$r['spice']) ?></span>
-          <?php foreach ($tags as $tg): ?><a class="tag tag-<?= e($tg) ?>" href="<?= e(url('index.php', ['tag' => $tg])) ?>"><?= t('tag.' . $tg) ?></a><?php endforeach; ?>
-          <?php if ($rating['count']): ?><a class="rating rating-link" href="#reviews"><?= icon('star', 'star-on') ?><span><?= e(number_format((float)$rating['avg'], 1)) ?></span><span class="rating-n">(<?= $rating['count'] ?>)</span></a><?php endif; ?>
+        <?php // v3.8: one quiet line: veg mark, total time, servings. The rest is in "About this dish" below the steps. ?>
+        <p class="recipe-line">
+          <?= diet_mark($r['diet']) ?><span><?= t('diet.' . ($r['diet'] === 'veg' ? 'veg' : 'non-veg')) ?></span>
+          <span aria-hidden="true">·</span><?= icon('clock') ?><span><?= bi(format_minutes($total), format_minutes_hi($total)) ?></span>
+          <span aria-hidden="true">·</span><?= icon('people') ?><span><?= bi(str_replace('{1}', (string)$servings, tr('serves.n')), str_replace('{1}', (string)$servings, tr('serves.n', 'hi'))) ?></span>
+          <?php if ($rating['count']): ?><span aria-hidden="true">·</span><a class="rating rating-link" href="#reviews"><?= icon('star', 'star-on') ?><span><?= e(number_format((float)$rating['avg'], 1)) ?></span><span class="rating-n">(<?= $rating['count'] ?>)</span></a><?php endif; ?>
         </p>
-        <dl class="facts">
-          <div><dt><?= t('r.prep') ?></dt><dd><?= bi(format_minutes((int)$r['prep_minutes']), format_minutes_hi((int)$r['prep_minutes'])) ?></dd></div>
-          <div><dt><?= t('r.cook') ?></dt><dd><?= (int)$r['cook_minutes'] ? bi(format_minutes((int)$r['cook_minutes']), format_minutes_hi((int)$r['cook_minutes'])) : t('r.nocook') ?></dd></div>
-          <?php if ($passive): ?><div><dt><?= t('r.passive') ?></dt><dd><?= bi(format_minutes($passive), format_minutes_hi($passive)) ?></dd></div><?php endif; ?>
-          <div><dt><?= t('r.total') ?></dt><dd><?= bi(format_minutes($total), format_minutes_hi($total)) ?></dd></div>
-          <div><dt><?= t('serves') ?></dt><dd data-serves-label><?= $servings ?></dd></div>
-        </dl>
         <div class="recipe-actions">
           <a class="btn btn-chilli btn-lg" data-cook-link href="<?= e(cook_url($r['slug'], ['servings' => $servings])) ?>"><?= icon('play') ?><?= t('r.start') ?></a>
-          <button type="button" class="btn btn-outline-ink" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e(recipe_url($r['slug']) . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
-          <button type="button" class="btn btn-outline-ink" data-plan-open hidden aria-expanded="false" aria-controls="plan-add"><?= icon('calendar') ?><?= t('r.plan') ?></button>
-          <button type="button" class="btn btn-quiet" data-print><?= icon('print') ?><?= t('r.print') ?></button>
-          <?php if ($videos): ?>
-          <button type="button" class="btn btn-outline-ink" data-video-ui data-video-open aria-haspopup="dialog" aria-controls="video-sheet"><?= icon('video') ?><?= t('r.video') ?></button>
-          <?php else: ?>
-          <a class="btn btn-outline-ink" data-video-ui data-video-search href="<?= e(youtube_search_url($r['title'])) ?>" target="_blank" rel="noopener noreferrer"><?= icon('video') ?><?= t('r.videosearch') ?></a>
-          <?php endif; ?>
+          <button type="button" class="btn btn-outline-ink save-main" data-save="<?= (int)$r['id'] ?>" data-warm="<?= e(recipe_url($r['slug']) . ' ' . cook_url($r['slug'], ['servings' => (int)$r['servings']])) ?>" aria-pressed="false"><?= icon('heart') ?><span data-save-label>Save</span></button>
+          <?= menu_open('r.morefor', 'recipe-more no-print') ?>
+            <button type="button" class="menu-item" data-plan-open hidden aria-expanded="false" aria-controls="plan-add"><?= icon('calendar') ?><span><?= t('r.plan') ?></span></button>
+            <?php if ($videos): ?>
+            <button type="button" class="menu-item" data-video-ui data-video-open aria-haspopup="dialog" aria-controls="video-sheet"><?= icon('video') ?><span><?= t('r.video') ?></span></button>
+            <?php else: ?>
+            <a class="menu-item" data-video-ui data-video-search href="<?= e(youtube_search_url($r['title'])) ?>" target="_blank" rel="noopener noreferrer"><?= icon('video') ?><span><?= t('r.videosearch') ?></span></a>
+            <?php endif; ?>
+            <a class="menu-item" href="<?= e(url('list.php')) ?>"><?= icon('basket') ?><span><?= t('r.openlist') ?></span></a>
+            <button type="button" class="menu-item" data-print><?= icon('print') ?><span><?= t('r.print') ?></span></button>
+          <?= menu_close() ?>
         </div>
         <form class="plan-add" id="plan-add" data-plan-form hidden>
           <div class="field"><label for="plan-day"><?= t('r.day') ?></label><select class="form-select" id="plan-day" name="day">
@@ -140,7 +130,9 @@ $notices = [
           <a class="btn btn-quiet" href="<?= e(url('planner.php')) ?>"><?= t('r.openplanner') ?></a>
         </form>
         <?php if (!empty($r['advance_prep'])): ?>
-          <p class="callout"><?= icon('clock') ?><span><strong><?= t('r.ahead') ?></strong> <span><?= bi($r['advance_prep'], $r['advance_prep_hi'] ?? null) ?></span></span></p>
+          <?= fold_open(icon('clock') . t('r.aheadt'), 'data-fold="ahead"') ?>
+            <p class="callout"><span><strong><?= t('r.ahead') ?></strong> <span><?= bi($r['advance_prep'], $r['advance_prep_hi'] ?? null) ?></span></span></p>
+          <?= fold_close() ?>
         <?php endif; ?>
       </div>
     </header>
@@ -172,31 +164,71 @@ $notices = [
                 <span class="ing-name"><?= bi($i['name'], $i['name_hi'] ?? null) ?><?php if ($i['note'] !== ''): ?><span class="ing-note">, <?= bi($i['note'], $i['note_hi'] ?? null) ?></span><?php endif; ?></span>
                 <span class="visually-hidden"><?= t('r.have') ?></span>
               </label>
-              <button type="button" class="list-btn" data-list-toggle="<?= (int)$i['id'] ?>" aria-pressed="false" aria-label="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-en="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-hi="<?= e(tr('r.tolist', 'hi')) ?>: <?= e(($i['name_hi'] ?? '') ?: $i['name']) ?>"><?= icon('plus') ?><span><?= t('r.list') ?></span></button>
-              <details class="buy">
-                <summary aria-label="Buy <?= e($i['name']) ?> online" data-aria-label-en="Buy <?= e($i['name']) ?> online" data-aria-label-hi="<?= e(($i['name_hi'] ?? '') ?: $i['name']) ?> ऑनलाइन ख़रीदें"><?= icon('basket') ?><span><?= t('r.buy') ?></span></summary>
-                <ul class="buy-menu">
+              <span class="ing-onlist" aria-hidden="true"><?= icon('basket') ?></span>
+              <details class="buy menu ing-more">
+                <summary class="menu-btn" aria-label="<?= e(str_replace('{1}', $i['name'], tr('r.ingmorefor'))) ?>" data-aria-label-en="<?= e(str_replace('{1}', $i['name'], tr('r.ingmorefor'))) ?>" data-aria-label-hi="<?= e(str_replace('{1}', ($i['name_hi'] ?? '') ?: $i['name'], tr('r.ingmorefor', 'hi'))) ?>"><?= icon('more') ?></summary>
+                <div class="menu-list buy-menu">
+                  <button type="button" class="menu-item list-btn" data-list-toggle="<?= (int)$i['id'] ?>" aria-pressed="false" aria-label="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-en="<?= e(tr('r.tolist')) ?>: <?= e($i['name']) ?>" data-aria-label-hi="<?= e(tr('r.tolist', 'hi')) ?>: <?= e(($i['name_hi'] ?? '') ?: $i['name']) ?>"><?= icon('plus') ?><span><?= t('r.list') ?></span></button>
+                  <p class="menu-label"><?= t('r.buyat') ?></p>
+                  <ul class="menu-stores">
                   <?php foreach ($links as $key => $l): ?>
-                    <li><a href="<?= e($l['url']) ?>" target="_blank" rel="noopener noreferrer" class="store store-<?= e($key) ?>"><?= e($l['name']) ?><?= icon('external') ?></a></li>
+                    <li><a href="<?= e($l['url']) ?>" target="_blank" rel="noopener noreferrer" class="menu-item store store-<?= e($key) ?>"><?= e($l['name']) ?><?= icon('external') ?></a></li>
                   <?php endforeach; ?>
-                </ul>
+                  </ul>
+                </div>
               </details>
             </li>
           <?php endforeach; ?>
         </ul>
         <div class="panel-foot">
-          <button type="button" class="btn btn-ink" data-add-all aria-pressed="false"><?= icon('basket') ?><span data-add-all-label><?= t('r.addall') ?></span></button>
+          <button type="button" class="btn btn-outline-ink" data-add-all aria-pressed="false"><?= icon('basket') ?><span data-add-all-label><?= t('r.addall') ?></span></button>
           <button type="button" class="btn btn-outline-ink" data-cooked hidden><?= icon('check') ?><span><?= t('k.cooked') ?></span></button>
-          <a class="btn btn-quiet" href="<?= e(url('list.php')) ?>"><?= t('r.openlist') ?></a>
         </div>
         <?= kitchen_boot() ?>
       </section>
 
-      <section class="panel nutrition" aria-labelledby="nutri-title" data-nutrition>
-        <div class="panel-head">
-          <h2 id="nutri-title"><?= t('r.nutrition') ?></h2>
-          <span class="pill pill-approx"><?= t('r.approx') ?></span>
-        </div>
+      </div>
+
+      <section class="method" aria-labelledby="method-title">
+        <h2 id="method-title"><?= t('r.method') ?></h2>
+        <ol class="steps">
+          <?php foreach ($r['steps'] as $n => $s): ?>
+            <li>
+              <p data-step-text="<?= (int)$n ?>"><?= bi($s['instruction'], $s['instruction_hi'] ?? null) ?></p>
+              <?php if ($s['timer_seconds']): $tm = max(1, intdiv((int)$s['timer_seconds'], 60)); ?><p class="step-timer"><?= icon('timer') ?><?= bi(str_replace('{1}', format_minutes($tm), tr('r.about')), str_replace('{1}', format_minutes_hi($tm), tr('r.about', 'hi'))) ?></p><?php endif; ?>
+            </li>
+          <?php endforeach; ?>
+        </ol>
+        <?php if (!empty($r['serving_tips'])): ?>
+          <div class="serve">
+            <h3><?= t('r.serve') ?></h3>
+            <p><?= bi($r['serving_tips'], $r['serving_tips_hi'] ?? null) ?></p>
+          </div>
+        <?php endif; ?>
+        <div class="recipe-folds">
+        <?= fold_open(t('r.aboutdish'), 'data-fold="about"') ?>
+          <p class="lede"><?= bi($r['description'], $r['description_hi'] ?? null) ?></p>
+          <p class="recipe-tags">
+            <a href="<?= e(url('index.php', ['region' => $r['region']])) ?>"><?= bi($r['region'] . ' India', tr('region.' . $r['region'], 'hi') . ' भारत') ?></a>
+            <?php if (!empty($r['cuisine'])): ?><span aria-hidden="true">·</span><a href="<?= e(url('index.php', ['cuisine' => $r['cuisine']])) ?>"><?= bi($r['cuisine'], $r['cuisine_hi'] ?? null) ?></a><?php endif; ?>
+            <span aria-hidden="true">·</span>
+            <a href="<?= e(url('index.php', ['category' => $r['category']])) ?>"><?= t('cat.' . $r['category']) ?></a>
+          </p>
+          <p class="recipe-badges">
+            <span class="badge-spice"><?= spice_mark((int)$r['spice']) ?><?= t('spice.' . (int)$r['spice']) ?></span>
+            <?php foreach ($tags as $tg): ?><a class="tag tag-<?= e($tg) ?>" href="<?= e(url('index.php', ['tag' => $tg])) ?>"><?= t('tag.' . $tg) ?></a><?php endforeach; ?>
+          </p>
+          <dl class="facts">
+            <div><dt><?= t('r.prep') ?></dt><dd><?= bi(format_minutes((int)$r['prep_minutes']), format_minutes_hi((int)$r['prep_minutes'])) ?></dd></div>
+            <div><dt><?= t('r.cook') ?></dt><dd><?= (int)$r['cook_minutes'] ? bi(format_minutes((int)$r['cook_minutes']), format_minutes_hi((int)$r['cook_minutes'])) : t('r.nocook') ?></dd></div>
+            <?php if ($passive): ?><div><dt><?= t('r.passive') ?></dt><dd><?= bi(format_minutes($passive), format_minutes_hi($passive)) ?></dd></div><?php endif; ?>
+            <div><dt><?= t('r.total') ?></dt><dd><?= bi(format_minutes($total), format_minutes_hi($total)) ?></dd></div>
+            <div><dt><?= t('serves') ?></dt><dd data-serves-label><?= $servings ?></dd></div>
+          </dl>
+        <?= fold_close() ?>
+      <?= fold_open(t('r.nutrition'), 'data-fold="nutrition"') ?>
+      <div class="nutrition" data-nutrition>
+        <p class="nutri-approx"><span class="pill pill-approx"><?= t('r.approx') ?></span></p>
         <dl class="nutri">
           <div><dt><?= t('r.kcal') ?></dt><dd><?= $nutri['kcal'] ?> <span>kcal</span></dd></div>
           <div><dt><?= t('r.protein') ?></dt><dd><?= $nutri['protein'] ?> <span>g</span></dd></div>
@@ -222,33 +254,18 @@ $notices = [
         <?php endif; ?>
         <?php $nh = [(string)$servings, (string)$nutri['counted'], (string)$nutri['total']]; ?>
         <p class="hint" data-nutri-hint><?= bi(str_replace(['{1}', '{2}', '{3}'], $nh, tr('r.nutrihint')), str_replace(['{1}', '{2}', '{3}'], $nh, tr('r.nutrihint', 'hi'))) ?> <a href="<?= e(url('health.php')) ?>"><?= t('r.healthhub') ?></a></p>
-      </section>
       </div>
-
-      <section class="method" aria-labelledby="method-title">
-        <h2 id="method-title"><?= t('r.method') ?></h2>
-        <ol class="steps">
-          <?php foreach ($r['steps'] as $n => $s): ?>
-            <li>
-              <p data-step-text="<?= (int)$n ?>"><?= bi($s['instruction'], $s['instruction_hi'] ?? null) ?></p>
-              <?php if ($s['timer_seconds']): $tm = max(1, intdiv((int)$s['timer_seconds'], 60)); ?><p class="step-timer"><?= icon('timer') ?><?= bi(str_replace('{1}', format_minutes($tm), tr('r.about')), str_replace('{1}', format_minutes_hi($tm), tr('r.about', 'hi'))) ?></p><?php endif; ?>
-            </li>
-          <?php endforeach; ?>
-        </ol>
-        <?php if (!empty($r['serving_tips'])): ?>
-          <div class="serve">
-            <h3><?= t('r.serve') ?></h3>
-            <p><?= bi($r['serving_tips'], $r['serving_tips_hi'] ?? null) ?></p>
-          </div>
-        <?php endif; ?>
+      <?= fold_close() ?>
         <?php if ($subs): ?>
+          <?= fold_open(icon('leaf') . t('r.subst'), 'data-fold="subs"') ?>
           <div class="subs" data-subs>
-            <h3><?= icon('leaf') ?><?= t('r.subs') ?></h3>
             <?php $subsHi = tip_lines($r['substitutions_hi'] ?? ''); ?>
             <ul><?php foreach ($subs as $k => $tip): ?><li><?= bi($tip, $subsHi[$k] ?? null) ?></li><?php endforeach; ?></ul>
           </div>
+          <?= fold_close() ?>
         <?php endif; ?>
-        <p class="no-print"><a class="btn btn-chilli" data-cook-link href="<?= e(cook_url($r['slug'], ['servings' => $servings])) ?>"><?= icon('play') ?><?= t('r.cookstep') ?></a></p>
+        </div>
+        <p class="no-print cook-again"><a class="btn btn-outline-ink" data-cook-link href="<?= e(cook_url($r['slug'], ['servings' => $servings])) ?>"><?= icon('play') ?><?= t('r.cookstep') ?></a></p>
       </section>
     </div>
   </article>

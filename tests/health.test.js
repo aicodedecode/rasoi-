@@ -42,6 +42,7 @@ const visible = '[...document.querySelectorAll("[data-grid] .rcard")].filter(c =
   const heart = await figs('#goal-heart');
   ok('BP card: sodium ≤ 600 mg, low to high', heart.length >= 2 && heart.every((v, i) => v <= 600 && (i === 0 || v >= heart[i - 1])), heart);
   ok('diabetes + BP cards carry the disclaimer', await p.eval('["#goal-diabetes", "#goal-heart"].every(s => /not medical advice; follow your doctor\\/dietitian/.test(document.querySelector(s + " .med-note").innerText))'));
+  await p.eval('document.querySelectorAll("details.fold").forEach(d => { d.open = true; })');   // v3.8: tips and nutrition sit in collapsible sections; open them as a reader would
   ok('iron tip: vitamin C and tea/coffee timing', await p.eval('/vitamin C/.test(document.querySelector("#goal-iron .htip").innerText) && /tea and coffee/.test(document.querySelector("#goal-iron .htip").innerText)'));
   ok('gym tip: spread protein across meals', await p.eval('/Spread protein over the day/.test(document.querySelector("#goal-gym .htip").innerText)'));
   const rowHref = await p.eval('document.querySelector("#goal-gym .hrow a").getAttribute("href")');
@@ -82,6 +83,7 @@ const visible = '[...document.querySelectorAll("[data-grid] .rcard")].filter(c =
   // ---- recipe page panel
   const pick = data.find(r => r.health_goals.includes('diabetes')) || data[0];
   await p.go(PREFIX + '/recipe/' + pick.slug + '/');
+  await p.eval('document.querySelectorAll("details.fold").forEach(d => { d.open = true; })');   // v3.8: tips and nutrition sit in collapsible sections; open them as a reader would
   const panel = await p.eval('document.querySelector("[data-nutrition]").innerText');
   ok('panel shows fibre, iron, calcium, sodium, saturated fat, added sugar', ['Fibre', 'Iron', 'Calcium', 'Sodium', 'Saturated fat', 'Added sugar'].every(w => panel.toLowerCase().includes(w.toLowerCase())), panel);
   ok('panel numbers match the export', panel.includes(String(pick.nutrition_per_serving.sodium)) && panel.includes(String(pick.nutrition_per_serving.calcium)));
@@ -90,7 +92,8 @@ const visible = '[...document.querySelectorAll("[data-grid] .rcard")].filter(c =
   ok('diabetes badge comes with the disclaimer', /General guidance, not medical advice; follow your doctor\/dietitian\./.test(await p.eval('document.querySelector("[data-med-note]").innerText')));
   const gymRecipe = data.find(r => r.health_goals.includes('high-protein') && !r.health_goals.includes('diabetes') && !r.health_goals.includes('heart'));
   await p.go(PREFIX + '/recipe/' + gymRecipe.slug + '/');
-  ok('gym line: "For gym: X g protein per serving"', new RegExp('For gym: ' + gymRecipe.nutrition_per_serving.protein + ' g protein per serving').test(await p.eval('document.querySelector("[data-gym-line]").innerText')));
+  await p.eval('document.querySelectorAll("details.fold").forEach(d => { d.open = true; })');   // v3.8: tips and nutrition sit in collapsible sections; open them as a reader would
+    ok('gym line: "For gym: X g protein per serving"', new RegExp('For gym: ' + gymRecipe.nutrition_per_serving.protein + ' g protein per serving').test(await p.eval('document.querySelector("[data-gym-line]").innerText')));
   ok('no disclaimer without a diabetes/BP badge', await p.eval('!document.querySelector("[data-med-note]")'));
   ok('JSON-LD carries fibre and sodium', await p.eval('(() => { const n = JSON.parse(document.querySelector(\'script[type="application/ld+json"]\').textContent).nutrition; return /g$/.test(n.fiberContent) && /mg$/.test(n.sodiumContent); })()'));
   ok('no horizontal scroll on recipe with badges (390px)', await p.eval(noScroll));

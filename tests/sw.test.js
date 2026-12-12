@@ -97,8 +97,8 @@ function harness(initial = {}, fetchImpl) {
     assert.strictEqual(r, undefined);
   });
   // v3.5 Smart Scan
-  await t('VERSION is rasoi-v3.7.1', async () => {
-    assert.ok(/var VERSION = 'rasoi-v3\.7\.1(-static-[0-9a-f]+)?';/.test(fs.readFileSync(SW, 'utf8')));
+  await t('VERSION is rasoi-v3.8.0', async () => {
+    assert.ok(/var VERSION = 'rasoi-v3\.8\.0(-static-[0-9a-f]+)?';/.test(fs.readFileSync(SW, 'utf8')));
   });
   // v3.6 recipe videos: the worker never touches YouTube (not cached, not intercepted)
   await t('v3.6 YouTube player, thumbnails and video streams are never intercepted or cached', async () => {
@@ -151,7 +151,7 @@ function harness(initial = {}, fetchImpl) {
   });
   await t('A1 versioned assets still come from the cache first (no extra network)', async () => {
     let calls = 0;
-    const h = harness({ 'rasoi-v3.7.1-shell': { 'https://x.test/rasoi-/assets/js/app.js?v=1': { ok: true, hit: 1 } } }, async () => { calls++; return { ok: true }; });
+    const h = harness({ 'rasoi-v3.8.0-shell': { 'https://x.test/rasoi-/assets/js/app.js?v=1': { ok: true, hit: 1 } } }, async () => { calls++; return { ok: true }; });
     const r = await h.fire('fetch', { request: { url: 'https://x.test/rasoi-/assets/js/app.js?v=1', method: 'GET', mode: 'no-cors', destination: 'script' } });
     assert.ok(r && r.hit === 1 && calls === 0);
   });

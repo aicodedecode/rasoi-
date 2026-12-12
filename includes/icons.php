@@ -46,6 +46,8 @@ function icon_paths(): array
         'language' => '<path d="M4 6h9M8.5 4v2M6 6c.5 3 2.5 5.5 5.5 7M11 6c-.5 3-2.5 6-6 8"/><path d="m13 20 3.5-8.5L20 20M14.2 17h4.6"/>',
         'alert'    => '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.2v.3"/>',
         'pulse'    => '<path d="M3 12h4l2-5 4 10 2-5h6"/>',
+        'more'     => '<circle cx="5.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.6" fill="currentColor" stroke="none"/>',
+        'down'     => '<path d="m6 9.5 6 6 6-6"/>',
         'sparkle'  => '<path d="M12 4v4M12 16v4M4 12h4M16 12h4M6.5 6.5l2.3 2.3M15.2 15.2l2.3 2.3M17.5 6.5l-2.3 2.3M8.8 15.2l-2.3 2.3"/>',
     ];
 }

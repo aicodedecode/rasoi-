@@ -29,6 +29,9 @@ async function page(BASE, opts = {}) {
   p.go2 = (u, w = 390) => p.go(u, w, 844);
   p.tap = async (sel, idx = 0) => {
     const find = `[...document.querySelectorAll(${JSON.stringify(sel)})].filter(x => x.getClientRects().length)[${idx}]`;
+    // v3.8: a control inside a closed "⋯" menu or collapsible section takes one more real tap, on its summary, first
+    const shut = await p.eval(`(() => { const e = ${find}; const d = e && !e.matches('summary') && e.closest('details:not([open])'); if (!d) return false; d.querySelector(':scope > summary').setAttribute('data-test-open', ''); return true; })()`);
+    if (shut) { await p.tap('[data-test-open]'); await p.eval('(document.querySelector("[data-test-open]") || document.body).removeAttribute("data-test-open"); 1'); }
     const r = await p.eval(`(() => { const e = ${find}; if (!e) return null; e.scrollIntoView({ block: 'center' }); return 1; })()`);
     if (!r) return false;
     await sleep(350);
@@ -175,7 +178,7 @@ const small = sel => `[...document.querySelectorAll(${JSON.stringify(sel)})].fil
     plan = await p.plan();
     ok('F7 servings + twice -> 5', plan.slots[k2][0].servings === 5, plan.slots[k2]);
     await p.tap(`[data-slot="${k2}"] [data-serv="-1"]`);
-    ok('F7 servings - -> 4, shown in the row', (await p.plan()).slots[k2][0].servings === 4 && /\b4\b/.test(await p.eval(`document.querySelector('[data-slot="${k2}"] .meal-serv').textContent`)));
+    ok('F7 servings - -> 4, shown in the row', (await p.plan()).slots[k2][0].servings === 4 && /\b4\b/.test(await p.eval(`document.querySelector('[data-slot="${k2}"] .meal-serv-q').textContent`)));
     // remove
     await p.tap(`[data-slot="${k2}"] .meal-remove`);
     ok('F8 remove with Undo', !(await p.plan()).slots[k2] && await p.eval('!!document.querySelector("[data-snack-action]")'));

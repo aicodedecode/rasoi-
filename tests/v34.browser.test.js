@@ -22,9 +22,13 @@ async function page(BASE, opts) {
   p.go2 = (u) => p.go(u, 390, 844);
   /** A real finger tap on the idx-th match (scrolled into view first). */
   p.tap = async (sel, idx = 0) => {
-    const r = await p.eval(`(() => { const e = document.querySelectorAll(${JSON.stringify(sel)})[${idx}]; if (!e) return null; e.scrollIntoView({ block: 'center' });
-      const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
+    // v3.8: a control inside a closed "⋯" menu or collapsible section is reached with one more real tap on its summary
+    const shut = await p.eval(`(() => { const e = document.querySelectorAll(${JSON.stringify(sel)})[${idx}]; const d = e && !e.matches('summary') && e.closest('details:not([open])'); if (!d) return null; const s = d.querySelector(':scope > summary'); s.scrollIntoView({ block: 'center' }); const b = s.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()`);
+    if (shut) { await sleep(120); await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: shut[0], y: shut[1] }] }); await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(120); }
+    const r = await p.eval(`(() => { const e = document.querySelectorAll(${JSON.stringify(sel)})[${idx}]; if (!e) return null; const y0 = scrollY; e.scrollIntoView({ block: 'center' });
+      const b = e.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, scrollY !== y0]; })()`);
     if (!r) return false;
+    if (r[2]) await sleep(120);   // the page scrolled: let it settle before the finger lands
     await p.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: r[0], y: r[1] }] });
     await p.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     return true;
@@ -52,13 +56,16 @@ const group = (name) => !ONLY || ONLY === name;
     ok('A1 the toast closes by itself (~3 s)', await p.eval(toasts) === 0, await p.eval(toasts));
     await p.tap('[data-list-toggle]', 0); await sleep(500);
     ok('A1 a later tap toggles it off again', await p.eval(`${LIST}.filter(x => x.id === ${JSON.stringify(id)}).length`) === 0);
+    // v3.8: "Add to list" sits in the row's ⋯ menu, which stays open after it (a double tap never falls through)
+    ok('A1 the ⋯ menu stays open after "Add to list"', await p.eval('document.querySelectorAll("details.buy[open]").length') === 1);
+    await p.tap('#method-title'); await sleep(150);
     // Buy menus
     await p.tap('details.buy > summary', 0); await sleep(150);
     ok('A2 Buy opens its menu', await p.eval('document.querySelectorAll("details.buy[open]").length') === 1);
     const lastBuy = await p.eval('document.querySelectorAll("details.buy").length - 1');   // well below the open menu
     await p.tap('details.buy > summary', lastBuy); await sleep(150);
     ok('A2 opening another Buy closes the first', await p.eval(`document.querySelectorAll("details.buy[open]").length === 1 && document.querySelectorAll("details.buy")[${lastBuy}].open`));
-    await p.tap('#method-title'); await sleep(150);
+    await p.tap('#ing-title'); await sleep(150);   // v3.8: the taller ⋯ menu of the last row can cover the Method heading
     ok('A2 a tap elsewhere closes the Buy menu', await p.eval('document.querySelectorAll("details.buy[open]").length') === 0);
     // Add the rest: idempotent toggle
     await p.tap('[data-add-all]'); await sleep(60); await p.tap('[data-add-all]'); await sleep(200);
@@ -67,7 +74,7 @@ const group = (name) => !ONLY || ONLY === name;
     ok('A3 the button says Added ✓', await p.eval('document.querySelector("[data-add-all]").getAttribute("aria-pressed") === "true" && /Added/.test(document.querySelector("[data-add-all]").textContent)'));
     await sleep(600); await p.tap('[data-add-all]'); await sleep(200);
     ok('A3 tapping Added ✓ takes them off again (no duplicates ever)', await p.eval(LIST + '.length') === 0);
-    ok('G hint no longer says Tap "List" (buttons are icons on phones)', await p.eval('!/“List”/.test(document.querySelector(".ingredients .hint").textContent) && /\\+/.test(document.querySelector(".ingredients .hint").textContent)'));
+    ok('G hint no longer says Tap "List" (v3.8: list and buy sit in each row\'s ⋯ menu)', await p.eval('!/“List”/.test(document.querySelector(".ingredients .hint").textContent) && /⋯/.test(document.querySelector(".ingredients .hint").textContent)'));
     // Kitchen "Add missing": idempotent
     await p.eval('localStorage.setItem("rasoi.kitchen.v1", JSON.stringify({ items: [{ id: "k1", key: "potato", name: "potato", qty: 1, unit: "kg", low: null, updated: new Date().toISOString() }], basics: true }))');
     await p.go2(PREFIX + '/recipe/aloo-gobi/');
@@ -201,7 +208,8 @@ const group = (name) => !ONLY || ONLY === name;
       const sc = ids.map(id => Rasoi.searchScore("dal", by[id].sf, d.syn));
       let ties = 0; for (let i = 1; i < ids.length; i++) if (sc[i] === sc[i - 1]) { ties++; if (by[ids[i]].pop > by[ids[i - 1]].pop) return false; }
       return ties > 5; })()`));
-    ok('F4 Scan button on Home', await p.eval('!!document.querySelector(".intro [data-scan-link]") && /Scan your fridge/.test(document.querySelector(".intro [data-scan-link]").textContent)'));
+    // v3.8: Home's three ways in (What can I cook? / Scan fridge / Plan week) sit right under the search box
+    ok('F4 Scan button on Home', await p.eval('!!document.querySelector(".entry [data-scan-link]") && /Scan fridge/.test(document.querySelector(".entry [data-scan-link]").textContent)'));
     await p.eval('localStorage.setItem("rasoi.lang", "hi")'); await p.go2(PREFIX + '/');
     ok('F5 sort options in Hindi', await p.eval('document.querySelector("[data-sort] option").textContent') === 'लोकप्रिय');
     const man = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.webmanifest'), 'utf8'));

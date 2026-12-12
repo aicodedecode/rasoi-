@@ -177,10 +177,12 @@ test('hindi', async (p) => {
   ok('B11 headings fall back to the Devanagari face', /Hind/.test(await p.eval('getComputedStyle(document.querySelector("h1")).fontFamily')));
   await p.eval('localStorage.setItem("rasoi.lang", "hi")');
   await p.go(PREFIX + '/');
-  ok('U13 cards say "N लोगों के लिए", not "परोसें N"', await p.eval('document.querySelector(".rcard-time").innerText.includes("लोगों के लिए") && !document.querySelector(".rcard-time").innerText.includes("परोसें")'));
+  // v3.8: cards show time only; the servings line moved to the recipe page's one quiet line (checked below)
+  ok('U13 card time is in Hindi ("मिनट" / "घं")', await p.eval('/मिनट|घं/.test(document.querySelector(".rcard-time").innerText) && !/min\\b|\\dh\\b/.test(document.querySelector(".rcard-time").innerText)'), await p.eval('document.querySelector(".rcard-time").innerText'));
   // v3.6: recipe text is now Hindi in Hindi mode (was English marked lang="en"); the visible copy must be marked lang="hi"
-  ok('B16 card description shows Hindi, marked lang="hi", in Hindi mode', await p.eval('(() => { const s = [...document.querySelector(".rcard-desc").querySelectorAll("[data-l]")].find(e => e.getClientRects().length); return !!s && s.getAttribute("lang") === "hi" && /[\\u0900-\\u097F]/.test(s.textContent); })()'));
+  ok('B16 card title shows Hindi, marked lang="hi", in Hindi mode', await p.eval('(() => { const s = [...document.querySelector(".rcard-title").querySelectorAll("[data-l]")].find(e => e.getClientRects().length); return !!s && s.getAttribute("lang") === "hi" && /[\\u0900-\\u097F]/.test(s.textContent); })()'));
   await p.go(PREFIX + '/recipe/masala-chai/');
+  ok('U13 the recipe line says "N लोगों के लिए", not "परोसें N"', await p.eval('document.querySelector(".recipe-line").innerText.includes("लोगों के लिए") && !document.querySelector(".recipe-line").innerText.includes("परोसें")'), await p.eval('document.querySelector(".recipe-line").innerText'));
   ok('B16 steps show Hindi, marked lang="hi"', await p.eval('[...document.querySelectorAll(".steps [data-step-text]")].every(p => { const s = [...p.querySelectorAll("[data-l]")].find(e => e.getClientRects().length); return s && s.getAttribute("lang") === "hi"; })'));
   ok('B12 Save button in Hindi', await p.eval('document.querySelector(".recipe-actions [data-save-label]").textContent') === 'सहेजें');
   await p.go(PREFIX + '/recipe/shikanji/');
@@ -224,8 +226,12 @@ test('time', async (p) => {
   ok('U1 "Under 2 hours" leaves out dishes that soak or ferment overnight', !quick.some(t => /Masala Dosa|Idli(?! Podi)|Rajma|Chole|Biryani/.test(t)), quick.filter(t => /Dosa|Idli|Rajma|Chole|Biryani/.test(t)));
   await p.go(PREFIX + '/');
   await p.eval('window.Rasoi.showAllCards && window.Rasoi.showAllCards()');
-  ok('U1 card flags planning ahead', await p.eval('/Plan ahead/.test([...document.querySelectorAll(".rcard")].find(c => /Masala Dosa/.test(c.textContent)).innerText)'));
+  // v3.8: cards carry no secondary badges; the total time on the card includes the soak/ferment, and the recipe page
+  // opens with a "Make ahead" section
+  ok('U1 card time includes the overnight soak', await p.eval('/\\d+h/.test([...document.querySelectorAll(".rcard")].find(c => /Masala Dosa/.test(c.textContent)).querySelector(".rcard-time").innerText)'));
   await p.go(PREFIX + '/recipe/masala-dosa/');
+  ok('U1 the recipe page flags planning ahead ("Make ahead")', await p.eval('(() => { const f = document.querySelector("details.fold[data-fold=ahead]"); return !!f && /Make ahead/.test(f.querySelector("summary").innerText) && /Plan ahead/.test(f.textContent); })()'));
+  await p.eval('document.querySelectorAll("details.fold").forEach(d => { d.open = true; })');
   const ld = await p.eval('JSON.parse(document.querySelector(\'script[type="application/ld+json"]\').textContent)');
   ok('D4 JSON-LD totalTime includes soaking and fermenting', /^PT1[3-9]H/.test(ld.totalTime), ld.totalTime);
   ok('D4 facts show the soak/ferment time', /soak/i.test(await p.eval('document.querySelector(".facts").innerText')), await p.eval('document.querySelector(".facts").innerText'));

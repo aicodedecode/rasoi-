@@ -45,9 +45,12 @@ function hub_figure(string $what, array $n): string
         <h2 id="goal-<?= e($m['id']) ?>-title"><?= t('goal.' . $g) ?></h2>
         <span class="pill"><?= bi($cnt . ' ' . ($cnt === 1 ? 'recipe' : 'recipes'), $cnt . ' व्यंजन') ?></span>
       </div>
-      <p class="hint hrule"><b><?= t('h.rule') ?>:</b> <?= t('goalrule.' . $g) ?></p>
       <?php if ($m['medical']): ?><p class="note med-note"><?= icon('alert') ?><span><?= t('h.disclaimer') ?></span></p><?php endif; ?>
+      <?php // v3.8: how a dish qualifies and the tip sit in one collapsible section per goal ?>
+      <?= fold_open(t('h.how'), 'data-fold="how"') ?>
+      <p class="hint hrule"><b><?= t('h.rule') ?>:</b> <?= t('goalrule.' . $g) ?></p>
       <div class="htip"><p><b><?= t('h.tip') ?>:</b> <?= t('goaltip.' . $g) ?></p></div>
+      <?= fold_close() ?>
       <?php if ($g === 'high-protein'): [$lo, $hi] = protein_target(70.0); ?>
         <form class="protein-calc" data-protein-calc
               data-out-en="<?= e(tr('h.calcout')) ?>" data-out-hi="<?= e(tr('h.calcout', 'hi')) ?>">
@@ -79,8 +82,8 @@ function hub_figure(string $what, array $n): string
   <?php endforeach; ?>
   </div>
 
-  <section class="panel health-sources" aria-labelledby="hs-title">
-    <h2 id="hs-title" class="panel-title"><?= bi('Where the numbers come from', 'ये आँकड़े कहाँ से आए') ?></h2>
+  <section class="health-sources" aria-labelledby="hs-title">
+    <?= fold_open('<span id="hs-title">' . bi('Where the numbers come from', 'ये आँकड़े कहाँ से आए') . '</span>', 'data-fold="sources"') ?>
     <p class="hint"><?= t('h.sources') ?></p>
     <p class="hint" lang="en">Per-serving values are worked out from each ingredient's weight and the Indian Food Composition Tables 2017 (NIN-ICMR), with USDA FoodData Central for the few foods IFCT does not list. Home cooking varies, so treat every number as approximate. How each goal is chosen, with links to the guidelines: <a href="https://github.com/aicodedecode/rasoi-/blob/main/docs/HEALTH.md">docs/HEALTH.md</a>.</p>
     <ul class="source-list" lang="en">
@@ -95,6 +98,7 @@ function hub_figure(string $what, array $n): string
       <li><a href="https://doi.org/10.1186/s12970-018-0215-1">Schoenfeld &amp; Aragon 2018, protein per meal</a></li>
       <li><a href="https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/">NIH ODS, Iron fact sheet (absorption)</a></li>
     </ul>
+    <?= fold_close() ?>
   </section>
 </main>
 <?php render_footer();

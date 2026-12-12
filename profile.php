@@ -46,6 +46,7 @@ function chip_group(string $type, string $name, string $legendKey, array $option
       <p class="hint"><?= t('pr.servingshint') ?></p>
     </div>
     <?php chip_group('radio', 'diet', 'pr.diet', ['any' => 'pr.diet.any', 'veg' => 'pr.diet.veg', 'egg' => 'pr.diet.egg', 'jain' => 'pr.diet.jain', 'vegan' => 'pr.diet.vegan', 'nonveg' => 'pr.diet.nonveg']); ?>
+    <?= fold_open(t('pr.avoidt'), 'data-fold="avoid"') ?>
     <?php chip_group('checkbox', 'avoid', 'pr.avoid', ['dairy' => 'pr.av.dairy', 'nuts' => 'pr.av.nuts', 'peanut' => 'pr.av.peanut', 'gluten' => 'pr.av.gluten', 'egg' => 'pr.av.egg',
         'fish' => 'pr.av.fish', 'shellfish' => 'pr.av.shellfish', 'sesame' => 'pr.av.sesame', 'soy' => 'pr.av.soy', 'mushroom' => 'pr.av.mushroom', 'onion-garlic' => 'pr.av.onion-garlic']); ?>
     <div class="pr-row">
@@ -53,6 +54,8 @@ function chip_group(string $type, string $name, string $legendKey, array $option
       <input class="form-control" id="pr-custom" name="custom" maxlength="200" autocomplete="off" <?= t_attr('placeholder', 'pr.customph') ?>>
       <p class="hint"><?= t('pr.customhint') ?></p>
     </div>
+    <?= fold_close() ?>
+    <?= fold_open(t('pr.health'), 'data-fold="health"') ?>
     <?php chip_group('radio', 'spice', 'pr.spice', ['' => 'pr.spice.any', '0' => 'pr.spice.0', '1' => 'pr.spice.1', '2' => 'pr.spice.2', '3' => 'pr.spice.3']); ?>
     <?php chip_group('checkbox', 'goals', 'pr.goals', ['high-protein' => 'goal.high-protein', 'weight' => 'goal.weight', 'high-fibre' => 'goal.high-fibre', 'iron-rich' => 'goal.iron-rich',
         'diabetes' => 'goal.diabetes', 'heart' => 'goal.heart', 'easy-digest' => 'goal.easy-digest']); ?>
@@ -61,10 +64,13 @@ function chip_group(string $type, string $name, string $legendKey, array $option
       <input class="form-control pr-num" id="pr-weight" name="weight" type="number" inputmode="decimal" min="25" max="250" step="1" placeholder="—">
       <p class="hint"><?= t('pr.weighthint') ?></p>
     </div>
+    <?= fold_close() ?>
+    <?= fold_open(t('pr.app'), 'data-fold="app"') ?>
     <?php chip_group('radio', 'region', 'pr.region', ['' => 'pr.region.any', 'North' => 'region.North', 'South' => 'region.South', 'East' => 'region.East', 'West' => 'region.West', 'North-East' => 'region.North-East']); ?>
     <?php chip_group('radio', 'lang', 'pr.lang', ['en' => 'pr.lang.en', 'hi' => 'pr.lang.hi']); ?>
     <?php chip_group('radio', 'units', 'pr.units', ['auto' => 'pr.units.auto', 'small' => 'pr.units.small']); ?>
     <?php chip_group('radio', 'video', 'pr.video', ['on' => 'pr.video.on', 'off' => 'pr.video.off']); ?>
+    <?= fold_close() ?>
     <p class="pr-summary" data-pr-summary aria-live="polite"></p>
     <div class="pr-actions">
       <button type="submit" class="btn btn-chilli" data-pr-save><?= t('pr.save') ?></button>
@@ -72,5 +78,6 @@ function chip_group(string $type, string $name, string $legendKey, array $option
     </div>
     <p class="hint"><?= t('pr.privacy') ?> <a href="<?= e(url('inventory.php')) ?>#kb-title"><?= t('pr.backup') ?></a></p>
   </form>
+  <?= is_static_site() ? trust_line('trust-card') : '' ?>
 </main>
 <?php render_footer();
