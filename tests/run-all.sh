@@ -53,6 +53,8 @@ run node tests/v361.browser.test.js static /rasoi- nav
 # v3.7: planner dish picker, Fill my week, shuffle/swap/lock, servings, copy last week, week list minus the Kitchen; home hero; pantry -> /scan/
 run node tests/v370.test.js
 for g in picker fill list week hindi touch offline home pantry; do run node tests/v370.browser.test.js static /rasoi- "$g"; done
+# v3.8 simplified: visible-control budget per screen, folds, ⋯ menus + sheets close (Esc / Android back / tap elsewhere), Hindi, dark contrast, 44 px
+for g in budget folds close hindi dark touch; do run node tests/v380.browser.test.js static /rasoi- "$g"; done
 # photos + on-device AI in the browser (fetches the pinned model weights with curl into tests/.models/ for the end-to-end part)
 run node tests/ai.browser.test.js static /rasoi-
 run node tests/scan.browser.test.js static /rasoi-

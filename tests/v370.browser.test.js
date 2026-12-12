@@ -287,17 +287,18 @@ const small = sel => `[...document.querySelectorAll(${JSON.stringify(sel)})].fil
     p.close();
   }
 
-  // ---------------------------------------------------------------- B: home hero is short enough to show the first card
+  // ---------------------------------------------------------------- B: home hero is short enough to show the first card (v3.8: three entry tiles)
   if (run('home')) {
     for (const lang of ['en', 'hi']) for (const w of [360, 390]) {
       const p = await page(BASE, { lang });
       await p.go2(PREFIX + '/', w);
       const m = await p.eval(`(() => { const c = document.querySelector('[data-grid] [data-recipe-id]'), b = document.querySelector('.bnav'); const cr = c.getBoundingClientRect();
         const t = c.querySelector('.rcard-title, h2, h3'); const tr = t.getBoundingClientRect(); const fold = b && b.getClientRects().length ? b.getBoundingClientRect().top : innerHeight;
-        const acts = [...document.querySelectorAll('.intro a.btn')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim().slice(0, 20), Math.round(r.bottom), Math.round(r.height)]; });
+        const acts = [...document.querySelectorAll('nav.entry a.entry-card')].filter(e => e.getClientRects().length).map(e => { const r = e.getBoundingClientRect(); return [e.textContent.trim().slice(0, 20), Math.round(r.bottom), Math.round(r.height)]; });
         return { card: Math.round(cr.top), titleBottom: Math.round(tr.bottom), fold: Math.round(fold), acts, sw: document.documentElement.scrollWidth, iw: innerWidth }; })()`);
       ok(`B1 ${lang} ${w}: the first recipe card and its title are above the fold`, m.titleBottom <= m.fold && m.card < m.fold - 120, m);
-      ok(`B1 ${lang} ${w}: Scan and What can I cook? stay on top, 44 px`, m.acts.length >= 2 && m.acts.every(a => a[2] >= 44) && m.acts.some(a => /Scan|स्कैन/.test(a[0])), m.acts);
+      // v3.8: the hero's buttons became three entry tiles (cook / scan / plan), all above the fold
+      ok(`B1 ${lang} ${w}: three entry tiles (cook, scan, plan) on top, 44 px, above the fold`, m.acts.length === 3 && m.acts.every(a => a[2] >= 44 && a[1] <= m.fold) && m.acts.some(a => /Scan|स्कैन/.test(a[0])), m.acts);
       ok(`B1 ${lang} ${w}: no horizontal scroll (the page is exactly the screen wide)`, m.sw <= m.iw && m.iw === w, m);
       p.close();
     }
